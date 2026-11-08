@@ -1,0 +1,229 @@
+// Katha — portable Prisma schema.
+// SQLite is used for zero-config local development and small deployments.
+// For Postgres: change `provider` to "postgresql" and set DATABASE_URL.
+// The schema intentionally uses portable types only (no enums / native Json)
+// so the same file works on both engines.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         String   @default("HOST") // HOST | PLANNER | ADMIN
+  image        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  events   Event[]
+  orders   Order[]
+  messages MessageLog[]
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  ownerId     String
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  slug        String    @unique
+  title       String
+  type        String    @default("WEDDING")
+  tagline     String?
+  hosts       String    @default("[]") // JSON string[]
+  story       String?
+  startsAt    DateTime
+  endsAt      DateTime?
+  timezone    String    @default("Asia/Kolkata")
+  venueName   String?
+  address     String?
+  city        String?
+  mapUrl      String?
+  coverImage  String?
+  language    String    @default("en")
+  status      String    @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  plan        String    @default("FREE") // FREE | UTSAV | ATELIER
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  invitation Invitation?
+  guests     Guest[]
+  wishes     Wish[]
+  gifts      Gift[]
+  checkIns   CheckIn[]
+  orders     Order[]
+  messages   MessageLog[]
+
+  @@index([ownerId])
+  @@index([type])
+}
+
+model Invitation {
+  id            String    @id @default(cuid())
+  eventId       String    @unique
+  event         Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  templateSlug  String    @default("gulmohar")
+  shareSlug     String    @unique
+  message       String?
+  design        String    @default("{}") // JSON overrides
+  published     Boolean   @default(false)
+  passwordHash  String?
+  allowRsvp     Boolean   @default(true)
+  allowWishes   Boolean   @default(true)
+  allowGifts    Boolean   @default(false)
+  rsvpDeadline  DateTime?
+  viewCount     Int       @default(0)
+  publishedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  views InviteView[]
+
+  @@index([published])
+}
+
+model Guest {
+  id               String    @id @default(cuid())
+  eventId          String
+  event            Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name             String
+  phone            String?
+  email            String?
+  groupName        String?
+  side             String? // BRIDE | GROOM | FAMILY | FRIENDS | WORK | OTHER
+  language         String    @default("en")
+  plusOnesAllowed  Int       @default(0)
+  invitedEvents    String    @default("[]") // JSON string[]
+  tokenHash        String    @unique
+  tokenEnc         String
+  status           String    @default("PENDING") // PENDING | OPENED | ATTENDING | DECLINED | MAYBE
+  mealPreference   String?
+  notes            String?
+  lastOpenedAt     DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  rsvp     Rsvp?
+  checkIn  CheckIn?
+  messages MessageLog[]
+
+  @@index([eventId])
+  @@index([eventId, status])
+}
+
+model Rsvp {
+  id             String   @id @default(cuid())
+  guestId        String   @unique
+  guest          Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  response       String // ATTENDING | DECLINED | MAYBE
+  attendees      Int      @default(1)
+  mealPreference String?
+  message        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Wish {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guestId   String?
+  guestName String
+  message   String
+  mediaUrl  String?
+  approved  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([eventId])
+}
+
+model Gift {
+  id                String   @id @default(cuid())
+  eventId           String
+  event             Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guestId           String?
+  guestName         String
+  amountCents       Int
+  currency          String   @default("INR")
+  message           String?
+  provider          String   @default("RAZORPAY")
+  providerOrderId   String?  @unique
+  providerPaymentId String?
+  status            String   @default("CREATED") // CREATED | PAID | FAILED | REFUNDED
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([eventId])
+}
+
+model CheckIn {
+  id          String   @id @default(cuid())
+  guestId     String   @unique
+  guest       Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  checkedInAt DateTime @default(now())
+  checkedInBy String?
+  note        String?
+
+  @@index([eventId])
+}
+
+model Order {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId           String?
+  event             Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  plan              String
+  amountCents       Int
+  currency          String   @default("INR")
+  status            String   @default("CREATED") // CREATED | PAID | FAILED | REFUNDED
+  provider          String   @default("RAZORPAY")
+  providerOrderId   String?  @unique
+  providerPaymentId String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([userId])
+  @@index([eventId])
+}
+
+model InviteView {
+  id           String   @id @default(cuid())
+  invitationId String
+  invitation   Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  guestId      String?
+  viewedAt     DateTime @default(now())
+  userAgentHash String?
+  referrer     String?
+  ipHash       String?
+
+  @@index([invitationId])
+}
+
+model MessageLog {
+  id         String   @id @default(cuid())
+  eventId    String
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guestId    String?
+  guest      Guest?   @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  channel    String // WHATSAPP | EMAIL
+  template   String?
+  to         String?
+  status     String // QUEUED | SENT | FAILED | DEMO
+  providerId String?
+  error      String?
+  createdAt  DateTime @default(now())
+
+  @@index([eventId])
+}

@@ -1,0 +1,28 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL:-http://localhost:3000}
+    image: katha:local
+    restart: unless-stopped
+    init: true
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      # Keep the SQLite file on the named volume, never inside the image or
+      # the prisma/ source folder.
+      DATABASE_URL: file:/app/data/katha.db
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL:-http://localhost:3000}
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+      SEED_DEMO: ${SEED_DEMO:-false}
+      PRISMA_ACCEPT_DATA_LOSS: ${PRISMA_ACCEPT_DATA_LOSS:-false}
+    volumes:
+      - katha-data:/app/data
+
+volumes:
+  katha-data:

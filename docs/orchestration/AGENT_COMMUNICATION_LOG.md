@@ -1,0 +1,42 @@
+# Agent Communication Log
+
+Owner: Agent 00. Append-only. Newest entries at the bottom.
+
+Format: `YYYY-MM-DD | from -> to | type | subject | outcome`. Types: `dispatch`, `report`, `request`, `decision`, `conflict`, `review`.
+
+---
+
+2026-11-08 | 00 -> all | decision | Existing Katha code is frozen as the reference implementation during Phases 1-3 | No agent edits `app/`, `components/`, `lib/`, `prisma/`, `legacy/`.
+2026-11-08 | 00 -> 00 | report | T-002 baseline | `tsc --noEmit` exit 0; `vitest run` 62/62 pass; build not run (keeps existing `.next`).
+2026-11-08 | 00 -> 05+06+10 | dispatch | T-004 backend/data/security audit (read-only) | in progress
+2026-11-08 | 00 -> 03+04+09 | dispatch | T-005 frontend/UX/3D/SEO audit (read-only) | in progress
+2026-11-08 | 00 -> 07+08 | dispatch | T-006 commerce/AI/legacy audit (read-only) | in progress
+2026-11-08 | 00 -> 01+08+10 | dispatch | T-007 India compliance and platform research (web) | in progress
+2026-11-08 | 00 -> 01 | dispatch | T-003 product documents; ownership limited to `docs/product/**` | in progress
+2026-11-08 | 07+08 -> 00 | report | T-006 commerce/AI/legacy audit | done. Saved to `docs/discovery/T-006-commerce-ai-legacy-audit.md`. Escalations: C-1 gifts settle into the platform account (compliance blocker), C-2 unset DEMO_MODE grants free upgrades, C-8 CSV formula injection.
+2026-11-08 | 03+04+09 -> 00 | report | T-005 frontend/UX/3D/SEO audit | done. Saved to `docs/discovery/T-005-frontend-ux-3d-seo-audit.md`. Escalation F-1: the studio opens and autosaves into the wrong event (`params.id` vs `[eventId]`); orchestrator verified it in code.
+2026-11-08 | 00 -> owner | request | F-1 is a live data-integrity bug in frozen code | Proposed as a one-line hotfix outside the freeze; awaiting owner go-ahead.
+2026-11-08 | 05+06+10 -> 00 | report | T-004 backend/data/security audit | done. Saved to `docs/discovery/T-004-backend-data-security-audit.md`. Escalations: S-1 gift pooling (same as C-1), S-2 demo-mode default, S-3 stored XSS via `javascript:` URLs, S-4 no login throttling, S-20 no `.gitignore`.
+2026-11-08 | 00 -> owner | request | Hotfix bundle for live defects in frozen code (F-1, S-2, S-3, C-8, S-20) | Awaiting owner go-ahead; not applied.
+2026-11-08 | 01 -> 00 | report | T-003 product discovery | done. 7 files in `docs/product/` (1,246 lines): PRD, BRD, UJ-01..14, 203 FRs across 29 groups, NFRs, BR-01..95, discovery findings (OD-01..16, MR-01..22, CR-01..12, EC-01..18).
+2026-11-08 | 00 -> 02 | decision | ADR-015 budgets re-pointed at NFR-FT/NFR-PF values | NFR file is authoritative for numeric targets; ADRs reference it.
+2026-11-08 | 00 -> all | decision | Owner-decision IDs unified as OD-01..OD-20 (OD-01..16 from Agent 01; OD-17..20 added by 00) | ADR references updated.
+2026-11-08 | 01+08+10 -> 00 | report | T-007 India compliance research | done. Saved to `docs/discovery/T-007-india-compliance-research.md`. Escalation: Route-based shagun splitting likely ineligible (RBI PA Directions Sep 2025; Route payer-payee rule; ₹40 lakh turnover gate).
+2026-11-08 | 00 -> 08 | conflict | Prompt requires "platform commission calculation" on gifts; compliance forbids pooling and likely forbids Route split for shagun | Resolved in ADR-007: staged gifting G0/G1/G2; commission engine is built but the % gift commission only switches on at G2. Owner decision OD-04 / B-03.
+2026-11-08 | 00 -> 05 | decision | WhatsApp: platform WABA never sends unsolicited invitations ("invitation to a celebration" is a Meta marketing example; opt-in required) | ADR-006: host-assisted by default.
+2026-11-08 | 00 -> 08 | decision | Media downloads sold as principal with royalty payable (avoids PA/ECO marketplace model) | ADR-007; CA/counsel to confirm.
+2026-11-08 | 00 -> all | decision | Bible v0.9 published with ADR-001..016 (all Proposed) | Next: domain detail docs + reviews (T-010..T-020).
+2026-11-08 | 03+04+07+09 -> 00 | report | T-014/T-016/T-017 detail docs + T-020 review | done. 9 files: `docs/frontend/*` (incl. `design/`), `docs/ai/*`, `docs/analytics/*`. Review items R-FE-1..9 recorded in `ARCHITECTURE_REVIEW.md`.
+2026-11-08 | 08+10 -> 00 | report | T-012/T-013 detail docs + T-020 review | done. 9 files: `docs/payments/*`, `docs/security/*` (1,352 lines; 36 legal/CA questions). Review items R-PS-1..7 recorded in `ARCHITECTURE_REVIEW.md`.
+2026-11-08 | 02+05 -> 00 | report | T-010/T-015 detail docs + T-020 review | done. 7 files: `docs/architecture/*`, `docs/api/*`, `docs/backend/*` (31 modules + table-ownership index). Review items R-AR-1..11 recorded in `ARCHITECTURE_REVIEW.md`.
+2026-11-08 | 11+12 -> 00 | report | T-018/T-019 detail docs + T-020 review | done. 12 files: `docs/testing/*`, `docs/devops/*`, `docs/deployment/*`, `docs/operations/*`. Review items R-QO-1..11 recorded in `ARCHITECTURE_REVIEW.md`.
+2026-11-08 | 00 -> all | review | T-020 resolutions 1-29 published in `ARCHITECTURE_REVIEW.md` | Amendments appended to ADR-001, 002, 005, 007, 008, 009, 012, 013, 016; Bible bumped to v0.95; OD-21, OD-22 added.
+2026-11-08 | 00 -> 01 | dispatch | T-023 align product docs with review resolutions (gift rules G1/G2, WL-05/06, NFR-PR-05, NFR-MT-03, FR-AI-04, FR-SEO, guest domain, OD-21/22) | in progress
+2026-11-08 | 06 -> 00 | report | T-011 database docs + T-020 review | done. 6 files in `docs/database/` (2,888 lines; draft Prisma schema passes `prisma validate` on Prisma 5 CLI). Review items 30-37 resolved in `ARCHITECTURE_REVIEW.md`. Follow-ups: ADR-002 A2, Bible §11 trust-safety module, DATA_MODEL blessings → rsvp.
+2026-11-08 | 00 -> owner | report | Session paused: usage limit reached | T-023 (Agent 01) may still be finishing; follow-ups above not yet applied.
+2026-11-09 | 01 -> 00 | report | T-023 product alignment | done. Gift rules BR-40..49 and FR-GIFT-00..10 rewritten for G0/G1/G2; WL-05/06, NFR-PR-05, NFR-MT-03, FR-AI-04, FR-GST-04, FR-SEO-01..05 updated; guest domain applied; OD-21, OD-22 added.
+2026-11-09 | 02+05 -> 00 | report | Follow-up: trust-safety module, dual-token resolver, `tokens.reencrypt` and `trust-safety.sla-check` jobs | done.
+2026-11-09 | 06 -> 00 | report | Follow-up: blessings → rsvp; trust-safety tables; taxonomy reference tables; dual token format; legacy alias table removed | done; `prisma validate` passes on the draft.
+2026-11-09 | 00 -> all | decision | Canonical guest URL is `https://{guest-domain}/i/{token}` (keeps the path namespace free for `/privacy`, `/report`, short links) | Applied across product, ADR-002 and the Bible.
+2026-11-09 | 00 -> all | decision | Phase 2 closed; Phase 3 review resolved; baseline v0.96 awaits owner decisions before freeze to v1.0 | none
+2026-11-09 | owner -> 00 | request | Initialise git in the project folder | done. `git init -b main`; root `.gitignore` added (secrets, databases, builds, game folders); 355 files staged-eligible, none secret. No commit made. B-01 resolved.
