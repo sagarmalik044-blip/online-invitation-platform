@@ -4,7 +4,7 @@ Owner: Agent 09.
 
 - Status: **Proposed**
 - Date: 2026-11-08
-- Baseline: Bible §16; FR-SEO-01..08; ADR-012 §6; audit T-005 §7 (F-2, F-9).
+- Baseline: Bible §16; FR-SEO-01..08; ADR-012 §6.
 
 ## 1. Non-negotiable rules
 
@@ -33,8 +33,8 @@ Owner: Agent 09.
 |---|---|---|
 | Pages | List, search and edit metadata by entity. Preview the SERP snippet and social card. Diff between versions. | FR-SEO-01 |
 | Canonicals and robots | Per page; bulk rules per page type; warnings for conflicts (noindex + canonical elsewhere) | FR-SEO-02 |
-| Sitemaps | Sitemap index generated from the database (templates, categories, occasions, landing pages, content), split at 10k URLs. `lastmod` is the real content change time, not request time (fixes F-9). Ping-free; submitted via Search Console. | FR-SEO-02 |
-| Robots | `robots.txt` is managed per environment. **Production allows `/i/`** (noindex set at the page level, fixes F-2). It disallows `/api/`, `/dashboard/`, `/studio/`, `/checkout/`. Staging and dev are `Disallow: /` plus basic auth. | FR-SEO-02 |
+| Sitemaps | Sitemap index generated from the database (templates, categories, occasions, landing pages, content), split at 10k URLs. `lastmod` is the real content change time, not request time. Ping-free; submitted via Search Console. | FR-SEO-02 |
+| Robots | `robots.txt` is managed per environment. **Production allows `/i/`** (noindex set at the page level). It disallows `/api/`, `/dashboard/`, `/studio/`, `/checkout/`. Staging and dev are `Disallow: /` plus basic auth. | FR-SEO-02 |
 | Structured data | Per page-type templates (§4), with a live validator (schema.org shapes plus Google rich-result requirements checked in CI) | FR-SEO-03 |
 | Redirects | CRUD with loop and chain detection, bulk import CSV (formula-safe), and automatic redirects on slug change | FR-SEO-04 |
 | Broken-link monitor | A weekly internal crawl (our worker, respects robots) records 4xx/5xx internal links, redirect chains longer than 1 hop, and missing alt text | FR-SEO-04 |
@@ -55,7 +55,7 @@ Owner: Agent 09.
 | Template list / category / collection | `CollectionPage` + `ItemList` (positions match the visible order) + `BreadcrumbList` |
 | Occasion / city landing | `CollectionPage`, `BreadcrumbList`, `FAQPage` (unique per page) |
 | How it works / guides | `HowTo` where the steps are visible; `Article` for guides |
-| FAQ | `FAQPage`, with questions **not duplicated** across pages. Each question has one canonical home (fixes the duplication in T-005). |
+| FAQ | `FAQPage`, with questions **not duplicated** across pages. Each question has one canonical home. |
 | Guest invitation | **None.** Only `noindex` plus OG/Twitter preview tags (per-guest first name and event title; no phone, email or full address; ADR-002 §8). |
 
 ## 5. Internationalisation and hreflang

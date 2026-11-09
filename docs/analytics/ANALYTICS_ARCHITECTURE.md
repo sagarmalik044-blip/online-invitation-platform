@@ -126,7 +126,7 @@ Charts follow the shared data-visualisation rules: accessible table fallback, co
 - Small-number suppression: host and admin breakdowns hide cells with k < 5 where the cell could identify an individual guest. This does not apply to the host's own named guest list, which is a product feature, not analytics.
 - Children's events: only ESS events, no ANL events even with consent.
 - Data-principal requests: deleting a user deletes their raw events by `user_id` / `anon_id` (partition scan job). Rollups stay aggregate.
-- Exports are CSV, formula-safe (C-8 fix) and audit-logged.
+- Exports are CSV, formula-safe and audit-logged.
 
 ## 8. Scale path
 

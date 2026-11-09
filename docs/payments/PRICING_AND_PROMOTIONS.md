@@ -15,8 +15,8 @@
 | Product | Anything sellable: `TEMPLATE_LICENSE` (per template), `ENTITLEMENT` (gifting feature, guest-cap uplift, watermark removal, media retention extension), `MEDIA_DOWNLOAD` (event pack). Products reference a catalogue item and never hold a price themselves. |
 | Price version | `product_prices(id, product_id, version, currency, list_price, sale_price?, sale_from?, sale_to?, valid_from, valid_to?, created_by, reason)`. **Immutable.** An edit creates a new version. Validity windows never overlap per (product, currency), enforced by an exclusion constraint. |
 | Display basis | B2C prices are stored and shown **GST-inclusive** (PROPOSED ⚖). The taxable value and GST are back-calculated at quote time with the `tax_rules` version, so the inclusive total the customer saw is exactly the total charged. |
-| No hardcoding | No price literal in code. The current `lib/plans.ts` constants (C-7) are migrated to price versions. CI lint rule: no `Paise`/`price` numeric literals in `apps/*` outside tests. |
-| Currency | INR at launch (OD-10). Multi-currency comes from per-currency price versions, never runtime FX conversion (the legacy `currency.ts` is rejected). |
+| No hardcoding | No price literal in code. CI lint rule: no `Paise`/`price` numeric literals in `apps/*` outside tests. |
+| Currency | INR at launch (OD-10). Multi-currency comes from per-currency price versions, never runtime FX conversion. |
 
 ### 1.1 Reference ("original") price: the 30-day lowest-price rule
 
@@ -80,7 +80,7 @@ redemptions(id, promotion_id, coupon_id?, order_id unique, buyer_user_id, buyer_
   - `consumed + live_reserved < global_limit`;
   - per-user count (by account **and** verified phone) `< per_user_limit`.
 
-  Then insert RESERVED. The legacy racy `usedCount++` (T-006) is not carried forward.
+  Then insert RESERVED.
 - **Consume** inside `applyCapture`. **Release** on order expiry or cancellation, or on payment failure after the quote expires.
 - **Disable** takes effect immediately. In-flight orders are re-validated when the provider order is created (BR-14).
 - **Refund:** the usage count is restored only if the promotion is still valid (BR-16; **OD** may choose never).

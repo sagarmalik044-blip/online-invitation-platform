@@ -6,18 +6,20 @@ Owner: Agent 03 (tokens, specification). Agent 04 implements in `packages/ui`.
 - Date: 2026-11-08
 - Baseline: Bible §10; ADR-015; NFR-A11Y (WCAG 2.2 AA); audit T-005 §4.
 
-## 1. Direction: "editorial meets dimensional"
+## 1. Direction
 
-Keep the strength of the Katha language: warm paper, ink, vermilion and marigold, a serif display face, Devanagari flourishes and hairline structure. It already reads above template-marketplace quality.
+The visual direction comes from the approved vision only: premium, modern, elegant, high-quality typography, smooth scrolling and sophisticated but restrained motion (master prompt §3.2). Agent 03 sets the final palette and typography in Phase 4. **The colour and type values in sections 2 and 3 are placeholders and carry no requirement.**
 
-The new layers on top of it are:
+Principles:
 
 - **Depth.** Layered planes, soft real shadows, and 3D hero objects such as folded invitation cards, diyas, florals and fabric. These sit on the marketing site and in premium template tiers.
-- **Light and material.** Foil, gold leaf, paper grain and silk sheen appear as *assets*: textures in 3D, and images or masked gradients in 2D. They replace the full-screen CSS blend overlays (F-5).
+- **Light and material.** Foil, gold leaf, paper grain and silk sheen appear as *assets*: textures in 3D, and images or masked gradients in 2D.
 - **Restraint.** Generous whitespace, one focal motion per viewport, and a quiet UI chrome. Ornament belongs to invitations, not to dashboards.
-- **Legibility for every relative.** The minimum text size is 12 px on mobile, and body text is 16 px. The 6-8 px labels from Katha are retired.
+- **Legibility for every relative.** The minimum text size is 12 px on mobile, and body text is 16 px.
 
 ## 2. Colour tokens
+
+> **Placeholder values.** They were drafted from the palette of the out-of-scope Katha app and will be replaced by the Phase 4 design work (ADR-017).
 
 All pairs listed as "text" were measured against WCAG 2.x relative luminance (script output kept in the T-014 working notes).
 
@@ -69,9 +71,11 @@ Primary button: light theme `accent-text` fill with white label (6.3:1); dark th
 
 ### 2.3 Template themes
 
-Each template manifest declares its own palette as `--t-*` variables, evolving Katha's `--k-*`. Validation at template upload (ADR-003 publishing gate) **rejects** a palette whose text/background pairs fail AA. The guest page chrome (RSVP sheet, gift sheet, privacy footer) always uses system tokens, so those controls stay accessible whatever the template.
+Each template manifest declares its own palette as `--t-*` variables. Validation at template upload (ADR-003 publishing gate) **rejects** a palette whose text/background pairs fail AA. The guest page chrome (RSVP sheet, gift sheet, privacy footer) always uses system tokens, so those controls stay accessible whatever the template.
 
 ## 3. Typography
+
+> **Placeholder values**, to be replaced by the Phase 4 design work (ADR-017).
 
 | Role | Latin | Devanagari pairing | Notes |
 |---|---|---|---|
@@ -114,7 +118,7 @@ Rules:
 - **Spacing:** a 4 px base. Tokens `0, 1(4), 2(8), 3(12), 4(16), 5(20), 6(24), 8(32), 10(40), 12(48), 16(64), 20(80), 24(96), 32(128)`.
 - **Breakpoints:** `sm 480`, `md 768`, `lg 1024`, `xl 1280`, `2xl 1536`. Layouts are designed for 320 px through 2560 px (NFR-CP-03).
 - **Grid:** 4 columns on mobile (16 px gutters, 16 px margins), 8 on tablet, 12 on desktop (24 px gutters). Content max widths are 1280 px for marketing, 1440 px for dashboard and admin, and 720 px for reading.
-- **Radii:** `xs 2` (Katha editorial), `sm 6` (inputs), `md 10` (cards), `lg 16` (sheets), `full` (pills, avatars). Marketing keeps sharp 2 px editorial edges. Interactive controls use 6 px so they read as tappable.
+- **Radii:** `xs 2`, `sm 6` (inputs), `md 10` (cards), `lg 16` (sheets), `full` (pills, avatars). Marketing keeps sharp 2 px editorial edges. Interactive controls use 6 px so they read as tappable.
 - **Elevation:**
   - `e0` flat with hairline;
   - `e1` `0 1px 2px rgba(29,24,18,.08)`;
@@ -166,7 +170,7 @@ Every component must have:
 | Select / Combobox | Typeahead; `role=combobox` + `listbox`; async options; empty state |
 | Checkbox, Radio, Switch | Native inputs, styled. A switch announces on/off. |
 | Tabs | Arrow-key roving tabindex; manual activation for heavy panels |
-| Dialog | Focus trap, Escape closes, focus returns to the trigger. IDs generated with `useId`, never fixed (fixes the duplicate-id issue in F-6). |
+| Dialog | Focus trap, Escape closes, focus returns to the trigger. IDs generated with `useId`, never fixed. |
 | Sheet (bottom/side) | Same as Dialog. On mobile it becomes a bottom sheet with a drag handle and a back-button closes it. |
 | Popover / Menu | `aria-expanded`; menus use `role=menu` with arrow keys; Escape closes |
 | Tooltip | Supplementary only (never the sole label); shows on focus and hover; dismissible with Escape (WCAG 1.4.13) |
@@ -179,7 +183,7 @@ Every component must have:
 | DeviceToggle | Mobile / Tablet / Desktop / "In-app" simulation for previews |
 | GuestRow | Name (script-safe), phone (masked by default), group, ceremonies, link state, RSVP state, actions menu |
 | ImportReviewGrid | Editable cells; per-cell confidence indicator (icon plus text, never colour alone); issue filter (invalid phone, duplicate, missing name); merge-duplicates action; bulk accept |
-| RSVPForm | Fieldset/legend; party size stepper; ceremony checkboxes; meal choice; note; deadline messaging; offline queue state |
+| RSVPForm | Fieldset/legend; ceremony checkboxes (only if S-05 is approved); note; deadline messaging; offline queue state |
 | BlessingComposer | Message with a limit; display-name choice (public, anonymous); preview of how it appears |
 | UpiPayPanel (G1) | Amount presets plus a custom amount; UPI intent button; QR; copy VPA; "paid directly to the host" disclosure |
 | UploadDropzone | Keyboard-accessible "choose files"; type and size hints; per-file progress; resumable; error per file |

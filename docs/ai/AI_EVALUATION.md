@@ -37,7 +37,7 @@ Ground truth is double-annotated. Disagreements are resolved by a third annotato
 |---|---|
 | Row recall | Expected rows matched by an extracted row (match = same normalised phone, or name similarity ≥ 0.92 when there is no phone) / expected rows |
 | Row precision | Matched extracted rows / extracted rows (penalises hallucinated rows) |
-| Field accuracy (per field) | Exact match after normalisation for `fullName`, `phone_e164`, `group`, `partySize`, `ceremonies` (set equality) |
+| Field accuracy (per field) | Exact match after normalisation for `fullName`, `phone_e164`, `group`, `ceremonies` (set equality) |
 | Phone validity | Share of extracted phones that are valid E.164 and equal the expected number |
 | Duplicate detection F1 | Over the pairwise duplicate clusters (exact + possible), versus the annotated clusters |
 | Calibration | For each confidence level, observed field accuracy. High must be ≥ 97% accurate; low must flag ≥ 80% of the errors. |

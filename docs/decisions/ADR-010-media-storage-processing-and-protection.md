@@ -8,7 +8,7 @@
 
 - Guests upload photos and videos to event galleries, and the host moderates them.
 - Guests must not get normal downloads, while hosts can buy downloadable media.
-- Today there is no media model: a wish carries an arbitrary external `mediaUrl`, which is an XSS vector (S-3).
+- User-supplied media URLs are an XSS and hotlinking vector, so all media must go through platform-controlled storage.
 - A browser cannot prevent screenshots or screen recording. The platform must never claim otherwise.
 
 ## Decision

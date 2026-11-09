@@ -15,7 +15,7 @@ Each needs business-owner approval. The recommended default lets work proceed if
 | ID | Decision | Technical impact | Recommended default |
 |---|---|---|---|
 | OD-01 | Licence scope of a template purchase (one event? N events? time-bound?) | Entitlement model, pricing UX, refund rules | One purchase = one event, unlimited guests, edits until event end + 30 days |
-| OD-02 | Primary business model: per-template purchase (prompt) vs existing per-event plans (Katha) | Data migration, pricing pages, tests, marketing promises ("no subscriptions") | Template purchase primary; keep free templates; convert guest caps/watermark into optional entitlements; grandfather existing paid events |
+| OD-02 | Monetisation mix: template purchases only, or also subscriptions / add-on entitlements | Pricing pages, entitlement engine, marketing copy | Template purchases first; the entitlement engine supports subscriptions later |
 | OD-03 | Is the event social gallery + paid media downloads in MVP (P1) or P2? | +4-6 weeks P1 (storage, transcoding, moderation, protected delivery, payouts to media owners) | P2, immediately after core loop is live |
 | OD-04 | Gift money path: staged G0 → G1 → G2 (ADR-007, BR-40). Owner accepts that a % gift commission (RS-02) is **not** available at launch; G2 split settlement is BLOCKED until written provider approval of the use case **and** counsel sign-off | G0: hotfix disables gifting now. G1 (R2): no gateway in the gift flow; host VPA registration and validation, declared/unverified gift states, safeguards BR-49. G2: provider adapter + linked-account KYC, built as a config switch on `gift_fee_rules` (ADR-008) | G0 now; G1 in R2 with all BR-49 safeguards; G2 only after both approvals are recorded |
 | OD-05 | Gift fees: (G1) price of the flat gifting-feature entitlement; (G2 only) % commission rate and who bears gateway fees (guest / host / platform) | G1: entitlement price in `gift_fee_rules`, an ordinary platform sale. G2: displayed amounts, ledger entries, host reports | G1: flat fee, price for owner to set. G2: deduct the gateway fee from the host share, disclosed in settings and reports |
@@ -24,7 +24,7 @@ Each needs business-owner approval. The recommended default lets work proceed if
 | OD-08 | Media download pricing model (flat per event, per item, by gallery size) and handling of items removed after purchase | Quote engine, refunds | Tiered flat price by number of items; removed items excluded before export, no partial refund |
 | OD-09 | Which revenue streams pay influencer commission (templates only? subscriptions? media?) | Commission base, ledger | Template sales and future subscriptions only; never gifts |
 | OD-10 | Launch markets, currencies and languages | Payments, tax, i18n, fonts | India, INR, English + Hindi UI; data model multi-currency ready |
-| OD-11 | Brand name ("Katha" is a working name) and domains (main + short link domain) | Guest URL scheme is a one-way door once links are sent | Decide before first real guest link is sent |
+| OD-11 | Brand name and domains (main + short link domain) | Guest URL scheme is a one-way door once links are sent | Decide before first real guest link is sent |
 | OD-12 | Guest data retention and consent wording | Automated deletion jobs; legal text | 180 days after event (BR-60); host attestation (BR-67); lawyer review |
 | OD-13 | Video invitations (template videos, per-guest personalized videos) in scope? | Video template system, render pipeline, cost caps | Not in P1/P2; evaluate in P3 (static/animated web invites first) |
 | OD-14 | Bulk automated messaging via WhatsApp Business API (who is the sender business, who pays per message) | WABA ownership, per-message costs, template approvals | P1 assisted send only (`wa.me`, host's own WhatsApp); P2 API send from platform WABA with metered quota |
@@ -33,9 +33,11 @@ Each needs business-owner approval. The recommended default lets work proceed if
 | OD-21 | AI crawlers (GPTBot, ClaudeBot and others): allowed on marketing pages? | robots.txt per hostname; GEO visibility of marketing/marketplace pages; must not block link-preview crawlers (WhatsApp, Facebook, etc.) on the guest domain | Allow on marketing pages; disallow on the guest and app domains |
 | OD-22 | Human on-call for production from R1 launch | Alert routing and paging need named responders; NFR-AV SLOs and incident timelines (incl. CERT-In 6 h reporting) cannot be met without them; runbooks assume an owner | Name at least two people and a rota before R1 launch |
 
-OD-17 to OD-20 were added by Agent 00 and are tracked in `docs/orchestration/BLOCKERS.md`: OD-17 (legacy `?g=` links already sent?), OD-18 (B2B/white-label scope), OD-19 (third-party analytics tool), OD-20 (hosting and identity).
+OD-17 to OD-20 were added by Agent 00 and are tracked in `docs/orchestration/BLOCKERS.md`: OD-17 (withdrawn by ADR-017), OD-18 (B2B/white-label scope), OD-19 (third-party analytics tool), OD-20 (hosting and identity).
 
 ## 2. Missing requirements (not in the master prompt, recommended to add)
+
+All items below are **inferred and not approved**. Their decisions are tracked in [PROPOSED_ADDITIONS.md](PROPOSED_ADDITIONS.md).
 
 | ID | Missing requirement | Why it matters | Recommended handling |
 |---|---|---|---|
@@ -46,7 +48,7 @@ OD-17 to OD-20 were added by Agent 00 and are tracked in `docs/orchestration/BLO
 | MR-05 | Link permanence after send (pinning, friendly pages, slug redirects) | Guests hold links that cannot be recalled | P1 (BR-71..BR-77) |
 | MR-06 | Guest opt-out / suppression list | Messaging policy and consent | P1 (FR-GST-10) |
 | MR-07 | Indic name transliteration (Devanagari ↔ Latin) | Guest lists mix scripts; invitation language may differ from name script | P2 (AI translation module) |
-| MR-08 | Check-in tools | Already exist in Katha; prompt does not mention them; risk of silent removal | Keep (FR-EVT-05) |
+| MR-08 | Withdrawn (ADR-017). Day-of check-in came from the out-of-scope Katha app and is not a requirement unless the owner adds it | — | — |
 | MR-09 | Post-event memories / thank-you messages | Natural link between event and gallery; reuses expired links (BR-71) | P2 with gallery |
 | MR-10 | Asset, font and music licensing registry | Templates with unlicensed fonts/music are a legal risk at 1000+ templates | P1 for template publishing gate |
 | MR-11 | TRAI DLT registration for SMS | Indian SMS (including OTP) fails without registered headers/templates | Before FR-AUTH-02 goes live |
@@ -66,7 +68,7 @@ OD-17 to OD-20 were added by Agent 00 and are tracked in `docs/orchestration/BLO
 
 | ID | Conflict / ambiguity | Resolution proposal |
 |---|---|---|
-| CR-01 | Prompt monetizes per-template purchases; Katha monetizes per-event plans with "no subscriptions" promise | OD-02 |
+| CR-01 | Withdrawn (ADR-017): the conflict with the out-of-scope Katha business model no longer applies | — |
 | CR-02 | Prompt 4.7 "60% to host/media owner" while the host is also the buyer of downloads | OD-07 defines owner = uploader; BR-52 no self-payment |
 | CR-03 | "Guests must not have normal download permissions" vs. guests being uploaders (they already have their own originals) | Uploader can always re-download their own uploads; restriction applies to others' media |
 | CR-04 | "Millions of users" vs. "no microservices without measurable reason" | Modular monolith with separable hot paths (resolver, media, analytics ingestion) — architect to confirm |
@@ -74,7 +76,7 @@ OD-17 to OD-20 were added by Agent 00 and are tracked in `docs/orchestration/BLO
 | CR-06 | Prompt requires AI extraction from PDFs/images in the guest import while also requiring minimal personal data sent to third parties | Deterministic parsing first; AI only for unstructured inputs; provider with no-training, documented retention; host consent notice |
 | CR-07 | "Display approved gift information on the event page" vs. "do not expose sensitive transaction information" | BR-45: amounts never public; names/messages only if host enables |
 | CR-08 | "See the display name associated with a like" vs. guest privacy | BR-91 first name + initial |
-| CR-09 | Wishes default `approved = true` in Katha vs. host "content approval" control in prompt | BR-90 default to pending for media; confirm for text blessings |
+| CR-09 | Withdrawn (ADR-017). Moderation defaults are set by BR-90 alone | — |
 | CR-10 | Prompt lists "Tenant management" as module but tenants are not defined (hosts? planners?) | P1 tenant = account owner; workspaces in P3 (FR-TEN-02); schema tenant-ready from P1 |
 | CR-11 | 3D premium experience vs. guest pages on low-end phones in WebViews | 3D only on marketing/marketplace for capable devices; guest pages 2D-first (NFR-FT-01) |
 | CR-12 | "Real-time dashboard updates" vs. modest infra | Polling with short TTL in P1; SSE/WebSocket in P2 where measured need |
@@ -110,7 +112,7 @@ OD-17 to OD-20 were added by Agent 00 and are tracked in `docs/orchestration/BLO
 Full list in [BRD.md §7](BRD.md). Highest:
 1. Regulatory exposure on gift collection (R-01): mitigated by G0 now, direct UPI at G1, and G2 only with provider + counsel approval. Residual G1 risk is fraud via hijacked or fake host accounts (BR-49).
 2. WhatsApp-related account/number bans from spam-like sending (R-02).
-3. Business-model change alienating existing Katha customers (R-09).
+3. Withdrawn (ADR-017): the risk concerned customers of the out-of-scope Katha app.
 4. Media storage/egress costs without retention and quotas (R-06).
 5. Scope explosion delaying the core loop (R-08).
 
@@ -125,19 +127,12 @@ Full list in [BRD.md §7](BRD.md). Highest:
 | Link permanence | Yes | MR-05, BR-71..77 |
 | Guest opt-out/suppression | Yes | MR-06, FR-GST-10 |
 | Indic transliteration | Yes | MR-07 |
-| Check-in tools | Yes — exists | MR-08, FR-EVT-05 |
+| Check-in tools | Withdrawn (ADR-017) | — |
 | Post-event memories | Yes | MR-09 |
 | Asset/font/music licensing | Yes | MR-10 |
 | TRAI DLT for SMS | Yes | MR-11 |
 | Children's data | Yes | MR-12 |
 
-## 7. Existing Katha capabilities to verify before reuse
+## 7. Existing capabilities
 
-Listed as EXISTS in FUNCTIONAL_REQUIREMENTS.md; each needs verification by the owning agent (prompt §16: "do not assume an existing module works"):
-- Guest Lens tokens (144-bit, SHA-256 lookup, AES-256-GCM copy): security agent. The URL scheme moves from `/i/{slug}?g=` to `invite.<domain>/i/{token}` (ADR-002); the check-in pass becomes a separate credential.
-- RSVP with deadline + duplicate-safe matching — backend agent.
-- Razorpay order/signature/webhook — payments agent.
-- Studio live preview + autosave — frontend agent.
-- AI Atelier extraction (OpenAI vision + offline parser) — AI agent.
-- Check-in desk and QR passes — QA agent.
-- Security headers, rate limits (in-process — not multi-instance safe) — security/devops agents.
+None. This is a new build; the pre-existing Katha app is out of scope (ADR-017).

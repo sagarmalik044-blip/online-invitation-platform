@@ -14,7 +14,7 @@ The kernel imports no domain module. Every module and both runtimes (`apps/api`,
 | Event slug (decorative) | kebab-case |
 | Order number | `ORD-YYMMDD-XXXXXX`, base32 Crockford |
 | Invoice number | Sequential per financial year and GSTIN, generated in-transaction from a counter table |
-| Link token | Issued as 22-char base62, 128-bit CSPRNG (ADR-002). The resolver also **accepts** legacy 24-char base64url, 144-bit Katha tokens (ADR-002 Amendment 2). Both are looked up by SHA-256 hash. |
+| Link token | Issued as 22-char base62, 128-bit CSPRNG (ADR-002). One format only (ADR-017). It is looked up by SHA-256 hash. |
 
 - **Branded types** stop IDs from being mixed: `type EventId = string & { __brand: 'EventId' }`.
 
@@ -208,5 +208,5 @@ flags.variant<T>(key: FlagKey, ctx, fallback: T): Promise<T>
 
 - `token.generate(128)`, `token.hash(token)` (SHA-256), and `secretBox.encrypt(plaintext, aad)` / `decrypt` (AES-256-GCM, random 96-bit IV, `kid` prefix, AAD = `linkId`).
 - Keys are loaded by `kid` from the secrets manager.
-- `password.hash` / `verify` use argon2id, with a legacy scrypt verifier for migrated Katha users (ADR-014 §5).
+- `password.hash` / `verify` use argon2id.
 - All comparisons of secrets use `timingSafeEqual`.

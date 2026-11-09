@@ -7,7 +7,6 @@
 ## Context
 
 - The requirements ask for tenant, user and event isolation, and tenant-level feature availability.
-- Today there is no tenant concept: `Event.ownerId` is the only boundary, and an `ADMIN` role bypasses it.
 - Most customers are individual hosts (B2C).
 - Planners and agencies are a likely later segment. They need workspaces with team members and, possibly, white-label branding and custom domains.
 
@@ -20,7 +19,7 @@
    - Workspace: `owner`, `co_host`, `viewer`
    - Plus `influencer`, `guest` (token capability) and `system`.
 4. **Postgres Row-Level Security (defence in depth).** RLS applies to the guest, media, gift and financial tables. The API sets `app.tenant_id` and `app.actor_id` per transaction, and policies deny rows outside them. A Phase 5 spike validates this with Prisma 7 transaction-scoped settings before it becomes mandatory.
-5. **Admin access to customer data** goes through explicit support or admin permissions. It is logged in the audit log with a reason, and has no silent bypass. This replaces the current `ADMIN` ownership bypass.
+5. **Admin access to customer data** goes through explicit support or admin permissions. It is logged in the audit log with a reason, and has no silent bypass.
 6. **Isolation tests.** Each module's test suite includes cross-tenant and cross-event access tests (IDOR) as a release gate.
 
 ## Alternatives considered

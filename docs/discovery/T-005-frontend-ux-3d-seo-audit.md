@@ -1,5 +1,8 @@
 # T-005 Frontend, UX, 3D and SEO Audit
 
+> **Out of scope (ADR-017, 2026-11-09).** This audit describes the pre-existing Katha app, which the owner ruled out of scope. It is kept as a historical record of the investigation only. Nothing in it is a requirement, a design input or a task for this project.
+
+
 Agents 03 + 04 + 09. Date: 2026-11-08. Read-only audit. The production build was not run, so bundle sizes are unmeasured.
 
 ## 1. Defects found (verified)

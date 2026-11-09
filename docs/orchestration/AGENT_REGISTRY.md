@@ -40,7 +40,7 @@ Each agent has one accountable area, its own task queue (see `TASK_REGISTRY.md`)
 | `packages/contracts/**` (zod and OpenAPI schemas) | 02 | Propose by ticket | Additive changes within a version; breaking change means a new version. |
 | `packages/ui/**` | 03 (tokens), 04 (components) | Use | No module-specific styling in shared components. |
 | `MASTER_BUILD_BIBLE.md` | 00 | Request updates | Agents send section updates to 00; 00 merges them and records the change. |
-| Existing Katha code (`app/`, `components/`, `lib/`, `prisma/`) | 00 (frozen) | Read | Frozen as the reference implementation until it is migrated into the monorepo in Phase 5 (see roadmap). |
+| Pre-existing Katha code (`app/`, `components/`, `lib/`, `prisma/`, `legacy/`) | none | Do not use | **Out of scope (ADR-017).** Not an input, not a reference, not migrated. Where it lives is B-05. |
 
 ## Current activations (Phase 3: Review & freeze)
 

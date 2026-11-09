@@ -63,7 +63,7 @@ flowchart TB
 | `www.<domain>` | Customer website |
 | `admin.<domain>` | Staff console |
 | `partners.<domain>` | Influencer portal |
-| `<guest-domain>` | A **separate registrable domain** for guest invitations, so an XSS on a guest page cannot read host session cookies (Bible §13, S-3). OD-11. |
+| `<guest-domain>` | A **separate registrable domain** for guest invitations, so an XSS on a guest page cannot read host session cookies (Bible §13). OD-11. |
 | `api.<domain>` | Public only for provider webhooks. Frontends reach the API on an internal service URL. |
 
 **BFF proxy rule.**
@@ -135,7 +135,7 @@ flowchart TB
 |---|---|---|
 | Guest view, RSVP, blessing, studio save, quote, order create, link revoke | Synchronous request | The user is waiting. Single-module writes plus outbox. |
 | Payment capture, refund result, payout result | Webhook → inbox row (sync, < 2 s ack) → worker processing in one transaction | Provider retries, order not guaranteed, idempotency |
-| Opens / visits tracking, analytics | Async (outbox or `/v1/collect` → queue) | Never on the guest hot path (S-18) |
+| Opens / visits tracking, analytics | Async (outbox or `/v1/collect` → queue) | Never on the guest hot path |
 | Imports, AI, media, exports, notifications, reconciliation, payouts, retention | Async worker jobs | Heavy, slow or rate-limited dependencies |
 | Cross-module reactions (`order.paid` → commission accrual, `rsvp.submitted` → host digest) | Domain events | Keeps the dependency graph acyclic |
 

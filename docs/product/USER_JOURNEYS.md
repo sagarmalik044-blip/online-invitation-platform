@@ -49,7 +49,7 @@ Failure/edge paths
 ## UJ-03 Guest import → AI review → correct → approve (Host)
 1. Guests tab → "Import": manual row entry, CSV, XLSX, PDF, image (photo of a handwritten list), paste text.
 2. File validated (type, size, page count, malware scan) and processed asynchronously; host sees progress.
-3. Extraction produces a **staging batch** (not real guests yet): name, phone (normalized to E.164 with default country +91), email, group/side, plus-ones, ceremonies, confidence per field.
+3. Extraction produces a **staging batch** (not real guests yet): name, phone (normalized to E.164 with default country +91), email, group, ceremonies, confidence per field.
 4. Review screen highlights: low confidence, invalid phone, missing name, duplicates within the batch and against existing guests (same phone, near-identical name).
 5. Host edits, merges duplicates, removes rows, assigns groups/ceremonies in bulk.
 6. Approve → guests created in one transaction; each gets a secure link token; import report saved.
@@ -63,7 +63,7 @@ Failure/edge paths
 - UJ-03.F5 50,000-row spreadsheet: chunked processing, row limit per batch (configurable), virtualized review table.
 
 ## UJ-04 Generate / share / revoke personal links (Host)
-1. Each approved guest has a link (status ACTIVE) pinned to the event: `https://invite.<domain>/i/{token}` on the dedicated guest domain (ADR-002, final name OD-11). The check-in pass is a separate credential (BR-70).
+1. Each approved guest has a link (status ACTIVE) pinned to the event: `https://invite.<domain>/i/{token}` on the dedicated guest domain (ADR-002, final name OD-11).
 2. Share options per guest: WhatsApp (assisted `wa.me` with pre-filled message), SMS (device share), email, copy link, QR, native share sheet.
 3. Bulk share (P1 assisted queue): host steps through a list, one tap per guest; status recorded as SHARED (host-initiated) — no automation pretends to be the host.
 4. Bulk API send (P2): WhatsApp Business templates / SMS DLT / email with per-host daily caps, opt-out handling, host attestation that guests expect the message.
@@ -83,7 +83,7 @@ Failure/edge paths
 2. Invitation shell renders fast (cached per published version); personalized data (name, ceremonies, RSVP state) loads separately; generic greeting if it fails.
 3. Optional "tap to open" envelope unlocks audio/animation; reduced motion honoured; 3D falls back to 2D.
 4. Guest reads details, opens map, adds to calendar.
-5. RSVP: attending/maybe/declined, party size within allowance, meal preference, message; deadline enforced (BR-80). Confirmation shown; can edit until deadline.
+5. RSVP: attending/maybe/declined, message; deadline enforced (BR-80). Confirmation shown; can edit until deadline.
 6. Gift: none at G0. At G1 (R2) it appears only if every BR-47 condition holds. The guest picks a preset or custom amount, adds an optional message, and chooses show-name or anonymous; they are told the UPI app may still reveal their identity to the host (BR-44). The server builds a UPI intent to the host's own VPA. The guest pays in their own UPI app, bank-to-bank; the platform never holds the money. The guest may tap "I've paid", which records a DECLARED (unverified) gift. The host later marks it received or not received. At G2 (gated, OD-04) this step becomes a gateway payment with split settlement and a receipt after verified capture.
 7. Blessing/message: goes to moderation queue if host requires approval (BR-90); appears on event page once approved and if public display enabled.
 8. Privacy footer explains what is recorded (open, RSVP) and how to contact the host/opt out.
@@ -195,5 +195,6 @@ Failure/edge paths
 2. Read-only by default; actions (resend receipt, regenerate link on host's request, refund request) are role-gated and audited.
 3. Refund requests go to finance for approval; finance executes via provider; ledger reversal.
 
-## UJ-14 Day-of check-in (Host/staff) — EXISTS in Katha
-1. Guest shows QR pass; staff searches or scans; one-tap check-in; undo leaves RSVP intact. The pass is its own credential, separate from the invitation token (BR-70).
+## UJ-14 Withdrawn
+
+Day-of check-in came from the out-of-scope Katha app (ADR-017) and is not a requirement. It can be re-proposed through [PROPOSED_ADDITIONS.md](PROPOSED_ADDITIONS.md).

@@ -77,7 +77,7 @@ Rules:
 - No `any`. `unknown` plus a zod parse at every trust boundary: HTTP input, webhook payloads, queue payloads, env, JSON columns, AI output.
 - No default exports, except for Next.js route files.
 - No `enum` keyword. Use `as const` objects or Prisma enums.
-- Never `void` a promise or leave it floating (lint: `no-floating-promises`). Background work goes to the queue (this fixes the dropped RSVP email in Katha).
+- Never `void` a promise or leave it floating (lint: `no-floating-promises`). Background work goes to the queue.
 - Dates are `Date` (UTC) in the domain. Strings are used only at boundaries, ISO 8601 with offset.
 - Money is never a `number` in domain code. See §8.
 
@@ -120,7 +120,7 @@ RSVP_DEADLINE_PASSED: {
 
 ## 7. Configuration and secrets
 
-- Each app has `src/config.ts`, a zod schema parsed once at startup. **Invalid or missing configuration means the process refuses to start.** Fail closed. This fixes Katha findings S-2 and S-9.
+- Each app has `src/config.ts`, a zod schema parsed once at startup. **Invalid or missing configuration means the process refuses to start.** Fail closed.
 - `NODE_ENV=production` forbids:
   - payment sandbox keys;
   - `DEMO_MODE`;

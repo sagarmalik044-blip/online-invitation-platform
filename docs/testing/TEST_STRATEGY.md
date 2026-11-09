@@ -64,7 +64,7 @@ Every module test suite must include:
 - Phone numbers come from reserved or test ranges. Names come from a generated mixed-script corpus: Latin, Devanagari, Tamil, Bengali, Gujarati, emoji, 1-character, 80-character.
 - No production snapshot is ever restored into dev, test or staging. A restore drill restores production into an **isolated, access-restricted recovery environment** that is destroyed afterwards (`docs/operations/BACKUP_AND_DR.md`).
 - Payment tests use provider test mode and test keys only. Test card and UPI identifiers come from the provider's documentation.
-- The current Katha seed (`prisma/seed.ts`) has fixed passwords and a fixed guest token (S-20). The new seed generates credentials per environment and never runs in production.
+- Seeds generate credentials per environment and never run in production. No fixed passwords or tokens.
 
 ## 6. Mapping FR acceptance criteria to test types
 
@@ -124,10 +124,6 @@ Every FR ID carries a test tag (`@FR-INV-05`) so `tests/reports/fr-coverage.json
 8. Quarantined tests ≤ 2%. No untested P1 FR.
 9. Release readiness checklist signed (`docs/deployment/RELEASE_PROCESS.md` §4).
 
-## 10. Baseline today (existing Katha code)
+## 10. Baseline
 
-- 62 Vitest unit tests across 9 files, all passing (2026-11-08). They cover `lib/` helpers only.
-- No API route, authorization, payment-flow, E2E assertion or visual-regression tests exist. The `scripts/qa-*.mjs` Playwright scripts take screenshots but assert nothing.
-- **Before the ADR-016 step 3 upgrade (Next 14 → 16):**
-  - Convert the key `qa-*.mjs` flows into Playwright tests with assertions and `toHaveScreenshot` baselines. Without that, the upgrade has no regression net.
-  - Add route-level tests for the hotfix bundle (F-1, S-2, S-3, C-8).
+New build: no existing tests or code are carried over (ADR-017).

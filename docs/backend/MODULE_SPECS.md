@@ -97,10 +97,10 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
 - **Scope:** R1.
 
 ### 9. events (05)
-- **Responsibility:** event core data, lifecycle, privacy settings, ceremonies (R2), check-in.
-- **Interface:** `createEvent`, `updateEvent`, `archive`, `suspend` (staff), `getEvent`, `listEvents`, `addCeremony` (R2), `checkIn`, `undoCheckIn`, `issuePassCredential`.
-- **Owns:** `events`, `ceremonies`, `checkins`, `pass_credentials`.
-- **Events:** → `event.created`, `event.updated`, `event.archived`, `event.suspended`, `event.ended` (scheduler), `guest.checked_in`.
+- **Responsibility:** event core data, lifecycle, privacy settings, ceremonies (R2).
+- **Interface:** `createEvent`, `updateEvent`, `archive`, `suspend` (staff), `getEvent`, `listEvents`, `addCeremony` (R2).
+- **Owns:** `events`, `ceremonies`.
+- **Events:** → `event.created`, `event.updated`, `event.archived`, `event.suspended`, `event.ended` (scheduler).
 - **Policies:** `event:*` for workspace owner (co-host per R2 permissions); `staff:event.suspend`.
 - **Config:** event-end grace for link expiry (default 30 days after `endsAt`).
 - **Failure modes:** none special.
@@ -117,25 +117,20 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
 - **Scope:** R1.
 
 ### 11. guests (05)
-- **Responsibility:** guests, groups, plus-ones, ceremony access (R2), import batches and rows, dedupe, opt-out flag, export.
+- **Responsibility:** guests, groups, ceremony access (R2), import batches and rows, dedupe, opt-out flag, export.
 - **Interface:** `listGuests`, `addGuest`, `updateGuest`, `removeGuest`, `createImportBatch`, `startImport`, `getBatch`, `listRows`, `editRow`, `resolveDuplicate`, `commitImport`, `discardImport`, `exportGuests`, `applyRemoval(linkId)`.
 - **Owns:** `guests`, `guest_groups`, `guest_ceremony_access`, `import_batches`, `import_rows`.
 - **Events:** → `guest.added`, `guest.updated`, `guest.removed`, `guest.imported`, `import.ready_for_review`; ← `ai.extraction_completed`, `privacy.guest_removal_requested`.
 - **Policies:** `guest:*` for the workspace owner; `staff:guest.read` with reason (access-logged).
 - **Config:** default country `IN`, import limits (rows, bytes), guest cap via entitlements.
-- **Failure modes:** a commit is one transaction (all or nothing); the unique `(event_id, phone_e164)` constraint guarantees dedupe; guest-cap check runs inside the transaction (fixes the Katha race, C-9).
+- **Failure modes:** a commit is one transaction (all or nothing); the unique `(event_id, phone_e164)` constraint guarantees dedupe; guest-cap check runs inside the transaction.
 - **Scope:** R1 (CSV/XLSX); R2 (PDF/image via ai).
 
 ### 12. invitations: personal links (05, security review by 10)
 - **Responsibility:** guest links (tokens, lifecycle, version pinning), the resolver, guest-view assembly, public event link, link events, OG data.
-- **Token formats (ADR-002 Amendment 2):** the resolver accepts **both** formats and looks either one up by `SHA-256(token)` → `guest_links.token_hash`:
-  - legacy Katha tokens: 144-bit, base64url, 24 characters `[A-Za-z0-9_-]`;
-  - new tokens: 128-bit, 22-character base62 `[0-9A-Za-z]`.
-  - Anything matching neither shape returns the uniform `NOT_FOUND` before any DB lookup (cheap rejection, same timing budget).
-  - New links are always issued in the new format. Legacy tokens are never reissued, but stay valid until revoked or expired.
-  - The `token_format` column (`LEGACY_B64URL_144 | B62_128`) is metadata only and never changes lookup.
+- **Token format:** 22-character base62, 128-bit (ADR-002). One format only (ADR-017). Anything else returns the uniform `NOT_FOUND` before any database lookup.
 - **Interface:** `generateLinks(eventId, guestIds?)`, `getLinkForHost`, `revoke`, `regenerate`, `resolve(token)`, `guestView(token)`, `publicView(slug)`, `verifyPasscode`, `reencryptBatch(kidFrom, kidTo, cursor)` (job).
-- **Owns:** `guest_links`, `link_events` (partitioned), `public_links`, `legacy_link_map`.
+- **Owns:** `guest_links`, `link_events` (partitioned), `public_links`.
 - **Events:** → `link.created`, `link.revoked`, `link.superseded`, `link.opened`, `link.expired_open`; ← `invitation.version_published` (pins new links; existing links keep their version until the host republishes and confirms), `guest.removed`, `event.archived`, `event.suspended`.
 - **Policies:** host manages its own event's links; guest capability covers view only for its own link.
 - **Config:** token bits (128), resolve cache TTL, expiry grace, enumeration alert thresholds.
@@ -149,7 +144,7 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
 - **Events:** → `rsvp.submitted`, `rsvp.changed`, `blessing.submitted`, `blessing.approved`.
 - **Policies:** a guest edits only its own RSVP; the host reads and moderates; public RSVP only when the host has enabled it and it never overwrites a token-held RSVP.
 - **Config:** default deadline policy, blessing auto-approve (default **off**, fixing CR-09).
-- **Failure modes:** `RSVP_DEADLINE_PASSED`, `RSVP_PARTY_SIZE_EXCEEDED`.
+- **Failure modes:** `RSVP_DEADLINE_PASSED`.
 - **Scope:** R1 (per-ceremony R2).
 
 ### 14. media (05, security review by 10) — R2
@@ -369,10 +364,10 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
 | entitlements | `entitlements`, `quota_usage` |
 | privacy | `privacy_notices`, `consents`, `suppression_list`, `privacy_requests`, `retention_classes` |
 | templates | `templates`, `template_versions`, `template_categories`, `template_assets`, `asset_licences`, `template_qa_runs`, `collections` |
-| events | `events`, `ceremonies`, `checkins`, `pass_credentials` |
+| events | `events`, `ceremonies` |
 | customization | `invitations`, `invitation_drafts`, `invitation_revisions`, `invitation_versions`, `invitation_assets` |
 | guests | `guests`, `guest_groups`, `guest_ceremony_access`, `import_batches`, `import_rows` |
-| invitations | `guest_links`, `link_events`, `public_links`, `legacy_link_map` |
+| invitations | `guest_links`, `link_events`, `public_links` |
 | rsvp | `rsvps`, `rsvp_history`, `blessings` |
 | media | `media_items`, `media_derivatives`, `media_moderation`, `media_access_log` |
 | trust-safety | `content_reports`, `takedowns`, `preservation_vault` |

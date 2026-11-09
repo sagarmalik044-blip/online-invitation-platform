@@ -1,10 +1,10 @@
 # MASTER BUILD BIBLE
 
-**Online Invitation & Event Experience Platform** (working name "Katha"; final brand is OD-11)
+**Online Invitation & Event Experience Platform** (brand name to be decided: OD-11)
 
 | | |
 |---|---|
-| Version | 0.96 (proposed architecture baseline after domain review, **not yet frozen**) |
+| Version | 0.97 (proposed baseline, scope-corrected by ADR-017, **not yet frozen**) |
 | Date | 2026-11-09 |
 | Owner | Agent 00, Master Orchestrator |
 | Status | Phase 1 Discovery complete, Phase 2 Architecture proposed, Phase 3 Review & Freeze pending owner decisions |
@@ -24,7 +24,9 @@ This is the single source of truth. Detail lives in `docs/`, and this document s
 | Area | Location | Owner |
 |---|---|---|
 | Orchestration (agents, tasks, log, integration, blockers, state) | `docs/orchestration/` | 00 |
-| Discovery audits of the existing code | `docs/discovery/` | 00 |
+| Discovery: India compliance research (T-007, an input) and audits of the out-of-scope Katha app (T-004..T-006, historical record only) | `docs/discovery/` | 00 |
+| Scope audit (provenance of inherited requirements) | `PROJECT_SCOPE_AUDIT.md` | 00 |
+| Inferred requirements awaiting approval | `docs/product/PROPOSED_ADDITIONS.md` | 01 / owner |
 | Product (PRD, BRD, journeys, FR, NFR, business rules, findings) | `docs/product/` | 01 |
 | Architecture | `docs/architecture/` | 02 |
 | Decisions (ADRs) | `docs/decisions/` | 02 / 00 |
@@ -40,7 +42,7 @@ This is the single source of truth. Detail lives in `docs/`, and this document s
 | Testing | `docs/testing/` | 11 |
 | Deployment | `docs/deployment/` | 12 |
 | Operations runbooks | `docs/operations/` | 12 |
-| Legacy notes | `docs/deployment.md`, `docs/joy-invite-teardown.md` (pre-existing, kept) | 00 |
+| Files of the out-of-scope Katha app (not inputs) | `docs/deployment.md`, `docs/joy-invite-teardown.md` | none |
 
 ---
 
@@ -59,29 +61,20 @@ Discover -> Buy template -> Customize -> Import guests -> Personal links -> Shar
    -> Guest opens (in-app browser) -> RSVP / Blessing / Gift -> Gallery -> Host tracks & downloads
 ```
 
-**Starting point (CONFIRMED by audit).** A working Next.js 14 app, "Katha", already implements:
-
-- a slice of the loop: events, 8 designs, studio with live preview, per-guest token links, RSVP, wishes, Razorpay plan checkout, QR check-in, and AI extraction of event details;
-- a polished editorial design language;
-- 62 passing unit tests.
-
-It is the **reference implementation** and is migrated by strangler (ADR-016), not discarded.
+**Starting point.** This is a new build. An unrelated application ("Katha") and an older prototype ("Vivaah 3D") found in the same folder are **out of scope**: they are not predecessors, reference implementations or sources of requirements (ADR-017, `PROJECT_SCOPE_AUDIT.md`).
 
 ## 2. Business Model
 
 Detail: `docs/product/BRD.md`.
 
-| Stream | Description | State today | Status |
+| Stream | Description | Source | Status |
 |---|---|---|---|
-| RS-01 Template sales | Host buys a premium template; base/sale price, coupons, referral and influencer discounts | Not built (Katha sells per-event plans) | CONFIRMED stream; scope of one purchase is OD-01 |
-| RS-02 Gift / shagun revenue | **Changed by compliance research (ADR-007).** Launch: guest pays the host **directly by UPI**, and the platform earns a **flat gifting-feature fee** from the host. Later, only with written provider approval and counsel sign-off: a configurable % commission via licensed split settlement (G2). | Collected into the platform account, no split (**non-compliant, C-1/S-1**) | OWNER DECISION OD-04 (accept the staged model) |
-| RS-03 Paid media downloads | Host (and maybe others) buys download access to event media; configurable revenue share (example: 60% to the host/media-owner share), paid as a **royalty**, with the platform selling as principal | Not built | CONFIRMED; who the "media owner" is, is OD-07; principal model needs CA/counsel confirmation |
-| RS-04 Entitlements / add-ons / subscriptions | Guest caps, watermark removal, premium features, planner plans | Per-event plans exist | OWNER DECISION OD-02 |
+| RS-01 Template sales | Host buys a premium template; base/sale price, coupons, referral and influencer discounts | PROMPT | CONFIRMED stream; scope of one purchase is OD-01 |
+| RS-02 Gift / shagun commission | Approved: configurable platform commission on gifts, settled through a payment provider and a legally compliant settlement architecture (no informal wallet). **Proposed compliance path (ADR-007):** G1, guests pay hosts directly by UPI and the platform charges a flat gifting-feature fee; G2, a % commission through licensed split settlement once the provider and counsel approve. | PROMPT (mechanism: INFERRED-RESEARCH) | OWNER DECISION OD-04 |
+| RS-03 Paid media downloads | Host (and maybe others) buys download access to event media; configurable revenue share (example: 60% to the host/media-owner share), paid as a **royalty**, with the platform selling as principal | PROMPT (royalty / principal model: INFERRED-RESEARCH) | CONFIRMED; who the "media owner" is, is OD-07; principal model needs CA/counsel confirmation |
+| RS-04 Entitlements / subscriptions | Feature restriction by subscription or entitlement (prompt §5.4) | PROMPT | OWNER DECISION OD-02 (whether and what to sell) |
 
-**Key conflict CF-01 / CR-01.** Katha sells per-event plans and promises "no subscriptions". The new direction is per-template purchases.
-
-- PROPOSED: template purchase becomes the primary model. Guest caps and watermark removal become configurable entitlements, and existing paid events are grandfathered.
-- No public pricing promise changes without notice to existing customers.
+**Monetisation mix (OD-02).** Template purchase is the primary stream (prompt §2, §4.2). Whether to also sell subscriptions or add-on entitlements is an owner decision.
 
 **Money rules (CONFIRMED by the prompt):**
 
@@ -137,7 +130,7 @@ Detail: `docs/product/PRD.md`.
 
 ## 4. Functional Requirements
 
-Detail: `docs/product/FUNCTIONAL_REQUIREMENTS.md`. 203 requirements across the 28 modules plus a homepage/experience group, each with a priority (P1/P2/P3), a Katha state (EXISTS / PARTIAL / NEW) and acceptance criteria.
+Detail: `docs/product/FUNCTIONAL_REQUIREMENTS.md`. 203 requirements across the 28 modules plus a homepage/experience group, each with a priority (P1/P2/P3), a source tag (PROMPT, or INFERRED-* for items awaiting approval in `docs/product/PROPOSED_ADDITIONS.md`) and acceptance criteria.
 
 | Group | IDs | Group | IDs |
 |---|---|---|---|
@@ -157,7 +150,7 @@ Detail: `docs/product/FUNCTIONAL_REQUIREMENTS.md`. 203 requirements across the 2
 | Audit | FR-AUD-01..03 | Feature management | FR-FF-01..05 |
 | Homepage / experience | FR-EXP-01..06 | | |
 
-**Requirements added by discovery** that were not in the prompt (`docs/product/DISCOVERY_FINDINGS.md` section 2):
+**Inferred requirements awaiting owner approval.** These are not in the prompt and are **not approved**; each decision is tracked in `docs/product/PROPOSED_ADDITIONS.md`:
 
 | ID | Requirement |
 |---|---|
@@ -166,7 +159,6 @@ Detail: `docs/product/FUNCTIONAL_REQUIREMENTS.md`. 203 requirements across the 2
 | MR-04 | Multi-ceremony events with per-guest ceremony access (data model from R1) |
 | MR-05 | Link permanence |
 | MR-06 | Guest opt-out / suppression |
-| MR-08 | Keep the existing check-in tools |
 | MR-10 | Asset/font/music licensing registry |
 | MR-11 | TRAI DLT for SMS |
 | MR-12 | Children's data |
@@ -209,7 +201,6 @@ Detail: `docs/product/USER_JOURNEYS.md`. Every journey includes its failure and 
 | UJ-11 | Feature flag rollout and rollback | R1 |
 | UJ-12 | Account deletion and data export (host, guest, support) | R1 |
 | UJ-13 | Support resolves an issue (refund, link problem) | R2 |
-| UJ-14 | Day-of check-in (exists in Katha) | R1 (kept) |
 
 ## 7. System Architecture
 
@@ -257,7 +248,7 @@ Detail: `docs/architecture/` (Agent 02). Decisions: ADR-001, ADR-004, ADR-005.
 
 | Flow | Path |
 |---|---|
-| Guest opens invitation | Guest domain → shell cached server-side per `invitation_version` (R1; edge resolver in R2), guest-agnostic and pre-warmed on publish → `GET /v1/guest-view/{token}` (rate-limited, cache-private; names, ceremonies, RSVP state) → render. The open event is recorded asynchronously and bot-filtered (fixes S-18). |
+| Guest opens invitation | Guest domain → shell cached server-side per `invitation_version` (R1; edge resolver in R2), guest-agnostic and pre-warmed on publish → `GET /v1/guest-view/{token}` (rate-limited, cache-private; names, ceremonies, RSVP state) → render. The open event is recorded asynchronously and bot-filtered. |
 | Template purchase | Quote (server prices, promotions, attribution) → order (idempotency key) → Razorpay order → checkout → webhook (verified, deduped) → order PAID in one transaction with ledger journal + entitlement grant + outbox events |
 | Gift (G1) | The host registers their own UPI VPA. The guest page builds a UPI intent / QR (amount, note), and money moves guest bank → host bank directly; **the platform never holds it**. The platform stores a *declared* gift and blessing (display choices respected), flagged unverified until the host marks it received. The gifting feature itself is an entitlement the host buys (ADR-007). G2 split settlement is a later adapter, blocked on OD-04. |
 | Guest import | Upload → `import_batch` → worker (deterministic parse, AI for messy inputs) → `import_rows` with issues and confidence → host review UI → commit in one transaction with dedupe |
@@ -278,11 +269,11 @@ Detail: `docs/architecture/` (Agent 02). Decisions: ADR-001, ADR-004, ADR-005.
 
 Detail: `docs/database/` (Agent 06). Decisions: ADR-005, ADR-008.
 
-- **Engine.** PostgreSQL 17+ with Prisma ORM 7. Migrations go through `prisma migrate` only and are checked in. They use expand/contract (additive first, backfill, switch, then remove) and are never destructive without a tested restore. The stale legacy migration is archived (C-11).
+- **Engine.** PostgreSQL 17+ with Prisma ORM 7. Migrations go through `prisma migrate` only and are checked in. They use expand/contract (additive first, backfill, switch, then remove) and are never destructive without a tested restore.
 - **Identifiers.** UUIDv7 primary keys. Public identifiers are separate where exposed (slugs, tokens).
 - **Types.** Enums for state machines only; taxonomies (event types, template categories, traditions) are reference tables, so new occasions need no migration. `jsonb` only for genuinely flexible attributes (template design overrides, provider payload snapshots), never for relations or money. Money is `bigint` paise plus a currency column; rates are integer basis points.
 - **Integrity.**
-  - Foreign keys everywhere (fixes the missing `guestId` keys).
+  - Foreign keys everywhere.
   - `ON DELETE RESTRICT` for anything financial.
   - Soft delete (`deleted_at`) for user-facing entities.
   - Unique constraints for dedupe: `(event_id, phone_e164)` on guests, every provider ID, webhook event IDs.
@@ -321,7 +312,7 @@ Detail: `docs/api/` (Agent 05).
   - Optimistic concurrency (`If-Match` / version) on editable resources such as invitation drafts.
 - **Authentication.** Session cookie per realm (ADR-014), guest capability token for guest endpoints, HMAC for inbound webhooks, signed service tokens between internal deployables.
 - **Authorization.** Every handler calls the module policy (`can(actor, action, resource)`). Cross-tenant and IDOR tests are mandatory.
-- **Rate limits** in Redis, keyed by trusted client IP (from the proxy hop only, fixes S-5), account, token and route class.
+- **Rate limits** in Redis, keyed by trusted client IP (from the edge header only), account, token and route class.
 - **Webhooks (inbound).** Raw-body HMAC verification, `webhook_events` inbox with a unique provider event ID, processing in the worker, acknowledgement in under 2 seconds.
 - **Versioning.** Breaking changes go to `/v2` with a deprecation window. Contract tests run in CI.
 
@@ -337,16 +328,16 @@ Detail: `docs/frontend/` (Agents 03 and 04). Decisions: ADR-003, ADR-015.
 | Marketplace | `/templates`, `/templates/[slug]` | ISR; prices fetched fresh |
 | Host dashboard | `/dashboard/**` | Dynamic |
 | Studio | `/studio/[eventId]` | Dynamic; draft state; autosave with optimistic concurrency; version history and restore |
-| Guest runtime | **Dedicated guest domain** `invite.<domain>/i/{token}` (ADR-002 Amendment 1) | Version-keyed, guest-agnostic shell (no ceremony details), then client fetch of guest JSON; no cookies; no auth bundle (fixes F-4) |
+| Guest runtime | **Dedicated guest domain** `invite.<domain>/i/{token}` (ADR-002 Amendment 1) | Version-keyed, guest-agnostic shell (no ceremony details), then client fetch of guest JSON; no cookies; no auth bundle |
 | Event gallery | `invite.<domain>/i/{token}/gallery` | Signed media URLs |
 
 Browsers call `/api/v1` on their own site, which proxies to `apps/api` with a 60-second signed service token. The realm comes from the hostname (ADR-001 Amendment 1).
 
 - **apps/admin (Next.js 16).** Route groups `/admin/**` (staff realm, MFA) and `/partner/**` (influencer realm), served on two hostnames. Data tables are virtualised. Real-time KPI tiles use Server-Sent Events from the API where needed.
-- **Shared packages.** `packages/ui` (design tokens and accessible primitives, migrated from Katha's editorial language, with AA contrast fixes F-6). `packages/template-runtime` (the single renderer for studio, guest runtime, admin preview and OG images, fixing the drift in F-8).
+- **Shared packages.** `packages/ui` (design tokens and accessible primitives, for a new design direction set in Phase 4, with AA-verified contrast). `packages/template-runtime` (the single renderer for studio, guest runtime, admin preview and OG images).
 - **State.** Server state through TanStack Query against the typed client. Editor state in a local store with undo and redo. No business rules on the client beyond input validation that mirrors the server.
 - **i18n.** Locale routing (`en`, `hi` at launch, OD-10). Messages in catalogues. Indic font fallback stacks. Invitation language is independent of UI language.
-- **Accessibility.** WCAG 2.2 AA, focus management, reduced-motion equivalents, minimum 12 px text on mobile (fixes the 7-8 px labels).
+- **Accessibility.** WCAG 2.2 AA, focus management, reduced-motion equivalents, minimum 12 px text on mobile.
 
 ## 11. Backend Architecture
 
@@ -415,18 +406,17 @@ Detail: `docs/security/` (Agent 10). Decisions: ADR-002, ADR-005, ADR-010, ADR-0
   - Policy-based authorization plus RLS.
   - MFA for staff and for payout-enabled partners.
   - Step-up re-authentication for sensitive actions.
-  - Nonce-based CSP without `unsafe-inline`, plus HSTS (fixes S-19).
-  - Guest invitations served from a dedicated origin, so XSS on a guest page cannot reach host sessions (S-3).
-  - URL fields restricted to `https:` (S-3).
-  - CSV export neutralises formulas (C-8).
+  - Nonce-based CSP without `unsafe-inline`, plus HSTS.
+  - Guest invitations served from a dedicated origin, so XSS on a guest page cannot reach host sessions.
+  - URL fields restricted to `https:`.
+  - CSV export neutralises formulas.
   - Upload pipeline as in ADR-010.
-  - Secrets in a manager, with startup config validation that fails closed (S-2, S-9).
+  - Secrets in a manager, with startup config validation that fails closed.
   - Redis rate limiting with the trusted IP.
-  - Login throttling and an async KDF (S-4).
+  - Login throttling and an async KDF.
   - Breached-password check and bot protection.
   - Audit log for every privileged, financial, permission and publish action.
 - **Incident reporting.** CERT-In report within 6 hours and the DPDP Board report within 72 hours (`docs/security/INCIDENT_RESPONSE.md`). The gallery launch is gated on a staffed 24×7 moderation on-call.
-- **Existing defects** are tracked in `docs/discovery/T-004-backend-data-security-audit.md` (S-1..S-20). The hotfix bundle needs owner approval (B-02).
 - **Detail:** `docs/security/THREAT_MODEL.md`, `SECURITY_CONTROLS.md` (SC-xx mapped to ASVS L2), `DATA_GOVERNANCE.md`, `INCIDENT_RESPONSE.md`, `LEGAL_REVIEW_QUESTIONS.md` (36 questions for counsel and the CA).
 - **Release gate.** Agent 10 signs off on auth, links, payments, uploads and guest data before production. Vulnerability scanning (SCA, SAST, container scan) and secret scanning run in CI. A third-party penetration test happens before the R1 public launch.
 
@@ -453,7 +443,7 @@ Detail: `docs/payments/` (Agent 08). Decisions: ADR-007 (provider and settlement
   - Hold window, then PENDING → APPROVED → PAYABLE → PAID, or REVERSED.
   - Gifts never generate influencer commission.
 - **Payouts.** Maker-checker approval. A payee can't hold more than one active request. Each commission joins at most one non-failed payout. TDS is handled per CA guidance.
-- **Production safety.** Demo/sandbox mode cannot be enabled in production builds (fixes S-2). Gifts stay disabled for real money until Route and the ledger are live (S-1).
+- **Production safety.** Demo/sandbox mode cannot be enabled in production builds.
 
 ## 15. Analytics Architecture
 
@@ -475,9 +465,9 @@ Detail: `docs/analytics/` (Agent 09). Decision: ADR-012.
 Detail: `docs/analytics/SEO_GEO.md` (Agent 09).
 
 - **Admin-managed metadata** per page and template: title, description, canonical, robots, OG, structured data. Changes are versioned and audited.
-- **Programmatic landing pages:** categories, occasions, traditions, and city pages only where there is genuine local relevance. Internal-linking graph, redirects manager, broken-link monitor, sitemap index generated from the database (fixes F-9).
+- **Programmatic landing pages:** categories, occasions, traditions, and city pages only where there is genuine local relevance. Internal-linking graph, redirects manager, broken-link monitor, sitemap index generated from the database.
 - **Structured data:** Organization, Product/Offer on templates, ItemList on galleries, BreadcrumbList, FAQPage (de-duplicated), HowTo.
-- **Guest pages.** `noindex` via header and meta; `/i/` stays crawlable for previews (fixes F-2).
+- **Guest pages.** `noindex` via header and meta; `/i/` stays crawlable for previews.
 - **GEO:**
   - Clear entity and FAQ content and an `llms.txt`.
   - AI-search visibility shown only where measurable: AI-assistant referrals by referrer or UTM, and manual citation checks labelled as such.
@@ -487,14 +477,14 @@ Detail: `docs/analytics/SEO_GEO.md` (Agent 09).
 
 Decision: ADR-015. Budgets: NFR-PF and NFR-FT.
 
-- **Guest path.** Edge-cached shell, ≤ 150 KB JS, no auth bundle, async open tracking, no heavy blend or blur effects in WebViews (fixes F-5), media lazy after tap.
+- **Guest path.** Edge-cached shell, ≤ 150 KB JS, no auth bundle, async open tracking, no heavy blend or blur effects in WebViews, media lazy after tap.
 - **Marketing / marketplace.** ISR, image CDN with AVIF/WebP and responsive `srcset`, font subsetting (Devanagari subsets), and code-split 3D loaded on viewport entry.
 - **3D.** Tier selection; `frameloop="demand"`; delta-time animation; no per-frame allocation; worker decoding; KTX2/Draco; pause when hidden; context-loss fallback.
 - **Backend.**
   - Connection pooling, request timeouts, per-dependency circuit breakers.
   - Redis caching of read models (published invitations, catalogue, flags).
   - Bulk operations in workers.
-  - Pagination everywhere (fixes the 500-guest cap and unpaginated lists).
+  - Pagination everywhere.
 - **Measurement.** RUM (web-vitals plus a frame-time sampler), synthetic Lighthouse CI budgets per route, and a device lab for real frame rates. No capacity claim without a load-test report.
 
 ## 18. Infrastructure Architecture
@@ -558,7 +548,7 @@ Detail: `docs/architecture/DEVELOPMENT_STANDARDS.md` (Agent 02).
 
 - **Language and tooling.** TypeScript `strict`, ESLint and Prettier, conventional commits, and an ADR for any hard-to-reverse choice.
 - **Module shape** as in ADR-004. No cross-module table access. No shared mutable globals.
-- **Errors.** Typed `Result`/error codes. Never swallow errors, and never `void` a promise in request handlers (fixes the RSVP email loss).
+- **Errors.** Typed `Result`/error codes. Never swallow errors, and never `void` a promise in request handlers.
 - **Logging.** Structured JSON with request ID. No PII or secrets in logs. Tokens are never logged.
 - **Money.** Integer paise, basis points, a single `money` helper. No floats.
 - **Time.** UTC storage; event timezone stored; display-time conversion only.
@@ -633,11 +623,11 @@ Detail: `docs/operations/` (Agent 12).
 
 | Phase | Content | Exit criteria |
 |---|---|---|
-| 1 Discovery | **Done.** Audits T-004..T-006, research T-007, product T-003 | Reports logged |
+| 1 Discovery | **Done.** Research T-007, product T-003 (audits T-004..T-006 covered the out-of-scope Katha app and are withdrawn as inputs by ADR-017) | Reports logged |
 | 2 Architecture | **Proposed** (this document + ADR-001..016 + domain docs) | All domain docs written |
-| 3 Review & freeze | Domain reviews; owner decisions OD-01..20; hotfix decision B-02 | Baseline v1.0 published; change control on |
+| 3 Review & freeze | Domain reviews; owner decisions OD-01..20; inferred-requirement decisions (`PROPOSED_ADDITIONS.md`) | Baseline v1.0 published; change control on |
 | 4 Design | Design system v1 (tokens, primitives, motion), wireframes for UJ-01..05/09..12, template section library spec, 3D hero concept and tier fallbacks | Design review approved; prototype tested on low-end Android in WhatsApp |
-| 5 Foundation | **First ticket: Prisma 7 + RLS spike** (ADR-005 A1). Then git + monorepo; Katha moved to `apps/web`; existing QA scripts converted to assertion and visual-regression tests; Next 16/React 19 upgrade; Postgres + migrations; api/worker skeletons; kernel (IDs, errors, money, idempotency, outbox, policy, flags); Better Auth; CI/CD; environments; observability; backup + restore drill | "Hello module" through CI to staging; empty-DB restore drill passes |
+| 5 Foundation | **First ticket: Prisma 7 + RLS spike** (ADR-005 A1). Then the new monorepo scaffold (fresh code, no migration); Postgres + migrations; api/worker skeletons; kernel (IDs, errors, money, idempotency, outbox, policy, flags); Better Auth; CI/CD; environments; observability; backup + restore drill | "Hello module" through CI to staging; empty-DB restore drill passes |
 | 6 Parallel modules | R1 modules by owner, in worktrees (see 25.2) | Module DoD each |
 | 7 Integration | Core loop end to end | Integration reviews logged |
 | 8 Testing | Full suites + real-device WebView tests | All R1 gates green |
@@ -649,7 +639,7 @@ Detail: `docs/operations/` (Agent 12).
 
 | Package | Owner | Depends on |
 |---|---|---|
-| WP-1 Catalogue + template runtime (pilot 10 templates incl. the 8 Katha designs) | 04 + 05 | Template schema v0 |
+| WP-1 Catalogue + template runtime (pilot set of 10 new templates) | 04 + 05 | Template schema v0 |
 | WP-2 Events, customization, versions, publish | 05 + 04 | WP-1 contract |
 | WP-3 Guests, CSV/XLSX import, links, resolver, link previews, RSVP | 05 (+10) | Guest/link contracts |
 | WP-4 Sharing (assisted WhatsApp, SMS link, email), suppression | 05 | WP-3 contract |
@@ -660,7 +650,7 @@ Detail: `docs/operations/` (Agent 12).
 | WP-9 Security baseline + reviews | 10 | Continuous |
 | WP-10 Test suites + device lab | 11 | Continuous |
 
-**R1 exit:**
+**R1 exit (proposed, awaiting approval: `PROPOSED_ADDITIONS.md` S-07):**
 
 1. A real host buys a template, customises it, imports 50 guests from CSV (invalid and duplicate numbers reported), publishes, and generates 50 pinned links.
 2. The host sends via assisted WhatsApp. Per-guest preview cards show in real WhatsApp on Android and iPhone.
@@ -672,10 +662,10 @@ Detail: `docs/operations/` (Agent 12).
 
 ### 25.3 Immediate next steps (proposed)
 
-1. **B-01:** initialise git with `.gitignore`, after moving the unrelated game folders out (owner approval).
-2. **B-02:** hotfix bundle on the frozen Katha code: F-1 studio wrong-event bug, S-2 demo default, S-3 `javascript:` URLs, C-8 CSV injection, S-20 `.gitignore`. Turn off real-money gifts until G1 direct-UPI gifting ships (ADR-007) (owner approval).
-3. Owner answers OD-01..OD-20, and the ADRs move from Proposed to Accepted.
-4. Domain agents complete detail docs T-010..T-019 and their reviews (T-020). Then baseline v1.0.
+1. Owner reviews `docs/product/PROPOSED_ADDITIONS.md` and approves or rejects each inferred requirement.
+2. Owner answers the open decisions in section 25.4, including the redefined OD-02 and the new OD-23 (payment vendor).
+3. Owner decides where the out-of-scope Katha code should live (B-05).
+4. ADRs move from Proposed to Accepted, and baseline v1.0 is frozen.
 
 ### 25.4 Owner decisions
 
@@ -684,7 +674,7 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | ID | Decision | Recommended default |
 |---|---|---|
 | OD-01 | What one template purchase covers | One event, unlimited guests, edits until event end + 30 days |
-| OD-02 | Template purchase vs per-event plans | Template purchase primary; caps and watermark become entitlements; grandfather existing customers |
+| OD-02 | Monetisation mix: template purchases only, or also subscriptions / add-on entitlements | Template purchases first; the entitlement engine supports subscriptions later |
 | OD-03 | Gallery + downloads in R1 or later | R2 gallery, R3 downloads |
 | OD-04 | Accept staged gifting: direct guest-to-host UPI with a flat feature fee first, % commission only after licensed split settlement is approved | Accept. Engage fintech counsel and ask Razorpay compliance about the shagun use case in writing. |
 | OD-05 | Who bears gateway fees on gifts | Moot for G1 (UPI direct, no gateway). Decide with G2. |
@@ -692,26 +682,28 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | OD-07 | Who the "media owner" is | Uploader; only verified accounts are paid |
 | OD-08 | Media download pricing model | Tiered flat price per event |
 | OD-09 | Which streams pay influencer commission | Template sales (+ future subscriptions), never gifts |
-| OD-10 | Markets, currency, languages | India, INR, English + Hindi |
+| OD-10 | Launch market, currency, languages | India and INR (prompt: India-focused launch); launch languages chosen by the owner |
 | OD-11 | Brand and domains (incl. short-link domain) | Decide before the first real link is sent |
 | OD-12 | Guest data retention and consent wording | 180 days after the event; lawyer review |
 | OD-13 | Video invitations | Not in R1-R3; evaluate for R4 |
 | OD-14 | WhatsApp API sending (sender business, cost) | R1 assisted only; R2 platform WABA with metered quota |
 | OD-15 | Template refund policy | 7 days if no links shared |
 | OD-16 | Support tooling | Integrate a helpdesk |
-| OD-17 | Were real guest links already sent with Katha? | Assume no; keep legacy redirect anyway |
+| OD-17 | Withdrawn (ADR-017): there are no earlier links for this project | none |
 | OD-18 | B2B / white-label scope and timing | R4; schema tenant-ready now |
 | OD-19 | Third-party product-analytics tool acceptable? | First-party only for R1 |
 | OD-20 | Hosting provider and monthly budget; managed identity? | Lean managed (option A) in Mumbai, after Agent 12 verifies Mumbai region + PITR for each candidate; Better Auth self-hosted |
 | OD-21 | Allow AI crawlers (GPTBot, ClaudeBot and others) on marketing pages? | Allow on marketing pages; disallow on guest and app domains |
 | OD-22 | Who carries the production pager from R1 launch (human on-call) | Name at least two people before launch |
+| OD-23 | Payment gateway vendor | Razorpay as reference candidate (UPI, split settlement, payouts); compare alternatives before contracting |
 
 ---
 
 ## Assumptions (to be confirmed)
 
-- **A-1.** Launch market is India: INR, English and Hindi, Razorpay as the gateway (OD-10).
-- **A-2.** Katha has no production customers with real money or real sent links yet. Its README states demo mode by default (OD-17).
+- **A-1.** Launch market is India and currency INR (prompt). Launch languages (OD-10) and payment vendor (OD-23) are open.
+- **A-2.** Withdrawn (ADR-017). It assumed the pre-existing Katha app was this project's predecessor.
+- **A-6.** Pre-existing code found in the workspace is out of scope unless the owner says otherwise.
 - **A-3.** The team is AI-assisted with human owner approval at phase gates. No dedicated human operations team exists before R1.
 - **A-4.** The unrelated game projects in this folder are not part of this platform.
 - **A-5.** "Tenant" means a B2B workspace (planner or agency) in a later release. B2C hosts share the default tenant.
@@ -721,5 +713,6 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | Date | Version | Change | By |
 |---|---|---|---|
 | 2026-11-08 | 0.9 | First proposed baseline from Phase 1 discovery | 00 |
+| 2026-11-09 | 0.97 | Scope correction per owner decision (ADR-017): pre-existing Katha app out of scope; Katha-derived requirements withdrawn; inferred requirements moved to `PROPOSED_ADDITIONS.md`; gift requirement restated (staged model is a proposed path, OD-04); OD-02, OD-10 redefined; OD-17 withdrawn; OD-23 added. | 00 |
 | 2026-11-09 | 0.96 | Database review resolutions 30-37: dual token format (ADR-002 A2), trust-safety module, taxonomies as reference tables, transaction-local tenant context, `attribution_touches` in OLTP. | 00 |
 | 2026-11-08 | 0.95 | Compliance revision: staged gifting (ADR-007), messaging consent (ADR-006), DPDP/IT Rules controls. T-020 review resolutions 1-29 applied (`docs/orchestration/ARCHITECTURE_REVIEW.md`): dedicated guest domain, version-keyed guest-agnostic shells, separate check-in credential, entitlements and privacy modules, split rule tables, HA Redis, separate analytics database, RLS spike first. OD-21, OD-22 added. | 00 |

@@ -6,10 +6,6 @@
 
 ## Context
 
-- Today AI extracts event details only, through raw OpenAI fetch calls.
-- The model's confidence is hardcoded to "high", and there is no output schema.
-- PII is sent to the provider without notice.
-- The environment defines an `ANTHROPIC_API_KEY`, but no code uses it.
 - The requirements call for:
   - guest extraction from CSV, XLSX, PDF and images;
   - normalization, dedupe and uncertainty flags;
@@ -21,7 +17,7 @@
 
 1. **AI gateway module** (`packages/core/src/modules/ai`) with provider adapters.
    - Default provider: Anthropic Claude, with the models set in config. Proposed defaults: `claude-sonnet-5-5` for document and image extraction and conversation, `claude-haiku-5-5` for cheap classification.
-   - An OpenAI adapter remains as an alternative. The provider and model are admin configuration, not code.
+   - An OpenAI adapter is available as an alternative. The provider and model are admin configuration, not code.
 2. **Deterministic first, AI second.**
    - CSV and XLSX are parsed deterministically (exceljs, a CSV parser) with column mapping.
    - The model is used only for messy inputs: PDFs without a table structure, images, free text, and column-mapping suggestions.

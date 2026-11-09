@@ -4,25 +4,6 @@ Owner: Agent 00. Last updated: 2026-11-09.
 
 Statuses: `not started`, `contract drafted`, `contract approved`, `implemented`, `integrated`, `verified`. A module only reaches `verified` after it meets the Definition of Done (Bible section 19).
 
-## Existing Katha capabilities (reference implementation, to be migrated)
-
-These exist in the current code. Being in the code does not mean they are verified against the new requirements. Each one is re-verified when it moves into the monorepo.
-
-| Capability | In code | Unit tests | Verified against new requirements |
-|---|---|---|---|
-| Host email/password auth (NextAuth credentials, scrypt) | Yes | No | No |
-| Events, invitations, publish | Yes | Partial (validation) | No |
-| Guest CRM, paste-a-list import, CSV export | Yes | Partial (CSV helpers) | No |
-| Per-guest token links (`?g=`), hashed + encrypted | Yes | Yes (crypto) | No (URL scheme under review, ADR-002) |
-| RSVP | Yes | Partial (validation) | No |
-| Wishes with moderation | Yes | No | No |
-| Razorpay plan checkout, verify, webhook | Yes | Yes (signature) | No (settlement model under review, ADR-007) |
-| Razorpay gifts | Yes | No | No (see ADR-008) |
-| QR guest pass and check-in | Yes | No | No |
-| Studio live preview + autosave | Yes | No | No |
-| AI extraction (OpenAI + offline parser) | Yes | Yes (offline parser) | No |
-| WhatsApp (wa.me + Cloud API), email (Resend) | Yes | No | No |
-| Health endpoint, sitemap, robots, OG images, security headers | Yes | No | No |
 
 ## Target modules (from Bible section 7)
 

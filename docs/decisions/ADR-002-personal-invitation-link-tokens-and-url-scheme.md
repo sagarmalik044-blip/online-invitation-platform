@@ -2,11 +2,10 @@
 
 - Status: **Proposed**. This is a one-way door: once links are sent, the format must be honoured forever.
 - Date: 2026-11-08
-- Deciders: Agent 02, Agent 10 (security review required), Agent 00. Owner confirmation needed on OD-17 (whether any real guest links were already sent with the current Katha scheme).
+- Deciders: Agent 02, Agent 10 (security review required), Agent 00. Owner confirmation needed on OD-11 (guest domain).
 
 ## Context
 
-- Katha today serves `/i/{eventSlug}?g={token}`. The token is 144 bits (base64url), looked up by SHA-256 hash, and an AES-256-GCM copy is stored so the host can re-share it.
 - A token in the query string leaks more easily: through referrer headers, analytics and proxy logs, and copy/paste truncation.
 - Guests open links inside WhatsApp and Instagram in-app browsers, often on low-end phones, in bursts (a host sends 300 links and most open within minutes).
 
@@ -38,7 +37,7 @@
    - Per-IP and per-token-prefix rate limits, plus enumeration detection with alerting.
    - Optional event passcode or OTP for private events.
    - Host-visible "unusually many opens" signal. No device fingerprinting.
-10. **Backward compatibility.** `/i/{slug}?g={legacyToken}` keeps resolving through a lookup table and 301-redirects to the canonical URL, for as long as legacy links exist.
+10. **Single format.** There is no earlier link format to honour (ADR-017). Only the format above is issued or accepted.
 
 ## Alternatives considered
 
@@ -65,11 +64,8 @@
    - Shells are pre-warmed when an invitation version is published.
 3. **Shell content is guest-agnostic.** It contains no guest names and **no ceremony-specific details**. Ceremony access, names and RSVP state come only from the per-guest JSON, so uninvited guests can never read sub-event details.
 4. **Log hygiene.** Application logs record the route template and `link_id`, never the token. Edge/CDN logs are access-restricted, redacted where the provider supports it, and kept 30 days.
-5. **Check-in pass is separate.** The QR/check-in credential is a separate random token bound to the guest. It is revocable independently, and forwarding an invitation does not forward the entry pass (fixes S-8).
+5. **Check-in (only if approved later).** Day-of check-in is not an approved requirement (ADR-017). If the owner approves it, its entry pass must be a separate credential from the invitation token, so forwarding an invitation never forwards an entry pass.
 
-## Amendment 2 (T-020 database review, 2026-11-09)
+## Amendment 2: withdrawn (2026-11-09)
 
-- **Two token formats are valid.** Katha's existing 144-bit base64url tokens (24 chars) stay valid identities alongside new 128-bit base62 tokens (22 chars). Both are resolved by the same SHA-256 hash lookup, so no alias table and no re-issue are needed.
-- **New links only use base62.** The 22-char base62 format is used for every newly issued link.
-- **Legacy URLs redirect.** `/i/{slug}?g={token}` permanently redirects to `https://{guest-domain}/i/{token}` with the same token.
-- **Old encrypted copies migrate in place.** Legacy tokens' AES-GCM copies (no key ID) are re-encrypted with a key ID during migration by the `tokens:reencrypt` job.
+Withdrawn by ADR-017. It had made a second, pre-existing token format valid and redirected old URLs. That requirement came from the out-of-scope Katha app and was never approved by the owner (`PROJECT_SCOPE_AUDIT.md`, K-02).

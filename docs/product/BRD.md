@@ -12,14 +12,14 @@
 
 The platform earns from four streams, all computed server-side and recorded in an append-only ledger:
 
-| ID | Stream | Who pays | When | Katha state |
+| ID | Stream | Who pays | When | Source |
 |---|---|---|---|---|
-| RS-01 | Template sales | Host | Checkout before using a premium template | NEW (Katha sells per-event plans, not templates) |
-| RS-02 | Gifting revenue (staged, BR-40/41) | G1: host buys a flat gifting-feature entitlement. G2 only: % commission via licensed split settlement (OD-04) | G1: entitlement purchase. G2: each settled gift | PARTIAL (Katha takes env `PLATFORM_GIFT_CUT_PCT` into the platform account, to be disabled at G0) |
-| RS-03 | Paid event-media downloads | Host (and optionally guests — OD-07) | Purchase of download access for an event's media | NEW |
-| RS-04 | Subscriptions / entitlements / add-ons (optional) | Host, planners | Recurring or one-time | PARTIAL (one-time per-event plans exist) |
+| RS-01 | Template sales | Host | Checkout before using a premium template | PROMPT |
+| RS-02 | Gifting revenue (staged, BR-40/41) | G1: host buys a flat gifting-feature entitlement. G2 only: % commission via licensed split settlement (OD-04) | G1: entitlement purchase. G2: each settled gift | PROMPT (mechanism: INFERRED-RESEARCH, OD-04) |
+| RS-03 | Paid event-media downloads | Host (and optionally guests — OD-07) | Purchase of download access for an event's media | PROMPT |
+| RS-04 | Subscriptions / entitlements / add-ons (optional) | Host, planners | Recurring or one-time | PROMPT (prompt §5.4) |
 
-Influencer commissions are a **cost** against RS-01 (and optionally RS-03/RS-04 — OD-09), never against gifts unless the owner explicitly decides otherwise (legacy prototype separated gift and sale ledgers; recommended to keep).
+Influencer commissions are a **cost** against RS-01 (and optionally RS-03/RS-04 — OD-09), never against gifts unless the owner explicitly decides otherwise (proposed default, OD-09).
 
 ## 2. Revenue streams in detail
 
@@ -31,8 +31,7 @@ Influencer commissions are a **cost** against RS-01 (and optionally RS-03/RS-04 
 - Licence scope of a purchase (OD-01): **PROPOSED default = one purchase unlocks the template for one event, unlimited guests, with free edits until the event ends + 30 days.**
 - Tax: GST on digital goods applies; rate, invoicing and HSN/SAC handling require CA review (see compliance brief from research agent).
 
-### RS-02 Gifting revenue: staged (prompt 4.6; ADR-007; BR-40..BR-49)
-- **G0 (now):** real-money gifting is off in the current app. No gift revenue.
+### RS-02 Gifting revenue (approved: prompt 4.6; proposed staged path: ADR-007, BR-40..BR-49, OD-04)
 - **G1 (R2):** the guest pays the host directly by UPI intent/QR to the host's own VPA. The platform never holds the money, and the gift is a declaration ("unverified") until the host marks it received. Revenue is a **flat gifting-feature fee** the host buys as an entitlement (price configurable, owner to confirm, OD-05). There is no % of gifts, no gateway fee on gifts, and the platform cannot refund gifts (BR-46).
 - **G1 safeguards (gate for R2):** VPA change needs step-up re-auth plus a 24-hour cooling period; new-account cool-down; report-and-suspend; UPI fallback to QR/copy-VPA in in-app browsers (BR-49).
 - **G2 (gated on OD-04):** % commission via licensed split settlement, only after written provider approval and counsel sign-off. The fee bearer (OD-05) and refund policy (OD-06) apply then.
@@ -47,7 +46,6 @@ Influencer commissions are a **cost** against RS-01 (and optionally RS-03/RS-04 
 
 ### RS-04 Subscriptions / entitlements (PROPOSED, optional)
 - Keep the entitlement engine generic (feature flags + entitlement checks) so plans like "Planner Pro" (multiple events, co-hosts, white-label) can be sold later without rework.
-- The existing Katha per-event plans (Free / Utsav ₹1,999 / Atelier ₹4,999 with guest caps and watermark) could become add-on entitlements (guest-limit upgrade, watermark removal) on top of template purchases — OD-02.
 
 ## 3. Cost drivers (owner to supply real rates; all PROPOSED placeholders)
 
@@ -68,20 +66,9 @@ Influencer commissions are a **cost** against RS-01 (and optionally RS-03/RS-04 
 
 Unit economics to be measured per event (P2 exit criterion): revenue (RS-01..04) − (CD-01..CD-12 attributable).
 
-## 4. Conflicts with the existing Katha model
+## 4. Conflicts with pre-existing code
 
-| ID | Existing Katha | Master prompt | Impact | Recommendation |
-|---|---|---|---|---|
-| CF-01 | Monetization = per-event plan (Free/Utsav/Atelier), all templates available on every plan | Monetization = per-template purchase with prices, discounts, coupons | Pricing pages, `Order.plan`, `Event.plan`, billing UI and tests (`tests/plans.test.ts`) all assume plans | OWNER DECISION OD-02. PROPOSED: template purchase is primary; keep a free tier (limited free templates, watermark) and convert guest-cap/watermark to optional entitlements. Migrate existing orders read-only. |
-| CF-02 | Plan prices hard-coded in `lib/plans.ts` (`PLAN_PRICES`) | No hard-coded prices (prompt 15.3) | Code change + data migration | Move all prices to versioned DB configuration managed in admin |
-| CF-03 | Gift platform cut from env var `PLATFORM_GIFT_CUT_PCT` | Configurable from admin, versioned, historical records keep their rule | Changing env silently changes all future and possibly recalculated gifts | Retire the env var. Versioned `gift_fee_rules` (G1 flat fee; G2 bps), separate from media `revenue_share_rules` |
-| CF-04 | Gift money captured by the platform's Razorpay account and never paid out to hosts (confirmed by the payments audit) | No informal wallet; licensed settlement | Regulatory exposure (PA-like activity) | G0 hotfix disables it now; G1 direct guest → host UPI; G2 split settlement only after OD-04 approvals |
-| CF-05 | Guest cap per plan (25/300/3000) | Not mentioned; scale to millions | Product decision | Keep caps as configurable entitlements, not plan constants |
-| CF-06 | Watermark on free plan | Not mentioned for invitations; watermarks mentioned for media | Product decision | Keep as entitlement; reuse watermark service for media previews |
-| CF-07 | Single Next.js app | Two independently deployable websites | Architecture | Monorepo with shared domain packages (architect owns) |
-| CF-08 | Templates defined in TypeScript (`lib/templates.ts`, 8 designs) | Admin creates/uploads/versions templates | Rewrite of template system | Templates become data (manifest + schema + assets) with a renderer; migrate the 8 designs as the first data-defined templates |
-| CF-09 | "No subscriptions, no per-guest fees" marketing promise (README) | Prompt allows subscriptions/entitlements | Marketing copy and trust | Do not change public promises for existing customers without notice |
-| CF-10 | Check-in desk, QR passes exist | Not mentioned in prompt | Risk of being dropped | Keep (EXISTS); fold into Event module; P1 retain as-is |
+None. The pre-existing Katha app in the workspace is out of scope (ADR-017), so its business model places no constraint on this project. The former CF-01..CF-10 analysis is withdrawn.
 
 ## 5. Business constraints (CONFIRMED unless marked)
 
@@ -119,5 +106,4 @@ Unit economics to be measured per event (P2 exit criterion): revenue (RS-01..04)
 | R-06 | Media storage costs grow unbounded | Retention + tiering + per-event quotas |
 | R-07 | Media-owner payouts to guests create KYC friction | Clarify media-owner model (OD-07) |
 | R-08 | Scope explosion delays launch | Phase gates; P1 core loop first |
-| R-09 | Business model change (CF-01) confuses existing users | Migration plan; grandfather existing paid events |
 | R-10 | Inappropriate/illegal UGC in galleries | Moderation default on, takedown process, grievance officer |

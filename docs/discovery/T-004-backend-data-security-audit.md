@@ -1,5 +1,8 @@
 # T-004 Backend, Data and Security Audit
 
+> **Out of scope (ADR-017, 2026-11-09).** This audit describes the pre-existing Katha app, which the owner ruled out of scope. It is kept as a historical record of the investigation only. Nothing in it is a requirement, a design input or a task for this project.
+
+
 Agents 05 + 06 + 10. Date: 2026-11-08. A read-only audit; nothing was modified and `.env` was not printed. Local `.env` has `DEMO_MODE=true`. `REDIS_URL`, `FEATURE_FLAGS` and `ANTHROPIC_API_KEY` are defined, but no code uses them.
 
 ## 1. Security findings

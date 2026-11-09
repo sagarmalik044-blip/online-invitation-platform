@@ -6,16 +6,7 @@
 
 ## Context
 
-Today the app uses NextAuth v4 credentials with 30-day JWTs. That setup has:
-
-- no revocation;
-- no login throttling;
-- no MFA;
-- no email verification;
-- a role fixed at login;
-- synchronous scrypt on the request thread.
-
-The target needs several kinds of actor:
+The platform needs several kinds of actor:
 
 - hosts (B2C) and co-hosts;
 - guests, who never sign up;
@@ -44,7 +35,7 @@ The target needs several kinds of actor:
    - Generic error messages, so responses don't reveal whether an account exists.
    - Breached-password check (k-anonymity API) at signup and password change.
    - Bot protection on signup (Cloudflare Turnstile).
-5. **Migrating existing users.** Existing scrypt hashes are verified with a compatible verifier on first login, then re-hashed with argon2id.
+5. **No user migration.** There is no existing user base to migrate (ADR-017). Passwords are hashed with argon2id from the start.
 6. **Sensitive actions** need step-up re-authentication: payout bank-detail change, refund approval, commission-rule change, role grants.
 
 ## Alternatives considered

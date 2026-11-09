@@ -118,7 +118,7 @@ Every job supports `--dry-run`, logs counts (not values), alerts on failure, and
 
 | Environment | Seeds |
 |---|---|
-| Local / dev | `pnpm db:seed:dev` creates synthetic hosts, events and guests (fake names, `+91 9xxxxxxxxx` test-range numbers). **Credentials are randomly generated per run** and written to the git-ignored `.env.local` / `seed-output.local.json`. Never printed to the console, never fixed in code (fixes S-20). |
+| Local / dev | `pnpm db:seed:dev` creates synthetic hosts, events and guests (fake names, `+91 9xxxxxxxxx` test-range numbers). **Credentials are randomly generated per run** and written to the git-ignored `.env.local` / `seed-output.local.json`. Never printed to the console, never fixed in code. |
 | Test (CI) | Factories per test; ephemeral database per run (Testcontainers) |
 | Staging | Synthetic dataset at realistic volume (for example 2,000 events, 300k guests) for performance tests. **No production data, ever.** |
 | Production | Reference data only, via idempotent migration-time seeds: the PLATFORM tenant, categories, ledger chart of accounts, tax rules (CA-approved values), the initial feature flags (all off) and privacy notices. No users, no demo events. The old `SEED_DEMO` switch is removed. |

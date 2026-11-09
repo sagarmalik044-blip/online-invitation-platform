@@ -25,7 +25,7 @@
 //      product_prices, flag_versions (once PUBLISHED), audit_log, consent_records.
 //   3. Exclusion constraints (btree_gist) on validity ranges: product_prices, tax_rules_gst.
 //   4. Partial unique indexes: one ACTIVE guest link per guest; guest phone unique per
-//      event when not deleted; one ACTIVE check-in pass per guest; current RSVP per
+//      event when not deleted; current RSVP per
 //      guest/ceremony (NULLS NOT DISTINCT); coupon code format CHECK.
 //   5. RLS policies on tenant-scoped tables using current_setting('app.tenant_id').
 //   6. Monthly partitioning: analytics_events, link_events, audit_log. Prisma maps to
@@ -245,12 +245,10 @@ enum GuestSource {
   XLSX
   AI_IMPORT
   OPEN_RSVP
-  LEGACY
 }
 
 enum GuestGroupKind {
   HOUSEHOLD
-  SIDE
   CUSTOM
 }
 
@@ -277,11 +275,6 @@ enum LinkEventType {
   REVOKED
   EXPIRED_OPEN
   PREVIEW_FETCHED
-}
-
-enum PassStatus {
-  ACTIVE
-  REVOKED
 }
 
 enum RsvpResponse {
@@ -1052,7 +1045,7 @@ model LedgerEntry {
 // Reference table (taxonomy), owned by `events`. Seeded; admin-managed; never deleted (RETIRED instead).
 model EventType {
   id                   String         @id @db.Uuid
-  slug                 String         @unique @db.Citext // wedding, nikah, engagement, birthday, ...
+  slug                 String         @unique @db.Citext // wedding, birthday, anniversary, ...
   nameI18n             Json
   parentId             String?        @db.Uuid
   defaultFeaturesMinor Boolean        @default(false) // ADR-009: birthday/baby/naming pre-set the children flag
@@ -1098,8 +1091,6 @@ model Event {
   guestGroups GuestGroup[]
   guests      Guest[]
   links       GuestLink[]
-  passes      CheckInPass[]
-  checkIns    CheckIn[]
   rsvps       Rsvp[]
   blessings   Blessing[]
   shareBatches ShareBatch[]
@@ -1137,7 +1128,7 @@ model Venue {
   lng           Float?
   geoSource     String? // HOST | GOOGLE
   geoFetchedAt  DateTime? @db.Timestamptz(6)
-  mapsUrl       String? // CHECK ^https:// -> raw SQL (fixes S-3)
+  mapsUrl       String? // CHECK ^https:// -> raw SQL
   createdAt     DateTime  @default(now()) @db.Timestamptz(6)
   deletedAt     DateTime? @db.Timestamptz(6)
 
@@ -1166,7 +1157,6 @@ model Ceremony {
   venue  Venue?                @relation(fields: [venueId], references: [id], onDelete: Restrict) // optional relations use a simple FK (Prisma: composite optional relations must have all-optional scalars); same-tenant check in service + nightly integrity job
   access GuestCeremonyAccess[]
   rsvps  Rsvp[]
-  checkIns CheckIn[]
 
   @@unique([tenantId, id])
   @@index([eventId, startsAt])
@@ -1183,7 +1173,7 @@ model Invitation {
   allowRsvp          Boolean   @default(true)
   allowBlessings     Boolean   @default(true)
   allowGifts         Boolean   @default(false)
-  openRsvp           Boolean   @default(false) // S-6
+  openRsvp           Boolean   @default(false)
   rsvpDeadline       DateTime? @db.Timestamptz(6)
   passcodeHash       String?
   linkExpiryDays     Int       @default(90) // BR-72
@@ -1245,7 +1235,7 @@ model InvitationVersion {
   @@map("invitation_versions")
 }
 
-// ----------------------------------------------------------------------------- guests, links, rsvp, check-in, blessings
+// ----------------------------------------------------------------------------- guests, links, rsvp, blessings
 
 model GuestGroup {
   id        String         @id @db.Uuid
@@ -1276,8 +1266,6 @@ model Guest {
   phoneE164       String?
   email           String?     @db.Citext
   locale          String      @default("en")
-  side            String?
-  plusOnesAllowed Int         @default(0) // CHECK 0..20
   tags            String[]
   notes           String?
   status          GuestStatus @default(ACTIVE)
@@ -1292,8 +1280,6 @@ model Guest {
   group          GuestGroup?           @relation(fields: [groupId], references: [id], onDelete: Restrict)
   ceremonyAccess GuestCeremonyAccess[]
   links          GuestLink[]
-  passes         CheckInPass[]
-  checkIns       CheckIn[]
   rsvps          Rsvp[]
   blessings      Blessing[]
   shareMessages  ShareMessage[]
@@ -1324,7 +1310,7 @@ model GuestLink {
   guestId                   String?    @db.Uuid // SET NULL on guest erasure; row kept (BR-71)
   groupId                   String?    @db.Uuid
   kind                      LinkKind   @default(GUEST)
-  tokenHash                 Bytes      @unique // SHA-256 of the token string. Two accepted formats: 22-char base62 (new) and 24-char base64url (migrated Katha); no alias table
+  tokenHash                 Bytes      @unique // SHA-256 of the 22-char base62 token string (one format, ADR-017)
   tokenCiphertext           Bytes? // AES-256-GCM, AAD = id; nulled on erasure
   tokenKeyId                String?
   pinnedInvitationVersionId String     @db.Uuid
@@ -1384,46 +1370,6 @@ model GuestLinkStats {
   @@map("guest_link_stats")
 }
 
-model CheckInPass {
-  id        String     @id @db.Uuid
-  tenantId  String     @db.Uuid
-  eventId   String     @db.Uuid
-  guestId   String     @db.Uuid
-  codeHash  Bytes      @unique
-  shortCode String
-  status    PassStatus @default(ACTIVE)
-  createdAt DateTime   @default(now()) @db.Timestamptz(6)
-
-  event    Event     @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
-  guest    Guest     @relation(fields: [tenantId, guestId], references: [tenantId, id], onDelete: Cascade)
-  checkIns CheckIn[]
-
-  // partial UNIQUE (guest_id) WHERE status = 'ACTIVE' -> raw SQL
-  @@unique([eventId, shortCode])
-  @@map("check_in_passes")
-}
-
-model CheckIn {
-  id          String    @id @db.Uuid
-  tenantId    String    @db.Uuid
-  eventId     String    @db.Uuid
-  guestId     String    @db.Uuid
-  ceremonyId  String?   @db.Uuid
-  passId      String?   @db.Uuid
-  checkedInAt DateTime  @default(now()) @db.Timestamptz(6)
-  checkedInBy String    @db.Uuid
-  undoneAt    DateTime? @db.Timestamptz(6)
-
-  event    Event        @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
-  guest    Guest        @relation(fields: [tenantId, guestId], references: [tenantId, id], onDelete: Cascade)
-  ceremony Ceremony?    @relation(fields: [ceremonyId], references: [id], onDelete: Restrict)
-  pass     CheckInPass? @relation(fields: [passId], references: [id], onDelete: SetNull)
-
-  // partial UNIQUE (guest_id, ceremony_id) NULLS NOT DISTINCT WHERE undone_at IS NULL -> raw SQL
-  @@index([eventId, checkedInAt])
-  @@map("check_ins")
-}
-
 model Rsvp {
   id                 String       @id @db.Uuid
   tenantId           String       @db.Uuid
@@ -1431,8 +1377,6 @@ model Rsvp {
   guestId            String       @db.Uuid
   ceremonyId         String?      @db.Uuid // null = whole event
   response           RsvpResponse
-  attendees          Int          @default(1) // CHECK >= 0
-  mealPreference     String?
   message            String?
   isCurrent          Boolean      @default(true)
   submittedViaLinkId String?      @db.Uuid
@@ -1739,7 +1683,6 @@ model ImportRow {
   phoneE164          String?
   email              String?
   groupName          String?
-  plusOnes           Int?
   ceremonyNames      String[]
   fieldConfidence    Json? // { field: 0..1 }
   issues             String[] // INVALID_PHONE, DUPLICATE_IN_FILE, DUPLICATE_EXISTING, MISSING_NAME, LOW_CONFIDENCE ...

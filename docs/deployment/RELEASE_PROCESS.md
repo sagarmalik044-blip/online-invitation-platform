@@ -123,7 +123,6 @@ Overall target: rollback of any production change in ≤ 15 min (NFR-OP-01). Aut
 6. Merge the hotfix back into `main` immediately, and record it in the release notes and the communication log.
 7. **Security hotfixes** follow responsible disclosure: no detail in public changelogs until fixed and deployed. Incident record in `docs/operations/incidents/`.
 
-The **pre-migration hotfix bundle B-02** for the existing Katha app (F-1, S-2, S-3, C-8, S-20, real-money gifts off) follows this same flow once git exists (B-01). The release tag is `katha-hotfix-1`, and typecheck plus the 62 existing tests plus new regression tests are the gate.
 
 ## 8. Release cadence
 

@@ -1,12 +1,12 @@
 # ADR-007: Payment provider and settlement model
 
-- Status: **Proposed**. Gift settlement is **blocked on counsel and provider sign-off** (OD-04).
+- Status: **Proposed compliance path** for the approved requirement "configurable platform commission on gifts through a legally compliant settlement architecture" (master prompt §4.6). Adopting it is owner decision OD-04, with counsel input. The payment vendor is owner decision OD-23.
 - Date: 2026-11-08
 - Deciders: Agent 08, Agent 10, Agent 02, Agent 00. Business owner with fintech counsel and a CA.
 
 ## Context
 
-- Katha collects guest gifts into the platform's own Razorpay merchant account and never pays hosts (C-1 / S-1). That is PA-like activity, which the requirements forbid ("no informal wallet or unlicensed money transfer").
+- The approved requirement is a configurable platform commission on gifts, settled through a payment provider and a legally compliant settlement architecture, with no informal wallet or unlicensed money transfer.
 - Research T-007 found the following (needs legal confirmation):
   - The RBI PA Master Directions (Sep 2025) allow settlement on a merchant's instruction only to parties that directly deal with the customer in the underlying transaction.
   - Razorpay Route now requires the linked account to provide goods or services to the payer, and merchant turnover above ₹40 lakh. Gift splitting to hosts probably does not qualify, and a new company does not meet the turnover gate.
@@ -25,7 +25,6 @@
 
 | Stage | Mechanism | Platform revenue | Status |
 |---|---|---|---|
-| G0 (now) | Real-money gifting **disabled** in the existing app until G1 ships (hotfix bundle B-02) | none | PROPOSED, immediate |
 | G1 (R2) | **Direct guest → host UPI.** The host registers their own VPA; the guest page opens a UPI intent / QR with amount and note. Money goes bank-to-bank via the guest's UPI app. The platform records a **declared** gift (amount, blessing, display choice) flagged "unverified"; the host can mark "received". | A flat **gifting feature fee** paid by the host as an entitlement (configurable price, not a % of gifts) | PROPOSED |
 | G2 (later, conditional) | **Split settlement through a licensed provider** (Route or an equivalent PA/bank product) with a percentage platform commission, **only after** written provider approval of the use case **and** counsel sign-off. The commission engine (ADR-008) is built so G2 is a configuration switch plus an adapter, not a redesign. | Configurable % commission (bps), versioned | BLOCKED on OD-04 |
 
@@ -53,7 +52,7 @@ UPI intent behaviour inside in-app browsers (WhatsApp/Instagram WebViews) is tes
 - `fetchSettlements`
 - `createLinkedAccount` (G2 only)
 
-Razorpay is the first adapter.
+Razorpay is the reference candidate adapter; the vendor is owner decision OD-23.
 
 ### Truth and safety
 

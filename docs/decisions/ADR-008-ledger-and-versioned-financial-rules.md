@@ -6,9 +6,6 @@
 
 ## Context
 
-- Today `Order` and `Gift` are mutable status rows. There is no ledger, no reconciliation and no refunds.
-- Prices are hardcoded in code.
-- The gift percentage comes from an environment variable that nothing reads.
 - The requirements call for:
   - immutable financial ledger records;
   - versioned commission rules, where historical transactions keep their original agreement;

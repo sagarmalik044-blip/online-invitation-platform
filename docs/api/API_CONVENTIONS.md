@@ -29,7 +29,7 @@ Owner: Agent 05 (with Agent 02 for contracts and Agent 10 for auth and rate limi
 | `service` | Signed service JWT (EdDSA, 60 s expiry, `aud=api`, `realm` claim) on every BFF → API call | BFF proxies, worker | The API rejects user-facing routes that lack it |
 | `webhook` | Provider HMAC over the raw body (`X-Razorpay-Signature`, webhook secret) | Provider | `/v1/webhooks/*` only |
 
-**CSRF.** Cookies are `SameSite=Lax`, and the BFF requires `Origin` to match its own host on unsafe methods. A missing `Origin` is rejected on unsafe methods, which fixes Katha's allow-when-absent behaviour.
+**CSRF.** Cookies are `SameSite=Lax`, and the BFF requires `Origin` to match its own host on unsafe methods. A missing `Origin` is rejected on unsafe methods.
 
 ## 3. Standard headers
 
@@ -70,7 +70,7 @@ Owner: Agent 05 (with Agent 02 for contracts and Agent 10 for auth and rate limi
 | 410 | `LINK_REVOKED`, `LINK_SUPERSEDED`, `LINK_EXPIRED`, `EVENT_ENDED` (guest endpoints; body carries the friendly-page variant) |
 | 412 | `VERSION_MISMATCH` |
 | 413 / 415 | `PAYLOAD_TOO_LARGE` / `UNSUPPORTED_MEDIA_TYPE` |
-| 422 | Domain rule failures, for example: `QUOTE_EXPIRED`, `COUPON_INVALID`, `COUPON_LIMIT_REACHED`, `COUPON_NOT_APPLICABLE`, `RSVP_DEADLINE_PASSED`, `RSVP_PARTY_SIZE_EXCEEDED`, `GUEST_CAP_REACHED`, `IMPORT_NOT_REVIEWABLE`, `TEMPLATE_VERSION_IMMUTABLE`, `PUBLISH_VALIDATION_FAILED`, `GIFTING_NOT_ENABLED`, `PAYOUT_BELOW_MINIMUM`, `PAYOUT_ALREADY_OPEN` |
+| 422 | Domain rule failures, for example: `QUOTE_EXPIRED`, `COUPON_INVALID`, `COUPON_LIMIT_REACHED`, `COUPON_NOT_APPLICABLE`, `RSVP_DEADLINE_PASSED`, `GUEST_CAP_REACHED`, `IMPORT_NOT_REVIEWABLE`, `TEMPLATE_VERSION_IMMUTABLE`, `PUBLISH_VALIDATION_FAILED`, `GIFTING_NOT_ENABLED`, `PAYOUT_BELOW_MINIMUM`, `PAYOUT_ALREADY_OPEN` |
 | 429 | `RATE_LIMITED`, `QUOTA_EXCEEDED` |
 | 502 / 503 / 504 | `DEPENDENCY_UNAVAILABLE` (with `Retry-After`), `MAINTENANCE` |
 | 500 | `INTERNAL`, which never leaks a stack trace or cause |

@@ -222,10 +222,9 @@ ALTER TABLE refunds
   ADD CONSTRAINT refunds_amount_positive CHECK (amount_paise > 0);
 
 ALTER TABLE venues
-  ADD CONSTRAINT venues_maps_url_https CHECK (maps_url IS NULL OR maps_url ~ '^https://');  -- S-3
+  ADD CONSTRAINT venues_maps_url_https CHECK (maps_url IS NULL OR maps_url ~ '^https://');
 
 ALTER TABLE guests
-  ADD CONSTRAINT guests_plus_ones_range CHECK (plus_ones_allowed BETWEEN 0 AND 20),
   ADD CONSTRAINT guests_phone_e164 CHECK (phone_e164 IS NULL OR phone_e164 ~ '^\+[1-9][0-9]{6,14}$');
 
 ALTER TABLE rsvps
@@ -261,7 +260,7 @@ CREATE TRIGGER refunds_within_capture
 -- -----------------------------------------------------------------------------
 -- 5. Partial / special unique indexes
 -- -----------------------------------------------------------------------------
--- Guest phone unique per event while the guest exists (C-9 dedupe).
+-- Guest phone unique per event while the guest exists (dedupe).
 CREATE UNIQUE INDEX guests_event_phone_unique
   ON guests (event_id, phone_e164)
   WHERE phone_e164 IS NOT NULL AND deleted_at IS NULL;
@@ -272,16 +271,6 @@ CREATE INDEX guests_display_name_trgm ON guests USING gin (display_name gin_trgm
 CREATE UNIQUE INDEX guest_links_one_active_per_guest
   ON guest_links (guest_id)
   WHERE status = 'ACTIVE' AND kind = 'GUEST';
-
--- One ACTIVE check-in pass per guest (S-8).
-CREATE UNIQUE INDEX check_in_passes_one_active
-  ON check_in_passes (guest_id)
-  WHERE status = 'ACTIVE';
-
--- One live check-in per guest per ceremony (NULL ceremony = whole event).
-CREATE UNIQUE INDEX check_ins_one_live
-  ON check_ins (guest_id, ceremony_id) NULLS NOT DISTINCT
-  WHERE undone_at IS NULL;
 
 -- One current RSVP per guest per ceremony (BR-82).
 CREATE UNIQUE INDEX rsvps_one_current
@@ -336,7 +325,7 @@ BEGIN
     'workspaces', 'memberships', 'events', 'event_slug_history', 'venues', 'ceremonies',
     'invitations', 'invitation_drafts', 'invitation_versions',
     'guest_groups', 'guests', 'guest_ceremony_access', 'guest_links', 'guest_link_stats',
-    'link_events', 'check_in_passes', 'check_ins', 'rsvps', 'blessings',
+    'link_events', 'rsvps', 'blessings',
     'share_batches', 'share_messages', 'consent_records', 'host_import_attestations',
     'import_batches', 'orders', 'order_items', 'invoices', 'entitlements', 'payments', 'refunds',
     'promotions', 'promotion_scopes', 'promotion_usage', 'coupons', 'redemptions'
@@ -355,8 +344,8 @@ END $$;
 -- import_rows inherits via its batch: policy USING (EXISTS (SELECT 1 FROM import_batches b
 --   WHERE b.id = batch_id AND (b.tenant_id = app_tenant() OR app_staff_cross_tenant()))).
 
--- Token formats: 22-char base62 (new) and 24-char base64url (migrated Katha). The API
--- validates the format, then passes SHA-256(token string); both formats share this lookup.
+-- Token format: 22-char base62 (ADR-002). The API validates the format, then passes
+-- SHA-256(token string).
 -- Guest-link resolution happens before the tenant is known (the token is the only
 -- input). A narrow SECURITY DEFINER function returns only what the resolver needs;
 -- the API then sets app.tenant_id for all follow-up queries.

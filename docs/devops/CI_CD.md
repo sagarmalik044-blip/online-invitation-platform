@@ -79,7 +79,7 @@ On `release.yml`:
 
 ## 6. Migration step (separate from code)
 
-Migrations never run at container start. The current Katha entrypoint runs `prisma db push` on boot, which is removed in the migration (Bible §8, ADR-016).
+Migrations never run at container start.
 
 1. **Expand** (additive) migrations run as their own job **before** the code deploy:
    - `prisma migrate deploy` with a dedicated `migrator` database role;

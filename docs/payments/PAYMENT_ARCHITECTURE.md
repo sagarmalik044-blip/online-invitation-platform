@@ -25,11 +25,11 @@
    - the provider event ID (`x-razorpay-event-id`).
 
    A retry can never charge twice, grant twice or post twice.
-4. **One transaction per money event.** State transition, ledger journal, entitlement or adjustment, and outbox row are written together or not at all. This fixes S-7 (paid but not upgraded).
-5. **Forward-only state machines.** Out-of-order webhooks are handled by rank: a lower-rank event arriving after a higher-rank one is recorded and ignored. Nothing silently regresses (fixes C-3, where a downgrade was possible).
+4. **One transaction per money event.** State transition, ledger journal, entitlement or adjustment, and outbox row are written together or not at all.
+5. **Forward-only state machines.** Out-of-order webhooks are handled by rank: a lower-rank event arriving after a higher-rank one is recorded and ignored. Nothing silently regresses.
 6. **Production can never be in sandbox.**
    - When `NODE_ENV=production`, the config loader refuses to start if test keys (`rzp_test_`), a missing webhook secret, or `PAYMENTS_SANDBOX=true` is present.
-   - Demo or sandbox orders are a separate `provider = SANDBOX` value that production code paths reject (fixes S-2).
+   - Demo or sandbox orders are a separate `provider = SANDBOX` value that production code paths reject.
 
 ## 2. Provider abstraction
 
@@ -98,7 +98,7 @@ sequenceDiagram
 ```
 
 - A quote is stored server-side with `expires_at` (BR-05).
-- Any later step uses `quote_id`, never client-supplied amounts. The legacy `checkout/quote` route trusted the client and is not carried forward.
+- Any later step uses `quote_id`, never client-supplied amounts.
 
 ### 4.2 Purchase: order → checkout → capture → entitlement
 
@@ -137,7 +137,7 @@ Rules:
 - **Capture policy.** Orders are created with auto-capture. An `authorized` payment that is not captured within the provider window is left for the provider to auto-refund, and is reconciled.
 - **Duplicate payment** for an already-PAID order (two payment IDs on one order): the second is auto-refunded through the refund flow and flagged to finance (BR-07). The entitlement is granted once.
 - **Expiry.** An order that is unpaid at `expires_at` becomes EXPIRED; its redemption is released and the provider order is ignored. A late capture on an EXPIRED order is still honoured: the order is re-opened to PAID if its quote amounts still match. Otherwise it is auto-refunded and finance is alerted.
-- **Entitlement grant** happens only inside `applyCapture`. There is no other code path. The order also stores the grant, which prevents downgrades (C-3).
+- **Entitlement grant** happens only inside `applyCapture`. There is no other code path. The order also stores the grant, which prevents downgrades.
 
 ### 4.3 Webhook processing
 

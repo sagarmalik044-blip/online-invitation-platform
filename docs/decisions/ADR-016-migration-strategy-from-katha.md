@@ -1,6 +1,8 @@
 # ADR-016: Migration strategy from the existing Katha application
 
-- Status: **Proposed**
+> **Superseded.** On 2026-11-09 the owner decided that the pre-existing Katha app is out of scope (ADR-017, `PROJECT_SCOPE_AUDIT.md`). Nothing below is a requirement or plan for this project.
+
+- Status: **Superseded by ADR-017** (2026-11-09). Not in force. Kept only as the record of a withdrawn assumption.
 - Date: 2026-11-08
 - Deciders: Agent 00, Agent 02, Agent 06, Agent 12
 

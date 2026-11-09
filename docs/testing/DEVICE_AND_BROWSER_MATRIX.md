@@ -19,7 +19,7 @@ Buy or borrow one of each class. Record the exact model, OS, WebView/Chrome vers
 | D5 | iPhone Pro (ProMotion) | Latest iOS | 120 Hz | WebKit high refresh |
 | D6 | Standard laptop | Windows 11, integrated GPU | 60 Hz | Host studio, admin portal |
 | D7 | High-refresh desktop | Discrete or modern iGPU + 144-165 Hz monitor | 144/165 Hz | NFR-FT-05 frame budget 6.1-6.9 ms |
-| D8 | Tablet | iPad (current iPadOS) and one Android tablet | 60-120 Hz | Check-in desk (UJ-14), studio on tablet |
+| D8 | Tablet | iPad (current iPadOS) and one Android tablet | 60-120 Hz | Studio on tablet |
 
 Phones D1-D5 each have a test SIM, and a WhatsApp and Instagram test account owned by the company, never personal accounts.
 
@@ -57,7 +57,6 @@ Legend:
 | Marketplace browse, filters, live preview, checkout (Razorpay test mode, UPI intent and card) | M | M | S | M | S | M | S | S |
 | Host studio (preview update ≤ 300 ms) | – | S | – | – | – | M | S | M |
 | Guest import review grid | – | S | – | – | – | M | – | S |
-| Check-in desk (search, check-in, undo; camera QR when added) | – | S | – | – | – | S | – | M |
 | Admin portal (MFA login, template workflow, pricing) | – | – | – | – | – | M | S | – |
 | UPI intent for gifts (R2, G1) | M | M | S | M | S | – | – | – |
 | Accessibility: TalkBack (D1/D2), VoiceOver (D4/D5), NVDA (D6) | M | S | – | M | – | M | – | – |
@@ -85,7 +84,7 @@ Run for WhatsApp (Android, iOS, Web), Instagram DM, Facebook Messenger, Telegram
 | Title | "{first name}, you're invited to {event title}" (or the template's configured pattern), never empty |
 | Image | 1200×630, under 300 KB, renders as a large card where supported and as a sensible crop in the square thumbnail |
 | Privacy | No phone, email or full address in `og:*` tags; no token in `og:url` beyond the canonical link itself |
-| Side effects | The crawler fetch does not mark the guest OPENED and does not count as a view (fix for S-18) |
+| Side effects | The crawler fetch does not mark the guest OPENED and does not count as a view |
 | Timing | Initial HTML with OG tags served in < 1 s (crawler timeouts) |
 | Cache busting | After a template change and republish, a new link shows the new image (version query parameter) |
 

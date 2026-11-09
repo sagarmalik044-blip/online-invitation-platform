@@ -28,7 +28,7 @@ Role: **DF** = the platform is Data Fiduciary. **DP** = the platform is a proces
 | events | Host names, venue address, story text, cover photo | Invitation content | Host and named people (e.g. couple) | DF | Account life (host deletes) | CDN |
 | guests | Guest name, phone (E.164), email, group, ceremonies, notes | Deliver the invitation for this event only | Guest (third party) | **DF ⚖** (DP for business hosts) | **R-GUEST**: event end + 180 d (BR-60) | none |
 | invitations (links) | Token hash/ciphertext, open events (time, coarse UA class, coarse geo) | Link delivery, host-facing tracking | Guest | DF | R-GUEST | none |
-| rsvp | Response, party size, meal choice, message | Host planning | Guest | DF | R-GUEST | none |
+| rsvp | Response, message | Host planning | Guest | DF | R-GUEST | none |
 | gifts (G1) | Declared amount, blessing, sender display choices | Host record | Guest | DF | R-GUEST (blessings) / R-FIN-LITE (declared gift record: 8 y? ⚖) | none |
 | media / social | Photos and videos (faces, possibly children), uploader display name, likes, comments | Event gallery | Guests, uploaders, people depicted | DF ⚖ | **R-MEDIA**: host retention (default event + 12 mo, BR-61) | Storage, video service, CSAM-hash service |
 | ai | Uploaded source files, extracted rows | Guest import | Guests | DF | **R-AI-SRC**: 7 d (BR-64) | AI provider (zero-retention setting) |

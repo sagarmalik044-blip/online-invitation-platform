@@ -29,11 +29,9 @@
 2. **Live payment keys exist only in production.** Config validation rejects `rzp_live_` keys outside production and `rzp_test_` keys inside it (§4).
 3. Staging and preview domains are `noindex` (header + robots), and their emails are restricted to allow-listed recipients.
 
-## 2. Current state (existing Katha code)
+## 2. Starting state
 
-- A single `.env` holds local values, with `DEMO_MODE=true` and SQLite `prisma/dev.db`.
-- There is no `.gitignore` (S-20). B-01 adds one before git is initialised, covering `.env*` (except `.env.example`), `*.db`, `.next/`, `node_modules/`, `*.tsbuildinfo`, `qa/` artefacts and `test-results/`.
-- `docker-compose.yml` and `Dockerfile` exist, but **Docker is not installed on the development machine**. They remain useful for CI and production images.
+New build. The repository has a root `.gitignore` covering `.env*` (except `.env.example`), `*.db`, build output and `node_modules/`. **Docker is not installed on the development machine.** Pre-existing Katha files in the workspace are out of scope (ADR-017).
 
 ## 3. Local development on Windows without Docker
 
@@ -69,10 +67,10 @@
 
 | Check | Rule |
 |---|---|
-| `APP_ENV` | Required and one of the five values; there is no implicit default (fix for S-2: demo mode had defaulted on) |
+| `APP_ENV` | Required and one of the five values; there is no implicit default |
 | Sandbox / demo modes | `PAYMENTS_MODE=sandbox` and any stub driver are **rejected when `APP_ENV=production`** |
 | Payment keys | Prefix must match the environment (`rzp_live_` only in production) |
-| Secrets | Minimum entropy and length (≥ 32 random bytes for session and encryption keys); placeholders such as `replace-me` and `changeme` rejected (fix for S-9); token-encryption keys must decode to exactly 32 bytes and carry a `kid` |
+| Secrets | Minimum entropy and length (≥ 32 random bytes for session and encryption keys); placeholders such as `replace-me` and `changeme` rejected; token-encryption keys must decode to exactly 32 bytes and carry a `kid` |
 | URLs | Must be absolute `https://` outside local; origin values must agree with each other (web, admin, api, guest domain) |
 | Feature-flag store | Reachable at boot (or a last-known-good snapshot present) |
 
@@ -80,7 +78,7 @@
 - **`/health` and `/ready`:**
   - Liveness (`/health`) reports process-only status.
   - Readiness (`/ready`) checks the database, Redis and queue, but does not call third parties.
-  - Both are public but reveal no integration modes (fix for S-16). Detailed status is only on an authenticated internal endpoint.
+  - Both are public but reveal no integration modes. Detailed status is only on an authenticated internal endpoint.
 - **`.env.example` per app:** lists every key with a description and **no real or placeholder secrets**. Local secrets come from `pnpm dev:init`, which generates random values.
 
 ## 5. Promotion of configuration

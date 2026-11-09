@@ -6,8 +6,7 @@
 
 ## Context
 
-- Katha templates are TypeScript objects plus hand-written SVG React components, all sharing one 889-line layout.
-- Adding a template needs a code change and a redeploy, and nothing is versioned.
+- Templates defined in application code need a code change, review and redeploy for every design, and are hard to version and QA at scale.
 - The business wants hundreds of templates managed from the admin portal: multi-language, priced, with animated previews, design variations, and 2D/3D tiers.
 
 ## Decision

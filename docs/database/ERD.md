@@ -112,7 +112,7 @@ erDiagram
     text content_hash }
 ```
 
-## 5. Guests, links, RSVP, check-in, blessings, sharing
+## 5. Guests, links, RSVP, blessings, sharing
 
 Blessings belong to the `rsvp` module.
 
@@ -127,8 +127,6 @@ erDiagram
   GUEST_LINKS ||--o{ LINK_EVENTS : "activity (partitioned)"
   GUEST_LINKS ||--|| GUEST_LINK_STATS : counters
   GUESTS ||--o{ RSVPS : "history (one current per ceremony)"
-  GUESTS ||--o| CHECK_IN_PASSES : "separate credential"
-  CHECK_IN_PASSES ||--o{ CHECK_INS : used
   EVENTS ||--o{ BLESSINGS : receives
   GUESTS ||--o{ BLESSINGS : writes
   EVENTS ||--o{ SHARE_BATCHES : "send sessions"
@@ -137,7 +135,7 @@ erDiagram
   GUESTS { text phone_e164 "unique per event"
     enum status
     timestamptz minimised_at }
-  GUEST_LINKS { bytea token_hash "UK; SHA-256 of 22-char base62 or legacy 24-char base64url token"
+  GUEST_LINKS { bytea token_hash "UK; SHA-256 of 22-char base62 token"
     bytea token_ciphertext
     text token_key_id
     enum status }

@@ -7,7 +7,7 @@
 ## Context
 
 - Two websites must deploy independently but share business logic, auth, APIs and the database.
-- The existing Katha app is one Next.js 14 application with Prisma + SQLite. It cannot scale horizontally (SQLite, in-process rate limits) and mixes UI and domain logic in `lib/`.
+- A single application would mix the two websites, background work and business logic, and could not deploy or scale them independently.
 - The organization is AI-assisted. Agents need strong types, explicit module boundaries and fast feedback.
 
 ## Decision
@@ -62,12 +62,11 @@ Versions are pinned in lockfiles at Phase 5 and upgraded through Renovate pull r
 | Next.js apps importing `packages/core` directly (no API service) | Simpler and one less network hop. But business logic would run in three deployables with three sets of DB connections, and authorization would be enforced in more places. Kept as a fallback if API latency on the guest hot path misses budget (measured in Phase 9). |
 | Microservices per domain | Rejected by the build rules ("no unnecessary microservices"). The module boundaries keep later extraction cheap. |
 | NestJS for the API | Heavier and decorator-driven. Hono + zod gives contract-first OpenAPI with less ceremony and runs on Node or edge runtimes. |
-| Drizzle instead of Prisma | Viable. Prisma is kept for continuity with the existing schema and the team's familiarity; revisit if the Prisma 7 query-compiler performance misses budget. |
+| Drizzle instead of Prisma | Viable. Prisma is chosen for its typed client, migration tooling and wide familiarity among AI coding agents; revisit if the Prisma 7 query-compiler performance misses budget. |
 
 ## Consequences
 
 - One extra deployable (`api`) and a network hop for server-rendered pages. Mitigations: co-location in the same region, edge caching of the guest invitation shell (ADR-002), keep-alive connections.
-- Existing Katha code moves through a strangler migration (ADR-016), not a rewrite in place.
 
 ## Amendment 1 (T-020 review, 2026-11-08)
 

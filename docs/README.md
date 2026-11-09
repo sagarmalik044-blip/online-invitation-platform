@@ -5,7 +5,8 @@ Start with [`../MASTER_BUILD_BIBLE.md`](../MASTER_BUILD_BIBLE.md), the single so
 | Folder | Contents | Owner |
 |---|---|---|
 | [`orchestration/`](orchestration/) | Agent registry, task registry, communication log, integration status, blockers, project state | 00 |
-| [`discovery/`](discovery/) | Phase 1 audits of the existing Katha code (T-004..T-006) and India compliance research (T-007) | 00 |
+| [`discovery/`](discovery/) | India compliance research (T-007, an input) and audits of the out-of-scope Katha app (T-004..T-006, historical record only) | 00 |
+| [`../PROJECT_SCOPE_AUDIT.md`](../PROJECT_SCOPE_AUDIT.md) | Provenance audit of inherited requirements (2026-11-09) | 00 |
 | [`product/`](product/) | PRD, BRD, user journeys, functional and non-functional requirements, business rules, discovery findings | 01 |
 | [`decisions/`](decisions/) | ADR-001..016 | 02 / 00 |
 | [`architecture/`](architecture/) | System architecture, kernel, development standards | 02 |
@@ -22,7 +23,7 @@ Start with [`../MASTER_BUILD_BIBLE.md`](../MASTER_BUILD_BIBLE.md), the single so
 | [`deployment/`](deployment/) | Release process | 12 |
 | [`operations/`](operations/) | Runbooks, backup and DR, drill log | 12 |
 
-These files predate this documentation set and are kept for reference:
+These pre-existing files belong to the out-of-scope Katha app (ADR-017) and are **not inputs**:
 
-- [`deployment.md`](deployment.md): Katha's current Docker and Vercel deployment notes
+- [`deployment.md`](deployment.md): deployment notes of the Katha app
 - [`joy-invite-teardown.md`](joy-invite-teardown.md): competitive research

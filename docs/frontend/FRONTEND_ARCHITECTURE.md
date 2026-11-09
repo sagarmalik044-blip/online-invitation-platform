@@ -53,7 +53,7 @@ Rendering codes:
 | `/dashboard/events/[id]/guests` | Guest CRM (virtualised table), import, groups, ceremonies | D + client |
 | `/dashboard/events/[id]/import/[batchId]` | AI/CSV import review grid | D + client |
 | `/dashboard/events/[id]/links` | Links and sharing (assisted WhatsApp queue, QR, revoke/regenerate) | D + client |
-| `/dashboard/events/[id]/rsvps`, `/wishes`, `/gifts`, `/gallery`, `/analytics`, `/checkin`, `/settings`, `/billing` | Event modules | D |
+| `/dashboard/events/[id]/rsvps`, `/wishes`, `/gifts`, `/gallery`, `/analytics`, `/settings`, `/billing` | Event modules | D |
 | `/studio/[eventId]` | Studio editor | D shell + client editor |
 | `/dashboard/settings`, `/dashboard/privacy` | Account, consents, export/delete | D |
 
@@ -66,8 +66,6 @@ Rendering codes:
 | `/i/[token]/gallery` | Event gallery (signed media) | E shell + client |
 | `/i/[token]/gift` | Blessing and UPI gift (G1) | E shell + client |
 | `/e/[publicCode]` | Public event link (generic greeting) | E |
-| `/i/[legacySlug]?g=…` | Legacy Katha links | 301 to `/i/[token]` (ADR-002 §10) |
-| `/pass/[passToken]` | Check-in pass. A separate credential from the invite token (fixes S-8). | D |
 
 ### 2.4 apps/admin, staff realm (`admin.`; MFA required)
 
@@ -123,8 +121,8 @@ All partner routes render D, with server-side checks that the session is an appr
 
 Serve `/i/*` from a dedicated guest origin (`invite.<domain>`, OD-11).
 
-- That origin has no customer session cookies, so XSS on a guest page cannot reach host sessions (fixes S-3).
-- It also keeps the guest bundle free of auth code (F-4).
+- That origin has no customer session cookies, so XSS on a guest page cannot reach host sessions.
+- It also keeps the guest bundle free of auth code.
 
 ### 4.2 Load sequence
 
@@ -137,7 +135,7 @@ Serve `/i/*` from a dedicated guest origin (`invite.<domain>`, OD-11).
    - **Timeout 2.5 s.** On failure keep the generic greeting and show a quiet retry. Never show a blank page.
 3. **Hydrate personalisation.** Render with `template-runtime`. Escape all values (React default), so a guest named `<script>` renders as text.
 4. **Defer the heavy parts.** Audio, video and 3D load only after a user tap (the "open invitation" gate). That makes autoplay rules irrelevant.
-5. **Track the open asynchronously.** Send `invitation_opened` with `sendBeacon` after first render. The server de-duplicates per guest and filters bots (S-18).
+5. **Track the open asynchronously.** Send `invitation_opened` with `sendBeacon` after first render. The server de-duplicates per guest and filters bots.
 
 ### 4.3 In-app browser handling
 
@@ -145,7 +143,7 @@ Detection uses UA tokens for WhatsApp, Instagram, FBAN/FBAV and Telegram, plus f
 
 | Concern | Strategy |
 |---|---|
-| Heavy effects | `2d` tier forced. No `backdrop-filter`, fixed blend overlays or infinite animations (F-5). |
+| Heavy effects | `2d` tier forced. No `backdrop-filter`, fixed blend overlays or infinite animations. |
 | Downloads | Not offered in WebViews (unreliable). Show "Open in browser" hint with copy-link. |
 | UPI intent (G1 gifts) | Primary: `upi://pay?pa=<vpa>&pn=<name>&am=<amt>&tn=<note>&cu=INR` link. Fallback 1: QR code (scan from another phone). Fallback 2: copy VPA. All three always visible after a 2 s failed-intent timeout. Tested per NFR-CP-02. |
 | Calendar | `.ics` download falls back to a Google Calendar URL in WebViews. |
@@ -172,7 +170,7 @@ The resolver returns a typed state. Every non-active state renders a designed pa
 | Publish | Validation (required slots, asset licences, budgets) → diff view vs the last published version → warning "N guests already have links; they will see this version after republish" (FR-CUST-05) → publish creates `invitation_version`. |
 | Assets | Upload via presigned URL (ADR-010); images are private until publish. |
 | AI assist | "Fill from document" (FR-CUST-08) and the conversational assistant (P2, FR-AI-06) produce **suggestions** applied to the form through the same commands, so undo works. See `docs/ai/AI_ARCHITECTURE.md`. |
-| Code shape | Split the Katha 1216-line monolith into: `EditorShell`, `SlotForm` (schema-driven), `SectionList`, `ThemePanel`, `PreviewPane`, `HistoryPanel`, `PublishDialog`, `AiAssistPanel`. |
+| Code shape | Structure the editor as: `EditorShell`, `SlotForm` (schema-driven), `SectionList`, `ThemePanel`, `PreviewPane`, `HistoryPanel`, `PublishDialog`, `AiAssistPanel`. |
 
 ## 6. Internationalisation
 
@@ -217,19 +215,6 @@ Practices:
 - Virtualise lists above 100 rows.
 - Use `React.memo` and selectors to avoid re-render storms in the studio.
 
-## 9. Migration from Katha components
+## 9. Pre-existing components
 
-| Katha artefact | Verdict | Notes |
-|---|---|---|
-| `components/dashboard/*` (shell, tabs, stat-card, panel, events-browser, checkin-desk, wishes-moderation) | **Keep → refactor** into `apps/web` dashboard. Replace data calls with the typed client. | Good UX; fix the a11y issues (F-6) |
-| `components/dashboard/guests-workspace.tsx` (1077 lines) | **Refactor** into GuestTable (virtualised), GuestEditor, ImportLauncher, ExportButton | Fix CSV formula injection (C-8) in shared util |
-| `components/studio/*` (editor 1216 lines, preview mock) | **Rewrite** around draft/revision model and `template-runtime` | Preview mock removed (F-8) |
-| `components/invite/invite-experience.tsx` (889 lines) | **Decompose** into registered sections in `template-runtime` (hero, story, schedule, venue, dress code, RSVP, wishes, gift, gallery, countdown, footer) | Becomes the pilot section library |
-| `components/invite/rsvp-form.tsx`, `wishes-wall.tsx`, `gift-panel.tsx` | **Keep → refactor**: RSVP becomes token-only (S-6); gift panel switches to UPI G1 | Remove the hardcoded "5% fee" (C-6) |
-| `components/art/template-art.tsx` (8 SVG motifs) | **Convert** to template assets (SVG files) referenced by manifests | Pilot set for ADR-003 |
-| `components/marketing/*` | **Rewrite** for the new homepage; reuse copy and occasion glyphs where they fit | |
-| `components/ui/*` | **Replace** with `packages/ui` primitives; keep the visual language | |
-| `components/providers.tsx` (global SessionProvider) | **Remove** from guest routes; scope to dashboard layouts | F-4 |
-| `app/robots.ts`, `app/sitemap.ts` | **Rewrite** (DB-driven; allow `/i/` with noindex) | F-2, F-9 |
-| `framer-motion` dependency | **Remove**; use Motion only where needed | F-3 |
-| `legacy/src/3d/*` | **Discard** | T-005 §6 |
+None are reused. The pre-existing Katha app is out of scope (ADR-017); everything is built new.

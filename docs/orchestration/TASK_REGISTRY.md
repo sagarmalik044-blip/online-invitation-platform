@@ -54,7 +54,9 @@ Statuses: `queued`, `in progress`, `blocked`, `review`, `done`.
 |---|---|---|---|---|
 | T-020 | Independent architecture review by each domain agent | 02..12 | T-010..T-019 | done (37 findings resolved in `ARCHITECTURE_REVIEW.md`) |
 | T-021 | Owner decisions OD-01..OD-20 recorded in ADRs | owner + 00 | T-008 | blocked (owner input) |
-| T-022 | Publish approved baseline v1.0 and change-control rule | 00 | T-020, T-021, T-023 | queued |
+| T-022 | Publish approved baseline v1.0 and change-control rule | 00 | T-020, T-021, T-023, OD-24 | queued |
 | T-023 | Align product docs with T-020 review resolutions | 01 | T-020 | done |
+| T-024 | Provenance audit of inherited requirements (`PROJECT_SCOPE_AUDIT.md`) | 00 | owner request | done |
+| T-025 | Scope corrections after owner decision "Katha out of scope" (ADR-017, `PROPOSED_ADDITIONS.md`) | 00 | T-024 | done |
 
 Phase 4+ tickets are created from the approved roadmap (Bible section 25) after T-022.

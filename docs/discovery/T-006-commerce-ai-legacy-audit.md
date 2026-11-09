@@ -1,5 +1,8 @@
 # T-006 Commerce, AI and Legacy Audit
 
+> **Out of scope (ADR-017, 2026-11-09).** This audit describes the pre-existing Katha app, which the owner ruled out of scope. It is kept as a historical record of the investigation only. Nothing in it is a requirement, a design input or a task for this project.
+
+
 Agents 07 + 08. Date: 2026-11-08. Read-only audit of the existing Katha code and the `legacy/` prototype. Tests run: `tests/ai.test.ts`, `tests/razorpay.test.ts`, `tests/plans.test.ts`, 15/15 pass.
 
 ## 1. What the current app sells

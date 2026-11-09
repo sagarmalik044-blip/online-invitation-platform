@@ -7,7 +7,6 @@
 ## Context
 
 - Hosts share invitations over WhatsApp, SMS, email and other channels, sometimes in bulk.
-- Katha sends free-form WhatsApp text messages through the Cloud API. Meta rejects these outside the 24-hour window, and there is no opt-in tracking.
 - Research T-007 found:
   - WhatsApp requires opt-in from the recipient for the named business.
   - Meta classifies "invitation to a celebration" as *marketing*.

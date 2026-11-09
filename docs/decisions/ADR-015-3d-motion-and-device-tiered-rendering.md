@@ -8,8 +8,6 @@
 
 - The customer website should feel like a premium 3D interactive experience on displays from 60 to 165 Hz.
 - Guest invitations are mostly opened inside WhatsApp and Instagram in-app browsers on mid- and low-end Android.
-- The current app is CSS-only and flat.
-- The legacy R3F prototype re-rendered the canvas on every scroll, leaked a rAF loop, and had no WebGL fallback.
 
 ## Decision
 

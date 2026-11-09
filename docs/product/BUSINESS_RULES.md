@@ -64,18 +64,17 @@ ID ranges: 01-09 pricing · 10-19 coupons · 20-29 attribution · 30-39 commissi
 
 ## Gifts and shagun (40-49)
 
-Gifting is **staged** (ADR-007, ARCHITECTURE_REVIEW #4, #20, #27):
+Gifting is **staged** as a proposed compliance path for the approved commission requirement (OD-04; ADR-007, ARCHITECTURE_REVIEW #4, #20, #27):
 
 | Stage | Release | Money path | Platform revenue | Status |
 |---|---|---|---|---|
-| **G0** | now | Real-money gifting **off** in the current Katha app (hotfix B-02). Blessings without money keep working. | none | CONFIRMED |
-| **G1** | R2 | Guest pays the host **directly** by UPI intent/QR to the host's own VPA. The platform never receives, holds or routes gift money. | Flat **gifting-feature fee** bought by the host as an entitlement | CONFIRMED (model) |
+| **G1** | R2 | Guest pays the host **directly** by UPI intent/QR to the host's own VPA. The platform never receives, holds or routes gift money. | Flat **gifting-feature fee** bought by the host as an entitlement | PROPOSED (OD-04) |
 | **G2** | gated | Licensed split settlement with a % platform commission | Configurable bps commission | BLOCKED on OD-04 (written provider approval **and** counsel sign-off) |
 
 | ID | Rule | Rationale | Status |
 |---|---|---|---|
 | BR-40 | Gift money never touches a platform account or balance. G0: gifting off. G1: the guest's UPI app pays the host's own VPA bank-to-bank; the platform only records a **declared** gift (amount, blessing, display choice) flagged unverified. States: DECLARED → HOST_CONFIRMED (host marks "received") or DISPUTED_BY_HOST (host marks "not received"). G2 replaces the money path with licensed split settlement only after OD-04 approvals. No stage uses a platform wallet or stored balance. | Prompt 4.6; RBI PA/PPI limits (ADR-007) | CONFIRMED |
-| BR-41 | Gift revenue: at G1, a **flat gifting-feature fee** bought by the host as an entitlement through the normal purchase flow (price configurable, owner to confirm, OD-05); no % of any gift. Rules live in the versioned `gift_fee_rules` table (separate from media `revenue_share_rules`), holding the G1 flat fee and a G2 bps rate. The bps rate applies **only when the stage is G2**. Each G2 gift would store its rule version and computed amounts. Katha's env `PLATFORM_GIFT_CUT_PCT` is retired. | Prompt 4.6 (configurable); ADR-008 | CONFIRMED (model) / OWNER DECISION (fee price; G2 rate) |
+| BR-41 | Gift revenue: at G1, a **flat gifting-feature fee** bought by the host as an entitlement through the normal purchase flow (price configurable, owner to confirm, OD-05); no % of any gift. Rules live in the versioned `gift_fee_rules` table (separate from media `revenue_share_rules`), holding the G1 flat fee and a G2 bps rate. The bps rate applies **only when the stage is G2**. Each G2 gift would store its rule version and computed amounts. | Prompt 4.6 (configurable); ADR-008 | CONFIRMED (model) / OWNER DECISION (fee price; G2 rate) |
 | BR-42 | Gateway fees: G1 has **no gateway fee on gifts** (direct UPI); the gifting-feature fee is an ordinary platform sale. At G2 the fee bearer is an owner decision (OD-05) among (a) guest pays on top, (b) deducted from the host's share, (c) absorbed within the commission. | Affects displayed amounts | G1 CONFIRMED / G2 OWNER DECISION (recommend b, disclosed) |
 | BR-43 | Amount presets (e.g., ₹ 501, 1,100, 2,100, 5,100) and custom amount between min ₹ 101 and max ₹ 1,00,000, all configurable. At G1 the server pre-fills the amount in the UPI intent; the guest can still change it in their UPI app, so the recorded amount is a declaration, not a verified figure. | Cultural norm (odd amounts), risk limits | PROPOSED |
 | BR-44 | Guest may give anonymously: the name is hidden from the host's dashboard view and from public display. At G1 the guest is told before paying that **their UPI app may still show their name/VPA to the host**, because the platform cannot control that. | Prompt 4.6; honest disclosure | CONFIRMED (option) / PROPOSED (disclosure) |
@@ -113,7 +112,7 @@ Gifting is **staged** (ADR-007, ARCHITECTURE_REVIEW #4, #20, #27):
 
 | ID | Rule | Rationale | Status |
 |---|---|---|---|
-| BR-70 | Each guest link is a capability token: CSPRNG, ≥ 128 bits, not derived from guest data, stored hashed for lookup. Canonical URL is on the dedicated guest domain, `https://invite.<domain>/i/{token}` (final name OD-11; ADR-002). The legacy Katha form `/i/{slug}?g=` is redirect-only (OD-17). The check-in pass is a **separate credential**, so revoking or leaking one does not affect the other. | Prompt 4.4; XSS boundary (review #1, #3) | CONFIRMED (non-guessable, guest domain, separate pass) / PROPOSED (bits) |
+| BR-70 | Each guest link is a capability token: CSPRNG, ≥ 128 bits, not derived from guest data, stored hashed for lookup. Canonical URL is on the dedicated guest domain, `https://invite.<domain>/i/{token}` (final name OD-11; ADR-002). | Prompt 4.4; XSS boundary (review #1, #3) | CONFIRMED (non-guessable, guest domain, separate pass) / PROPOSED (bits) |
 | BR-71 | Known tokens never 404: REVOKED → "link no longer active"; EXPIRED / event ended → "this event has ended" (+ memories link if gallery enabled); event SUSPENDED → neutral unavailable page. | Link permanence | PROPOSED |
 | BR-72 | Default expiry: links stay ACTIVE until 90 days after the last ceremony, then EXPIRED (host-configurable). | Limits exposure | PROPOSED |
 | BR-73 | Forwarding allowed by default; RSVP stays tied to the original guest; host alerted when opens per link exceed a threshold (default 10 distinct sessions/day); no fingerprinting. | Real-world forwarding | PROPOSED |
@@ -127,7 +126,6 @@ Gifting is **staged** (ADR-007, ARCHITECTURE_REVIEW #4, #20, #27):
 | ID | Rule | Rationale | Status |
 |---|---|---|---|
 | BR-80 | RSVP deadline optional; if set, must be before the first ceremony; after the deadline RSVPs are read-only and show host contact. | Existing behaviour | PROPOSED |
-| BR-81 | Party size ≤ 1 + plus-ones allowed for that guest. | Host control | EXISTS |
 | BR-82 | Latest RSVP wins; history retained for the host. | Edits | PROPOSED |
 | BR-83 | Public-link RSVPs require a name; matched to an existing guest only on exact normalized phone or host confirmation. | Avoid wrong merges | PROPOSED |
 
@@ -135,7 +133,7 @@ Gifting is **staged** (ADR-007, ARCHITECTURE_REVIEW #4, #20, #27):
 
 | ID | Rule | Rationale | Status |
 |---|---|---|---|
-| BR-90 | Default moderation: gallery uploads and media comments PENDING until host approval; blessings/wishes visible after host approval (host may switch to auto-approve). Katha currently defaults wishes to `approved = true` — must change or be confirmed. | Abuse, safety | PROPOSED |
+| BR-90 | Default moderation: gallery uploads and media comments PENDING until host approval; blessings/wishes visible after host approval (host may switch to auto-approve). | Abuse, safety | PROPOSED |
 | BR-91 | Likes show the liker's display name (first name + initial by default). | Prompt 4.7 | CONFIRMED (show name) / PROPOSED (format) |
 | BR-92 | Reported content is hidden from public view pending review once report count ≥ threshold (default 3) or immediately for severe categories. | Safety | PROPOSED |
 | BR-93 | Galleries of events for minors default to "guests with link only", uploads require approval, and are never indexed. | Children | PROPOSED |

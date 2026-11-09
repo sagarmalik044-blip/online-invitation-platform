@@ -97,7 +97,7 @@ Better Auth is mounted under `/v1/auth/*`. The contract-relevant operations are 
 | Method | Path | Realm | Idem | Rate | Request → Response | FR |
 |---|---|---|---|---|---|---|
 | GET | `/events/{eventId}/guests` | C | - | user-write | `?q&filter[status,side,group,optedOut]&sort&cursor` → guests (**no token fields**) | GST-08 |
-| POST | `/events/{eventId}/guests` | C | K | user-write | `{name, phone?, email?, group?, side?, plusOnesAllowed, notes?}` → guest. Phone normalised to E.164; `DUPLICATE` returns the existing ID. | GST-01, 06, 07 |
+| POST | `/events/{eventId}/guests` | C | K | user-write | `{name, phone?, email?, group?, notes?}` → guest. Phone normalised to E.164; `DUPLICATE` returns the existing ID. | GST-01, 06, 07 |
 | PATCH | `/events/{eventId}/guests/{guestId}` | C | N (If-Match) | user-write | partial → guest | GST-01 |
 | DELETE | `/events/{eventId}/guests/{guestId}` | C | N | user-write | Soft delete; revokes the active link | GST-01, INV-03 |
 | POST | `/events/{eventId}/guests:bulk-delete` | C | K | bulk | `{guestIds[]}` → `{deleted}` | GST-01 |
@@ -138,29 +138,20 @@ Better Auth is mounted under `/v1/auth/*`. The contract-relevant operations are 
 | GET | `/internal/links/{token}/resolve` | Svc | - | guest-read | `{token}` in either accepted format (see the token note below) → `{state, eventId, invitationVersionId, og{firstName, eventTitle, imageUrl}, locale}` or the friendly variant | INV-04, 05 |
 | GET | `/guest/{token}/view` | G | - | guest-read | `{token}` in either accepted format → `{firstName, salutation, group?, ceremonies[] (allowed only), rsvp{state, deadline, allowance}, blessingsEnabled, giftingEnabled:false (R1), locale}` | INV-02, AUTH-07 |
 | GET | `/guest/{token}/rsvp` | G | - | guest-read | → current RSVP | RSVP-02 |
-| PUT | `/guest/{token}/rsvp` | G | N | guest-write | `{response, partySize, meal?, message?, contactOptIn?}` → RSVP. Fails with `RSVP_DEADLINE_PASSED` or `RSVP_PARTY_SIZE_EXCEEDED`. | RSVP-01, 02 |
+| PUT | `/guest/{token}/rsvp` | G | N | guest-write | `{response, message?, contactOptIn?}` → RSVP. Fails with `RSVP_DEADLINE_PASSED`. | RSVP-01, 02 |
 | POST | `/guest/{token}/blessings` | G | K | guest-write | `{message, displayName \| anonymous}` → blessing (PENDING moderation by default) | GIFT-08 |
 | POST | `/guest/{token}/remove-me` | G | N | guest-write | → `204`. Personal data suppressed or erased for this event, host notified. | ADR-009 §3 |
 | POST | `/guest/{token}/report` | G | K | guest-write | `{reason, details?}` → content report owned by trust-safety (SLA timer starts) | MR-16 |
 | GET | `/guest/{token}/calendar.ics` | G | - | guest-read | ICS for the allowed ceremonies | EVT-06 |
 | POST | `/guest/{token}/passcode` | G | - | auth | `{passcode}` → short-lived guest grant (for passcode-protected events) | EVT-04 |
 | GET | `/public/events/{publicSlug}/view` | Pub | - | guest-read | → generic view (no guest data) | INV-10 |
-| PUT | `/public/events/{publicSlug}/rsvp` | Pub | K | guest-write | `{name, phone?, response, partySize}`. Only if the host enabled open RSVP. Never overwrites an existing token-held RSVP (fixes S-6). | RSVP-06 |
+| PUT | `/public/events/{publicSlug}/rsvp` | Pub | K | guest-write | `{name, phone?, response}`. Only if the host enabled open RSVP. Never overwrites an existing token-held RSVP. | RSVP-06 |
 
-**Token formats (ADR-002 Amendment 2).** Every `{token}` path parameter in this section, and in the web route `/i/{token}`, accepts two formats:
+**Token format (ADR-002).** Every `{token}` path parameter in this section, and the web route `/i/{token}`, is a 22-character base62 token (128-bit). It is resolved by `SHA-256(token)` against `guest_links.token_hash`. Anything else returns the uniform `404 NOT_FOUND` before any lookup. There is only one format (ADR-017).
 
-- **legacy** Katha tokens: 144-bit base64url, 24 characters `[A-Za-z0-9_-]`;
-- **current** tokens: 128-bit base62, 22 characters `[0-9A-Za-z]`.
+## 11. Check-in: withdrawn
 
-Both formats are resolved by `SHA-256(token)` against `guest_links.token_hash`, and both use the same rate-limit class and uniform `404 NOT_FOUND` for unknown tokens. A string that matches neither shape is rejected before any lookup, with the same response and timing budget. New links are only ever issued in the current format. Legacy `/i/{slug}?g={token}` URLs are 301-redirected to `/i/{token}` (ADR-002 §10).
-
-## 11. Check-in (`events`; kept from Katha)
-
-| Method | Path | Realm | Idem | Rate | Request → Response | FR |
-|---|---|---|---|---|---|---|
-| GET | `/events/{eventId}/checkins` | C | - | user-write | Search and roster | EVT-05 |
-| POST | `/events/{eventId}/checkins` | C | N | user-write | `{passCode \| guestId}` → check-in. The pass credential is **separate** from the invitation token (fixes S-8). | EVT-05 |
-| DELETE | `/events/{eventId}/checkins/{guestId}` | C | N | user-write | Undo | EVT-05 |
+Day-of check-in is not an approved requirement (ADR-017). See `docs/product/PROPOSED_ADDITIONS.md`.
 
 ## 12. Blessings moderation (`rsvp` / blessings owner, see MODULE_SPECS)
 
@@ -182,7 +173,7 @@ Both formats are resolved by `SHA-256(token)` against `guest_links.token_hash`, 
 |---|---|---|---|---|---|---|
 | POST | `/webhooks/razorpay` | WH | provider event ID | webhook | Raw body → `200` (inbox) | PAY-03, 04 |
 | POST | `/webhooks/email/{provider}` | WH | provider event ID | webhook | Delivery, bounce and complaint → suppression | NTF-02, ADR-006 |
-| GET | `/health` | Pub | - | - | Liveness: `{status}` only, no integration details (fixes S-16) | n/a |
+| GET | `/health` | Pub | - | - | Liveness: `{status}` only, no integration details | n/a |
 | GET | `/health/ready` | Svc | - | - | Dependency readiness for the orchestrator or load balancer | n/a |
 
 ## 15. Admin: staff realm (`admin` orchestrating module commands)
@@ -225,8 +216,8 @@ All admin routes require the staff realm and MFA. Access to customer data needs 
 ## 16. Contract notes
 
 - Guest endpoints never return phone numbers, emails, other guests' data, or token hashes or ciphertexts.
-- Host endpoints return link URLs only from the dedicated `/link` endpoint, which is access-logged. They are never included in list responses (fixes S-15).
-- Every list endpoint is cursor-paginated. The guest list has no hard 500 cap (fixes Katha's 500 limit).
+- Host endpoints return link URLs only from the dedicated `/link` endpoint, which is access-logged. They are never included in list responses.
+- Every list endpoint is cursor-paginated. The guest list has no hard 500 cap.
 
 ## 17. Deferred to R2 and R3 (not in the v1 R1 contract)
 

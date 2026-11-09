@@ -11,7 +11,7 @@
 | Class | Data | RPO | RTO | Source |
 |---|---|---|---|---|
 | C1 Financial | Orders, payments, refunds, ledger, commissions, payouts, invoices, webhook inbox | ≤ 1 min | ≤ 1 h | NFR-RC-01 |
-| C2 Core event data | Events, invitations and versions, guests, links, RSVPs, blessings, check-ins, consent records, audit log | ≤ 5 min | ≤ 1 h | NFR-RC-02 |
+| C2 Core event data | Events, invitations and versions, guests, links, RSVPs, blessings, consent records, audit log | ≤ 5 min | ≤ 1 h | NFR-RC-02 |
 | C3 Media | Originals, derivatives, template assets | ≤ 24 h (versioned storage) | ≤ 4 h | NFR-RC-03 |
 | C4 Analytics | Raw analytics events, rollups | ≤ 24 h (loss tolerable) | ≤ 24 h | NFR-RC-04 |
 | C5 Configuration | IaC, app config, flags and business configuration (in the DB, so covered by C1/C2), secrets | IaC: git. Secrets: the manager's own backup and versioning. | ≤ 2 h to rebuild an environment | Bible §24 |

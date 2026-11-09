@@ -219,7 +219,7 @@ Other channels: [Share sheet] [SMS link] [Email via platform] [Download QR sheet
 │ Privacy · Remove me · Report  │ ← DPDP notice link + "remove me"
 └───────────────────────────────┘
  Sticky bottom bar (solid, no blur): [RSVP] [Bless] [Shagun]
- RSVP sheet: (Attending)(Maybe)(Can't come) · party size − 1 + · ceremonies ☑ · meal · note
+ RSVP sheet: (Attending)(Maybe)(Can't come) · ceremonies ☑ (only if S-05 is approved) · note
  Shagun sheet (G1): ₹501 ₹1,100 ₹2,100 {other} · message · name/anonymous
    [Pay with UPI app] → fallback after 2s: QR + [Copy UPI ID] · "Paid directly to host"
  Link-state pages: revoked / replaced / ended (→ memories) — designed, friendly.

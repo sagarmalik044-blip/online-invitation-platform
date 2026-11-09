@@ -10,7 +10,7 @@ Owner: Agent 07.
 
 | Capability | Release | FR |
 |---|---|---|
-| Event-detail extraction from text, image or PDF (replaces Katha AI Atelier) | R1 | FR-AI-02, FR-CUST-08 |
+| Event-detail extraction from text, image or PDF | R1 | FR-AI-02, FR-CUST-08 |
 | Guest import from CSV/XLSX (deterministic; AI only suggests column mapping) | R1 | FR-AI-03 |
 | Guest extraction from PDF and images (scans, WhatsApp screenshots, handwritten lists), behind a flag | R1 flag → R2 GA | FR-AI-04 |
 | Mandatory review before commit | R1 | FR-AI-05 |
@@ -59,7 +59,7 @@ host approves → modules/guests.commitImport(batchId, rowIds, attestation) (1 t
 | `map.columns` | Anthropic `claude-haiku-5-5` | Cheap header-to-field mapping suggestions |
 | `assist.form_fill` | Anthropic `claude-sonnet-5-5` | Conversational quality |
 | `suggest.wording`, `translate` | Anthropic `claude-sonnet-5-5` | Indic language quality |
-| fallback | OpenAI adapter (existing integration) | Provider outage |
+| fallback | OpenAI adapter | Provider outage |
 
 - Configuration lives in the versioned `ai_task_config` table: provider, model ID, max tokens, temperature, prompt ID and version, enabled flag, daily quota per tenant. Admins change it via a feature-management screen. The change is audited and needs an evaluation run first (`AI_EVALUATION.md` §5).
 - Provider accounts must have zero-retention or no-training terms where offered. Each provider is recorded in the processors register (ADR-009 §8).
@@ -94,7 +94,6 @@ export const GuestRowExtract = z.object({
   email:       Field(z.string().email().max(254)),
   group:       Field(z.string().max(60)),             // "Sharma family", "Office"
   side:        Field(z.enum(['bride', 'groom', 'host', 'family', 'friends', 'work', 'other'])),
-  partySize:   Field(z.number().int().min(1).max(20)),
   ceremonies:  Field(z.array(z.string().max(40)).max(10)),
   notes:       Field(z.string().max(300)),
 });

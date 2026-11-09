@@ -4,14 +4,14 @@
 |---|---|
 | Owner | Agent 01 — Product Discovery & Business Analyst |
 | Status | DRAFT v0.1 (discovery phase; not architecture-frozen) |
-| Source of truth | Master Build Prompt (sections 1-17) + existing Katha codebase |
+| Source of truth | Master Build Prompt (sections 1-17) and owner decisions |
 | Related | [BRD.md](BRD.md), [USER_JOURNEYS.md](USER_JOURNEYS.md), [FUNCTIONAL_REQUIREMENTS.md](FUNCTIONAL_REQUIREMENTS.md), [NON_FUNCTIONAL_REQUIREMENTS.md](NON_FUNCTIONAL_REQUIREMENTS.md), [BUSINESS_RULES.md](BUSINESS_RULES.md), [DISCOVERY_FINDINGS.md](DISCOVERY_FINDINGS.md) |
 
 Labels used in this document set:
 - **CONFIRMED**: stated in the master prompt.
 - **PROPOSED**: a reasonable default from this agent; reversible; owner may change.
 - **OWNER DECISION**: needs business-owner approval before build.
-- **EXISTS / PARTIAL / NEW**: state relative to the current Katha codebase (EXISTS still requires verification; no module is assumed to work).
+- **Source tags**: PROMPT = stated in the master prompt; INFERRED-* = not approved, listed in [PROPOSED_ADDITIONS.md](PROPOSED_ADDITIONS.md).
 
 ---
 
@@ -39,7 +39,7 @@ Product principles (PROPOSED, derived from prompt sections 4, 11, 15):
 | P-FIN | Finance team | B | Reconcile payments, approve payouts, process refunds, tax reports | Unreconciled gateway data |
 | P-MKT | Marketing team | B | Coupons, campaigns, SEO/GEO, attribution | No campaign data |
 | P-SUP | Customer support | B | Look up a user/event/order, resolve issues, issue approved refunds | No unified customer view |
-| P-DES | Template designer (internal at first; external in P3) | B | Upload/version templates, preview on devices, pass QA | Templates hard-coded in TS today |
+| P-DES | Template designer (internal at first; external in P3) | B | Upload/version templates, preview on devices, pass QA | Templates must be manageable without code changes |
 | P-INF | Influencer / affiliate | B (influencer area) | Links/codes, see attributed sales and earnings, request payout | Opaque attribution |
 
 ## 3. The two websites
@@ -47,35 +47,34 @@ Product principles (PROPOSED, derived from prompt sections 4, 11, 15):
 ### Website A — Customer product website (CONFIRMED)
 Audiences: P-HOST, P-COHOST, P-GUEST, P-UPLOADER, anonymous visitors.
 
-| Area | Scope summary | Katha state |
+| Area | Scope summary | Source |
 |---|---|---|
-| Marketing homepage | Premium 3D/scroll experience; all sections listed in prompt 4.1 | PARTIAL (2D editorial homepage exists) |
-| Template marketplace | Browse, search, filters (event type, language, price, style), live animated previews, mobile/desktop toggle, original vs discounted price, coupons, purchase | PARTIAL (gallery of 8 designs, no prices per template, no search/filters by price) |
-| Host dashboard | Purchased templates, events (active/draft), guests, links, sends, visits, RSVPs, gifts, blessings, media, financial summary, analytics | PARTIAL |
-| Customization studio | Manual edit, AI chat assistant, document/image upload, instant preview, drafts, publish, version history + restore | PARTIAL (live preview + autosave exist; no versions, no AI chat) |
-| Guest management | Manual, CSV, XLSX, PDF, images; AI extraction; review & correct; dedupe | PARTIAL (paste-a-list + CSV export only) |
-| Personal invitation pages | Per-guest secure URL, name, greeting, event details, RSVP, design | PARTIAL. Exists today as `/i/[slug]?g=token` (legacy, redirect only, OD-17). Future scheme: `https://invite.<domain>/i/{token}` on a dedicated guest domain (ADR-002; final name OD-11) |
-| Gifts, shagun, blessings | Amount presets/custom, message, sender name, anonymous, confirmation, history, host reporting, display controls; staged G0/G1/G2 (BR-40) | PARTIAL (wishes wall; Razorpay gift to be disabled at G0) |
-| Event social gallery | Upload/view/like photos & videos, comments/blessings, host moderation & privacy | NEW |
-| Media downloads | Host purchases downloadable media; revenue share | NEW |
-| Check-in | QR passes, door desk | EXISTS (not in master prompt; keep — see DISCOVERY_FINDINGS) |
+| Marketing homepage | Premium 3D/scroll experience; all sections listed in prompt 4.1 | PROMPT |
+| Template marketplace | Browse, search, filters (event type, language, price, style), live animated previews, mobile/desktop toggle, original vs discounted price, coupons, purchase | PROMPT |
+| Host dashboard | Purchased templates, events (active/draft), guests, links, sends, visits, RSVPs, gifts, blessings, media, financial summary, analytics | PROMPT |
+| Customization studio | Manual edit, AI chat assistant, document/image upload, instant preview, drafts, publish, version history + restore | PROMPT |
+| Guest management | Manual, CSV, XLSX, PDF, images; AI extraction; review & correct; dedupe | PROMPT |
+| Personal invitation pages | Per-guest secure URL, name, greeting, event details, RSVP, design | PROMPT |
+| Gifts, shagun, blessings | Amount presets/custom, message, sender name, anonymous, confirmation, history, host reporting, display controls; staged G0/G1/G2 (BR-40) | PROMPT (mechanism OD-04) |
+| Event social gallery | Upload/view/like photos & videos, comments/blessings, host moderation & privacy | PROMPT |
+| Media downloads | Host purchases downloadable media; revenue share | PROMPT |
 
 ### Website B — Administrator & Influencer portal (CONFIRMED)
 Audiences: P-SADMIN, P-ADMIN, P-FIN, P-MKT, P-SUP, P-DES, P-INF. Separately deployable, same backend/business logic, same auth system with role-based access.
 
-| Area | Scope summary | Katha state |
+| Area | Scope summary | Source |
 |---|---|---|
-| Admin dashboard | KPIs listed in prompt 5.1 with filters (date, campaign, category, template, country) | NEW |
-| Template management | Create/upload/edit/publish/unpublish/archive, categories, languages, pricing, promo periods, featured/trending flags, preview media, versions | NEW (templates are code) |
-| Pricing & promotions | Base/sale price, % and fixed discounts, coupons, promo codes, referral and influencer discounts, campaigns, validity, usage and per-user limits, minimum order | NEW |
-| Feature management | Flags, settings, entitlement restriction, gradual rollout, rollback, tenant/group targeting, versioned config | NEW (env `FEATURE_FLAGS` only) |
-| User management | Search, profile, status, histories (events, purchases, refunds, support, audit), suspend, delete workflow | NEW |
-| Analytics | Event taxonomy in prompt 5.6; funnels, cohorts, retention, LTV, attribution, template/influencer performance; consent-aware | NEW |
-| SEO & GEO centre | Metadata, canonicals, sitemaps, robots, structured data, redirects, broken links, indexation, Search Console data, CWV, local landing pages, AI-search visibility where measurable | PARTIAL (static sitemap/robots/OG) |
-| Influencer portal | Registration, approval, profile, agreements, links/codes/QR/assets, analytics, commissions, balance, payout requests | NEW (legacy prototype only) |
-| Finance | Orders, payments, refunds, reconciliation, commission approval, payout processing, statements | NEW |
-| Support | Unified customer view, internal notes, refund requests | NEW |
-| Audit | Immutable record of admin, financial, permission and publish actions | NEW |
+| Admin dashboard | KPIs listed in prompt 5.1 with filters (date, campaign, category, template, country) | PROMPT |
+| Template management | Create/upload/edit/publish/unpublish/archive, categories, languages, pricing, promo periods, featured/trending flags, preview media, versions | PROMPT |
+| Pricing & promotions | Base/sale price, % and fixed discounts, coupons, promo codes, referral and influencer discounts, campaigns, validity, usage and per-user limits, minimum order | PROMPT |
+| Feature management | Flags, settings, entitlement restriction, gradual rollout, rollback, tenant/group targeting, versioned config | PROMPT |
+| User management | Search, profile, status, histories (events, purchases, refunds, support, audit), suspend, delete workflow | PROMPT |
+| Analytics | Event taxonomy in prompt 5.6; funnels, cohorts, retention, LTV, attribution, template/influencer performance; consent-aware | PROMPT |
+| SEO & GEO centre | Metadata, canonicals, sitemaps, robots, structured data, redirects, broken links, indexation, Search Console data, CWV, local landing pages, AI-search visibility where measurable | PROMPT |
+| Influencer portal | Registration, approval, profile, agreements, links/codes/QR/assets, analytics, commissions, balance, payout requests | PROMPT |
+| Finance | Orders, payments, refunds, reconciliation, commission approval, payout processing, statements | PROMPT |
+| Support | Unified customer view, internal notes, refund requests | PROMPT |
+| Audit | Immutable record of admin, financial, permission and publish actions | PROMPT |
 
 ## 4. Success metrics (PROPOSED — owner to confirm targets)
 
@@ -106,7 +105,7 @@ Phases follow the master prompt's execution phases; product scoping below is for
 5. Guest import: manual, CSV, XLSX (P1); AI-assisted PDF/image extraction with mandatory review (P1, behind flag); E.164 phone normalization; duplicate detection.
 6. Per-guest secure links, revoke/regenerate, per-guest Open Graph preview, in-app-browser-safe rendering, WhatsApp assisted send + copy/QR/SMS/email share.
 7. RSVP, wishes/blessings with moderation.
-8. Gifting G0: real-money gifting off in the current app. Blessings work. G1 (direct guest → host UPI, flat gifting-feature fee, BR-49 safeguards) follows in R2. G2 (% commission via licensed split settlement) is gated on OD-04.
+8. Gifting: the approved requirement is a configurable platform commission through compliant settlement. Proposed path (OD-04): G1 direct guest → host UPI with a flat gifting-feature fee and BR-49 safeguards in R2; G2 % commission via licensed split settlement after approval.
 9. Host dashboard: events, guests, links, opens, RSVPs, gifts, blessings.
 10. Admin portal (minimal): users, events, templates publish workflow, pricing, coupons, orders/payments/refunds view, feature flags, audit log.
 11. Product analytics (first-party, consent-aware) for the purchase and send→RSVP funnels.
@@ -135,7 +134,7 @@ Multi-tenant white-label (planners/agencies), custom domains, external designer 
 | OOS-09 | Fabricated SEO rankings, AI-search citations, testimonials, "trending" signals | Prompt 5.7, 15 |
 | OOS-10 | Microservices without a measured need | Prompt 7, 15 |
 | OOS-11 | Native mobile apps | Not requested; responsive web + PWA covers guests |
-| OOS-12 | Seating plans, rooms/transport logistics | Not requested; Katha README also excludes them |
+| OOS-12 | Seating plans, rooms/transport logistics | Not requested |
 | OOS-13 | Legal/tax advice to hosts (e.g., gift taxability) | Platform is not an advisor |
 
 ## 7. Assumptions (to be confirmed)
@@ -148,4 +147,4 @@ Multi-tenant white-label (planners/agencies), custom domains, external designer 
 | A-04 | One person can host multiple events; one purchased template can be used for N events per licence terms (OWNER DECISION OD-01) | Entitlement model changes |
 | A-05 | Hosts are individuals or small businesses, not enterprises, in P1 | Tenancy model simpler in P1 |
 | A-06 | Most guests open links in WhatsApp in-app browser on Android | Test matrix priority |
-| A-07 | Brand name "Katha" is a working name | Rename checklist in README |
+| A-07 | Brand name not yet decided (OD-11) | A neutral placeholder is used in documents |

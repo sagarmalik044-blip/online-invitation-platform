@@ -67,7 +67,7 @@
 - All public hostnames are proxied by Cloudflare: TLS 1.2+ minimum (1.3 preferred), HSTS with preload once stable, Always-Use-HTTPS.
 - **Origin protection.** The API and Next.js origins accept traffic only from Cloudflare: authenticated origin pulls or mTLS, or IP allow-listing plus a secret header. Origins are not reachable directly.
 - **Internal calls.** web/admin → api over HTTPS with a short-lived signed service token plus the forwarded user session. api → database, Redis and object storage over TLS on private networking where the platform supports it.
-- **Trusted client IP.** The API reads the client IP only from `CF-Connecting-IP`, and only when the request came through Cloudflare. It never reads raw `X-Forwarded-For` (fix for S-5).
+- **Trusted client IP.** The API reads the client IP only from `CF-Connecting-IP`, and only when the request came through Cloudflare. It never reads raw `X-Forwarded-For`.
 - **Staff portal.** `admin.<domain>` sits behind Cloudflare Access (Zero Trust) in addition to the application MFA (ADR-014). `partners.<domain>` is not behind Access.
 - **Guest domain.** A separate registrable domain or subdomain for guest invitations (OD-11; Bible §13). Its own CSP. No cookies from the main site.
 - **Egress.** Workers call only allow-listed provider hosts (configuration list). Outbound is logged.

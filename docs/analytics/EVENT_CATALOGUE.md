@@ -74,7 +74,7 @@ Baseline: ADR-012; FR-ANL-01..07; BR-20..23; ADR-009. The ingestion endpoint **r
 | `invitation_opened` | 1 | C→S | `link_id`, `guest_id`, `first_open`, `in_app_browser`, `tier`, `bot=false` (bots filtered server-side) | N1 | ESS | 05 | Host "who opened", funnel F3 |
 | `invitation_link_state_viewed` | 1 | S | `link_state` (revoked, expired, superseded, unknown) | N0 | ESS | 05 | Link permanence ops |
 | `invitation_media_started` | 1 | C | `link_id`, `media` (audio, video, 3d) | N1 | ESS (host feature) | 04 | Host engagement |
-| `rsvp_submitted` | 1 | S | `rsvp_id`, `guest_id`, `response` (yes, maybe, no), `party_size`, `ceremonies_count` | N1 | ESS | 05 | Funnel F3, host dashboard |
+| `rsvp_submitted` | 1 | S | `rsvp_id`, `guest_id`, `response` (yes, maybe, no), `ceremonies_count` | N1 | ESS | 05 | Funnel F3, host dashboard |
 | `rsvp_changed` | 1 | S | `rsvp_id`, `from`, `to` | N1 | ESS | 05 | Host dashboard |
 | `blessing_submitted` | 1 | S | `blessing_id`, `display` (public, anonymous, private) | N1 | ESS | 05 | Host dashboard |
 | `gift_declared` | 1 | S | `gift_id`, `amount_paise`, `method` (upi_intent, upi_qr, copy_vpa), `verified=false` (G1) | N1 | ESS | 08 | Gift KPI (declared) |
