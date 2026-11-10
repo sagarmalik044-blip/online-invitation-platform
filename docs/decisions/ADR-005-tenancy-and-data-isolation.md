@@ -1,6 +1,6 @@
 # ADR-005: Tenancy and data isolation
 
-- Status: **Proposed**. The owner should confirm OD-18: is white-label / B2B (planners, agencies) in scope, and when?
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
 - Deciders: Agent 02, Agent 06, Agent 10, Agent 00
 

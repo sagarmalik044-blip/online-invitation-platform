@@ -1,8 +1,8 @@
 # ADR-002: Personal invitation link tokens and URL scheme
 
-- Status: **Proposed**. This is a one-way door: once links are sent, the format must be honoured forever.
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
-- Deciders: Agent 02, Agent 10 (security review required), Agent 00. Owner confirmation needed on OD-11 (guest domain).
+- Deciders: Agent 02, Agent 10 (security review required), Agent 00. Hostnames and link format decided by the owner on 2026-11-09 (Amendment 4).
 
 ## Context
 
@@ -15,11 +15,11 @@
    - Never derived from a name, phone number or ID.
    - Stored as `token_hash = SHA-256(token)`, unique-indexed for lookup.
    - Also stored as `token_ciphertext`: AES-256-GCM with a key ID (`kid`), so keys can rotate without breaking old links. The host can re-share; rotation re-encrypts lazily.
-2. **URL.** `https://{guest-domain}/i/{token}`. The token is the identity; the event slug is not in the URL, so renaming an event never breaks a link.
-   - Optional decorative form `/i/{token}/{event-slug}`. The slug is ignored on resolve and redirected to the canonical form.
+2. **URL.** `https://invite.invitationhub.store/{event-slug}/{token}` (Amendment 4). The token is the identity; the event slug is decorative, so renaming an event never breaks a link.
+   - Short alias `/i/{token}` (for QR codes and SMS) and any outdated slug 301-redirect to the canonical form.
 3. **Kinds of link.** Per-guest (default), household/group, and a public event link (generic greeting).
 4. **Version pinning.** Each link pins the published invitation version it was created against. Host edits create a new draft, and guests see a change only when the host republishes.
-5. **Lifecycle.** States: `active`, `revoked`, `superseded` (regenerated), `expired` (event end + host-configurable grace).
+5. **Lifecycle.** States: `active`, `revoked`, `superseded` (regenerated), `expired` (link lifetime: an **admin** setting, default 24 h after the event day ends, read at request time, with an optional per-event admin override; ADR-018). After expiry the URL serves the post-event promotional page.
    - A known token in any non-active state renders a friendly page, never a raw 404.
    - Unknown tokens get a uniform response with uniform timing.
 6. **Headers on guest pages:**
@@ -54,7 +54,7 @@
 
 ## Amendment 1 (T-020 review, 2026-11-08)
 
-1. **Dedicated guest domain.** Canonical URL `https://{guest-domain}/i/{token}` (the `/i/` prefix keeps the guest domain's path namespace free for `/privacy`, `/report` and future short links), where the guest domain is separate from `www` (for example `invite.<domain>`; final name in OD-11).
+1. **Guest subdomain.** Final form in Amendment 4: `invite.invitationhub.store`.
    - Guest pages set no cookies.
    - The domain gets its own CSP.
    - Any XSS on a guest page cannot reach host or staff sessions.
@@ -69,3 +69,72 @@
 ## Amendment 2: withdrawn (2026-11-09)
 
 Withdrawn by ADR-017. It had made a second, pre-existing token format valid and redirected old URLs. That requirement came from the out-of-scope Katha app and was never approved by the owner (`PROJECT_SCOPE_AUDIT.md`, K-02).
+
+## Amendment 3: superseded (recorded 2026-11-09 09:45 by another session)
+
+> **Superseded by Amendment 4.** Later the same day the owner chose Model A (guest subdomain) in this session. The text below is kept only as the record.
+
+The owner chose **option 2**: personalised guest links live on the **main domain**, and the logged-in host app moves to its own subdomain.
+
+| Hostname | Serves | Login cookies |
+|---|---|---|
+| `<main-domain>` (for example `aapkabrand.com`) | Marketing, marketplace browsing, **guest invitations** `/i/{token}`, gallery `/i/{token}/gallery` | **None** |
+| `app.<main-domain>` | Host login and signup, dashboard, studio, checkout, account settings | Host session (host-only) |
+| `admin.<main-domain>` | Staff portal | Staff session |
+| `partners.<main-domain>` | Influencer portal | Partner session |
+| `www.<main-domain>` | 301 redirect to the main domain | None |
+
+**Canonical guest link:** `https://<main-domain>/i/{token}`. The token is 22-char base62. One link per guest, generated from the host dashboard; opens and RSVPs appear in the dashboard. This format is fixed before the first real link is sent.
+
+**Security controls that replace the separate guest domain:**
+
+1. Host, staff and partner session cookies use the `__Host-` prefix: host-only, `Secure`, `Path=/`, no `Domain` attribute. They are never sent to the main domain, and the main domain cannot overwrite them ("cookie tossing").
+2. The main domain never sets a cookie with `Domain=<main-domain>`, and never sets login cookies at all.
+3. The app's BFF accepts state-changing requests only when `Origin` equals its own origin, plus a CSRF token. `SameSite` alone does not protect between subdomains of the same site.
+4. CORS on every BFF allows only its own origin, so a script on a guest page cannot read dashboard responses.
+5. Strict nonce-based CSP on both hosts. All user content is sanitised and escaped (ADR-003 slots, SC-31).
+6. DNS hygiene: no dangling subdomain records (prevents subdomain takeover). Audited in CI and on every DNS change.
+
+**Consequences:**
+
+- The marketplace "Buy" step and every logged-in action hand off from the main domain to `app.<main-domain>`.
+- The guest bundle on the main domain carries no auth code.
+
+## Amendment 4: final hostnames and link format (owner decision, 2026-11-09)
+
+| Hostname | Serves | Cookies |
+|---|---|---|
+| `invitationhub.store` (`www.` redirects here) | Website, marketplace, host login, dashboard, studio, checkout | Host session, `__Host-` prefix (host-only) |
+| `invite.invitationhub.store` | Guest invitations, RSVP, blessings, gifts, photo gallery | **None** |
+| `admin.invitationhub.site` | Staff portal | Staff session (host-only, MFA) |
+| `partners.invitationhub.site` | Influencer portal | Partner session (host-only, MFA before payouts) |
+| `api.invitationhub.store` | Provider webhooks only | None |
+| `media.invitationhub.store` | Signed media delivery | None |
+
+**Canonical guest link:** `https://invite.invitationhub.store/{event-slug}/{token}`.
+- `{event-slug}` is chosen by the host (for example `aarav-weds-meher`). It is decorative, and reserved words (`i`, `e`, `api`, `privacy`, `report`, `assets`, `static`, `_next` and similar) are blocked.
+- `{token}` is the 22-char base62 capability token and the only identity.
+- The guest's name is **not** in the URL (data minimisation). It appears on the page and in the per-guest preview card.
+- `/i/{token}` is the short alias for QR codes and SMS.
+
+**Security controls** (adapted from the superseded Amendment 3):
+1. Session cookies on `invitationhub.store` and the portals use the `__Host-` prefix: host-only, `Secure`, `Path=/`, no `Domain`. They are never sent to `invite.invitationhub.store`, and that subdomain cannot overwrite them.
+2. `invite.invitationhub.store` never sets cookies.
+3. State-changing requests are accepted only when `Origin` equals the app's own origin, plus a CSRF token. `SameSite` alone does not separate subdomains of the same site.
+4. CORS allows only the app's own origin.
+5. Strict nonce-based CSP on every host; all user content is sanitised and escaped.
+6. DNS hygiene: no dangling records, audited in CI and on every DNS change.
+7. Staff and influencer portals live on a separate registrable domain (`invitationhub.site`), so guest-facing content shares no site with privileged sessions.
+
+## Amendment 5: guest pages survive an origin outage in the near-free stage (2026-11-10)
+
+**Problem.** Amendment 1 cached guest shells only on the server in R1. In the near-free stage there is one VM, so a VM failure would take guest pages down too. That contradicts OD-20 ("cached guest pages stay up"). Test gate G-8.
+
+**Decision.**
+1. A small **Cloudflare Worker** sits in front of `invite.invitationhub.store`. It maps `/{event-slug}/{token}` to a canonical, **guest-agnostic** shell URL, `/_shell/{event-slug}/v{invitation_version}`.
+   - The shell holds no guest names and no ceremony-specific details (Amendment 1 §3).
+   - The Worker keeps a slug-to-current-version map in Workers KV, written on publish.
+2. Shells are **pre-warmed on publish** and served from the edge cache. If the origin errors, the Worker serves the cached copy (stale-if-error).
+3. The per-guest JSON (`GET /v1/guest-view/{token}`) is still fetched from the API. If the API is down, the page shows the generic greeting and all sections the event has, with ceremony details withheld. RSVP and uploads show "please try again shortly".
+4. Cost: Workers Free while within its limits, otherwise Workers Paid (~$5/month). Verify in the Phase 5 spike that the CPU limits allow the mapping step (no server rendering in the Worker).
+5. Tokens are never part of a cache key and never logged at the edge (Amendment 1 §4).

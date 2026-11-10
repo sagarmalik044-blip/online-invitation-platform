@@ -1,6 +1,6 @@
 # ADR-014: Authentication and authorization
 
-- Status: **Proposed**
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
 - Deciders: Agent 05, Agent 10, Agent 02, Agent 00
 
@@ -23,7 +23,7 @@ The platform needs several kinds of actor:
 2. **Realms.**
    - **Customer** (`www`): email + password (argon2id), email OTP / magic link, phone OTP (P2, needs a DLT-registered SMS provider), Google sign-in.
    - **Staff** (`admin.`): SSO or email + password with **mandatory TOTP or passkey**, short idle timeout (30 min), IP allow-list option. No self-signup.
-   - **Partner** (`partners.`): influencer accounts, created only by self-registration followed by admin approval. MFA is required before payouts are enabled.
+   - **Partner** (`partners.`): influencer accounts, created by instant self-registration with no admin approval (Amendment 3, ADR-020). Verification and MFA are required before payouts are enabled.
    - **Guest:** no account. The invitation token (ADR-002) is a scoped capability: view the invitation, RSVP, gift, upload media and like, for that event only.
 3. **Authorization.**
    - A policy engine in `kernel/security`: `can(actor, action, resource)`.
@@ -49,3 +49,16 @@ The platform needs several kinds of actor:
 
 - The admin app needs its own login flow and a session check through the API.
 - Session reads hit the database or Redis cache. Sessions are cached with a short TTL.
+
+## Amendment 2: login methods (owner decision, 2026-11-10)
+
+- **Customer and partner realms:**
+  - At launch the login methods are email (password or magic link) and Facebook Login.
+  - Phone OTP is not used.
+  - Google sign-in and phone OTP stay implemented as provider options that the admin can switch on later (owner rule R-1).
+- **Staff realm:** unchanged, with mandatory MFA.
+- **Bot protection:** Cloudflare Turnstile on signup, login, RSVP and report forms.
+
+## Amendment 3: instant partner signup (2026-11-10)
+
+Partner (influencer) accounts are created by instant self-registration (email or Facebook) with **no admin approval**. A promo code and referral link are issued at once. Just-in-time verification (PAN + bank/UPI) and MFA are required before the first payout (ADR-020). Mismatch and risk cases go to admin tabs.

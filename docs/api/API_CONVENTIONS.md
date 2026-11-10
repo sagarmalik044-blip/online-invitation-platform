@@ -7,8 +7,9 @@ Owner: Agent 05 (with Agent 02 for contracts and Agent 10 for auth and rate limi
 | Caller | Address |
 |---|---|
 | Internal service URL (used by the frontends' BFF proxies) | `http://api.internal:8080/v1` |
-| Public host (webhooks, health only) | `https://api.<domain>/v1` |
-| Browser | Same-origin `/api/v1/*` on its frontend, which forwards to the internal URL (see `SYSTEM_ARCHITECTURE.md` §2) |
+| Public host (webhooks, health only) | `https://api.invitationhub.store/v1` |
+| Browser | Same-origin `/api/v1/*` on its frontend, which forwards to the internal URL (see `SYSTEM_ARCHITECTURE.md` §2): `invitationhub.store` (customer), `invite.invitationhub.store` (guest), `admin.invitationhub.site` (staff), `partners.invitationhub.site` (partner) |
+| Signed media | `https://media.invitationhub.store/...`, short-lived signed URLs only |
 
 - **Major version** is in the path (`/v1`). Within a major version, changes are additive only:
   - new endpoints;
@@ -22,12 +23,23 @@ Owner: Agent 05 (with Agent 02 for contracts and Agent 10 for auth and rate limi
 
 | Realm | Credential | Set by | Notes |
 |---|---|---|---|
-| `customer` | Better Auth session cookie `__Host-ws_session` on www, forwarded by the BFF | apps/web | Sessions are DB-backed and revocable. Idle timeout 7 days, absolute 30 days. |
-| `staff` | `__Host-adm_session` on admin. | apps/admin | Mandatory TOTP or passkey. 30-minute idle timeout. Step-up for sensitive actions. |
-| `partner` | `__Host-ptn_session` on partners. | apps/admin | MFA required before `payoutsEnabled` |
-| `guest` | Link token in the path (`/v1/guest/{token}/...`). No cookies. | apps/web (guest origin) | The token is a capability scoped to one guest and one event (ADR-002) |
+| `customer` | Better Auth session cookie `__Host-ws_session` on `invitationhub.store`, forwarded by the BFF | apps/web | Sessions are DB-backed and revocable. Idle timeout 7 days, absolute 30 days. |
+| `staff` | `__Host-adm_session` on `admin.invitationhub.site` | apps/admin | Mandatory TOTP or passkey. 30-minute idle timeout. Step-up for sensitive actions. No self-signup. |
+| `partner` | `__Host-ptn_session` on `partners.invitationhub.site` | apps/admin | Instant self-signup with no KYC (L-12). MFA and just-in-time verification required before `payoutsEnabled`. |
+| `guest` | Link token in the path: `/v1/guest-view/{token}` for the per-guest data (ADR-002 §7), `/v1/guest/{token}/...` for guest actions. No cookies. | apps/web on `invite.invitationhub.store` | The token is a capability scoped to one guest and one event (ADR-002) |
 | `service` | Signed service JWT (EdDSA, 60 s expiry, `aud=api`, `realm` claim) on every BFF → API call | BFF proxies, worker | The API rejects user-facing routes that lack it |
-| `webhook` | Provider HMAC over the raw body (`X-Razorpay-Signature`, webhook secret) | Provider | `/v1/webhooks/*` only |
+| `webhook` | Provider signature over the raw body, verified by that provider's adapter (Cashfree, Razorpay, PayU; payout and email providers), with a webhook secret distinct from the API secret | Provider | `https://api.invitationhub.store/v1/webhooks/*` only |
+
+**Login methods (L-15, ADR-014 Amendment 2).**
+
+| Realm | At launch | Admin toggles (off at launch) |
+|---|---|---|
+| `customer`, `partner` | Email with password or magic link; Facebook Login | Google sign-in (implemented, switched off). Phone OTP is not used and has no endpoint in the R1 contract; it needs a DLT-registered SMS provider and an additive contract change. |
+| `staff` | Email + password or SSO, with mandatory TOTP or passkey | Unchanged |
+
+The enabled methods per realm come from `GET /v1/auth/methods` (admin-managed, R-1). Frontends never hard-code them.
+
+**Bot protection (L-16).** Cloudflare Turnstile protects sign-up, sign-in, magic-link and password-reset requests, RSVP forms and report forms. The token travels in `X-Captcha-Response` and is verified server-side (siteverify) with the expected action and hostname. It must work inside the WhatsApp, Instagram, Facebook and Telegram in-app browsers.
 
 **CSRF.** Cookies are `SameSite=Lax`, and the BFF requires `Origin` to match its own host on unsafe methods. A missing `Origin` is rejected on unsafe methods.
 
@@ -40,7 +52,8 @@ Owner: Agent 05 (with Agent 02 for contracts and Agent 10 for auth and rate limi
 | `Idempotent-Replayed: true` | out | Set when a stored response is replayed |
 | `If-Match: "<version>"` | in | **Required** on PUT/PATCH of versioned editable resources (invitation draft, template draft, price draft). A mismatch returns `412 VERSION_MISMATCH` with the current version. |
 | `ETag` | out | Returned on versioned resources |
-| `X-Access-Reason` | in (staff) | Required when staff read or modify customer data (audit) |
+| `X-Access-Reason` | in (staff) | Required when staff read or modify customer data (audit), including risk investigations |
+| `X-Captcha-Response` | in | Cloudflare Turnstile token on the forms listed in §2. Missing or invalid → `403 HUMAN_CHECK_FAILED`. |
 | `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`, `Retry-After` | out | On rate-limited classes and on 429/503 responses |
 | `Cache-Control` | out | `private, no-store` on everything personalised and on all guest endpoints. Public catalogue reads use `public, s-maxage=60, stale-while-revalidate=300`. |
 | `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex, nofollow` | out | Guest endpoints and guest pages |
@@ -64,13 +77,13 @@ Owner: Agent 05 (with Agent 02 for contracts and Agent 10 for auth and rate limi
 |---|---|
 | 400 | `VALIDATION_FAILED` (`details.fields[]` with path and issue) |
 | 401 | `UNAUTHENTICATED`, `SESSION_EXPIRED`, `MFA_REQUIRED`, `STEP_UP_REQUIRED` |
-| 403 | `FORBIDDEN`, `ACCESS_REASON_REQUIRED`, `ACCOUNT_SUSPENDED`, `FEATURE_DISABLED`, `ENTITLEMENT_REQUIRED` |
+| 403 | `FORBIDDEN`, `ACCESS_REASON_REQUIRED`, `ACCOUNT_SUSPENDED`, `FEATURE_DISABLED`, `ENTITLEMENT_REQUIRED`, `HUMAN_CHECK_FAILED`, `APPROVER_MUST_DIFFER` |
 | 404 | `NOT_FOUND` (also returned for resources the actor may not know exist) |
 | 409 | `CONFLICT`, `STATE_TRANSITION_INVALID`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `DUPLICATE` |
-| 410 | `LINK_REVOKED`, `LINK_SUPERSEDED`, `LINK_EXPIRED`, `EVENT_ENDED` (guest endpoints; body carries the friendly-page variant) |
+| 410 | `LINK_REVOKED`, `LINK_SUPERSEDED`, `LINK_EXPIRED`, `EVENT_ENDED` (guest endpoints; body carries the friendly-page variant). After the link lifetime (L-1) the variant is the promo page (`promoPageKey`), never a raw 404. |
 | 412 | `VERSION_MISMATCH` |
-| 413 / 415 | `PAYLOAD_TOO_LARGE` / `UNSUPPORTED_MEDIA_TYPE` |
-| 422 | Domain rule failures, for example: `QUOTE_EXPIRED`, `COUPON_INVALID`, `COUPON_LIMIT_REACHED`, `COUPON_NOT_APPLICABLE`, `RSVP_DEADLINE_PASSED`, `GUEST_CAP_REACHED`, `IMPORT_NOT_REVIEWABLE`, `TEMPLATE_VERSION_IMMUTABLE`, `PUBLISH_VALIDATION_FAILED`, `GIFTING_NOT_ENABLED`, `PAYOUT_BELOW_MINIMUM`, `PAYOUT_ALREADY_OPEN` |
+| 413 / 415 | `PAYLOAD_TOO_LARGE` / `UNSUPPORTED_MEDIA_TYPE` (any upload that is not an allowed image type) |
+| 422 | Domain rule failures, for example: `QUOTE_EXPIRED`, `COUPON_INVALID`, `COUPON_LIMIT_REACHED`, `COUPON_NOT_APPLICABLE`, `OFFER_SOLD_OUT`, `RSVP_DEADLINE_PASSED`, `GUEST_CAP_REACHED`, `IMPORT_NOT_REVIEWABLE`, `TEMPLATE_VERSION_IMMUTABLE`, `PUBLISH_VALIDATION_FAILED`, `LINK_NOT_ALLOWED`, `UPLOAD_REJECTED_CONTENT`, `GIFTING_NOT_ENABLED`, `PAYEE_COOLING_PERIOD`, `PAYEE_NOT_VERIFIED`, `VERIFICATION_REQUIRED`, `PAYOUT_BELOW_MINIMUM`, `PAYOUT_ALREADY_OPEN`, `PROVIDER_DISABLED` |
 | 429 | `RATE_LIMITED`, `QUOTA_EXCEEDED` |
 | 502 / 503 / 504 | `DEPENDENCY_UNAVAILABLE` (with `Retry-After`), `MAINTENANCE` |
 | 500 | `INTERNAL`, which never leaks a stack trace or cause |
@@ -89,18 +102,21 @@ The full registry of error codes is in `packages/contracts/src/errors.ts` (forma
 
 ## 7. Rate-limit classes and default limits
 
-Limits are Redis sliding windows keyed by the **trusted client IP** (the CDN-provided header from the trusted hop only) plus the subject. Values live in config and are tuned after load tests.
+Limits are Redis sliding windows keyed by the **trusted client IP** (the CDN-provided header from the trusted hop only) plus the subject. Values live in admin-managed configuration (`soft_limit_rules` in the `risk` module for host-facing soft limits; R-1) and are tuned after load tests.
+
+**Smart soft limits (L-17).** Genuine hosts are never blocked. For host actions, exceeding a soft limit does **not** reject the request: it emits `ratelimit.soft_exceeded`, which raises the risk score and alerts the admin. Only **bot-like speed** (the hard limit of the class) is rejected at once with `429`. Host link generation and sending are never delayed by risk scoring (L-18).
 
 | Class | Applies to | Default limits |
 |---|---|---|
-| `auth` | sign-in, password reset, MFA verify | 5 / 15 min per account; 20 / 15 min per IP; lockout backoff |
-| `otp` | send / verify OTP (R2) | 3 sends / 10 min per phone; 5 verifies per code |
-| `signup` | sign-up | 5 / h per IP, plus Turnstile |
-| `guest-read` | guest view, link resolve | 60 / min per token; 300 / min per IP; enumeration alert above 20 unknown tokens / min per IP |
-| `guest-write` | RSVP, blessing, gift declare, remove-me, report | 10 / min per token; 60 / h per IP |
-| `public-read` | catalogue, template detail | 600 / min per IP (CDN absorbs most) |
+| `auth` | sign-in, magic link, password reset, MFA verify | 5 / 15 min per account; 20 / 15 min per IP; lockout backoff; Turnstile |
+| `otp` | Reserved. Unused while phone OTP is switched off (L-15). | 3 sends / 10 min per phone; 5 verifies per code |
+| `signup` | sign-up (customer and partner) | 5 / h per IP, plus Turnstile |
+| `guest-read` | guest view, link resolve, hooks, music, gallery, shagun sheet | 60 / min per token; 300 / min per IP; enumeration alert above 20 unknown tokens / min per IP |
+| `guest-write` | RSVP, blessing, shagun declare, gallery upload complete, like, comment, report | 10 / min per token; 60 / h per IP; Turnstile on RSVP and report |
+| `public-read` | catalogue, template detail, languages, translations, promo pages | 600 / min per IP (CDN absorbs most) |
 | `user-write` | normal host mutations | 120 / min per user |
-| `bulk` | link generation, share batches, exports | 10 / h per user |
+| `host-send` | link generation, tap-queue share batches, email auto-send | Soft limit per user per hour (risk signal only); hard limit only at bot speed |
+| `bulk` | exports, bulk deletes, import commits | 10 / h per user |
 | `money` | quotes 60 / min per user; orders 10 / min per user; refunds (staff) 30 / h | as listed |
 | `upload` | presign | 60 / h per user, plus byte quotas from entitlements |
 | `ai` | AI extraction / assistant | Entitlement quota per day plus 20 / h per user |
@@ -112,7 +128,9 @@ If Redis is unavailable, `auth`, `otp`, `signup` and `money` **fail closed** (50
 
 ## 8. Webhook ingestion contract
 
-1. Read the **raw body** before parsing, and verify the HMAC with the provider-specific webhook secret. During rotation both the current and previous secrets are accepted. Comparisons are timing-safe.
+Each provider has its own path (`/v1/webhooks/payments/{provider}`, `/v1/webhooks/payouts/{provider}`, `/v1/webhooks/email/{provider}`) and its own adapter behind `PaymentProvider` or the relevant port. Events for a payment, refund or dispute are always processed against the gateway that took the original payment, whatever the current routing (ADR-007 Amendment 3).
+
+1. Read the **raw body** before parsing, and verify the signature with that provider's scheme and webhook secret (for example a timestamped HMAC for Cashfree, `X-Razorpay-Signature` for Razorpay). During rotation both the current and previous secrets are accepted. Comparisons are timing-safe.
 2. Insert into `webhook_events`:
    - `provider`
    - `provider_event_id` (unique)

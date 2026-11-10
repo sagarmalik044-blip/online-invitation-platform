@@ -1,6 +1,6 @@
 # ADR-015: 3D, motion and device-tiered rendering
 
-- Status: **Proposed**
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
 - Deciders: Agent 03, Agent 04, Agent 12 (performance), Agent 00
 

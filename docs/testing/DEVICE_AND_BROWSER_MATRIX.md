@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Owner | Agent 11. Device-lab budget and accounts: Agent 12 with the business owner. |
-| Status | Draft v0.1 (NFR-CP-01..03, NFR-FT-01..07, ADR-015) |
+| Status | Draft v0.2 (T-029, 2026-11-10; NFR-CP-01..03, NFR-FT-01..07, ADR-015, OWNER_DECISIONS S-04, L-15, L-16) |
 | Rule | Emulation is a pre-check only. Release cells marked **M** (mandatory) need a physical device run with a recording. |
 
 ## 1. Reference devices (physical lab)
@@ -21,7 +21,7 @@ Buy or borrow one of each class. Record the exact model, OS, WebView/Chrome vers
 | D7 | High-refresh desktop | Discrete or modern iGPU + 144-165 Hz monitor | 144/165 Hz | NFR-FT-05 frame budget 6.1-6.9 ms |
 | D8 | Tablet | iPad (current iPadOS) and one Android tablet | 60-120 Hz | Studio on tablet |
 
-Phones D1-D5 each have a test SIM, and a WhatsApp and Instagram test account owned by the company, never personal accounts.
+Phones D1-D5 each have a test SIM, and WhatsApp, Instagram, Facebook (with Messenger) and Telegram test accounts owned by the company, never personal accounts.
 
 ## 2. Browsers and in-app browsers
 
@@ -29,7 +29,8 @@ Phones D1-D5 each have a test SIM, and a WhatsApp and Instagram test account own
 |---|---|---|---|
 | WhatsApp in-app browser | Android (WebView), iOS (SFSafariViewController/WKWebView) | Current app | **M**: primary guest entry point |
 | Instagram in-app browser | Android, iOS | Current app | **M** |
-| Facebook in-app browser | Android, iOS | Current app | **M** |
+| Facebook in-app browser (links opened from the Facebook app: feed, groups, comments) | Android, iOS | Current app | **M**: owner-approved guest entry point (S-04) |
+| Messenger in-app browser (links opened from Messenger chats, including the tap queue) | Android, iOS | Current app | **M** |
 | Telegram in-app browser | Android, iOS | Current app | **M** |
 | Chrome | Android, Windows, macOS | Latest 2 | **M** |
 | Safari | iOS, macOS | Latest 2 (iOS 15+ supported) | **M** |
@@ -49,18 +50,26 @@ Legend:
 | Area | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 |
 |---|---|---|---|---|---|---|---|---|
 | Guest invitation in WhatsApp WebView: open, name, ceremonies, RSVP, blessing | M | M | S | M | S | – | – | – |
-| Guest invitation in Instagram / Facebook / Telegram WebViews | M | M | S | M | S | – | – | – |
+| Guest invitation in Instagram / Telegram WebViews | M | M | S | M | S | – | – | – |
+| Guest invitation in the **Facebook** and **Messenger** in-app browsers: open, name, ceremonies (per-guest composition), RSVP, blessing, shagun, photo upload, report | M | M | S | M | S | – | – | – |
 | Link-preview card in a WhatsApp chat (per-guest title and image) | M | M | – | M | – | S (WhatsApp Web) | – | – |
+| Link-preview card in Messenger and on a Facebook post | M | – | – | M | – | S | – | – |
+| Turnstile on RSVP, report, signup and login inside WhatsApp, Instagram, Facebook, Messenger and Telegram WebViews | M | M | S | M | S | – | – | – |
+| Facebook Login: in Chrome and Safari, and inside the Facebook, Instagram and WhatsApp in-app browsers (works, or "open in browser" hand-off; email login always works) | M | S | – | M | S | M | – | – |
+| Sticky language switcher (7 languages), glow once, reduced motion | M | M | S | M | S | M | S | S |
+| Music after a tap; mute button in a bottom corner | M | M | S | M | S | S | – | – |
+| Post-event promotional page (link after the lifetime ends) | S | M | – | M | – | S | – | – |
+| Tap queue for WhatsApp, Instagram DM and Messenger (host side) | M | M | – | M | – | – | – | – |
 | Tier selection: `static`/`2d` on D1, `3d-low` on D2, `3d-high` on D3/D5/D7; reduced motion forces `2d` | M | M | M | M | M | M | M | S |
 | WebGL context loss: forced via `WEBGL_lose_context`, then 2D fallback without a blank screen | S | M | M | S | M | M | M | – |
 | Homepage 3D hero frame pacing | – | M | M | – | M | M | M | S |
-| Marketplace browse, filters, live preview, checkout (Razorpay test mode, UPI intent and card) | M | M | S | M | S | M | S | S |
+| Marketplace browse, filters, live preview, checkout (Cashfree sandbox and Razorpay test mode: UPI intent and card) | M | M | S | M | S | M | S | S |
 | Host studio (preview update ≤ 300 ms) | – | S | – | – | – | M | S | M |
 | Guest import review grid | – | S | – | – | – | M | – | S |
 | Admin portal (MFA login, template workflow, pricing) | – | – | – | – | – | M | S | – |
-| UPI intent for gifts (R2, G1) | M | M | S | M | S | – | – | – |
+| Shagun: UPI QR, copy UPI ID, UPI intent where supported, "goes to: {name}, verified" | M | M | S | M | S | – | – | – |
 | Accessibility: TalkBack (D1/D2), VoiceOver (D4/D5), NVDA (D6) | M | S | – | M | – | M | – | – |
-| Devanagari and other Indic script rendering, long names | M | S | – | M | – | S | – | – |
+| Script rendering for all 7 launch languages (Latin, Devanagari, Gujarati, Bengali, Tamil, Telugu), transliterated and long names | M | S | – | M | – | S | – | – |
 
 ## 4. In-app browser checklist (per WebView, per release)
 
@@ -68,20 +77,23 @@ Legend:
 2. Page renders with the guest's name. A slow network (3G profile via the lab router) shows the generic greeting first, then the name.
 3. No reliance on third-party cookies; the session-less guest flow works.
 4. `target=_blank` and external links: the Maps link opens the Maps app or browser; "Open in browser" hint shown where the WebView blocks something.
-5. Audio/video start only after a tap (autoplay policy); a mute control is present.
-6. The add-to-calendar (`.ics`) download works, or falls back to a Google Calendar URL.
-7. File input for gallery upload (R2) opens the camera and gallery picker.
+5. Music starts only after a tap (autoplay policy); the mute button sits in a bottom corner and is not covered by the WebView's own toolbar.
+6. The add-to-calendar (`.ics`) download works, or falls back to a calendar URL.
+7. File input for photo upload opens the camera and gallery picker; a rejected image shows the rule message.
 8. Back button returns to the chat without a broken history state.
 9. Copy-link and native share work, or degrade to a copy button.
 10. No horizontal scroll at the device's real width. Safe-area insets respected.
+11. The sticky language switcher stays visible while scrolling and is not hidden behind the WebView's top bar.
+12. Turnstile completes on RSVP and report without a visible failure; if it fails, the retry path works.
+13. Facebook in-app browser and Messenger specifically: the page opens from a post, a comment, a group and a Messenger chat; Facebook Login inside the Facebook app works or hands off to the browser; email login always works.
 
 ## 5. Link-preview (unfurl) checks
 
-Run for WhatsApp (Android, iOS, Web), Instagram DM, Facebook Messenger, Telegram, X, LinkedIn, Slack and iMessage, using a fresh token per run, because crawlers cache aggressively.
+Run for WhatsApp (Android, iOS, Web), Instagram DM, Facebook Messenger, Facebook posts, Telegram, X, LinkedIn, Slack and iMessage, using a fresh token per run, because crawlers cache aggressively.
 
 | Check | Pass criteria |
 |---|---|
-| Title | "{first name}, you're invited to {event title}" (or the template's configured pattern), never empty |
+| Title | "{first name}, you're invited to {event title}" (or the template's configured pattern), in the invitation's language and script (transliterated name where set), never empty; the admin-managed brand line is present when switched on |
 | Image | 1200×630, under 300 KB, renders as a large card where supported and as a sensible crop in the square thumbnail |
 | Privacy | No phone, email or full address in `og:*` tags; no token in `og:url` beyond the canonical link itself |
 | Side effects | The crawler fetch does not mark the guest OPENED and does not count as a view |
@@ -90,15 +102,19 @@ Run for WhatsApp (Android, iOS, Web), Instagram DM, Facebook Messenger, Telegram
 
 Online debuggers (Facebook Sharing Debugger, opengraph.xyz) are a pre-check only. A WhatsApp card on a real phone is the pass condition (R1 exit X-2).
 
-## 6. UPI intent checks (R2, ADR-007 G1)
+## 6. Shagun UPI checks (launch, OD-04)
+
+The guest pays the host's UPI ID directly (QR or copied UPI ID). Run in the WhatsApp, Instagram, Facebook and Messenger WebViews.
 
 | Check | Pass criteria |
 |---|---|
-| Android WhatsApp WebView: `upi://pay?pa=…&pn=…&am=…&cu=INR&tn=…` intent | The app chooser opens (GPay, PhonePe, Paytm, BHIM). Amount and note are prefilled. |
-| iOS WebViews | The intent may not open. QR code and "copy VPA" fallbacks are shown and work. |
-| Return path | After paying, the guest returns to the page and the "I have sent my gift" declaration flow completes |
-| Amount bounds | Amount and note are encoded correctly, including Devanagari notes |
-| No platform funds flow | The network trace shows no platform payment endpoint is called for G1 gifts |
+| Verified payee | The page shows "goes to: {name}, verified" from the UPI name check; an unverified ID is never shown |
+| QR and copy UPI ID | The QR scans in GPay, PhonePe, Paytm and BHIM; "copy UPI ID" copies the exact ID |
+| Android intent (where offered): `upi://pay?pa=…&pn=…&am=…&cu=INR&tn=…` | The app chooser opens; amount and note prefilled |
+| iOS WebViews | The intent may not open; QR and copy fallbacks are shown and work |
+| Return path | After paying, the guest returns to the page and the shagun declaration completes |
+| Encoding | Amount and note are encoded correctly, including notes in all 7 launch-language scripts |
+| No platform funds flow | The network trace shows no platform payment endpoint is called for shagun |
 
 ## 7. Frame-rate measurement method
 

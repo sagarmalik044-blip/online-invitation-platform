@@ -1,6 +1,6 @@
 # ADR-003: Template package, schema and versioning
 
-- Status: **Proposed**
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
 - Deciders: Agent 02, Agent 04 (renderer owner), Agent 03 (design), Agent 00
 
@@ -42,3 +42,9 @@ assets/         images, fonts, audio, optional GLB models (stored in object stor
 
 - A design-system investment up front (section library + theme tokens) before the catalogue grows.
 - Pilot with 10 templates and freeze schema v1 before bulk production.
+
+## Amendment 1: owner decisions for templates (2026-11-09/10)
+
+- **Per-guest section composition.** Each ceremony is a separate, tagged section with its own design, animation and optional 3D scene. At runtime the renderer composes only the sections listed in the guest's allowed ceremonies (from the per-guest JSON) and rebuilds the scroll timeline without gaps. Sections for excluded ceremonies, and their assets, are never fetched.
+- **Music.** Templates declare a default track from the licensed, copyright-free music library. The host can change it per event. Guests get a mute button in a bottom corner, and audio starts only after a tap, as browser autoplay policies require.
+- **Automatic template QA.** The system runs the QA matrix on every template: devices, in-app browsers, 7 languages, long and short names, slow network, ceremony combinations, size and speed budgets, and licence checks. It produces a defect report, and failed templates cannot be published.

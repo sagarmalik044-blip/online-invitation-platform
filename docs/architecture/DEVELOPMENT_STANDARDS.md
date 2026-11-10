@@ -1,6 +1,6 @@
 # Development Standards
 
-Owner: Agent 02. Status: Proposed (baseline v0.9). Applies to every agent and every change from Phase 5 onward. CI enforces whatever can be automated; review enforces the rest.
+Owner: Agent 02. Status: Proposed (baseline v1.0 candidate, updated for T-029). Applies to every agent and every change from Phase 5 onward. CI enforces whatever can be automated; review enforces the rest.
 
 ## 1. Repository layout
 
@@ -25,8 +25,10 @@ packages/
   ui/                  tokens (Agent 03) + components (Agent 04)
   template-runtime/    template schema, validator, renderer, section registry
   analytics-client/    consent-aware event SDK
-  config/              tsconfig, eslint, prettier, tailwind presets, dependency-cruiser
-infra/                 Terraform/OpenTofu modules + environments
+  config/              tsconfig, eslint, prettier, tailwind presets, dependency-cruiser, config-registry check
+  core/src/adapters/   provider ports (PaymentProvider, VerificationProvider, ...) and their implementations
+infra/                 OpenTofu modules + environments (Oracle, Lightsail, AWS behind the same interfaces)
+  compose/             Docker Compose stack for the near-free stage (one ARM VM)
 tests/                 e2e (Playwright), contract, load (k6), fixtures
 docs/                  see MASTER_BUILD_BIBLE.md document map
 ```
@@ -128,14 +130,14 @@ RSVP_DEADLINE_PASSED: {
   - wildcard CORS.
   A dedicated test enforces each.
 - Secrets come from the secrets manager (ADR-013) and are injected as environment variables at runtime. They are never in the repo, images, logs or agent messages. `.env.example` lists names only.
-- Business configuration (prices, commissions, shares, tax rules) is **not** environment configuration. It lives in versioned database tables (ADR-008).
+- Business configuration (prices, commissions, shares, fees, tax rules) is **not** environment configuration. It lives in versioned database tables (ADR-008). Environment configuration holds only infrastructure wiring and secrets; everything a person might want to change is admin-managed (§13).
 
 ## 8. Money and time
 
 - **Money:** `Money = { amountMinor: bigint, currency: 'INR' | ... }` from `kernel/money`.
   - Operations: `add`, `sub`, `mulBps(bps)` (floor), `allocate(total, bpsShares[])` (floor each share; the remainder goes to the designated remainder account, normally the platform), `format(locale)`.
   - Rates are integer basis points (0-10000).
-  - Floats are banned in money code by a lint rule on `kernel/money` imports and `**/modules/{orders,payments,ledger,promotions,gifts,media-sales,commissions,payouts}/**`.
+  - Floats are banned in money code by a lint rule on `kernel/money` imports and `**/modules/{orders,payments,ledger,promotions,gifts,media-sales,commissions,payouts,growth}/**` (`growth` holds host reward credits).
 - **Time:** store UTC (`timestamptz`), and store an IANA timezone on the event.
   - Convert only for display or for building local schedules.
   - Use `kernel/clock` (`now()`) everywhere, never `new Date()` in domain code, so tests can freeze time.
@@ -166,8 +168,10 @@ Test data is synthetic. Production data never goes into tests or lower environme
 - [ ] Policy allow/deny tests added, including cross-tenant.
 - [ ] Failure paths handled and tested. No floating promises.
 - [ ] Logs carry no PII or secrets. Metrics and alerts added for new jobs and endpoints.
+- [ ] Nothing hard-coded (§13): new texts are translation keys, new values and toggles are registered in the config registry with an admin screen, and `pnpm config:check` passes.
+- [ ] Container images still build and pass smoke tests on both arm64 and amd64 (§14).
 - [ ] Docs updated (module README, API catalogue, `MODULE_SPECS.md`) and changelog entry added.
-- [ ] `pnpm lint typecheck test depcruise` all pass locally and in CI.
+- [ ] `pnpm lint typecheck test depcruise config:check` all pass locally and in CI.
 
 ## 11. Agent hand-off report template
 
@@ -201,11 +205,18 @@ module.exports = {
       from: { path: '^packages/core/src/modules/ai/' },
       to: { path: `^packages/core/src/modules/${MONEY}/` } },
     { name: 'product-core-never-imports-money', severity: 'error',
-      from: { path: '^packages/core/src/modules/(templates|customization|events|guests|invitations|rsvp|media|social|notifications|influencers)/' },
+      from: { path: '^packages/core/src/modules/(templates|customization|events|guests|invitations|rsvp|media|social|notifications|influencers|trust-safety|growth)/' },
       to: { path: `^packages/core/src/modules/${MONEY}/` } },
     { name: 'foundation-is-bottom', severity: 'error',
-      from: { path: '^packages/core/src/modules/(auth|users|tenants|audit|features|entitlements|privacy)/' },
-      to: { path: '^packages/core/src/modules/(?!(auth|users|tenants|audit|features|entitlements|privacy)/)' } },
+      from: { path: '^packages/core/src/modules/(auth|users|tenants|audit|features|entitlements|privacy|localization)/' },
+      to: { path: '^packages/core/src/modules/(?!(auth|users|tenants|audit|features|entitlements|privacy|localization)/)' } },
+    { name: 'growth-calls-only-foundation', severity: 'error',
+      from: { path: '^packages/core/src/modules/growth/' },
+      to: { path: '^packages/core/src/modules/(?!(growth|auth|users|tenants|audit|features|entitlements|privacy|localization)/)' } },
+    { name: 'concrete-providers-only-via-adapters', severity: 'error',
+      comment: 'Modules use provider ports; concrete SDKs are imported only inside packages/core/src/adapters (R-1, R-3)',
+      from: { path: '^packages/core/src/(modules|kernel)/' },
+      to: { path: 'node_modules/(cashfree-pg|razorpay|payu-websdk|@aws-sdk/client-ses|resend)/' } },
     { name: 'ledger-calls-nothing', severity: 'error',
       from: { path: '^packages/core/src/modules/ledger/' },
       to: { path: '^packages/core/src/modules/(?!ledger/)' } },
@@ -221,4 +232,62 @@ module.exports = {
 };
 ```
 
-The per-module allow-list in `SYSTEM_ARCHITECTURE.md` §3 is then encoded as additional `allowed` rules once the modules exist. A rule is never loosened without an ADR.
+The per-module allow-list in `SYSTEM_ARCHITECTURE.md` §3 is then encoded as additional `allowed` rules once the modules exist. A rule is never loosened without an ADR. The SDK package names in `concrete-providers-only-via-adapters` are placeholders, fixed when the adapters are written.
+
+Rules that dependency-cruiser cannot express are enforced by tests:
+
+- `risk` calls only read interfaces plus `events.suspend`, and a policy test proves that `events.suspend` is denied to every system or job actor (the system never stops an event, L-18).
+- `trust-safety` calls only `ai.classifyImage` in `ai`; `localization` never imports `ai` (it uses a job and an event).
+
+## 13. Nothing hard-coded (owner rule R-1)
+
+**Rule.** Every text, offer, price, commission, fee, hook, toggle, threshold, language and provider is changeable, can be switched off, or can be removed from the admin portal or configuration, **without a code change or a deploy** (`OWNER_DECISIONS.md` R-1). Code holds behaviour; values are data.
+
+**Where each kind of value lives:**
+
+| Kind of value | Source of truth | Examples |
+|---|---|---|
+| On/off behaviour, rollout, kill switches | Feature flags (`features`, ADR-012) | Shagun, gallery uploads, music, reminders, thank-you, co-hosts, payout AUTO mode availability, AI crawler access, each login method, each gateway |
+| Money values | Versioned business-config tables of the owning money module (ADR-008); every transaction stores the version it used | Prices and MRP, promotions, coupons, commission rates, payout transfer fee, TDS and GST rules, reward credits |
+| Operational settings | Versioned settings owned by the module, edited from admin and read at request time with a short cache (≤ 60 s) | Link lifetime, retention defaults, reminder bounds, soft-limit thresholds and risk weights, gateway routing, Turnstile behaviour, payout mode |
+| Content | `localization` (translations) and `growth` (hooks, promo pages); templates and music as data | Every UI string, email and message template, hook text, promo page blocks, legal page versions |
+| Languages | `localization.languages` rows | Launch set of 7; new languages added from admin |
+| Providers | Provider ports (`packages/core/src/adapters/`) chosen by admin configuration; credentials in the secrets manager | Payment gateways and routing, verification, email, AI models, CSAM hash list |
+
+**Coding rules:**
+
+1. **No literal user-facing text** in code. Components, emails, notifications and error messages use translation keys (`t('rsvp.deadline_passed')`). Error codes carry `userMessageKey` (§5).
+2. **No literal business values.** No prices, percentages, fees, limits, durations or thresholds as constants in domain code. Read them through the owning module's config or settings interface. `0` and `1` in arithmetic are fine.
+3. **No provider names in domain logic.** Modules call ports; the concrete provider comes from configuration. Adding or switching a provider never changes module code (owner rules R-2, R-3).
+4. **Every new feature gets a flag and a kill switch** at birth, registered with its owner and default.
+5. **Defaults are seed data, not constants.** Default values (24 h link lifetime, 180 days guest data, 7-day refund, 13 months raw analytics) ship as seed rows in migrations. The only code-level fallback allowed is the flag's safe fallback (off or deny, `KERNEL.md` §11).
+6. **Legal floors are validated bounds.** Values with a legal minimum (retention where the law requires erasure, IT Rules SLA timers, TDS) are still configuration, but the admin cannot set them outside the legal bound. The bound cites its legal source, and changing it needs counsel ⚖ and an ADR.
+7. **Every change is versioned and audited** with actor, reason and timestamp, and can be rolled back.
+8. **Every configurable value has an admin screen** (or a documented admin API) before its feature ships.
+
+**Config registry.** `packages/contracts/src/config-registry.ts` lists every flag key, setting key, translation namespace and provider port with: owner module, type and validation bounds, default seed, admin screen route, and whether a change needs step-up or maker-checker.
+
+**CI checks (`pnpm config:check`, run in CI on every PR):**
+
+| Check | How | Fails when |
+|---|---|---|
+| Unknown keys | Static scan of `flags.bool/variant(...)`, `settings.get(...)` and `t(...)` calls against the config registry and translation catalogue | A key is used but not registered, or registered without an admin screen |
+| Literal user text | ESLint rule `inv/no-literal-ui-text` on JSX text and on `alt`, `title`, `placeholder`, `aria-label` attributes, and on `message`/`subject` fields in notification code | A string literal reaches the UI or a message outside `t()` |
+| Literal business values | ESLint rule `inv/no-magic-business-values` on money, promotions, payouts, risk, notifications and events modules: numeric literals other than 0/1, `₹`, `%` and duration literals | A business value is hard-coded. Exceptions need an inline justification and an allow-list entry reviewed by Agent 02. |
+| Provider coupling | dependency-cruiser `concrete-providers-only-via-adapters` (§12) | A module imports a provider SDK directly |
+| Translation completeness | Every key used in code exists for all 7 launch languages, or has an explicit fallback marker | A launch language is missing a key on a guest-facing page |
+| Seeded defaults | Each registry entry has a seed row in migrations | A setting has no default |
+
+A ratchet file records existing exceptions, and the count may only go down.
+
+## 14. Container builds: multi-arch (ARM64 + AMD64)
+
+Production starts on an Oracle Ampere (ARM64) VM, and later stages may run on AMD64 (Lightsail, AWS). The **same images** must run on both, so a move never needs a rebuild (ADR-001 Amendment 2, ADR-013 Amendment 3, `HOSTING_COMPARISON.md` §9.9).
+
+- **One manifest list per image.** Every deployable (web, admin, api, worker) is built with `docker buildx build --platform linux/arm64,linux/amd64` and pushed as a single multi-arch tag. The image is tagged with the git SHA and referenced by digest in deployments.
+- **Native builds where possible.** CI builds each architecture on a native runner when one is available, and falls back to QEMU emulation otherwise. Emulated builds are slower but must produce the same result.
+- **Base images** are pinned by digest and must publish both architectures. Node and Postgres 17 versions match across environments.
+- **Native dependencies are checked for arm64:** sharp (libvips), argon2, the Prisma engines (`binaryTargets` include `linux-arm64-openssl-3.0.x` and the amd64 target), ClamAV, and any image or crypto library. A dependency without an arm64 build is not accepted.
+- **Tests on both architectures.** Unit and integration tests run on amd64 in CI. A smoke suite (health, guest-view, a checkout in sandbox, an image ingest and scan) runs against the arm64 image before every release.
+- **Scanning and SBOM per architecture.** Container vulnerability scans and SBOMs are produced for each platform in the manifest; a critical finding on either blocks the release.
+- **The Compose stack and the OpenTofu modules** reference images by digest only, never by `latest`.

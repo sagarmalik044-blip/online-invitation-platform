@@ -1,13 +1,13 @@
 # MASTER BUILD BIBLE
 
-**Online Invitation & Event Experience Platform** (brand name to be decided: OD-11)
+**InvitationHub**: Online Invitation & Event Experience Platform (brand and domains decided by the owner on 2026-11-09, OD-11)
 
 | | |
 |---|---|
-| Version | 0.97 (proposed baseline, scope-corrected by ADR-017, **not yet frozen**) |
+| Version | **1.0: frozen baseline (2026-11-10)**. Change control is on: any change needs an owner decision or ADR, recorded in `docs/orchestration/OWNER_DECISIONS.md` and the change log. |
 | Date | 2026-11-09 |
 | Owner | Agent 00, Master Orchestrator |
-| Status | Phase 1 Discovery complete, Phase 2 Architecture proposed, Phase 3 Review & Freeze pending owner decisions |
+| Status | Phases 1-3 complete (discovery, architecture, review and freeze). **Next: Phase 4 Design.** |
 | Change control | After freeze, changes to this file need an ADR or a logged decision in `docs/orchestration/AGENT_COMMUNICATION_LOG.md` |
 
 This is the single source of truth. Detail lives in `docs/`, and this document summarises, links and decides. If this file and a detail document disagree, this file wins until the detail document's owner raises a change.
@@ -42,9 +42,18 @@ This is the single source of truth. Detail lives in `docs/`, and this document s
 | Testing | `docs/testing/` | 11 |
 | Deployment | `docs/deployment/` | 12 |
 | Operations runbooks | `docs/operations/` | 12 |
-| Files of the out-of-scope Katha app (not inputs) | `docs/deployment.md`, `docs/joy-invite-teardown.md` | none |
+| Owner decisions register | `docs/orchestration/OWNER_DECISIONS.md` | 00 |
+| Research: payment gateways, hosting | `docs/payments/GATEWAY_RESEARCH.md`, `docs/devops/HOSTING_COMPARISON.md` | 08, 12 |
 
 ---
+
+## Owner rules (binding, 2026-11-09)
+
+1. **Nothing hard-coded.** Every text, offer, hook, price, commission, toggle, language, feature and provider must be changeable, switchable off or removable from the admin portal or configuration without a code change. Each feature sits behind a flag and a module boundary.
+2. **Gateway switchable in one click.** Payment gateways run as a multi-provider combo. The admin portal can switch or start a gateway in one click (with maker-checker) without interrupting the website.
+3. **Hosting replaceable.** The hosting provider can be changed later while scaling without changing website behaviour (ADR-013 portability rules).
+4. **Guest-to-customer hooks are admin-managed.** Preview-card brand line, post-RSVP/shagun call-to-action, footer and gallery branding, and the guest offer + host reward can each be edited, A/B-tested, translated, switched off, or extended with new hooks from the admin portal.
+5. **Photos first.** The event social gallery launches with photos only. Video stays a documented later option (OD-13).
 
 ## 1. Product Vision
 
@@ -70,11 +79,11 @@ Detail: `docs/product/BRD.md`.
 | Stream | Description | Source | Status |
 |---|---|---|---|
 | RS-01 Template sales | Host buys a premium template; base/sale price, coupons, referral and influencer discounts | PROMPT | CONFIRMED stream; scope of one purchase is OD-01 |
-| RS-02 Gift / shagun commission | Approved: configurable platform commission on gifts, settled through a payment provider and a legally compliant settlement architecture (no informal wallet). **Proposed compliance path (ADR-007):** G1, guests pay hosts directly by UPI and the platform charges a flat gifting-feature fee; G2, a % commission through licensed split settlement once the provider and counsel approve. | PROMPT (mechanism: INFERRED-RESEARCH) | OWNER DECISION OD-04 |
-| RS-03 Paid media downloads | Host (and maybe others) buys download access to event media; configurable revenue share (example: 60% to the host/media-owner share), paid as a **royalty**, with the platform selling as principal | PROMPT (royalty / principal model: INFERRED-RESEARCH) | CONFIRMED; who the "media owner" is, is OD-07; principal model needs CA/counsel confirmation |
-| RS-04 Entitlements / subscriptions | Feature restriction by subscription or entitlement (prompt §5.4) | PROMPT | OWNER DECISION OD-02 (whether and what to sell) |
+| RS-02 Gift / shagun | **Decided (OD-04, 2026-11-09):** at launch the guest pays the host **directly to the host's UPI ID**. The platform holds no money and takes **no fee or commission on gifts**. The dashboard keeps a shagun ledger (guest-declared, host-confirmed) for gift history and reports. Gift earning methods are added only after scale, with counsel (research: `GATEWAY_RESEARCH.md` §G). | PROMPT + OWNER | DECIDED: no gift revenue at launch |
+| RS-03 Paid media downloads | Host buys download access to the event's photos. **Decided (OD-07):** revenue goes to the platform; no host or uploader share. If the host was influencer-referred, the influencer's share is cut (OD-09). | PROMPT + OWNER | DECIDED 2026-11-09 |
+| RS-04 Entitlements / subscriptions | Feature restriction by subscription or entitlement (prompt §5.4) | PROMPT | **Not at launch (OD-02 decided).** The entitlement engine keeps subscriptions possible later. |
 
-**Monetisation mix (OD-02).** Template purchase is the primary stream (prompt §2, §4.2). Whether to also sell subscriptions or add-on entitlements is an owner decision.
+**Decided (OD-02, OD-04, 2026-11-09):** exactly **two revenue streams at launch: template purchases and photo downloads.** **Influencer share (OD-09, decided):** applies to every platform revenue stream (template sales and photo downloads) only when the host was referred through an influencer link, referral, coupon or promo code; otherwise 100% stays with the platform. Where a gift-related amount is involved, the owner chose that the influencer cut is deducted *in addition* to the platform's cut. Influencer earnings are recorded in the ledger immediately and paid through payout requests in **AUTO or MANUAL mode (admin toggle)**, only after automated verification that produces a proof bundle the admin can cross-check.
 
 **Money rules (CONFIRMED by the prompt):**
 
@@ -121,10 +130,10 @@ Detail: `docs/product/PRD.md`.
 
 | Release | Scope |
 |---|---|
-| R1 (MVP core loop) | Website A core loop + Website B essentials (templates, pricing, coupons, users, orders, flags, audit) + SEO basics (DB sitemap, robots fix, Product/Offer JSON-LD) |
-| R2 | Gifts (G1: direct UPI to host + blessings), gallery with moderation and trust & safety, AI document import, multi-ceremony, analytics funnels |
-| R3 | Influencer programme end to end, media downloads with revenue share, SEO/GEO centre, advanced analytics |
-| R4 | Premium 3D template tier at scale, B2B/white-label, video invitations (if OD-13) |
+| R1 (launch) | **Website A:** marketplace and purchase; studio with drafts and versions; multi-ceremony with per-guest sections; 7 languages + sticky switcher; transliteration; CSV/XLSX import (+ AI PDF/image behind flags); personal links on `invite.invitationhub.store` + preview cards; in-app browser layer (WhatsApp, Instagram, Facebook); tap-queue sending + email auto-send; RSVP + reminders; co-hosts; shagun direct to UPI + shagun ledger; photo gallery with upload scan and reports; paid photo downloads; thank-you/memories; post-event promo page; growth hooks. **Website B:** template workflow with automatic QA and licence check; pricing toolkit; coupons; users; orders; gateway combo with one-click switch; influencer program core (instant signup, codes and links, attribution, commissions, just-in-time verification, AUTO/MANUAL payouts, mismatch tab, collaboration campaigns); Risk tab and investigation; hooks and promo manager; settings; flags; audit. **Plus:** SEO/GEO basics (AI-crawler toggle). |
+| R2 | Extended affiliate suite (tiers, leaderboards, bonuses); platform WhatsApp API and SMS (DLT) as admin toggles; conversational AI assistant; full SEO/GEO centre; advanced analytics (cohorts, LTV, attribution); helpdesk integration |
+| R3 | Gift earning models (only with counsel, ADR-007 G2); subscriptions/plans (if OD-02 changes); guest opt-out list (before DPDP core obligations, ~May 2027) |
+| R4 | Premium 3D template tier at scale; B2B/white-label (OD-18); video invitations (OD-13) |
 
 **Out of scope until decided:** video invitations (OD-13), automated social posting on influencers' behalf, any stored-value wallet, native mobile apps.
 
@@ -212,10 +221,10 @@ Detail: `docs/architecture/` (Agent 02). Decisions: ADR-001, ADR-004, ADR-005.
                         Cloudflare (DNS, CDN, WAF, Turnstile, bot management)
       +----------------+-----------------+--------------------+---------------------+
       |                |                 |                    |                     |
- www.<domain>   invite.<domain>    admin.<domain>      partners.<domain>      media CDN (signed URLs)
- apps/web       apps/web, guest    apps/admin (Next.js, same build,                 |
- (Next.js)      hostname, no       two hostnames)                                    |
-                cookies (ADR-002 A1)                                                 |
+ invitationhub.store  invite.invitationhub.store  admin.invitationhub.site  partners.invitationhub.site  media.invitationhub.store
+ apps/web: website,   apps/web, guest hostname,   apps/admin (Next.js, same build, two hostnames)       (signed URLs)
+ marketplace, host    no cookies (ADR-002 A4)                                                                |
+ dashboard, studio                                                                                           |
            |                    |                                          |
            +---------- HTTPS (typed client from packages/contracts) -------+
                                 |
@@ -328,15 +337,16 @@ Detail: `docs/frontend/` (Agents 03 and 04). Decisions: ADR-003, ADR-015.
 | Marketplace | `/templates`, `/templates/[slug]` | ISR; prices fetched fresh |
 | Host dashboard | `/dashboard/**` | Dynamic |
 | Studio | `/studio/[eventId]` | Dynamic; draft state; autosave with optimistic concurrency; version history and restore |
-| Guest runtime | **Dedicated guest domain** `invite.<domain>/i/{token}` (ADR-002 Amendment 1) | Version-keyed, guest-agnostic shell (no ceremony details), then client fetch of guest JSON; no cookies; no auth bundle |
-| Event gallery | `invite.<domain>/i/{token}/gallery` | Signed media URLs |
+| Guest runtime | **Guest subdomain** `invite.invitationhub.store/{event-slug}/{token}` (ADR-002 Amendment 4); `/i/{token}` is a short alias for QR codes | Version-keyed, guest-agnostic shell (no ceremony details), then client fetch of guest JSON; no cookies; no auth bundle |
+| Event gallery (photos at launch) | `invite.invitationhub.store/{event-slug}/{token}/gallery` | Signed media URLs |
 
 Browsers call `/api/v1` on their own site, which proxies to `apps/api` with a 60-second signed service token. The realm comes from the hostname (ADR-001 Amendment 1).
 
 - **apps/admin (Next.js 16).** Route groups `/admin/**` (staff realm, MFA) and `/partner/**` (influencer realm), served on two hostnames. Data tables are virtualised. Real-time KPI tiles use Server-Sent Events from the API where needed.
 - **Shared packages.** `packages/ui` (design tokens and accessible primitives, for a new design direction set in Phase 4, with AA-verified contrast). `packages/template-runtime` (the single renderer for studio, guest runtime, admin preview and OG images).
 - **State.** Server state through TanStack Query against the typed client. Editor state in a local store with undo and redo. No business rules on the client beyond input validation that mirrors the server.
-- **i18n.** Locale routing (`en`, `hi` at launch, OD-10). Messages in catalogues. Indic font fallback stacks. Invitation language is independent of UI language.
+- **i18n (OD-10 decided).** Launch languages: English, Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu. Languages are data: a new language is a translation file plus an admin toggle, with no code change. Locale routing, message catalogues, Indic font stacks. Invitation language is independent of UI language.
+- **Language switcher (owner).** A sticky button that stays visible on every page while scrolling and changes the language in one click. It glows briefly at the start of a visit, then stops (WCAG 2.2.2); reduced-motion is respected. Animation, position and visibility are set from the admin portal.
 - **Accessibility.** WCAG 2.2 AA, focus management, reduced-motion equivalents, minimum 12 px text on mobile.
 
 ## 11. Backend Architecture
@@ -407,7 +417,7 @@ Detail: `docs/security/` (Agent 10). Decisions: ADR-002, ADR-005, ADR-010, ADR-0
   - MFA for staff and for payout-enabled partners.
   - Step-up re-authentication for sensitive actions.
   - Nonce-based CSP without `unsafe-inline`, plus HSTS.
-  - Guest invitations served from a dedicated origin, so XSS on a guest page cannot reach host sessions.
+  - Guest invitations are served on `invite.invitationhub.store`, which sets no cookies. Website and host-app session cookies use the `__Host-` prefix (host-only, no `Domain`), so they never reach the guest subdomain and cannot be overwritten from it. State-changing requests need `Origin` = own origin plus a CSRF token. No dangling DNS records. Staff and influencer portals sit on a separate registrable domain (`invitationhub.site`). See ADR-002 Amendment 4.
   - URL fields restricted to `https:`.
   - CSV export neutralises formulas.
   - Upload pipeline as in ADR-010.
@@ -424,10 +434,11 @@ Detail: `docs/security/` (Agent 10). Decisions: ADR-002, ADR-005, ADR-010, ADR-0
 
 Detail: `docs/payments/` (Agent 08). Decisions: ADR-007 (provider and settlement), ADR-008 (ledger and versioned financial rules).
 
-- **Provider.** Razorpay (existing integration) behind a `PaymentProvider` interface (ADR-007):
+- **Multi-gateway combo (owner rule 2).** Every gateway sits behind the `PaymentProvider` interface. Proposed combo (`GATEWAY_RESEARCH.md` §E, §H; vendor decision OD-23 pending): Cashfree primary, Razorpay secondary kept warm, PayU as an optional third UPI route only with a signed 0% quote. New checkouts and payout batches switch in seconds from the admin portal; refunds, disputes and unknown-status payouts finish on the original gateway; automatic failover on health checks; maker-checker on admin changes, with a one-person kill switch that must be reviewed within 24 hours.
+- **Provider details** (written for Razorpay, the first reference candidate; ADR-007):
   - Orders + Checkout for template purchases, entitlements and media downloads. The platform is the **principal seller** of its own digital goods and issues the GST invoices.
-  - **Gifts never pass through the platform.** G1 is direct UPI from guest to host plus a flat gifting-feature fee. G2 percentage commission via licensed split settlement (Route or equivalent) needs written provider approval and counsel sign-off, because the RBI PA Directions (Sep 2025) and Route's post-2026 eligibility rules (linked account must supply goods or services; ₹40 lakh turnover) likely exclude shagun.
-  - RazorpayX Payouts for influencer commissions and media royalties. These are the platform's own payables: PAN and penny-drop checks, TDS under IT Act 2025 s.393. There is no withdrawable wallet.
+  - **Gifts never pass through the platform.** Guests pay the host directly by UPI. There is no fee or commission at launch (OD-04), and the shagun ledger is a record only. Gift earnings come only after scale, with counsel (G2).
+  - Cashfree Payouts (RazorpayX fallback) for influencer commissions. These are the platform's own payables, with just-in-time PAN and bank/UPI verification and TDS under IT Act 2025 s.393. The transfer fee is deducted from the influencer. No royalties (OD-07), no withdrawable wallet.
   - All of this is subject to fintech counsel and CA review (`docs/discovery/T-007-india-compliance-research.md`).
 - **Pricing integrity.** Strike-through prices are shown only against the **lowest price in the preceding 30 days**, kept from price-version history (Consumer Protection E-Commerce Amendment Rules 2026, from 1 Jan 2027). No false urgency, no fake "trending" or "only N left", GST-inclusive totals, no pre-ticked add-ons, and an annual dark-pattern self-audit.
 - **Server truth only.**
@@ -642,15 +653,20 @@ Detail: `docs/operations/` (Agent 12).
 | WP-1 Catalogue + template runtime (pilot set of 10 new templates) | 04 + 05 | Template schema v0 |
 | WP-2 Events, customization, versions, publish | 05 + 04 | WP-1 contract |
 | WP-3 Guests, CSV/XLSX import, links, resolver, link previews, RSVP | 05 (+10) | Guest/link contracts |
-| WP-4 Sharing (assisted WhatsApp, SMS link, email), suppression | 05 | WP-3 contract |
-| WP-5 Orders, pricing, promotions, Razorpay checkout, ledger, GST invoice | 08 | Product/price contract |
-| WP-6 Admin portal essentials (users, templates workflow, pricing, coupons, orders, flags, audit) | 04 + 05 | WP-1, WP-5 contracts |
+| WP-4 Sharing: tap queue (WhatsApp, Instagram DM, Messenger), email auto-send, reminders, thank-you | 05 | WP-3 contract |
+| WP-5 Orders, pricing toolkit, promotions, gateway combo (Cashfree / Razorpay / PayU) with one-click switch and failover, ledger, GST invoice | 08 | Product/price contract |
+| WP-6 Admin portal: users, template workflow + automatic QA, pricing, coupons, orders, gateway switch, Risk tab, hooks and promo manager, settings, flags, audit | 04 + 05 | WP-1, WP-5 contracts |
 | WP-7 Homepage + marketplace UI (2D first, 3D hero behind flag) | 03 + 04 | Design system v1 |
 | WP-8 Analytics pipeline + core funnels; consent banner | 09 | Event catalogue |
 | WP-9 Security baseline + reviews | 10 | Continuous |
 | WP-10 Test suites + device lab | 11 | Continuous |
+| WP-11 Photo gallery: upload scan, reports and hide, paid photo downloads | 05 + 08 + 07 | Media contract |
+| WP-12 Influencer program core: instant signup, attribution, commissions, just-in-time verification, AUTO/MANUAL payouts, mismatch tab, collaboration | 05 + 08 | Orders + ledger contracts |
+| WP-13 Growth: hooks, post-event promo page, memories | 05 + 09 + 04 | Event + analytics contracts |
+| WP-14 Risk and abuse: Turnstile, soft limits, risk scoring, investigation | 10 + 05 | Events contract |
+| WP-15 Localization: 7 languages, sticky switcher, transliteration | 04 + 05 + 07 | Template runtime contract |
 
-**R1 exit (proposed, awaiting approval: `PROPOSED_ADDITIONS.md` S-07):**
+**R1 exit (approved by the owner, S-11; X-5 adapted to the near-free stage: 125 opens/s sustained is the gate, the 1,250 opens/s spike is measured):**
 
 1. A real host buys a template, customises it, imports 50 guests from CSV (invalid and duplicate numbers reported), publishes, and generates 50 pinned links.
 2. The host sends via assisted WhatsApp. Per-guest preview cards show in real WhatsApp on Android and iPhone.
@@ -660,12 +676,17 @@ Detail: `docs/operations/` (Agent 12).
 6. Restore drill passes.
 7. Security review passes.
 
-### 25.3 Immediate next steps (proposed)
+### 25.3 Immediate next steps
 
-1. Owner reviews `docs/product/PROPOSED_ADDITIONS.md` and approves or rejects each inferred requirement.
-2. Owner answers the open decisions in section 25.4, including the redefined OD-02 and the new OD-23 (payment vendor).
-3. Owner decides where the out-of-scope Katha code should live (B-05).
-4. ADRs move from Proposed to Accepted, and baseline v1.0 is frozen.
+1. **Phase 4 Design** (Agents 03 and 04):
+   - fresh visual direction and design system for InvitationHub (the placeholder tokens are replaced);
+   - wireframes for every R1 journey (UJ-01..17);
+   - template section library and per-guest composition prototype;
+   - language switcher, mute and tap-queue prototypes tested in WhatsApp, Instagram and Facebook WebViews.
+2. **Owner:** decide OD-01 (what one template purchase covers). Engage the lawyer and CA (B-04) with `docs/security/LEGAL_REVIEW_QUESTIONS.md`.
+3. **Phase 5 preparation:**
+   - Oracle Cloud PAYG account, Cloudflare zones for both domains, and Cashfree/Razorpay merchant onboarding (sandbox first);
+   - first engineering ticket: the Prisma + RLS spike, plus the guest-shell edge-cache spike (ADR-002 Amendment 5).
 
 ### 25.4 Owner decisions
 
@@ -673,35 +694,37 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 
 | ID | Decision | Recommended default |
 |---|---|---|
-| OD-01 | What one template purchase covers | One event, unlimited guests, edits until event end + 30 days |
-| OD-02 | Monetisation mix: template purchases only, or also subscriptions / add-on entitlements | Template purchases first; the entitlement engine supports subscriptions later |
-| OD-03 | Gallery + downloads in R1 or later | R2 gallery, R3 downloads |
-| OD-04 | Accept staged gifting: direct guest-to-host UPI with a flat feature fee first, % commission only after licensed split settlement is approved | Accept. Engage fintech counsel and ask Razorpay compliance about the shagun use case in writing. |
+| OD-01 | What one template purchase covers | **OPEN.** Recommended: one event, unlimited guests, edits until the guest link lifetime ends |
+| OD-02 | Monetisation mix | **DECIDED 2026-11-09:** template purchases only at launch |
+| OD-03 | Gallery + downloads timing | **DECIDED (C-1, from OD-02b):** photo gallery and paid photo downloads in R1 |
+| OD-04 | Shagun money flow | **DECIDED 2026-11-09:** gift goes directly to the host's UPI; no platform fee or commission on gifts at launch; shagun ledger for records; gift earnings only after scale |
 | OD-05 | Who bears gateway fees on gifts | Moot for G1 (UPI direct, no gateway). Decide with G2. |
 | OD-06 | Gift refund policy | Finance-only, on documented request |
-| OD-07 | Who the "media owner" is | Uploader; only verified accounts are paid |
+| OD-07 | Media download revenue | **DECIDED 2026-11-09:** platform revenue; no host or uploader share; influencer share only if referred |
 | OD-08 | Media download pricing model | Tiered flat price per event |
-| OD-09 | Which streams pay influencer commission | Template sales (+ future subscriptions), never gifts |
-| OD-10 | Launch market, currency, languages | India and INR (prompt: India-focused launch); launch languages chosen by the owner |
-| OD-11 | Brand and domains (incl. short-link domain) | Decide before the first real link is sent |
-| OD-12 | Guest data retention and consent wording | 180 days after the event; lawyer review |
-| OD-13 | Video invitations | Not in R1-R3; evaluate for R4 |
-| OD-14 | WhatsApp API sending (sender business, cost) | R1 assisted only; R2 platform WABA with metered quota |
-| OD-15 | Template refund policy | 7 days if no links shared |
+| OD-09 | Influencer commission scope | **DECIDED 2026-11-09:** all platform revenue, only for influencer-referred hosts; additive cut on gift-related amounts; AUTO/MANUAL payouts with proof bundle |
+| OD-10 | Launch market, currency, languages | **DECIDED 2026-11-09:** India, INR; English, Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu |
+| OD-11 | Brand and domains | **DECIDED 2026-11-09:** InvitationHub; website `invitationhub.store`, guest links `https://invite.invitationhub.store/{event-slug}/{token}`, admin `admin.invitationhub.site`, influencer `partners.invitationhub.site` |
+| OD-12 | Guest data retention and consent wording | **DECIDED (A-09):** 180 days default, admin-changeable within legal minimums; wording needs lawyer review ⚖ |
+| OD-13 | Video | **DECIDED 2026-11-09:** not at launch; photos-only gallery; video kept as a documented later option |
+| OD-14 | Sending channels | **DECIDED:** tap queue + email auto-send at launch; platform WhatsApp API and SMS later, as admin toggles |
+| OD-15 | Template refund policy | **DECIDED (A-09):** 7 days if no guest link was sent; admin-changeable |
 | OD-16 | Support tooling | Integrate a helpdesk |
 | OD-17 | Withdrawn (ADR-017): there are no earlier links for this project | none |
 | OD-18 | B2B / white-label scope and timing | R4; schema tenant-ready now |
 | OD-19 | Third-party product-analytics tool acceptable? | First-party only for R1 |
-| OD-20 | Hosting provider and monthly budget; managed identity? | Lean managed (option A) in Mumbai, after Agent 12 verifies Mumbai region + PITR for each candidate; Better Auth self-hosted |
-| OD-21 | Allow AI crawlers (GPTBot, ClaudeBot and others) on marketing pages? | Allow on marketing pages; disallow on guest and app domains |
-| OD-22 | Who carries the production pager from R1 launch (human on-call) | Name at least two people before launch |
-| OD-23 | Payment gateway vendor | Razorpay as reference candidate (UPI, split settlement, payouts); compare alternatives before contracting |
+| OD-20 | Hosting | **DECIDED 2026-11-09:** start production near-free on Oracle Cloud Always Free + Cloudflare (Pro recommended), ≈ ₹3k/month, with mandatory safeguards; staged upgrades to M1-HA and beyond as traffic grows (ADR-013 A3) |
+| OD-21 | AI crawlers on marketing pages | **DECIDED (A-07):** allowed with full GEO; admin toggle; guest and app pages blocked |
+| OD-22 | On-call | **DECIDED (A-08):** owner + one more person |
+| OD-23 | Payment gateway combo | **DECIDED 2026-11-09:** Cashfree primary, Razorpay secondary (warm), PayU optional third UPI route only with a signed 0% quote; one-click switch from admin |
 
 ---
 
+**OD-24 resolved (2026-11-10):** every inferred requirement was reviewed one by one with the owner. The outcomes are in `docs/product/PROPOSED_ADDITIONS.md` and `docs/orchestration/OWNER_DECISIONS.md` (L-1..L-23). Detail-doc propagation is task T-029.
+
 ## Assumptions (to be confirmed)
 
-- **A-1.** Launch market is India and currency INR (prompt). Launch languages (OD-10) and payment vendor (OD-23) are open.
+- **A-1.** Launch market is India and currency INR, with 7 launch languages (OD-10). Gateways are Cashfree + Razorpay (+PayU) (OD-23).
 - **A-2.** Withdrawn (ADR-017). It assumed the pre-existing Katha app was this project's predecessor.
 - **A-6.** Pre-existing code found in the workspace is out of scope unless the owner says otherwise.
 - **A-3.** The team is AI-assisted with human owner approval at phase gates. No dedicated human operations team exists before R1.
@@ -713,6 +736,8 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | Date | Version | Change | By |
 |---|---|---|---|
 | 2026-11-08 | 0.9 | First proposed baseline from Phase 1 discovery | 00 |
+| 2026-11-10 | **1.0** | Baseline frozen. T-029 propagated every owner decision into all detail docs (product, architecture/API/backend, database, payments/security, frontend/AI/analytics, testing/DevOps/operations). Added ADR-018..020 and ADR amendments; R1 scope is fixed (release table, WP-1..15); OD-03, OD-12, OD-14, OD-15, OD-21, OD-22 closed. OD-01 remains open. | 00 |
+| 2026-11-09 | 0.98 | Owner decisions: brand InvitationHub and domains (Model A, ADR-002 A4; the 09:45 option-2 record is superseded); event-slug link format; template-only launch; influencer and media-download rules; 7 languages and sticky switcher; photos-only gallery; growth hooks; one-click gateway combo; no-hard-coding rule. Katha code moved out of the repository (B-05). | 00 |
 | 2026-11-09 | 0.97 | Scope correction per owner decision (ADR-017): pre-existing Katha app out of scope; Katha-derived requirements withdrawn; inferred requirements moved to `PROPOSED_ADDITIONS.md`; gift requirement restated (staged model is a proposed path, OD-04); OD-02, OD-10 redefined; OD-17 withdrawn; OD-23 added. | 00 |
 | 2026-11-09 | 0.96 | Database review resolutions 30-37: dual token format (ADR-002 A2), trust-safety module, taxonomies as reference tables, transaction-local tenant context, `attribution_touches` in OLTP. | 00 |
 | 2026-11-08 | 0.95 | Compliance revision: staged gifting (ADR-007), messaging consent (ADR-006), DPDP/IT Rules controls. T-020 review resolutions 1-29 applied (`docs/orchestration/ARCHITECTURE_REVIEW.md`): dedicated guest domain, version-keyed guest-agnostic shells, separate check-in credential, entitlements and privacy modules, split rule tables, HA Redis, separate analytics database, RLS spike first. OD-21, OD-22 added. | 00 |

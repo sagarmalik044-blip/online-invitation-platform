@@ -1,6 +1,6 @@
 # ADR-011: AI gateway and human-in-the-loop processing
 
-- Status: **Proposed**
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
 - Deciders: Agent 07, Agent 02, Agent 10, Agent 00
 
@@ -50,3 +50,10 @@
 
 - The import UX becomes a review grid. That costs a little more host effort, and it prevents silent bad data.
 - Model IDs and prompts are versioned configuration, so a model upgrade is a config change plus an evaluation run.
+
+## Amendment 1: new AI tasks (2026-11-10)
+
+- **Image moderation at upload** (ADR-010 A2, ADR-019). In the near-free stage this is a self-hosted open model on CPU, with a cloud API as an option later. Thresholds are admin-set; false positives can be appealed to the admin.
+- **Name transliteration** into the 7 launch languages (en, hi, mr, gu, bn, ta, te). The host can override any result.
+- **Optional ML features for risk scoring** (ADR-019). Rules come first; models are added only with an evaluation set.
+- Each task gets a golden dataset and release thresholds (`docs/ai/AI_EVALUATION.md`).

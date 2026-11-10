@@ -1,6 +1,6 @@
 # ADR-013: Hosting and infrastructure
 
-- Status: **Proposed**. The provider, account and budget are owner decision OD-20.
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
 - Deciders: Agent 12, Agent 02, Agent 10, Agent 00, business owner
 
@@ -63,3 +63,18 @@ Because every layer is portable (containers, Postgres, Redis protocol, S3 API, O
   - private networking between api, worker, database and Redis.
   Render, Railway and similar providers are listed only once Mumbai availability is confirmed. Fly.io, Google Cloud Run and AWS offer Mumbai.
 - **A separate analytics database instance** is required (ADR-012 Amendment 1).
+
+## Amendment 2: hosting research (2026-11-09)
+
+- `docs/devops/HOSTING_COMPARISON.md` corrects this ADR: Fly.io, Neon, Render and Railway have no confirmed India region, and App Runner is closed to new customers.
+- The owner asked for a production-grade stack at minimal cost, photos only (no video at launch), and the ability to switch providers later without functional change.
+- The proposed minimal stack is **M1** (Cloudflare + Workers via OpenNext + Lightsail Mumbai VM + Lightsail managed Postgres HA + R2 + off-account S3 backups), at about ₹10k/month at launch. Its high-availability variant is under review.
+- OD-20 is still pending.
+
+## Amendment 3: production starts near-free (owner decision, 2026-11-09)
+
+- Production starts on Oracle Cloud Always Free (Pay-As-You-Go account, Mumbai/Hyderabad), on one ARM VM with Docker Compose. Cloudflare (Pro recommended) sits in front, with R2 for photos.
+- The mandatory safeguards are those in `docs/devops/HOSTING_COMPARISON.md` §9.10.
+- **Availability exception accepted by the owner:** until the move to M1-HA, a VM failure can stop RSVP, payments and the dashboard for 1-2 hours; cached guest pages stay up. NFR-AV targets apply from M1-HA onward.
+- Upgrade triggers (any one): the first outage over 1 hour, an Oracle capacity or suspension warning, CPU above 60% at peak, guest-view p95 above 120 ms, more than about 1,000 events a month, or the first wedding season.
+- The emergency path is pre-built in IaC: paid Oracle shape, second VM plus load balancer, then M1-HA or another platform, without downtime.

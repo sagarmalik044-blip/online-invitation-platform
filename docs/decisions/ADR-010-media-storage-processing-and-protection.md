@@ -1,6 +1,6 @@
 # ADR-010: Media storage, processing and protection
 
-- Status: **Proposed**
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
 - Deciders: Agent 02, Agent 05, Agent 10, Agent 12, Agent 00
 
@@ -48,3 +48,17 @@
 
 - Worker CPU and storage costs scale with uploads. Each event gets a quota (count, bytes, video minutes) from its entitlements.
 - Signed-URL issuance adds an API call per gallery page. This is mitigated by batch signing per page.
+
+## Amendment 1: photos only at launch (owner decision, 2026-11-09)
+
+The gallery launches with **photos only**. The video pipeline (transcoding, HLS, video provider) is not built at launch and costs nothing. It remains a documented later option behind the existing `VideoProvider` interface and a feature flag (OD-13).
+
+## Amendment 2: upload-time moderation and music (2026-11-10)
+
+- **Every photo is scanned before it is accepted:**
+  - an image classifier for nudity and violations;
+  - CSAM hash matching ⚖.
+
+  Content that fails is rejected with a clear message. Uncertain results go to a review queue. Reported photos are hidden pending review by default (an admin toggle). See ADR-019.
+- **Only verified image types are accepted.** No other files or APKs.
+- **Licensed, copyright-free music tracks** are stored with their licence references (see ADR-003 Amendment 1).

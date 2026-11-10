@@ -23,7 +23,4 @@ Start with [`../MASTER_BUILD_BIBLE.md`](../MASTER_BUILD_BIBLE.md), the single so
 | [`deployment/`](deployment/) | Release process | 12 |
 | [`operations/`](operations/) | Runbooks, backup and DR, drill log | 12 |
 
-These pre-existing files belong to the out-of-scope Katha app (ADR-017) and are **not inputs**:
-
-- [`deployment.md`](deployment.md): deployment notes of the Katha app
-- [`joy-invite-teardown.md`](joy-invite-teardown.md): competitive research
+The pre-existing Katha app and its notes were moved out of this repository to `C:\Users\sagar\Downloads\katha-app` (ADR-017, B-05).

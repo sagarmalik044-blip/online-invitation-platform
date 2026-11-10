@@ -1,6 +1,6 @@
 # ADR-009: Privacy, consent, children's data and retention
 
-- Status: **Proposed**. Wording and role analysis need qualified legal review (⚖). Retention periods are OD-12.
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text. ⚖ Counsel/CA review pending for items marked ⚖.
 - Date: 2026-11-08
 - Deciders: Agent 10, Agent 06, Agent 01, Agent 00
 
@@ -26,13 +26,13 @@
    - withdrawal;
    - a consent-manager integration hook (Rule 4);
    - an audit trail.
-3. **Guest data handling:**
+3. **Guest data handling** (the "remove me" action below is superseded by Amendment 2: not built now):
    - The host attests at import that they know the guests and are inviting them.
    - Guest data is used only to deliver that event's invitation, RSVP and gallery. No platform marketing to guests unless they opt in.
    - Every invitation shows a short privacy notice link and a **"remove me"** action. That action deletes or suppresses the guest's personal data for that event and notifies the host.
    - No cross-event guest profiles and no device fingerprinting.
    - Uploaded source files (CSV, PDF, images used for AI extraction) are deleted after the import is approved, rejected or expired. Default expiry is 7 days.
-4. **Children:**
+4. **Children** (superseded by Amendment 2: adults are profiled with consent; no child profiling):
    - Events are flagged by type (birthday, baby, naming) and by a host checkbox ("this event features a child").
    - For flagged events: no analytics profiling or advertising, gallery defaults to host-approval and private, no public listing, and the host-parent attests consent for the child's data.
    - Minors cannot create accounts.
@@ -66,3 +66,21 @@
 - Audit-log retention: 8 years for financial and permission actions (CA to confirm), 1 year otherwise.
 - Incident reporting: CERT-In reporting within **6 hours** applies alongside the DPDP 72-hour Board report. See `docs/security/INCIDENT_RESPONSE.md`.
 - The gallery launch is gated on a staffed 24×7 content-moderation on-call (IT Rules 2026 timelines).
+
+## Amendment 2: owner decisions (2026-11-10)
+
+- **Guest opt-out / "remove me" list: not built now** (owner decision S-06). The risk is accepted. Revisit before the DPDP core obligations (~13 May 2027), or before any platform-sent bulk messaging ⚖. Data-principal rights requests (access, correction, erasure) are still handled through the rights workflow.
+- **Children:**
+  - Analytics and ads profiling apply to hosts and adult guests, with consent.
+  - No profiling or advertising based on a child's data (DPDP s.9(3)).
+  - A parental consent tick for a child's details and photos records the parent's responsibility ⚖.
+- **Defaults** (180 days guest data, 13 months raw analytics, 7-day refund) are admin-changeable and can be switched, within legal minimums. A retention rule cannot be removed altogether where the law requires erasure.
+- **Influencer KYC data:** PAN hashed, masked and encrypted; bank/UPI as provider tokens; verification evidence retained per the tax-record period ⚖.
+
+## Amendment 3: reconciliation (2026-11-10)
+
+- **Gallery moderation cover.** Amendment 1 required a 24×7 human moderation on-call before the gallery launches. That gate is replaced by three things together:
+  - an automated upload-time scan, with rejection;
+  - hide-on-report by default;
+  - the on-call rota (owner + one person) for escalations and government or court orders within the legal timelines ⚖ (confirm with counsel).
+- **Email.** Platform email (auto-send invitations, reminders, consented thank-you) carries a one-click unsubscribe for the email channel, per Gmail and Yahoo bulk-sender rules. The cross-channel opt-out list stays deferred (Amendment 2).

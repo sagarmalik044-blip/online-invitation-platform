@@ -2,9 +2,9 @@
 
 Owner: Agent 03 (tokens, specification). Agent 04 implements in `packages/ui`.
 
-- Status: **Proposed**
+- Status: **Proposed**, revised in T-029 (2026-11-10)
 - Date: 2026-11-08
-- Baseline: Bible §10; ADR-015; NFR-A11Y (WCAG 2.2 AA); audit T-005 §4.
+- Baseline: Bible §10; ADR-015, ADR-018, ADR-019, ADR-020; owner decisions OD-10a, L-1..L-20; NFR-A11Y (WCAG 2.2 AA).
 
 ## 1. Direction
 
@@ -19,7 +19,7 @@ Principles:
 
 ## 2. Colour tokens
 
-> **Placeholder values.** They were drafted from the palette of the out-of-scope Katha app and will be replaced by the Phase 4 design work (ADR-017).
+> **Placeholder values.** They carry no requirement and will be replaced by the Phase 4 design work. Only the contrast rules below are binding.
 
 All pairs listed as "text" were measured against WCAG 2.x relative luminance (script output kept in the T-014 working notes).
 
@@ -75,7 +75,7 @@ Each template manifest declares its own palette as `--t-*` variables. Validation
 
 ## 3. Typography
 
-> **Placeholder values**, to be replaced by the Phase 4 design work (ADR-017).
+> **Placeholder values**, to be replaced by the Phase 4 design work. Only the script coverage and size rules are binding.
 
 | Role | Latin | Devanagari pairing | Notes |
 |---|---|---|---|
@@ -83,7 +83,11 @@ Each template manifest declares its own palette as `--t-*` variables. Validation
 | UI / body | Manrope (variable) | Noto Sans Devanagari or Mukta | Body 16/24 |
 | Data / mono | IBM Plex Mono | n/a | Used sparingly: codes, amounts in tables. Never below 12 px. |
 
-Additional Indic scripts are added per template language (Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Gurmukhi, Odia). Noto families are used for coverage, and the template manifest declares its fonts.
+**Launch scripts** follow the seven launch languages (OD-10): Latin (English), Devanagari (Hindi, Marathi), Gujarati, Bengali, Tamil and Telugu. Noto families give the baseline coverage, and the template manifest declares its own fonts per language. Further scripts are added as data when the admin adds a language.
+
+- Marathi uses Devanagari with Marathi-specific forms (for example `ळ`); the font must cover them.
+- Tamil and Telugu labels run longer than English; components must wrap rather than truncate names.
+- Every language name in the language switcher is shown in its own script (endonym) with the matching font.
 
 ### Scale
 
@@ -111,7 +115,7 @@ Rules:
 
 - `next/font` with `display: swap`.
 - Only `display` and `body` fonts are preloaded on marketing routes. The guest runtime preloads only the template's fonts.
-- Devanagari fonts are subset to the Hindi glyph set, and per-template subsets are generated at publish time.
+- Each script is subset per language (for example Devanagari for Hindi and Marathi), and per-template subsets are generated at publish time. A script's font loads only when that script is on the page.
 
 ## 4. Space, grid, breakpoints, shape
 
@@ -137,6 +141,7 @@ Rules:
 | `gentle` | 400 ms | `cubic-bezier(.16,1,.3,1)` | Sheets, dialogs, reveals |
 | `cinematic` | 800-1600 ms | `cubic-bezier(.65,0,.35,1)` | Hero and invitation open only |
 | `spring-soft` | spring(stiffness 170, damping 26) | n/a | Drag, card lift |
+| `attention-glow` | 2 pulses within ≤ 3 s, then stop | `cubic-bezier(.4,0,.2,1)` | Language switcher at the start of a visit only (FR-EXP-07). Never loops; stays under the 5 s limit of WCAG 2.2.2. Reduced motion: a static highlight ring for the same time, or nothing (admin setting). |
 
 Rules:
 
@@ -177,24 +182,46 @@ Every component must have:
 | Toast | `role=status` (polite) or `alert` for errors; persists ≥ 6 s, pauses on hover/focus, can be dismissed |
 | DataTable | Virtualised (TanStack Virtual) above 100 rows; sticky header; sortable column headers are buttons with `aria-sort`; row selection by keyboard; column chooser; server pagination by cursor |
 | Stepper / Wizard | `aria-current="step"`; resumable; never blocks going back |
-| PriceTag | Shows the server price. Strike-through only when the server sends `referencePrice` (the 30-day lowest prior price, Consumer Protection Amendment 2026). The GST-inclusive note is always visible. The screen-reader text reads "Price ₹X, was ₹Y". |
+| PriceTag | Shows the server price. MRP and strike-through only when the server sends `referencePrice` (the lowest real price of the last 30 days, L-8). The GST-inclusive note is always visible. The screen-reader text reads "Price ₹X, was ₹Y". |
 | CouponField | Server-validated; inline result; no client-side discount math |
 | TemplateCard | Poster image, then a lazy animated preview on hover/visible (reduced motion: poster only). Badges (Featured / Trending / Premium) come only from server flags. "Trending" carries a tooltip with its basis ("Most purchased in the last 7 days"). |
 | DeviceToggle | Mobile / Tablet / Desktop / "In-app" simulation for previews |
 | GuestRow | Name (script-safe), phone (masked by default), group, ceremonies, link state, RSVP state, actions menu |
 | ImportReviewGrid | Editable cells; per-cell confidence indicator (icon plus text, never colour alone); issue filter (invalid phone, duplicate, missing name); merge-duplicates action; bulk accept |
-| RSVPForm | Fieldset/legend; ceremony checkboxes (only if S-05 is approved); note; deadline messaging; offline queue state |
+| RSVPForm | Fieldset/legend; ceremony checkboxes for the guest's allowed ceremonies only (S-05, approved for launch); note; deadline messaging; offline queue state; Turnstile on submit |
 | BlessingComposer | Message with a limit; display-name choice (public, anonymous); preview of how it appears |
-| UpiPayPanel (G1) | Amount presets plus a custom amount; UPI intent button; QR; copy VPA; "paid directly to the host" disclosure |
-| UploadDropzone | Keyboard-accessible "choose files"; type and size hints; per-file progress; resumable; error per file |
-| MediaTile / Lightbox | Protected viewing (no download menu affordance; `draggable=false`; signed URLs refreshed); like button with count; report action |
+| UploadDropzone | Keyboard-accessible "choose files"; **images only** (no other files or APKs); type and size hints; per-file progress; resumable; per-file scan state ("Checking photo…", accepted, "being reviewed", rejected). A rejection shows the admin-managed message ("This content violates the rules and cannot be shared") and an "I think this is a mistake" appeal action, except for CSAM hash matches. |
+| MediaTile / Lightbox | Photos only at launch. Protected viewing (no download menu affordance; `draggable=false`; signed URLs refreshed); like button with count; `ReportButton` |
 | EmptyState, Skeleton, ErrorPanel | Standard patterns (FRONTEND_ARCHITECTURE §7). ErrorPanel shows the `requestId`. |
 | ConsentBanner | Categories necessary, analytics and marketing. "Reject non-essential" is equal in prominence to "Accept" (no dark patterns). Preferences can be reopened from the footer. |
 | KpiTile / Chart | Accessible data table fallback; colour-blind-safe palette (see the dataviz guidance in the analytics docs) |
 
+### 6.1 Components added in T-029
+
+These follow every rule in the list above. Their behaviour is specified in `FRONTEND_ARCHITECTURE.md` (section given in brackets) and their layout in `WIREFRAMES.md` §15-24. All copy, positions and switches come from admin (R-1).
+
+| Component | Key requirements |
+|---|---|
+| **LanguageSwitcher** (§4.6) | Sticky; visible while scrolling; position per surface from admin, never over the mute button or the sticky action bar. Two languages: a single toggle (one tap changes). More: a trigger plus a list where one tap applies at once, no confirm. `<button>` named "Language: <endonym>. Change language"; endonyms with `lang` attributes; arrow keys, Enter, Escape. `attention-glow` once per visit, then stops; reduced motion: static ring or nothing. Marketing variant renders real `<a href>` locale links (SEO); guest variant swaps in place. 44 × 44 px target. |
+| **MuteButton** (§4.7) | Fixed in a bottom corner (corner from admin), inside safe-area insets and above the sticky action bar. `aria-pressed`; label "Mute music" / "Unmute music"; 44 × 44 px; icon plus state, never colour alone. Hidden when there is no track. Equaliser animation off under reduced motion. |
+| **TapQueue** (§10.1) | One primary button "Send to <name>" per item; channel chips (WhatsApp, Instagram DM, Messenger); message preview; "Message copied" toast where the app cannot prefill; auto-advance when the host returns; Undo, Skip, Pause; progress `n / total` announced politely; filters; keyboard shortcuts on desktop (S send, K skip, U undo). Never shows an automatic "send all". |
+| **PromoPage blocks** (§4.9) | `PromoHero`, `PromoBenefits`, `PromoOffer`, `PromoTemplateCarousel`, `PromoTestimonials`, `PromoFaq`, `PromoCta`, plus `ThankYouMemories` shown first for guests who interacted. Data-driven from the promo page version. `PromoOffer` shows a countdown only with a server end time (no reset) and a quantity only with a server counter. Testimonials render only with the consented flag. Same budgets as the 2D guest page. |
+| **HookSlot** (§4.9) | Renders the server-resolved hook for one registered placement, or nothing when the hook is off. Never placed above or inside the invitation content. Social-proof tokens are filled by the server; the component has no prop for a literal number. Brand line is subtle: `caption`/`body-sm`, system tokens, one CTA link. |
+| **RiskCaseView** (§11.2) | Header with score, band, subject and status; evidence panels per signal (what, when, source); timeline; linked accounts; similar cases; notes. One destructive action "Stop event" (danger button, reason required, step-up dialog). Personal data masked with per-field reveal on a stated reason. No control can schedule an automatic stop. |
+| **VerificationForm** (§12.2) | Partner portal. PAN field (format hint, masked after submit), then a choice: bank account (account number twice, IFSC with bank-name lookup) **or** UPI ID. Plain-language "why we ask" (TDS needs a PAN; payouts go to an account in your name). Result states: auto-approved, mismatch ("our team will contact you"), rejected with reason. Never shows the full PAN again. |
+| **MismatchTable** (§11.4) | DataTable variant: signup name, email, handles, PAN name with masked PAN, bank/UPI holder name, match score (number plus text label), failed checks as chips with text, duplicate links, contact actions. Evidence opens in a side sheet after a reason prompt. Row actions: Approve, Reject, Request details, Note. |
+| **GatewaySwitchPanel** (§11.3) | Provider cards (health as icon plus text, success rate, latency, last webhook); routing table per method; "Switch" opens a request dialog that names the approver step (maker-checker); "Kill switch" is a danger action with confirm, then a persistent "review within 24 h" banner; failover log; a note that refunds and disputes stay on the original gateway. |
+| **ShagunPanel** (§4.8) | Replaces the earlier UPI panel. Verified payee line "Goes to: <name>, verified" with a check icon plus text; QR code (with its text alternative "Scan with any UPI app"); "Copy UPI ID" with a copied toast; optional "Open UPI app" button only when the server enables it; disclosure "Paid directly to the host. InvitationHub charges no fee."; "I've sent shagun" opens the declaration form (amount, message, name or anonymous). Copy never says "payment successful". Renders the server's cooling or unavailable state as a calm message. |
+| **ShagunLedger** (§10.4) | Host table of declarations with "Received" / "Not received" actions; declared and host-confirmed totals shown separately, never summed as received; CSV export. |
+| **ReportButton** (§4.8) | On every invitation and photo. Opens a sheet with admin-managed categories, optional details, Turnstile; confirmation "Thanks. Our team will review this." |
+| **CeremonyAccessPicker** (§10.6) | Per-guest and bulk-by-group ceremony ticks; summary "Sangeet, Wedding" in the guest row; changes apply on the guest's next load. |
+| **TransliterationField** (§10.6) | Name per enabled language with a confidence chip (icon plus text); inline edit becomes a host override; "Reset to automatic". |
+| **CoHostManager**, **ReminderScheduler** (§10.2, §10.3) | Invite by email with permission checkboxes; presence line; reminder schedule within admin limits, with status per reminder. |
+| **BotCheck** (§4.10, §13) | Wraps Cloudflare Turnstile; loads on form open; accessible failure text with "Try again" and "Open in browser"; never blocks reading content. |
+
 ## 7. Iconography and imagery
 
-- **Icons:** Lucide (already used), at 1.5 px stroke, 20 and 24 px sizes. Decorative icons get `aria-hidden`.
+- **Icons:** Lucide, at 1.5 px stroke, 20 and 24 px sizes. Decorative icons get `aria-hidden`.
 - **Photography and illustration:** licensed only. The licence ID is stored in the asset registry (MR-10).
 - **Alt text:** required on upload for marketing imagery. Template decorative art is marked decorative.
 

@@ -1,6 +1,6 @@
 # ADR-007: Payment provider and settlement model
 
-- Status: **Proposed compliance path** for the approved requirement "configurable platform commission on gifts through a legally compliant settlement architecture" (master prompt §4.6). Adopting it is owner decision OD-04, with counsel input. The payment vendor is owner decision OD-23.
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text. ⚖ Counsel/CA review pending for items marked ⚖.
 - Date: 2026-11-08
 - Deciders: Agent 08, Agent 10, Agent 02, Agent 00. Business owner with fintech counsel and a CA.
 
@@ -19,18 +19,18 @@
 
 - The platform is the **seller (principal)** and uses Razorpay Orders + Checkout (UPI, cards, netbanking, wallets).
 - GST invoices are issued by the platform.
-- Media downloads are sold as principal under a licence granted by the host/uploader in the upload terms. The owner share is a **royalty payable** paid through the payouts engine. That keeps the platform out of the marketplace/PA model and outside s.52 TCS. This needs CA and counsel confirmation (⚖).
+- Media downloads are sold by the platform as principal. *(Superseded by Amendment 2: there is no owner share and no royalty; revenue goes to the platform, and the influencer share applies only for referred hosts.)*
 
 ### Gifts: staged, so the platform never touches gift money
 
 | Stage | Mechanism | Platform revenue | Status |
 |---|---|---|---|
-| G1 (R2) | **Direct guest → host UPI.** The host registers their own VPA; the guest page opens a UPI intent / QR with amount and note. Money goes bank-to-bank via the guest's UPI app. The platform records a **declared** gift (amount, blessing, display choice) flagged "unverified"; the host can mark "received". | A flat **gifting feature fee** paid by the host as an entitlement (configurable price, not a % of gifts) | PROPOSED |
+| G1 (**R1**, Amendments 3-4) | **Direct guest → host UPI.** The guest page shows the host's verified UPI payee via QR or copied UPI ID; money moves bank to bank. The platform records a guest-declared gift in the shagun ledger, which the host confirms. | **None at launch** (no fee, no commission) | DECIDED (OD-04) |
 | G2 (later, conditional) | **Split settlement through a licensed provider** (Route or an equivalent PA/bank product) with a percentage platform commission, **only after** written provider approval of the use case **and** counsel sign-off. The commission engine (ADR-008) is built so G2 is a configuration switch plus an adapter, not a redesign. | Configurable % commission (bps), versioned | BLOCKED on OD-04 |
 
 UPI intent behaviour inside in-app browsers (WhatsApp/Instagram WebViews) is tested on real devices before G1 ships. If the UPI intent cannot open, fall back to a QR code and to copying the VPA.
 
-### Influencer commissions and royalties
+### Influencer commissions (royalties withdrawn by Amendment 2)
 
 - These are the platform's own liabilities, paid from its own current account through **RazorpayX Payouts**. They require:
   - PAN and penny-drop bank verification;
@@ -87,3 +87,29 @@ Sandbox mode is impossible in production builds, and the app refuses to start wi
   - Guest pages have report-and-suspend for fraudulent events.
   - G1 is not committed until the real-device test of the UPI intent in WhatsApp and Instagram in-app browsers (NFR-CP-02) passes. QR and copy-VPA fallbacks are required.
 - **TDS timing.** The commission liability and TDS may be due on credit rather than on payment. The ledger supports both timings, and the CA decides which applies (L-TAX-03).
+
+## Amendment 2: owner decisions (2026-11-09)
+
+- **Template purchases only** at launch (OD-02).
+- **Media downloads (OD-07):** the platform sells and keeps the revenue. There is no host or uploader share, so the royalty-payable model is withdrawn.
+- **Influencer share (OD-09):** applies to all platform revenue, only when the host was referred through an influencer link, referral, coupon or promo code. The owner chose an *additive* cut on gift-related amounts. Influencer shares cannot be split at payment time (RBI PA Directions), so they are recorded in the ledger at capture and paid by payout.
+- **Influencer payouts:** AUTO or MANUAL mode, toggled by the admin with maker-checker. A payout runs only after automated verification:
+  - captured payment and settlement reconciled with the gateway;
+  - refund window passed, no chargeback;
+  - attribution valid, fraud checks passed;
+  - PAN and bank verified, TDS computed.
+
+  Each payout produces a proof bundle (gateway IDs, settlement IDs, check results, timestamps) that the admin can cross-verify.
+- **Multi-gateway combo (owner rule 2):** a one-click switch in the admin portal for new checkouts and payout batches. Per-method routing and automatic failover. In-flight refunds and disputes stay on the original gateway. The proposed combo is in `docs/payments/GATEWAY_RESEARCH.md` §H; the vendor is OD-23.
+- **Shagun (OD-04, pending):** the owner's host-wallet idea is not lawful without an RBI PA or PPI licence. The lawful option under consideration: the gift goes directly to the host's UPI, the dashboard keeps a shagun ledger (record only), and a separate, upfront ₹5-10 guest platform fee is paid through the gateway. Needs counsel on drip-pricing rules; GST at 18% on the fee.
+
+## Amendment 3: final money model for launch (owner decisions, 2026-11-09)
+
+- **Revenue streams at launch: two.** Template purchases and photo downloads.
+- **Gifts:** the guest pays the host directly by UPI (QR scan or copy UPI ID). The platform holds nothing and charges no fee or commission on gifts. G2 and the guest-fee variant are deferred until after scale, with counsel.
+- **Gift records:** the dashboard keeps a shagun ledger (guest-declared, host-confirmed) for gift history and reports. It is a record only, not a balance.
+- **Gateways (OD-23):** Cashfree primary, Razorpay secondary (warm), PayU optional third UPI route only with a signed 0% quote. All three sit behind `PaymentProvider`, with a one-click admin switch and automatic failover.
+
+## Amendment 4: reconciliation (2026-11-10)
+
+The additive influencer cut on gift amounts (Amendment 2) applies only if gift revenue is introduced later. At launch the platform has no gift revenue, so there is no influencer cut on gifts. Influencer commission applies to template sales and photo downloads.

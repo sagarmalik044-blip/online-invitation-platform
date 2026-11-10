@@ -3,20 +3,20 @@
 | | |
 |---|---|
 | Owner | Agent 12 |
-| Status | Draft v0.1, an intended GitHub Actions design implementing Bible §20. It assumes a GitHub repository is created after B-01 (git initialised). |
-| Principles | Fast PR feedback (< 15 min p90); only affected packages are tested; the same artefact is promoted from staging to production; migrations are separate from code deploys; every production change can be rolled back in ≤ 15 min (NFR-OP-01) |
+| Status | Draft v0.2 (T-029, 2026-11-10). GitHub Actions design implementing Bible §20 for the near-free stage (`INFRASTRUCTURE.md` §1-2). It assumes a GitHub repository exists (B-01). |
+| Principles | Fast PR feedback (< 15 min p90); only affected packages are tested; **one multi-arch image (arm64 + amd64) per deployable**, promoted unchanged from staging to production; migrations separate from code deploys; every production change can be rolled back in ≤ 15 min (NFR-OP-01) |
 
 ## 1. Workflows
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
 | `ci.yml` | Pull request, push to a PR branch | Static checks, tests and build for affected packages; required checks |
-| `preview.yml` | Pull request opened or updated | PR preview of web and admin (+ api when labelled `preview:full`) with an ephemeral seeded database |
-| `release.yml` | Merge to `main` | Build, sign and scan images, then deploy to **staging** with migrations (expand) and a smoke test |
-| `promote.yml` | Manual dispatch with a release tag (environment `production` needs reviewers) | Production migration (expand), canary, full rollout, post-deploy verification |
-| `nightly.yml` | Schedule, 02:00 IST | Full E2E, payment suite, authorization matrix, DAST, Terraform drift plan, dependency audit, backup verification |
-| `template-qa.yml` | Template package submitted (admin workflow event via `repository_dispatch` or API job) | Template QA render matrix + Lighthouse (publishing gate, ADR-003) |
-| `infra.yml` | Pull request touching `infra/` | `tofu fmt/validate/plan`, policy checks (conftest), cost estimate; apply on merge (staging) and on manual approval (prod) |
+| `preview.yml` | Pull request labelled `preview` | Optional: an ephemeral Compose stack for the PR on the staging host (§4) |
+| `release.yml` | Merge to `main` | Build multi-arch images, sign, scan, then deploy to **staging** with expand migrations and a smoke test |
+| `promote.yml` | Manual dispatch with a release tag (environment `production` needs reviewers) | Production deploy to the VM: pre-flight, restore point, expand migrations, blue/green switch with health checks, soak, post-deploy verification (§7) |
+| `nightly.yml` | Schedule, 01:00 IST | Full E2E, payment suite on every gateway sandbox, authorization matrix, DAST, OpenTofu drift plan, dependency audit; reads the result of the nightly restore test from observability (the test itself runs in India on the VM, `docs/operations/BACKUP_AND_DR.md` §4) |
+| `template-qa.yml` | `repository_dispatch` sent **by the platform** when a template package or version is submitted (§10) | System-run template QA matrix; posts the defect report back to the platform; failures block publishing (L-6, ADR-003) |
+| `infra.yml` | Pull request touching `infra/` | `tofu fmt/validate/plan` for `prod`, `prod-rebuild-lightsail` and `staging`, conftest policies, cost note; apply on merge (staging) and on manual approval (prod) |
 
 ## 2. `ci.yml` stages
 
@@ -24,8 +24,8 @@
 setup ─┬─ static ──────────────┐
        ├─ unit + property ─────┤
        ├─ integration ─────────┼─ build ─┬─ contract ────────┐
-       ├─ migration-check ─────┤         ├─ component+visual ┼─ (preview) lighthouse + e2e smoke
-       └─ security (SAST/SCA) ─┘         └─ image-build (api/worker, no push)
+       ├─ migration-check ─────┤         ├─ component+visual ┼─ lighthouse + e2e smoke (in-runner stack)
+       └─ security (SAST/SCA) ─┘         └─ image-build (amd64 + arm64, no push) ─ arm64 smoke
 ```
 
 | Stage | Steps | Notes |
@@ -33,96 +33,114 @@ setup ─┬─ static ──────────────┐
 | setup | Checkout (depth for affected detection), Node 24, `pnpm install --frozen-lockfile`, Turborepo remote cache | Fails if the lockfile is out of date |
 | static | `turbo lint typecheck`, `dependency-cruiser` boundary rules (module internals; `ai` must not import money modules; frontends must not import `packages/db` or `packages/core`), `gitleaks`, `prettier --check` | Required |
 | unit + property | `turbo test:unit --filter=...[origin/main]`, coverage thresholds per package (`docs/testing/TEST_STRATEGY.md` §3) | Required |
-| integration | GitHub service containers: `postgres:17`, `valkey/valkey:8`; run migrations on an empty database, then `turbo test:integration` for affected packages | Required. Testcontainers are available on Linux runners. |
+| integration | Service containers `postgres:17` and `valkey/valkey:8`; migrations on an empty database, then `turbo test:integration` for affected packages | Required |
 | migration-check | `prisma migrate diff` against `main`, applied to a scratch database seeded with the previous schema. A **destructive-change detector** (drop/rename column or table, type narrowing, NOT NULL without default) fails unless the PR carries the `migration:contract` label **and** an Agent 06 approval. | Required when `packages/db` changes |
-| security | Semgrep (SAST rules incl. a custom rule against `javascript:` URL sinks), OSV-Scanner (SCA), licence check | New high or critical findings fail the build |
-| build | `turbo build` (Next.js apps, api, worker, packages) | Required |
-| contract | Generate OpenAPI from zod; `openapi-diff` against `main`'s spec; a breaking change inside `/v1` fails the check | Required when `packages/contracts` or `apps/api` changes |
-| component + visual | Playwright component tests; `toHaveScreenshot` against committed baselines | Diffs need explicit approval (baseline update commit) |
-| image-build | `docker buildx` for api and worker (no push on PR); Trivy scan of the image | Required when api or worker changes |
-| lighthouse + e2e smoke | On the preview URL: Lighthouse CI budgets (`PERFORMANCE_AND_LOAD_TESTS.md` §6), Playwright smoke (sign in, create event, guest open, RSVP), axe | Required for UI-affecting PRs |
+| security | Semgrep (SAST, including a custom rule against `javascript:` URL sinks), OSV-Scanner (SCA), licence check | New high or critical findings fail the build |
+| build | `turbo build` (web, admin, api, worker, packages) | Required |
+| contract | Generate OpenAPI from zod; `openapi-diff` against `main`; a breaking change inside `/v1` fails | Required when `packages/contracts` or `apps/api` changes |
+| component + visual | Playwright component tests; `toHaveScreenshot` against committed baselines | Diffs need an explicit baseline-update commit |
+| image-build | `docker buildx` for web, admin, api and worker, **`linux/amd64` and `linux/arm64`** (no push on PR); Trivy scan of both | Required when a deployable changes |
+| arm64 smoke | Start the arm64 images (native arm64 runner where the plan offers one, ?, otherwise QEMU) with `postgres:17` and `valkey:8` arm64 images; run migrations; check `/health`, `/ready`, one guest-view and one RSVP against seeded data | Required when a deployable or a native dependency changes. Catches missing arm64 binaries (sharp, Prisma engines, password hashing, ClamAV). |
+| lighthouse + e2e smoke | The built images started with Docker Compose **inside the runner** (synthetic seed, provider stubs): Lighthouse CI budgets (`PERFORMANCE_AND_LOAD_TESTS.md` §6), Playwright smoke (sign in, create event, guest open, RSVP), axe | Required for UI-affecting PRs |
 
 **Required checks for merge to `main`:**
 
 - static, unit + property, integration, build;
-- migration-check, contract, security, visual, lighthouse + e2e smoke (each when its area is affected);
-- one approval from the owning agent, plus cross-cutting reviewers per CODEOWNERS: 02 contracts, 06 migrations, 08 money, 10 security-sensitive paths.
+- migration-check, contract, security, visual, image-build, arm64 smoke, lighthouse + e2e smoke (each when its area is affected);
+- one approval from the owning agent, plus cross-cutting reviewers per CODEOWNERS: 02 contracts, 06 migrations, 08 money, 10 security-sensitive paths, 12 `infra/` and compose files.
 
 ## 3. Caching
 
 | Cache | Mechanism |
 |---|---|
 | pnpm store | `actions/setup-node` pnpm cache keyed by lockfile hash |
-| Turborepo | Remote cache (Vercel remote cache, or a self-hosted cache backed by object storage), signed artefacts |
+| Turborepo | Self-hosted remote cache backed by object storage (R2), signed artefacts |
 | Playwright browsers | Cache keyed by Playwright version |
-| Docker layers | `type=gha` buildx cache |
-| Prisma engines / client | Generated per build; cached with the pnpm store |
+| Docker layers | `type=gha` buildx cache, one scope per architecture |
+| Prisma engines / client | Generated per build with `binaryTargets` for `debian-openssl-3.0.x` and `linux-arm64-openssl-3.0.x`; cached with the pnpm store |
+
+**CI minutes.** Private repositories get about 2,000 Linux minutes a month (HOSTING_COMPARISON §9.9.1). Multi-arch builds under QEMU, E2E and template QA consume them fast; monthly usage is reviewed and builds are scoped to affected deployables.
 
 ## 4. Preview environments
 
-- **web and admin:** a Vercel preview per PR (or an OpenNext preview).
-- **Database:** an ephemeral database branch per PR (Supabase branching or the equivalent) seeded with synthetic fixtures. It is destroyed when the PR closes, and has no production data (`TEST_STRATEGY.md` §5).
-- **api (default):** previews point at the shared `test` API.
-- **api (`preview:full`):** an api + worker preview revision (container platform revision with a traffic tag) is deployed against the branch database.
-- **Providers:** previews use provider **test keys** only. Webhook URLs for previews point at a webhook relay keyed by preview ID.
-- **Teardown:** a nightly job deletes orphaned previews older than 72 hours.
+- **Default:** no hosted preview. The PR's images run in the CI runner with Compose and synthetic data (§2), which is free and deterministic.
+- **On request (`preview` label):** `preview.yml` starts the PR's images as a separate Compose project on the **staging** host, with its own database `pr_<n>` on the staging Postgres, a key prefix in Valkey and a hostname `pr-<n>-staging.invitationhub.store` behind Cloudflare Access. At most 2 previews run at once. They are destroyed when the PR closes, or after 72 hours.
+- **Providers:** previews use provider **sandbox/test keys** only. Webhooks reach previews through a relay keyed by preview ID.
+- **Data:** synthetic only (`docs/testing/TEST_STRATEGY.md` §5).
 
-## 5. Image build, sign, scan
+## 5. Image build, sign, scan (multi-arch)
 
 On `release.yml`:
 
-1. `docker buildx build` for api and worker. Base: `node:24-bookworm-slim`. Multi-stage, non-root user, `HEALTHCHECK`.
-2. SBOM with Syft (SPDX JSON), attached to the image.
-3. Sign with Sigstore cosign (keyless, GitHub OIDC). The deploy step verifies the signature before rollout.
-4. Trivy scan. Critical CVEs with a fix available block the release (NFR-SE-08). Exceptions are recorded with an expiry in `docs/security/CVE_EXCEPTIONS.md`.
-5. Push to the registry (GHCR or the cloud registry) tagged with the git SHA and the release tag. The same digest is promoted to production.
+1. **Build per architecture.** `docker buildx build --platform linux/amd64` and `--platform linux/arm64` for web, admin, api and worker, on native runners where available, otherwise QEMU. Base: `node:24-bookworm-slim` (multi-arch). Multi-stage, non-root user, `HEALTHCHECK`.
+2. **Merge** the per-arch digests into one manifest list (`docker buildx imagetools create`). Production (arm64) and the Lightsail fallback (amd64) pull the same tag.
+3. **SBOM** per architecture with Syft (SPDX JSON), attached to the image.
+4. **Sign** the manifest list and each per-arch image with Sigstore cosign (keyless, GitHub OIDC). The deploy script verifies the signature before rollout.
+5. **Scan** both architectures with Trivy. Critical CVEs with a fix available block the release (NFR-SE-08). Exceptions are recorded with an expiry in `docs/security/CVE_EXCEPTIONS.md`.
+6. **Third-party images** (Postgres 17, Valkey 8, Caddy or nginx, cloudflared, ClamAV, OpenTelemetry collector, pgBackRest) are pinned by multi-arch digest in the compose files and updated by a weekly Renovate PR. Each must publish an arm64 variant (ClamAV arm64: ?).
+7. **Push** to GHCR tagged with the git SHA and the release tag. The same digest is promoted to production.
 
 ## 6. Migration step (separate from code)
 
 Migrations never run at container start.
 
-1. **Expand** (additive) migrations run as their own job **before** the code deploy:
-   - `prisma migrate deploy` with a dedicated `migrator` database role;
-   - a lock timeout (`SET lock_timeout = '5s'`) and a statement timeout;
+1. **Expand** (additive) migrations run as a one-off `migrate` container **before** the code deploy:
+   - `prisma migrate deploy` with the dedicated `migrator` role;
+   - `SET lock_timeout = '5s'` and a statement timeout;
    - large backfills run as idempotent, batched worker jobs, not in the migration.
-2. The new code is deployed. It works with both the old and new schema.
+2. The new code is deployed. It works with both the old and the new schema.
 3. **Contract** (destructive) migrations ship in a **later** release, only after:
    - the old code is fully retired;
-   - backfill is verified;
-   - a fresh PITR restore point is noted;
+   - the backfill is verified;
+   - a fresh restore point is recorded (§7 step 2);
    - Agent 06 has approved.
-4. Production migrations are rehearsed first on a staging copy restored from staging PITR. Duration and locks are recorded in the release notes.
+4. Production migrations are rehearsed first on staging restored from the staging pgBackRest repository. Duration and locks are recorded in the release notes.
 
-## 7. Production rollout (`promote.yml`)
+## 7. Production rollout to the VM (`promote.yml`)
 
-1. **Pre-flight:** release checklist signed (`docs/deployment/RELEASE_PROCESS.md` §4); image signatures verified; an error-budget check (no release if the fast-burn alert is active, unless it is a hotfix).
-2. Expand migrations (§6).
-3. **worker:** deploy the new revision with consumers draining (graceful shutdown ≤ 60 s; jobs are idempotent).
-4. **api canary:** the new revision takes 10% of traffic (or 1 of N instances) for 15 min. Automated analysis compares it against the stable revision (§8).
-5. **api full rollout:** 50%, then 100%, with 5 min holds.
-6. **web/admin:** promote the already-built preview or production deployment (atomic switch, instant rollback available).
-7. **Feature exposure:** new user-facing behaviour stays behind flags and is ramped separately (ADR-012), so deploy ≠ release.
-8. **Post-deploy verification:** synthetic checks run immediately and every 5 min for 1 hour (guest open, RSVP, quote, checkout in test mode via an internal test merchant account if available, admin login with MFA test identity).
+CI reaches the VM only through Cloudflare Access (service token, `production` environment reviewers). The `deploy` user's forced command runs `deploy.sh`, which accepts only a signed image digest.
+
+1. **Pre-flight** (any failure stops the release):
+   - release checklist signed (`docs/deployment/RELEASE_PROCESS.md` §4);
+   - cosign signatures verified for every image;
+   - error-budget check (no release while a fast-burn alert is active, unless it is a hotfix);
+   - **backup freshness:** last archived WAL < 2 min old on both repositories, and last nightly restore test green;
+   - not inside a change freeze (peak auspicious dates) and not inside the 02:30-05:00 IST restore-test window;
+   - VM headroom: available memory ≥ 1.5 GB, disk < 70%.
+2. **Restore point:** `SELECT pg_create_restore_point('release-<tag>')`, then `pg_switch_wal()` so it is archived; the label goes in the release note.
+3. **Expand migrations** (§6).
+4. **Worker:** pause BullMQ consumers, wait for active jobs (graceful shutdown ≤ 60 s; jobs are idempotent), replace the container with the new image, resume. The worker never runs two versions at once (CPU and memory budget).
+5. **api, then web, then admin, one at a time (blue/green on the VM):**
+   1. Start the new colour next to the running one.
+   2. Wait for `/ready` to pass 3 times in a row (timeout 120 s). On failure the deploy aborts; the old colour was never touched.
+   3. Smoke the new colour on the loopback: guest-view and RSVP on a synthetic canary event, a quote, the admin login page.
+   4. **Canary:** Caddy (or nginx) sends 10% of traffic to the new colour for 10 min with weighted upstreams, then 100%. If the proxy cannot weight traffic, switch directly and rely on the soak.
+   5. Keep the old colour running for 15 min (instant rollback), then stop it. The last 3 image digests stay on the VM.
+6. **Feature exposure:** new user-facing behaviour stays behind flags and is ramped separately (ADR-012), so deploy ≠ release.
+7. **Soak and post-deploy verification:** the rollback triggers (§8) stay armed for 60 min. External synthetic checks (Better Stack, Grafana synthetics) run immediately and every 5 min for 1 hour: guest open, RSVP, quote, admin login with the MFA test identity.
+
+The same `deploy.sh` and compose files deploy to the Lightsail fallback (amd64) and to NF+2 (two VMs, one at a time, with the Cloudflare LB draining the VM being deployed).
 
 ## 8. Automatic rollback triggers
 
-During the canary and for 60 min after full rollout, any one of these triggers an automatic traffic shift back to the previous revision and pages on-call:
+During the canary and for 60 min after full rollout, any one of these switches the proxy back to the previous colour (or restarts the previous digest) and pages on-call:
 
 | Signal | Threshold |
 |---|---|
-| 5xx rate on the canary vs stable | > 1% absolute and > 2× stable, for 5 min |
+| 5xx rate, new vs previous colour | > 1% absolute and > 2× previous, for 5 min |
 | `guest-view` error rate | > 0.5% for 5 min |
-| p95 latency vs stable (guest-view, RSVP, quote) | > 2× stable for 10 min |
-| SLO fast burn (any NFR-AV surface) | burn rate > 14.4 over 5 min and 1 h windows |
+| p95 latency (guest-view, RSVP, quote) | > 2× the pre-deploy baseline for 10 min |
+| SLO fast burn (any surface) | burn rate > 14.4 over 5 min and 1 h windows |
 | Payment order-creation failures | > 5% for 5 min, or success rate drop > 20% vs the same hour over 7 days |
 | Webhook processing failures | > 1% for 5 min, or webhook lag > 60 s |
 | Worker DLQ growth | > 50 new messages in 10 min on any queue |
-| Health check | 2 consecutive failures on > 20% of new instances |
+| Health check | `/ready` fails twice in a row on the new colour |
+| VM | Available memory < 10% or an OOM kill during the deploy |
 
 **Rollback mechanics:**
 
-- Container platform: route traffic back to the previous revision.
-- Vercel or OpenNext: instant rollback to the previous deployment.
+- api, web, admin: proxy upstream back to the previous colour (≤ 2 min while it is still running; ≤ 5 min from the previous digest on disk).
+- worker: drain, then start the previous digest.
 - Database: expand-only migrations make code rollback safe. Migrations are never rolled back automatically.
 - A bad contract migration follows runbook RB-10 (`docs/operations/RUNBOOKS.md`).
 
@@ -131,8 +149,17 @@ During the canary and for 60 min after full rollout, any one of these triggers a
 | Environment | Who deploys | Gate |
 |---|---|---|
 | test (CI) | CI | none |
-| preview | CI | none |
+| preview (optional) | CI, on the `preview` label | none |
 | staging | CI on merge to `main` | All required checks green |
-| production | `promote.yml` | Required reviewers: Agent 00 (orchestrator approval) + the business-owner delegate for releases flagged `customer-visible`; Agent 10 for security-gated changes; change freeze windows on peak auspicious dates (configurable calendar) |
+| production | `promote.yml` | Required reviewers: Agent 00 (orchestrator approval) + the business-owner delegate for releases flagged `customer-visible`; Agent 10 for security-gated changes; change freeze on peak auspicious dates (configurable calendar) |
+| infra `prod` | `infra.yml` apply | Plan reviewed by Agent 12 + owner approval for provider or stage changes (R-4) |
 
-CI authenticates to clouds via OIDC with environment-scoped roles. There are no long-lived deploy keys.
+CI authenticates to clouds through OIDC where supported, otherwise through scoped, rotated tokens held in protected GitHub environments.
+
+## 10. System-run template QA (`template-qa.yml`)
+
+- **Trigger:** the platform sends a `repository_dispatch` when a template package or new version is submitted in the admin portal, and when a release changes `packages/template-runtime` (regression run over all published templates, sampled by category). No person starts it.
+- **Isolation:** the run uses the template package and synthetic sample data only, never customer data, so it may run on GitHub-hosted runners.
+- **Matrix:** device profiles and in-app browser user agents (WhatsApp, Instagram, Facebook, Telegram), the 7 launch languages, long, short, missing and transliterated names, slow network, every ceremony-function combination the template declares (all-on, each single function, pairwise), reduced motion, 2D/3D fallback, size and speed budgets, music licence check, accessibility (`docs/testing/TEST_STRATEGY.md` §2).
+- **Output:** a defect report (cell, screenshot, rule, severity) posted to the platform through a signed callback on `api.invitationhub.store`. Any blocking defect keeps the version unpublishable; the server-side publish gate checks the report.
+- **Capacity:** about 10 CI minutes per template run (?); above the included minutes, a self-hosted runner on a temporary VM is used.

@@ -1,6 +1,6 @@
 # ADR-008: Ledger and versioned financial rules
 
-- Status: **Proposed**
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
 - Deciders: Agent 08, Agent 06, Agent 02, Agent 00
 
@@ -30,7 +30,7 @@
    - `GST_OUTPUT_PAYABLE`
    - `GATEWAY_FEES_EXPENSE`
    - `INFLUENCER_PAYABLE:{id}`
-   - `ROYALTY_PAYABLE:{owner}`
+- ~~`ROYALTY_PAYABLE:{owner}`~~ (withdrawn, Amendment 2)
    - `TDS_PAYABLE`
    - `REFUNDS_CLEARING`
    - `BANK:current`
@@ -47,7 +47,7 @@
    - `commission_agreements` (precedence campaign > template > default; base = net of discount and GST, proposed)
    - `tax_rules` (GST and TDS sections, rates, thresholds)
 
-   Every order, order item, commission, royalty and gift row stores the **version IDs** it used, plus the computed amounts as a snapshot.
+   Every order, order item and commission row (royalty and gift rows are withdrawn at launch, Amendments 2-3) stores the **version IDs** it used, plus the computed amounts as a snapshot.
 5. **Price history.** Every price version is retained. The storefront's "original price" reference is the **lowest price in the preceding 30 days**, as required by the Consumer Protection (E-Commerce) Amendment Rules 2026 (from 1 Jan 2027; confirm the exact text with counsel).
 6. **State machines** (kernel helper, transitions only forward and audited):
 
@@ -91,3 +91,15 @@ Rule tables are split so that no two money modules share one:
 | `commission_agreements` | commissions |
 
 The quote contract returns the server-computed `referencePrice` (the lowest price in the preceding 30 days) next to the current price.
+
+## Amendment 2: owner money model (2026-11-09/10)
+
+- **Revenue at launch:** template sales and photo downloads only.
+- **Royalties and the media-owner share are removed** (OD-07): the accounts `ROYALTY_PAYABLE:*` and the royalty TDS journals are withdrawn, and `revenue_share_rules` no longer has an owner share.
+- **Gifts:** at launch, no gift journals exist, because gift money never touches the platform (OD-04). The shagun ledger is a record only, not part of double-entry accounting.
+- **Influencer commission** accrues at capture for referred hosts only. The payout transfer fee is deducted from the influencer's payout, with its own journal.
+- **Pricing toolkit** rules are versioned like prices. The strike-through reference is the lowest real price in the previous 30 days.
+
+## Amendment 3: dormant structures (2026-11-10)
+
+The chart of accounts in the main text is superseded where it conflicts with Amendment 2. The accounts `ROYALTY_PAYABLE:*`, `GIFT_COMMISSION_REVENUE` and gift journals are not created at launch. `gift_fee_rules` stays dormant: no version can be activated until the owner introduces gift revenue with counsel. The authoritative journal set is `docs/payments/LEDGER.md` v0.2.

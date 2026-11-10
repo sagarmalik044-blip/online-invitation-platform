@@ -1,6 +1,6 @@
 # ADR-012: Analytics pipeline and feature management
 
-- Status: **Proposed**. Owner decision OD-19 is whether a third-party product-analytics tool is acceptable.
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
 - Deciders: Agent 09, Agent 02, Agent 10, Agent 00
 
@@ -50,3 +50,11 @@
 - **Separate analytics database from R1.** `analytics_events` and rollups live in a **separate PostgreSQL instance**, not the OLTP primary. This isolates the ingestion peak (WL-08) from live traffic. The move to a columnar store stays as originally specified.
 - **Consent classes.** Server-side business facts needed for host features (opens, RSVPs, purchases) are proposed as *essential*. Behavioural analytics needs consent. Counsel must confirm (B-04).
 - **Children's events.** Analytics on children's events is limited to essential events. No profiling.
+
+## Amendment 2: owner decisions (2026-11-10)
+
+- **Near-free stage.** The analytics database is a separate Postgres database on the same VM. It becomes a separate instance at the M1-HA stage.
+- **Profiling.** Hosts and adult guests are profiled only with consent. No child profiling. Social proof uses real rollups only.
+- **Deep-investigation analytics** for the Risk tab (ADR-019).
+- **AI crawlers** may read marketing pages (full GEO), with an admin toggle. Guest, promo and app pages stay blocked or noindex.
+- **Everything is admin-managed:** hooks, experiments, flags and settings (owner rule R-1).

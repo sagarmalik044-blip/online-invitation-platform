@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Owner | Agent 11 (QA & Automation). Agent 12 owns test infrastructure in CI. |
-| Status | Draft v0.1, written against Bible v0.9 and ADR-001/004/013/015/016 |
+| Status | Draft v0.2 (T-029, 2026-11-10), written against Bible v0.9, ADR-001/004/013 (Amendment 3)/015 and the owner decisions in `docs/orchestration/OWNER_DECISIONS.md` |
 | Rule | No module is complete without documented test results (Bible §19, Definition of Done) |
 
 ## 1. Principles
@@ -26,15 +26,17 @@
 | Authorization matrix | Generated allow/deny matrix: role × action × resource ownership (own / other tenant / other event), plus IDOR probes | Vitest table tests | Every PR touching a `policy.ts`; full run nightly | 10 / 11 |
 | Component | `packages/ui` and `packages/template-runtime` components: rendering, a11y roles, long/short/Indic/emoji content | Vitest + Testing Library, Playwright component tests | Every PR | 04 |
 | Visual regression | Key pages and every pilot template at 360/768/1440 widths | Playwright `toHaveScreenshot` (committed baselines) | Every PR touching UI | 04 / 11 |
-| E2E | Journeys UJ-01..05, 09..12, 14 against a deployed preview or staging | Playwright (Chromium, WebKit, mobile emulation) | Pre-merge smoke set; full suite nightly and per release | 11 |
-| Payment | Razorpay test mode: checkout, webhook replay, duplicate delivery, out-of-order events, amount/currency mismatch, refund, reconciliation fixtures | Playwright + Vitest + recorded webhook fixtures | Nightly + release gate | 08 / 11 |
-| Template QA | Render matrix per template version (ADR-003): devices, languages, missing/long data, slow network, low tier, 3D fallback | Playwright render harness + Lighthouse | On every template publish (publishing gate) | 11 / 04 |
+| E2E | Journeys UJ-01..06, 08..12 against the in-runner stack or staging | Playwright (Chromium, WebKit, mobile emulation) | Pre-merge smoke set; full suite nightly and per release | 11 |
+| Payment | Every gateway's test mode (Cashfree sandbox, Razorpay test mode, PayU test only if enabled): checkout, webhook replay, duplicate delivery, out-of-order events, amount/currency mismatch, refund on the original gateway, reconciliation fixtures; **one-click switch, automatic failover and kill switch**; payout sandbox for AUTO/MANUAL payouts, proof bundles and fee deduction | Playwright + Vitest + recorded webhook fixtures + gateway stubs with fault injection | Nightly + release gate | 08 / 11 |
+| Template QA (**system-run**) | Started automatically by the platform for every submitted template package or version, never by a person (L-6, `docs/devops/CI_CD.md` §10). Matrix: device profiles and WhatsApp, Instagram, Facebook and Telegram in-app browser profiles; the 7 launch languages; long, short, missing and transliterated names; slow network; every ceremony-function combination (all-on, each single function, pairwise), checking that excluded sections and assets are never sent; reduced motion and 2D/3D fallback; size and speed budgets; music licence check; axe. Output: a **defect report** (cell, screenshot, rule, severity) stored with the version; any blocking defect prevents publishing (server-side gate). | Playwright render harness + Lighthouse + asset-size and licence checks | On every template submission (publishing gate); sampled regression over published templates when `packages/template-runtime` changes | 11 / 04 |
 | Accessibility | WCAG 2.2 AA: axe on every E2E page, keyboard-only path, screen-reader passes (TalkBack, VoiceOver, NVDA) per release | @axe-core/playwright, manual | Axe per PR; manual per release | 11 |
-| Performance | Lighthouse CI budgets per route; RUM in staging; k6 load profiles LT-01..06 | Lighthouse CI, k6 | Lighthouse per PR; k6 per release candidate and before capacity claims | 12 / 11 |
-| Real device | WhatsApp / Instagram / Facebook / Telegram in-app browsers, link-preview cards, UPI intent | Physical device lab (`DEVICE_AND_BROWSER_MATRIX.md`) | Per release; required for R1 exit | 11 |
-| Security | SAST (Semgrep), SCA (npm audit / OSV), container scan (Trivy), DAST (OWASP ZAP baseline on staging), penetration test before R1 launch | CI + external | PR (SAST/SCA), nightly (DAST), pre-launch (pen test) | 10 / 12 |
-| Resilience | Kill DB primary, cache, queue, a provider; verify degradation behaviour (Bible §7.4) and recovery | k6 + scripted chaos in staging | Per release candidate; LT-06 | 12 |
-| Recovery | PITR restore drill, backup verification | Runbooks (`docs/operations/`) | Quarterly; before R1 exit | 12 |
+| Multi-arch | Production is arm64 (Oracle A1); the Lightsail fallback and staging are amd64. Every image is built and Trivy-scanned for both; the arm64 images boot against `postgres:17` and `valkey:8` arm64, run migrations and answer `/health`, `/ready`, a guest-view and an RSVP; native modules (sharp, Prisma engines, password hashing, ClamAV) are checked for arm64 binaries | `docker buildx`, native arm64 runner or QEMU | Every PR touching a deployable or a native dependency; every release | 12 / 11 |
+| Performance | Lighthouse CI budgets per route; RUM; k6 profile **LT-NF on the exact near-free VM shape** and LT-01..06 from M1-HA (`PERFORMANCE_AND_LOAD_TESTS.md`) | Lighthouse CI, k6 | Lighthouse per PR; k6 per release candidate, before each wedding season and before capacity claims | 12 / 11 |
+| Real device | WhatsApp, Instagram, **Facebook**, Messenger and Telegram in-app browsers; link-preview cards; shagun UPI QR/copy/intent; Turnstile and Facebook Login inside WebViews; language switcher; music and mute | Physical device lab (`DEVICE_AND_BROWSER_MATRIX.md`) | Per release; required for R1 exit | 11 |
+| Security | SAST (Semgrep), SCA (npm audit / OSV), container scan (Trivy, both architectures), DAST (OWASP ZAP baseline on staging), external port scan of the production VM (no open ports), penetration test before go-live | CI + external | PR (SAST/SCA), nightly (DAST), pre-launch (pen test, port scan) | 10 / 12 |
+| Trust and safety | Upload scan rejects (licensed moderation test corpus), CSAM path with the hash-list provider's **test vectors only** (never real material), report-and-hide default and its admin toggle, IT Rules timers, soft limits, risk scoring that never stops an event by itself, admin-only stop | Vitest + Playwright + stubs | Every PR touching `trust-safety`, `risk`, `media`; release gate | 10 / 11 |
+| Resilience | Restart Postgres or Valkey, stop consumers, kill the whole VM and rebuild (RB-11), gateway failover, provider outages; verify degradation behaviour (Bible §7.4) and recovery | k6 + scripted chaos on staging and the exact-shape VM | Per release candidate; LT-06 / NF-6 | 12 |
+| Recovery | **Nightly automated restore test** on the VM (pgBackRest, alternating repositories); monthly off-VM restore on Lightsail; quarterly PITR and rebuild drills (`docs/operations/BACKUP_AND_DR.md` §4) | pgBackRest, runbooks | Nightly; monthly; quarterly; before go-live | 12 |
 
 ## 3. Coverage targets
 
@@ -42,7 +44,8 @@
 |---|---|---|
 | Money and rules modules (payments, orders, promotions, ledger, gifts, media-sales, commissions, payouts, kernel `money`) | ≥ 95% branch + property tests on all money math | Stricter than NFR-MT-03 (≥ 90% lines). The stricter number applies; reconciliation requested from Agent 00. |
 | Other domain modules (`packages/core`) | ≥ 80% lines, 100% of `policy.ts` decision branches | NFR-MT-03 floor is 70%; policies need full branch coverage because authorization defects are release blockers |
-| `packages/template-runtime` | ≥ 85% lines; every registered section has long-name, short-name, missing-value, Devanagari and RTL fixtures | |
+| `packages/template-runtime` | ≥ 85% lines; every registered section has long-name, short-name, missing-value, fixtures in the scripts of all 7 launch languages, RTL, and included/excluded-function fixtures | |
+| `risk`, `trust-safety`, gateway routing, payout verification | 100% of decision branches | A wrong branch here blocks a genuine host, stops an event, or pays money |
 | Frontend apps | No numeric line target. Each journey step has E2E coverage, and each component has an a11y test. | Coverage on UI code is a weak signal |
 
 Coverage alone never passes a gate. A reviewer checks that the failure-path tests in §4 exist.
@@ -61,9 +64,10 @@ Every module test suite must include:
 ## 5. Test data policy
 
 - Only synthetic data, made by seed factories in `packages/db/seeds/` (owned by Agent 06) and fixture builders in `tests/fixtures/`.
-- Phone numbers come from reserved or test ranges. Names come from a generated mixed-script corpus: Latin, Devanagari, Tamil, Bengali, Gujarati, emoji, 1-character, 80-character.
-- No production snapshot is ever restored into dev, test or staging. A restore drill restores production into an **isolated, access-restricted recovery environment** that is destroyed afterwards (`docs/operations/BACKUP_AND_DR.md`).
-- Payment tests use provider test mode and test keys only. Test card and UPI identifiers come from the provider's documentation.
+- Phone numbers come from reserved or test ranges. Names come from a generated mixed-script corpus covering the 7 launch languages (Latin, Devanagari, Gujarati, Bengali, Tamil, Telugu), emoji, 1-character and 80-character names, plus Latin names with expected transliterations.
+- No production backup is ever restored into dev, test or staging. Restore tests and drills restore production only into the isolated restore container on the VM or the recovery environment, always in India, destroyed afterwards (`docs/operations/BACKUP_AND_DR.md`). They never run on CI runners.
+- Payment and payout tests use provider test mode and test keys only. Test card, UPI, PAN and bank identifiers come from the provider's documentation.
+- Moderation tests use a licensed test corpus; CSAM tests use only the hash-list provider's test vectors.
 - Seeds generate credentials per environment and never run in production. No fixed passwords or tokens.
 
 ## 6. Mapping FR acceptance criteria to test types
@@ -75,7 +79,9 @@ Every module test suite must include:
 | Permission ("only host can…", "staff action is audited") | Authorization matrix | E2E denial path |
 | API behaviour (status, error code, pagination, idempotency) | Contract + integration | |
 | UI behaviour (preview updates, filter, review grid) | Component + E2E | Visual regression |
-| Guest experience in WebViews, link previews, UPI intent | Real device | E2E with mobile emulation as pre-check |
+| Guest experience in WebViews, link previews, shagun UPI, Turnstile | Real device | E2E with mobile emulation as pre-check |
+| Template quality (layout, languages, functions, budgets, licences) | System-run template QA (defect report) | Real-device spot checks on pilot templates |
+| Admin setting that applies live (link lifetime, report-and-hide, AI-crawler toggle, thresholds) | Integration (read at request time) | E2E change-then-observe |
 | Performance target (NFR-LT, NFR-PF, NFR-FT) | Lighthouse CI / k6 / device frame-time trace | RUM |
 | Privacy (deletion, retention, export) | Integration (retention job) + E2E (request flow) | Audit-log assertion |
 
@@ -92,11 +98,12 @@ Every FR ID carries a test tag (`@FR-INV-05`) so `tests/reports/fr-coverage.json
 
 | Environment | Used for |
 |---|---|
-| Local | Unit, component, integration (dev branch DB or local Postgres) |
-| CI ephemeral (`test`) | Static, unit, integration (Testcontainers), contract, component, visual |
-| PR preview | E2E smoke against preview web/admin + shared `test` API (or a full preview stack when the PR touches api) |
-| Staging | Full E2E, payment (test mode), DAST, k6 load, resilience, real-device runs, template QA |
-| Recovery environment | Restore drills only |
+| Local | Unit, component, integration (native Postgres 17 or a hosted dev database) |
+| CI ephemeral (`test`) | Static, unit, integration (Testcontainers), contract, component, visual, multi-arch image build and arm64 smoke, E2E smoke and Lighthouse on the in-runner stack, system template QA |
+| PR preview (optional) | Manual review on the staging host |
+| Staging (free tiers, amd64) | Full E2E, payment suites on every gateway sandbox, DAST, resilience, real-device runs, rebuild rehearsal on the Lightsail path |
+| Exact-shape VM (production VM before go-live; a temporary A1 VM after) | LT-NF load tests, timed restore and rebuild |
+| Restore container / recovery environment (India) | Nightly restore test and restore drills only |
 
 ## 9. Quality gates
 
@@ -115,14 +122,16 @@ Every FR ID carries a test tag (`@FR-INV-05`) so `tests/reports/fr-coverage.json
 **Per release candidate:**
 
 1. Full E2E suite on staging: pass.
-2. Payment suite in test mode: pass. Reconciliation fixture run: zero unexplained mismatches.
+2. Payment suite in every gateway's test mode, including switch, failover and kill switch: pass. Reconciliation fixture run: zero unexplained mismatches.
 3. Acceptance matrix rows for the release (`ACCEPTANCE_MATRIX_R1.md`): all pass, with evidence links.
 4. Real-device matrix: all mandatory cells pass.
-5. k6 profiles relevant to the change: pass against NFR targets.
-6. DAST baseline: no high findings. A pen test is required before the R1 public launch.
+5. k6 profiles relevant to the change: pass against NFR targets on the exact VM shape.
+6. DAST baseline: no high findings. A pen test is required before go-live (`docs/deployment/RELEASE_PROCESS.md` §9).
 7. Migration rehearsal on a staging copy (expand step), with a rollback plan documented.
 8. Quarantined tests ≤ 2%. No untested P1 FR.
 9. Release readiness checklist signed (`docs/deployment/RELEASE_PROCESS.md` §4).
+10. Both image architectures scanned; arm64 smoke green.
+11. System template QA green for every template version the release changes or ships.
 
 ## 10. Baseline
 

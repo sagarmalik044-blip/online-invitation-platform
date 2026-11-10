@@ -2,9 +2,9 @@
 
 Owners: Agent 03 (choreography) and Agent 04 (implementation), with Agent 12 for the measurement protocol.
 
-- Status: **Proposed**
+- Status: **Proposed**, revised in T-029 (2026-11-10)
 - Date: 2026-11-08
-- Baseline: ADR-015; NFR-FT-01..07; NFR-PF-05..07; FR-EXP-01..03.
+- Baseline: ADR-015; ADR-003 Amendment 1 (per-guest composition, music, automatic QA); owner decisions L-2, L-5, L-6, OD-10a; NFR-FT-01..07; NFR-PF-05..07; FR-EXP-01..03, FR-EXP-07.
 
 ## 1. Principles
 
@@ -32,7 +32,7 @@ Progress `p ∈ [0,1]` per section comes from IntersectionObserver plus a scroll
 | 10 | Gallery | Masonry fades in per row | Same | Visible |
 | 11-13 | Testimonials, FAQ, CTA | Simple reveals (opacity + 12 px translate) | Same | Visible |
 
-**Guest invitation (template runtime).** The "open invitation" gate plays a template-defined opening of 800-1600 ms (`cinematic`), which can be skipped by tap. Template sections then use reveal presets from the template manifest (ADR-003). Inside in-app browsers the `2d` tier is forced (FRONTEND_ARCHITECTURE §4.3).
+**Guest invitation (template runtime).** The "open invitation" gate plays a template-defined opening of 800-1600 ms (`cinematic`), which can be skipped by tap. The same tap starts the music (§9.2). Template sections then use reveal presets from the template manifest (ADR-003), on a timeline composed for each guest (§8). Inside in-app browsers the `2d` tier is forced (FRONTEND_ARCHITECTURE §4.3).
 
 ## 3. 3D scenes and budgets
 
@@ -125,7 +125,77 @@ Runtime adaptation:
 3. **Frame timing in field and lab.** Use the shared `FrameSampler`, which records rAF deltas and Long Animation Frames (`PerformanceObserver({type:'long-animation-frame'})` where supported). It reports p50/p90/p99 frame time, the percentage of frames over budget for the measured refresh rate, and dropped-frame runs longer than 3.
 4. **Refresh rate** is estimated as the median rAF delta during idle animation. Passing means p90 ≤ budget (16.7 / 11.1 / 8.3 / 6.9 / 6.1 ms) and ≥ 95% of frames on time (NFR-FT).
 5. **Android GPU checks:** `adb shell dumpsys gfxinfo <package> framestats` for WebView/Chrome jank cross-checks. **iOS:** Safari Web Inspector timelines and Xcode Instruments (Core Animation FPS) on a tethered device.
-6. **WebView runs:** open the shared link from WhatsApp and Instagram on low and mid devices. Record the tier chosen, LCP, interaction-to-RSVP-sheet latency, and UPI intent behaviour.
+6. **WebView runs:** open the shared link from WhatsApp, Instagram, Facebook and Messenger on low and mid devices. Record the tier chosen, LCP, interaction-to-RSVP-sheet latency, music start after the gate tap, and shagun QR/copy behaviour.
 7. **Results:** record per device in `docs/testing/` (owned by Agent 11). Any budget miss blocks release of the affected scene. The scene can still ship at a lower tier by flag.
 
 **RUM in production:** `web-vitals` (LCP, INP, CLS) plus a 1% sampled `FrameSampler`, tagged with tier, refresh-rate estimate, device memory class and in-app browser flag. This is gated by analytics consent, except aggregated, non-identifying performance beacons (classification is for Agent 10 to confirm).
+
+## 8. Per-guest section composition on one scroll timeline (L-2, ADR-003 Amendment 1)
+
+Each guest sees only the template sections for the functions the host ticked for them. The runtime composes those sections, including the animated and 3D ones, into **one continuous scroll timeline without gaps**. Excluded sections and their assets are never fetched (FRONTEND_ARCHITECTURE §4.5).
+
+### 8.1 Template contract (checked at upload)
+
+Every section in the manifest declares:
+
+| Field | Meaning |
+|---|---|
+| `id`, `tag` | `common` or `ceremony:{key}` |
+| `order` | Position in the full template |
+| `scrollLength` | Scroll distance in viewport heights, per tier (`3d-high`, `3d-low`, `2d`); `static` is natural content height |
+| `entryPose`, `exitPose` | The **neutral pose** the section starts from and returns to: camera, card and layer transforms. Any section can follow any other because they meet at neutral poses. |
+| `bridge` | The transition preset into the next included section. A template may define pair-specific bridges; otherwise the template's generic bridge is used. |
+| `assets` | The section's own manifest: code chunk, images, 3D scene, audio cues. No section may load another section's assets. |
+| `dependsOn` | Must be empty for ceremony sections. A ceremony section never relies on state set by another ceremony section. |
+
+Ordinal copy ("Day 2 of 3", "Next: Wedding") is computed from the included set, never written into the section.
+
+### 8.2 Composition algorithm
+
+1. **Input:** the ordered list of allowed section IDs from the guest JSON. Common sections are always included.
+2. **Included list** = template sections in `order`, filtered to the allowed IDs. Excluded sections leave no placeholder, spacer or pinned region.
+3. **Offsets.** For the detected tier, compute each included section's start as the cumulative sum of the preceding `scrollLength`s. Total scroll length is the sum of the included sections only.
+4. **Progress ranges.** Each section's local progress `p ∈ [0,1]` maps to its own offset range. Scroll triggers and CSS `view()` timelines are created only for included sections.
+5. **Bridges.** Between adjacent included sections, use the pair-specific bridge if one is declared, otherwise the generic bridge. Every bridge runs from the previous section's `exitPose` to the next section's `entryPose`, so there is no jump when a middle ceremony is removed.
+6. **Loading.** Fetch the code chunk and manifest of the first included section with the shell, then preload one included section ahead of the viewport. Nothing is fetched for excluded sections.
+7. **3D.** All 3D ceremony sections share **one WebGL canvas and renderer**. Scenes mount when their section is within one section of the viewport and are disposed (geometry, materials, textures) when they are more than one section away. The governor in §4 applies to the combined scene.
+8. **Re-layout** happens only on resize or tier change, never per frame. A change to the guest's ticks applies on their next load.
+9. **Fallbacks.** If a section's chunk or scene fails, that section drops to its `2d` layer (always rendered underneath) without changing other offsets. Reduced motion and the `static` tier stack the included sections at natural height, with no pins and no gaps.
+
+### 8.3 Combination testing (part of the automatic template QA, L-6)
+
+For a template with N ceremony sections there are 2^N − 1 non-empty combinations, plus the empty set (common sections only).
+
+| N | Combinations tested |
+|---|---|
+| ≤ 5 | All of them (at most 31, plus empty) |
+| > 5 | Every single ceremony, the full set, the empty set, every adjacent pair in the full order, every pair that becomes adjacent when the sections between them are removed, and a pairwise-covering sample. Templates may not declare more than 8 ceremony sections without an admin waiver. |
+
+Each combination runs on every tier (`3d-high`, `3d-low`, `2d`, `static`), and a sampled subset also runs across the 7 languages, long and short names, in-app browsers and a slow network. The checks:
+
+1. **No gap.** A scripted scroll at fixed steps captures the viewport; no step may show an empty viewport (no section content or bridge visible) or a blank region taller than 15% of the viewport.
+2. **No overlap or jump.** Section bounding boxes don't overlap, and pose values are continuous across each bridge (no discontinuity above the template's tolerance).
+3. **Scroll length** equals the sum of the included sections' `scrollLength` (± 1%).
+4. **No excluded fetch.** The network log contains no request for an excluded section's chunk, image, scene or audio cue.
+5. **Budgets.** Frame time and payload stay within §3 and NFR-FT for every combination; the worst combination counts.
+6. **Content.** RSVP options, calendar entries and ordinal copy list only the included ceremonies.
+7. **Accessibility.** Reduced motion and `static` produce the same content in the same order.
+
+Any failure produces a defect with the combination, tier, device and screenshot, and blocks publishing.
+
+## 9. Small persistent UI motion on guest pages
+
+### 9.1 Language switcher glow (FR-EXP-07, WCAG 2.2.2)
+
+- Uses the `attention-glow` token: two soft pulses within ≤ 3 s, starting after first paint, once per visit; then the switcher is still.
+- It never loops, so it stays under the 5 s auto-start limit of WCAG 2.2.2 and needs no pause control.
+- Animates only `opacity` and `transform` of a ring layer, never layout.
+- Reduced motion: no pulse; a static ring for the same time, or nothing (admin setting).
+- Duration, pulse count and on/off are admin settings, clamped so the total never exceeds 5 s.
+
+### 9.2 Music and the mute button
+
+- Audio starts only from the "Open invitation" tap (autoplay rules) and fades in over the `gentle` duration.
+- Mute and unmute fade over the `quick` duration; the button changes state at once.
+- The button's equaliser bars animate only while playing, and not at all under reduced motion.
+- Audio pauses when the page is hidden and resumes only if it was playing and not muted.

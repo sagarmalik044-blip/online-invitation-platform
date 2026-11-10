@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Katha">
-  <rect width="64" height="64" fill="#B83A2B"/>
-  <path d="M18 45V31a14 14 0 0 1 28 0v14" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linecap="square"/>
-  <path d="M13 45h38" stroke="#FFFDF8" stroke-width="5" stroke-linecap="square"/>
-  <rect x="44" y="42" width="9" height="9" fill="#E7A23A"/>
-</svg>

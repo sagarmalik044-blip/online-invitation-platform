@@ -1,6 +1,6 @@
 # ADR-004: Modular monolith, module boundaries and domain events
 
-- Status: **Proposed**
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
 - Deciders: Agent 02, Agent 00
 

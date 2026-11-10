@@ -54,9 +54,23 @@ Statuses: `queued`, `in progress`, `blocked`, `review`, `done`.
 |---|---|---|---|---|
 | T-020 | Independent architecture review by each domain agent | 02..12 | T-010..T-019 | done (37 findings resolved in `ARCHITECTURE_REVIEW.md`) |
 | T-021 | Owner decisions OD-01..OD-20 recorded in ADRs | owner + 00 | T-008 | blocked (owner input) |
-| T-022 | Publish approved baseline v1.0 and change-control rule | 00 | T-020, T-021, T-023, OD-24 | queued |
+| T-022 | Publish approved baseline v1.0 and change-control rule | 00 | T-020, T-021, T-023, OD-24 | done (2026-11-10) |
 | T-023 | Align product docs with T-020 review resolutions | 01 | T-020 | done |
 | T-024 | Provenance audit of inherited requirements (`PROJECT_SCOPE_AUDIT.md`) | 00 | owner request | done |
 | T-025 | Scope corrections after owner decision "Katha out of scope" (ADR-017, `PROPOSED_ADDITIONS.md`) | 00 | T-024 | done |
+| T-026 | Payment gateway research: splits, fees, zero-fee UPI, wallet model, multi-gateway combo | 08 | owner request | done (`docs/payments/GATEWAY_RESEARCH.md`) |
+| T-027 | Hosting research: lean vs AWS vs Supabase/Firebase, minimal M1, HA variant | 12 | owner request | in progress (`docs/devops/HOSTING_COMPARISON.md`) |
+| T-028 | Move Katha code out of the repository (B-05) | 00 | owner approval | done |
+| T-029 | Propagate owner decisions into every detail doc | 01-12 | owner decisions | done (2026-11-10; digest `T-029_DECISION_DIGEST.md`) |
 
 Phase 4+ tickets are created from the approved roadmap (Bible section 25) after T-022.
+
+## Phase 4: Design (queued; starts on the owner's go-ahead)
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| T-030 | Visual direction and design system v1 for InvitationHub (replace placeholder tokens; AA contrast; Indic typography) | 03 | v1.0 | queued |
+| T-031 | Wireframes and clickable prototype for UJ-01..17 (Website A and B) | 03 + 04 | T-030 | queued |
+| T-032 | Template section library + per-guest composition prototype (2D/3D tiers) | 04 + 03 | T-030 | queued |
+| T-033 | WebView prototype tests: language switcher, mute, tap queue, UPI QR (WhatsApp, Instagram, Facebook) | 11 + 04 | T-031 | queued |
+| T-034 | Affiliate suite feature design (marketing kit, campaigns, tiers, leaderboards) | 09 + 03 | v1.0 | queued |

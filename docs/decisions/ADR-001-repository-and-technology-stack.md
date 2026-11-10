@@ -1,6 +1,6 @@
 # ADR-001: Repository structure and technology stack
 
-- Status: **Proposed** (accepted at the Phase 3 freeze)
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
 - Deciders: Agent 02 (author), Agent 00 (approver), business owner (hosting budget only, see ADR-013)
 
@@ -17,7 +17,7 @@ A TypeScript **pnpm + Turborepo monorepo**:
 ```
 apps/
   web/        Customer website: marketing, marketplace, host dashboard, studio, guest invitation runtime, event gallery (Next.js)
-  admin/      Administrator + influencer portal (Next.js; served as admin.<domain> and partners.<domain>)
+  admin/      Administrator + influencer portal (Next.js; served as admin.invitationhub.site and partners.invitationhub.site)
   api/        Central HTTP API (Hono + zod-openapi), the only process that runs business logic against the database
   worker/     Background jobs (BullMQ consumers): imports, AI, media processing, notifications, webhooks, ledger, rollups
 packages/
@@ -71,4 +71,10 @@ Versions are pinned in lockfiles at Phase 5 and upgraded through Renovate pull r
 ## Amendment 1 (T-020 review, 2026-11-08)
 
 - **Frontend-to-API path.** The browser calls `/api/v1/*` on its own site (www, admin, partners, guest domain). The site's server forwards the request to `apps/api` with a short-lived (60 s) signed service token. The **realm is derived from the hostname**, never from client input. Browsers never call `apps/api` cross-origin.
-- **Guest domain.** The guest invitation runtime is served on a dedicated guest domain (see ADR-002 Amendment 1). Initially it comes from `apps/web` with a separate hostname configuration. A separate `apps/invite` deployable is created only if the bundle budget or the 99.95% SLO data justifies it.
+- **Guest domain.** The guest invitation runtime is served on a guest subdomain `invite.invitationhub.store` (ADR-002 Amendment 4). Initially it comes from `apps/web` with a separate hostname configuration. A separate `apps/invite` deployable is created only if the bundle budget or the 99.95% SLO data justifies it.
+
+## Amendment 2: near-free stage specifics (2026-11-10)
+
+- **Database.** In the near-free production stage, Postgres 17 is self-managed on the Oracle ARM VM, with pgBackRest (ADR-013 Amendment 3). Managed Postgres comes with the M1-HA upgrade. Keep to plain Postgres features so either path works.
+- **Container images** are built multi-arch (linux/arm64 + linux/amd64), so the same images run on Oracle ARM, Lightsail or AWS.
+- **Rendering.** In the near-free stage, Next.js runs on Node on the VM (not Workers Free), behind Cloudflare caching.

@@ -1,6 +1,6 @@
 # ADR-006: Messaging channels and consent
 
-- Status: **Proposed**. OD-14 is the owner's decision on whether to operate a platform WhatsApp Business account, and its cost.
+- Status: **Accepted** (baseline v1.0, 2026-11-10). Read together with its amendments, which take precedence over the original text.
 - Date: 2026-11-08
 - Deciders: Agent 05, Agent 10, Agent 02, Agent 00
 
@@ -57,3 +57,15 @@
 
 - R1 needs no WhatsApp Business account and no DLT registration, which reduces time to launch.
 - Bulk automated invitations, a feature people will ask for, are deliberately limited for policy and legal reasons. The product should say so honestly.
+
+## Amendment 1: owner decisions on sending (2026-11-10)
+
+- **Launch channels.**
+  - A fast tap queue for WhatsApp, Instagram DM and Messenger. Each guest gets a prepared message with their personal link, and the next guest opens automatically after each send.
+  - **Email auto-send** for guests who have an email address.
+  - No automatic sending from a host's personal WhatsApp, Instagram or Facebook account: those apps prohibit it, and the host's account could be banned.
+- **Later options** (admin toggles): the platform WhatsApp Business API, and SMS (TRAI DLT).
+- **Platform-originated messages:**
+  - RSVP reminders are prepared by the platform and sent by the host's tap queue or by email.
+  - Thank-you messages go only to guests who interacted, and by WhatsApp or email only if the guest ticked consent. Otherwise the thank-you is shown on the page.
+- **Opt-out list:** not built now (owner decision; see ADR-009 Amendment 2). Consent for platform messages is still captured per message type.
