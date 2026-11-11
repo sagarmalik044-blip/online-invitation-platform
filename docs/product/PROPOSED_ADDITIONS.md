@@ -15,7 +15,7 @@ Source tags:
 - **INFERRED-AGENT**: proposals by the orchestrator or the agents.
 - **LEGACY**: the out-of-scope Katha app or the Vivaah 3D prototype.
 
-## 1. Pending owner approval
+## 1. Reviewed by the owner (OD-24, resolved 2026-11-10)
 
 | ID | Item | Source | Where it appears | Recommendation | Decision |
 |---|---|---|---|---|---|

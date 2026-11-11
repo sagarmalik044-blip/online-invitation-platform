@@ -1,16 +1,17 @@
 # CONTEXT CHECKPOINT: read this first in every new session
 
-Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corrected 2026-11-11 after an audit (C-7). **Every future session (human or AI) must start here.** Never rely on chat memory or summaries. Only the files listed below are the truth.
+Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corrected 2026-11-11 after two audits (C-7, then C-8). **Every future session (human or AI) must start here.** Never rely on chat memory or summaries. Only the files listed below are the truth.
 
 ## 1. Hard rules against drift, hallucination and context loss
 
 1. **The source of truth is files, not chat.** If chat, a summary or memory disagrees with these files, the files win.
-   - `MASTER_BUILD_BIBLE.md` (v1.0 frozen; 1.0.1 text corrections, no decision changed)
-   - `docs/orchestration/OWNER_DECISIONS.md` (every owner decision: R-1..R-4, OD-*, L-1..L-23, C-1..C-7)
+   - `MASTER_BUILD_BIBLE.md` (v1.0 frozen; 1.0.1 and 1.0.2 text corrections, no decision changed)
+   - `docs/orchestration/OWNER_DECISIONS.md` (every owner decision: R-1..R-4, OD-*, L-1..L-23, C-1..C-8)
    - `docs/decisions/` (ADR-001..020 with their amendments; amendments override the original text)
 2. **Before any work:**
    1. Run `git log --oneline -5` and `git status`.
-      - The last commit is the C-7 text corrections of 2026-11-11 (Bible 1.0.1). It sits on top of `3d69d82` (this checkpoint) and the v1.0 baseline `dca3e88`.
+      - The last commit is the C-8 text corrections of 2026-11-11 (Bible 1.0.2). It sits on top of `2c433cf` (C-7 corrections, Bible 1.0.1), `3d69d82` (this checkpoint) and the v1.0 baseline `dca3e88`.
+      - The C-8 commit was made on branch `claude/invitationhub-continuation-a0dcf2`. Until that branch is merged, `main` still ends at the C-7 commit `2c433cf`; if you are on `main` and do not see C-8, ask the owner about the merge before any work.
       - The working tree should be clean.
       - If anything else changed that you did not do, stop and ask the owner. This already happened once, on 2026-11-09 at 09:45.
    2. Read this file, then the relevant section of the Bible, then `OWNER_DECISIONS.md`.
@@ -65,9 +66,11 @@ Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corr
 | ID | Item | Where |
 |---|---|---|
 | OD-01 | **OPEN, owner decision needed:** what one template purchase covers. Recommended: one event, unlimited guests, edits until the link lifetime ends. | Bible §25.4 |
+| OD-08 | **OPEN, owner decision needed before R1:** photo download pricing model. Photo downloads are in R1 (C-1), so this is no longer a later-release item. Recommended: tiered flat price per event. | Bible §25.4, `docs/product/USER_JOURNEYS.md` UJ-07 |
 | B-04 | Lawyer and CA review not engaged; questions are ready. | `docs/security/LEGAL_REVIEW_QUESTIONS.md` |
-| T-035 | Agent 06 must review the 5 tables Agent 00 added (price scopes, bundles, template QA) and add them to the ERD. | `TASK_REGISTRY.md` |
-| OD-05, OD-06, OD-08, OD-16, OD-18, OD-19 | **Not owner-decided.** They have recommended defaults and are deferred to a later release (G2, R2, R3 or R4). Confirm with the owner before that release. | Bible §25.4, `BLOCKERS.md` |
+| T-035 | Agent 06 must review the 5 tables Agent 00 added (price scopes, bundles, template QA) and add them, plus `analytics_events` and `idempotency_keys`, to the ERD. | `TASK_REGISTRY.md` |
+| T-036 | **The Prisma draft is partial:** 102 of the 143 catalogued tables. 37 are not drafted, including R1 tables for the influencer program, payouts, photo gallery and downloads. Agent 06 must draft them before Phase 6. | `TASK_REGISTRY.md` |
+| OD-05, OD-06, OD-16, OD-18, OD-19 | **Not owner-decided.** They have recommended defaults and are deferred to a later release (G2, R2, R3 or R4). Confirm with the owner before that release. | Bible §25.4, `BLOCKERS.md` |
 | C-1..C-6 | **Derived by Agent 00** from the owner's statements during T-029; the owner was not asked about each one directly. The owner may object, especially to C-1 (photo gallery and paid downloads in R1). | `OWNER_DECISIONS.md` |
 | L-R1..L-R3 | Accepted risks to watch | `docs/orchestration/BLOCKERS.md` §D |
 
@@ -79,7 +82,7 @@ Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corr
 | Agents, tasks, log, state | `docs/orchestration/` |
 | Requirements, rules, journeys | `docs/product/` (inferred items and their outcomes: `PROPOSED_ADDITIONS.md`) |
 | Architecture, API, modules, jobs | `docs/architecture/`, `docs/api/`, `docs/backend/` |
-| Data model, Prisma draft (valid, 102 models) | `docs/database/` |
+| Data model, Prisma draft (valid but partial: 102 models; 37 tables pending, T-036) | `docs/database/` |
 | Payments, ledger, tax | `docs/payments/` |
 | Security, privacy, incidents | `docs/security/` |
 | Frontend, design, AI, analytics | `docs/frontend/`, `docs/ai/`, `docs/analytics/` |

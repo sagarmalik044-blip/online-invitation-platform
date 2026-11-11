@@ -4,11 +4,11 @@ Start with [`../MASTER_BUILD_BIBLE.md`](../MASTER_BUILD_BIBLE.md), the single so
 
 | Folder | Contents | Owner |
 |---|---|---|
-| [`orchestration/`](orchestration/) | Agent registry, task registry, communication log, integration status, blockers, project state | 00 |
+| [`orchestration/`](orchestration/) | Agent registry, task registry, communication log, integration status, blockers, owner decisions register, project state | 00 |
 | [`discovery/`](discovery/) | India compliance research (T-007, an input) and audits of the out-of-scope Katha app (T-004..T-006, historical record only) | 00 |
 | [`../PROJECT_SCOPE_AUDIT.md`](../PROJECT_SCOPE_AUDIT.md) | Provenance audit of inherited requirements (2026-11-09) | 00 |
 | [`product/`](product/) | PRD, BRD, user journeys, functional and non-functional requirements, business rules, discovery findings | 01 |
-| [`decisions/`](decisions/) | ADR-001..016 | 02 / 00 |
+| [`decisions/`](decisions/) | ADR-001..020 (ADR-016 is superseded by ADR-017) | 02 / 00 |
 | [`architecture/`](architecture/) | System architecture, kernel, development standards | 02 |
 | [`api/`](api/) | API conventions, R1 endpoint catalogue | 05 |
 | [`backend/`](backend/) | Module specs, queues and jobs | 05 |

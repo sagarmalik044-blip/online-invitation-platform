@@ -17,7 +17,7 @@ Every decision that is hard to reverse is recorded here. Statuses are `Proposed`
 | [011](ADR-011-ai-gateway-and-human-in-the-loop-processing.md) | AI gateway and human-in-the-loop processing | **Accepted** (v1.0) | none |
 | [012](ADR-012-analytics-pipeline-and-feature-management.md) | Analytics pipeline and feature management | **Accepted** (v1.0) | OD-19 |
 | [013](ADR-013-hosting-and-infrastructure.md) | Hosting and infrastructure | **Accepted** (v1.0) | OD-20 |
-| [014](ADR-014-authentication-and-authorization.md) | Authentication and authorization | **Accepted** (v1.0) | OD-20 |
+| [014](ADR-014-authentication-and-authorization.md) | Authentication and authorization | **Accepted** (v1.0) | OD-20 (hosted-identity alternative), L-15, L-16 (Amendment 2) |
 | [015](ADR-015-3d-motion-and-device-tiered-rendering.md) | 3D, motion and device-tiered rendering | **Accepted** (v1.0) | none |
 | [016](ADR-016-migration-strategy-from-katha.md) | Migration strategy from the pre-existing Katha application | **Superseded by ADR-017** | none |
 | [017](ADR-017-pre-existing-code-out-of-scope.md) | Pre-existing code is out of scope; new build, no migration | **Accepted** (owner decision, 2026-11-09) | none |

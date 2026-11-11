@@ -14,7 +14,7 @@ This file catalogues every table, grouped by owning module (Bible section 11, AD
   - Guest opt-out and "remove me" states are dropped (L-11).
   - Product kinds are limited to the two revenue streams (OD-02b).
 
-- Physical schema (R1 scope): [`schema.draft.prisma`](schema.draft.prisma)
+- Physical schema (partial draft): [`schema.draft.prisma`](schema.draft.prisma). It holds 102 of the 143 tables catalogued here. 37 tables are not drafted yet, including R1 tables of the influencer program, payouts, photo gallery and downloads, trust and safety, and privacy; they are task T-036 in `docs/orchestration/TASK_REGISTRY.md`. The four Better Auth tables are generated in Phase 5.
 - Database-level guarantees Prisma cannot express: [`sql/ledger_and_rls.draft.sql`](sql/ledger_and_rls.draft.sql)
 - Diagrams: [`ERD.md`](ERD.md)
 
@@ -336,4 +336,4 @@ Hook impressions and clicks are analytics events (consent-gated, except essentia
 
 ## 13. Not modelled yet (deferred, in the registry)
 
-Subscriptions and recurring billing (RS-04 option), white-label custom domains (OD-18), video templates and renders (OD-13; photos only at launch), push device tokens, recommendation features, **G2 gift settlement and any gift fee** (OD-04, after scale and counsel ⚖), the **guest opt-out list** (L-11), and the platform WhatsApp API. Not in the T-029 contract, flagged for Agent 08: bundles and region/language pricing columns for the pricing toolkit (L-8). Flagged for Agents 04/05: template QA run and defect tables (L-6).
+Subscriptions and recurring billing (RS-04 option), white-label custom domains (OD-18), video templates and renders (OD-13; photos only at launch), push device tokens, recommendation features, **G2 gift settlement and any gift fee** (OD-04, after scale and counsel ⚖), the **guest opt-out list** (L-11), and the platform WhatsApp API. The pricing-toolkit tables (`price_scopes`, `scoped_prices`, `bundle_items`; L-8) and the template QA tables (`template_qa_runs`, `template_qa_findings`; L-6) were not in the T-029 contract. Agent 00 added them under an ownership override on 2026-11-10; Agent 06 reviews them in T-035.

@@ -65,6 +65,7 @@ Owner: business owner (decides); Agent 00 records them. Each entry is binding. A
 | C-5 | **Email auto-send** includes a one-click unsubscribe (email-channel suppression only), as Gmail and Yahoo bulk-sender rules require. The cross-channel opt-out list stays deferred (L-11). | 2026-11-10 | T-029 reconciliation |
 | C-6 | **Gallery moderation cover:** automated upload scan + hide-on-report + the on-call rota (owner + one person) handling escalations and government orders within legal timelines replaces the earlier "24×7 human moderation" gate ⚖. | 2026-11-10 | ADR-009 A3 |
 | C-7 | **Text corrections on the owner's instruction; no decision changed.** An audit of `CONTEXT_CHECKPOINT.md` found stale text, which now matches existing decisions: Bible §4 shows the OD-24 outcomes, the Bible §25.4 OD-09 row carries the C-2 qualifier, T-027 is marked done, Agent 06's pending review is registered as T-035, and the checkpoint is corrected. | 2026-11-11 | Bible 1.0.1, checkpoint audit |
+| C-8 | **Text corrections on the owner's instruction after a full project audit; no decision changed.** Stale lines now match existing decisions: the Bible (1.0.2 change-log row lists the sections), `BLOCKERS.md` (OD table), `PROJECT_STATE.md`, `TASK_REGISTRY.md`, `docs/README.md`, `docs/decisions/README.md`, `DISCOVERY_FINDINGS.md` (OD-03, CR-18), `BRD.md`, `PROPOSED_ADDITIONS.md` (heading), `DEVELOPMENT_STANDARDS.md` (E2E journeys) and the database draft labels. Two gaps are now on record: **OD-08 is open and needed for R1** (it was listed as a later-release item although C-1 put photo downloads in R1), and **the Prisma draft is partial** (37 catalogued tables not drafted; new task T-036). T-035 now also covers two more tables missing from the ERD. | 2026-11-11 | Bible 1.0.2, project audit |
 
 ## Pending decisions
 
@@ -72,4 +73,5 @@ Owner: business owner (decides); Agent 00 records them. Each entry is binding. A
 |---|---|---|
 | OD-20a | Exact Stage 0 free stack and stage triggers | **Resolved** by OD-20 final (near-free production) |
 | OD-01 | What one template purchase covers (number of events; how long edits are allowed) | **OPEN.** Recommended: one event, unlimited guests, edits until the guest link lifetime ends |
+| OD-08 | Photo download pricing model | **OPEN, needed for R1** (photo downloads are in R1, C-1). Recommended: tiered flat price per event |
 | OD-24 | 28 inferred requirements in `docs/product/PROPOSED_ADDITIONS.md` | **Resolved 2026-11-10**: all reviewed one by one (see PROPOSED_ADDITIONS and L-1..L-23) |

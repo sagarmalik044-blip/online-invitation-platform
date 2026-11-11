@@ -1,10 +1,10 @@
 # Project State
 
-Owner: Agent 00. Last updated: 2026-11-09.
+Owner: Agent 00. Last updated: 2026-11-11 (C-8).
 
 ## Current phase
 
-**Phase 3: Review & freeze.** Phases 1-2 are complete and the domain review is resolved. The freeze waits on the owner decisions and blockers in `BLOCKERS.md`. Phase 3 (architecture review and freeze) needs the business owner's decisions listed in `BLOCKERS.md`.
+**Phase 4: Design is next** (T-030..T-034); it starts on the owner's go-ahead. Phases 1-3 are complete and baseline v1.0 was frozen on 2026-11-10. Still open: OD-01 and OD-08 (owner decisions), B-04 (lawyer and CA review), T-035 and T-036 (database draft).
 
 No application code has been changed. All work so far is documentation and analysis.
 
@@ -13,12 +13,12 @@ No application code has been changed. All work so far is documentation and analy
 | Item | Finding |
 |---|---|
 | Location | `C:\Users\sagar\Downloads\New folder` |
-| Version control | Git initialised 2026-11-09 on branch `main`; root `.gitignore` excludes secrets, databases, builds and the unrelated game folders. **No commits yet.** |
+| Version control | Git initialised 2026-11-09 on branch `main`; root `.gitignore` excludes secrets, databases, builds and the unrelated game folders. First commit `d925e28` on 2026-11-09; see `git log` for the current state. |
 | Pre-existing application | "Katha": out of scope (ADR-017), moved to `C:\Users\sagar\Downloads\katha-app` on 2026-11-09 (B-05). |
-| Baseline health | `npm run typecheck`: pass. `vitest run`: 9 files, 62 tests, all pass. `next build`: not run, to avoid overwriting the existing `.next` output. |
-| Database | SQLite file `prisma/dev.db`; one migration (`20260924085950_init`), but scripts use `prisma db push` |
+| Baseline health (pre-existing Katha app as checked on 2026-11-08; that app has since been moved out, ADR-017) | `npm run typecheck`: pass. `vitest run`: 9 files, 62 tests, all pass. `next build`: not run, to avoid overwriting the existing `.next` output. |
+| Database (pre-existing Katha app, moved out) | SQLite file `prisma/dev.db`; one migration (`20260924085950_init`), but scripts use `prisma db push` |
 | Pre-existing prototype | `legacy/` ("Vivaah 3D"): moved with the Katha app. |
-| Unrelated projects in the same folder | `amaze-go-3d/`, `voxel-arrow-escape/` (3D voxel puzzle game, Vite + Capacitor), `arrowflow/` (arrow puzzle game, Vite). Not part of this platform. **Recommendation:** move them out before the git repository is initialised. |
+| Unrelated projects in the same folder | `amaze-go-3d/`, `voxel-arrow-escape/` (3D voxel puzzle game, Vite + Capacitor), `arrowflow/` (arrow puzzle game, Vite). Not part of this platform. They are excluded through `.gitignore` (B-01). |
 | Other | `.opencode/skills/` (animation and design skills for another agent tool), `qa/` (43 screenshots), `tsc-errors.txt` (stale, older than the current code) |
 | Toolchain | Node 24.13.1, npm 11.8, pnpm 10.29, git 2.56, Python 3.12. Docker is not installed on this machine. |
 | Connected services available to agents | Supabase, Cloudflare (R2, D1, KV, Workers: needs authorisation), Canva, Context7 docs, Superdesign, browser automation |

@@ -151,7 +151,7 @@ RSVP_DEADLINE_PASSED: {
 | Integration | `__it__/*.it.test.ts` | Testcontainers Postgres + Redis, real migrations, real RLS. One test per repository method and per policy branch (allow + deny + cross-tenant). |
 | Contract | `tests/contract` | The OpenAPI diff against `main` must be additive within `/v1`. The typed client compiles against the spec. |
 | Event contract | `packages/contracts` tests | Every published event payload validates. Consumers are tested against the contract fixtures. |
-| E2E | `tests/e2e` (Playwright) | Journeys UJ-01..05 and UJ-09..12. Mobile emulation and WebKit included. Seeded synthetic data only. |
+| E2E | `tests/e2e` (Playwright) | Journeys UJ-01..06 and UJ-08..12 (`docs/testing/TEST_STRATEGY.md` is authoritative). Mobile emulation and WebKit included. Seeded synthetic data only. |
 | Load | `tests/load` (k6) | Profiles LT-01..06 (NFR-SC-06). Results are committed as reports. |
 | Accessibility | Playwright + axe | Zero serious or critical violations on gated routes. |
 

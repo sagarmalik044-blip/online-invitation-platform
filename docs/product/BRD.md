@@ -16,7 +16,7 @@
 |---|---|---|---|---|
 | RS-01 | Template purchases | Host | Checkout before using a premium template | **Launch** (PROMPT, OD-02) |
 | RS-02 | Gift / shagun revenue | — | — | **None at launch** (OD-04). Shagun goes directly from guest to host UPI; the platform holds nothing and charges no fee or commission. Any gift earning method is deferred until after scale, with counsel ⚖ (BR-142) |
-| RS-03 | Paid **photo** downloads | Host | Purchase of download access for an event's photos | **Launch stream** (OD-02b, OD-07); release slot per OD-03 (open) |
+| RS-03 | Paid **photo** downloads | Host | Purchase of download access for an event's photos | **Launch stream** (OD-02b, OD-07); in R1 (C-1, which closed OD-03) |
 | RS-04 | Subscriptions / entitlements / add-ons | — | — | **Not at launch** (OD-02). The entitlement engine keeps them possible later |
 
 **Influencer commission** (OD-09) is a cost against RS-01 and RS-03, **only for hosts referred** through an influencer link, referral, coupon or promo code. Rates differ per influencer, template and campaign and are versioned. Otherwise 100% stays with the platform. Shares are recorded in the ledger at capture and paid by payout, never split at payment time (RBI PA Directions).
@@ -45,7 +45,7 @@
 - Protected photos are view-only by default. The host can buy download access (full resolution, zip export).
 - **Revenue goes to the platform.** There is no host, uploader or media-owner share, and therefore no royalties, no media-owner payables and no royalty TDS (BR-50..53 superseded/withdrawn; BR-56).
 - An influencer commission applies only when the buying host was referred (BR-111).
-- Pricing model (OD-08, open): PROPOSED tiered flat price per event.
+- Pricing model (OD-08, open; needed for R1): PROPOSED tiered flat price per event.
 
 ### RS-04 Subscriptions / entitlements (not at launch)
 - Not sold at launch (OD-02). Keep the entitlement engine generic (feature flags + entitlement checks) so plans such as "Planner Pro" (multiple events, white-label) can be sold later without rework.

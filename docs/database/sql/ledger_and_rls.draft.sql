@@ -109,7 +109,7 @@ ALTER TABLE ledger_journals
     CHECK (source_type NOT IN ('gift', 'gifts', 'shagun', 'shagun_ledger', 'host_upi_payee'));
 
 -- Payout journals: gross = TDS + transfer fee recovered from the payee + net (L-13).
--- Enforced on payouts (R3 section, below) and by the J-PAYOUT posting in the ledger service.
+-- Enforced on payouts (R1 payouts section, below) and by the J-PAYOUT posting in the ledger service.
 
 -- -----------------------------------------------------------------------------
 -- 2. Immutability of versioned / historical rows
@@ -513,7 +513,8 @@ CREATE UNIQUE INDEX translation_entries_one_published
 CREATE UNIQUE INDEX name_transliterations_identity
   ON name_transliterations (event_id, guest_id, field_key, target_script) NULLS NOT DISTINCT;
 
--- R3 payouts (same file, applied with those tables):
+-- R1 payouts (influencer payouts are in R1, OD-09a). Kept commented until those tables are
+-- drafted in schema.draft.prisma (T-036); same file, applied with those tables:
 -- CREATE UNIQUE INDEX payout_requests_one_open ON payout_requests (payee_id)
 --   WHERE status IN ('REQUESTED', 'APPROVED', 'PROCESSING');                         -- BR-35
 -- CREATE UNIQUE INDEX payout_items_commission_once ON payout_items (commission_id)

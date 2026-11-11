@@ -1,6 +1,6 @@
 # Blockers and Owner Decisions
 
-Owner: Agent 00. Last updated: 2026-11-08.
+Owner: Agent 00. Last updated: 2026-11-11 (C-8: the OD table now matches `OWNER_DECISIONS.md`).
 
 Items here stop a phase gate. Each has its impact, a recommended default, and what it blocks. Defaults are reversible engineering proposals; the business owner decides.
 
@@ -22,32 +22,32 @@ Items here stop a phase gate. Each has its impact, a recommended default, and wh
 
 ## B. Owner decisions (OD)
 
-OD-01 to OD-16 come from Agent 01. Their impact and rationale are in `docs/product/DISCOVERY_FINDINGS.md`. OD-17 to OD-20 were added by Agent 00.
+OD-01 to OD-16 come from Agent 01. Their impact and rationale are in `docs/product/DISCOVERY_FINDINGS.md`. OD-17 to OD-24 were added by Agent 00. The binding record of every decision is `docs/orchestration/OWNER_DECISIONS.md`.
 
 | ID | Decision | Recommended default | Blocks |
 |---|---|---|---|
-| OD-01 | What one template purchase covers | One event, unlimited guests, edits until event end + 30 days | Entitlement model (R1) |
+| OD-01 | What one template purchase covers | **OPEN.** Recommended: one event, unlimited guests, edits until the guest link lifetime ends | Entitlement model (R1) |
 | OD-02 | Monetisation mix | **DECIDED 2026-11-09:** template purchases only at launch | none |
 | OD-03 | Gallery and paid downloads timing | **DECIDED (C-1):** both in R1 | none |
 | OD-04 | Shagun money flow | **DECIDED 2026-11-09:** direct UPI to host; no gift fee at launch | none |
 | OD-05 | Who bears gateway fees on gifts | Moot for G1; decide with G2 | G2 |
 | OD-06 | Gift refund policy | G1: none (peer-to-peer). G2: finance-only on documented request. | G2 |
 | OD-07 | Media download revenue | **DECIDED 2026-11-09:** platform revenue; no host or uploader share | none |
-| OD-08 | Media download pricing | Tiered flat price per event by item count | Media sales (R3) |
-| OD-09 | Influencer commission scope | **DECIDED 2026-11-09:** all revenue for referred hosts; additive cut on gift-related amounts; AUTO/MANUAL payouts with proofs | none |
+| OD-08 | Media download pricing | **OPEN, needed for R1** (photo downloads are in R1, C-1). Recommended: tiered flat price per event by item count | Photo downloads (R1, WP-11) |
+| OD-09 | Influencer commission scope | **DECIDED 2026-11-09:** all revenue for referred hosts; additive cut on gift-related amounts only if gift revenue is introduced later, so no gift cut at launch (C-2); AUTO/MANUAL payouts with proofs | none |
 | OD-10 | Languages | **DECIDED 2026-11-09:** en, hi, mr, gu, bn, ta, te at launch | none |
 | OD-11 | Brand and domains | **DECIDED 2026-11-09:** InvitationHub; `invitationhub.store`, `invite.invitationhub.store`, `admin.invitationhub.site`, `partners.invitationhub.site`; link `https://invite.invitationhub.store/{event-slug}/{token}` | none |
-| OD-12 | Guest data retention and consent wording | 180 days after the event; lawyer review | ADR-009 (R1) |
+| OD-12 | Guest data retention and consent wording | **DECIDED (A-09, L-23):** 180 days after the event by default, admin-changeable within legal minimums; the wording needs lawyer review ⚖ | none (wording: B-04) |
 | OD-13 | Video | **DECIDED 2026-11-09:** photos only at launch; video later | none |
-| OD-14 | Platform WhatsApp Business API sending | R1 assisted only; R2 platform WABA only for opted-in guests, metered | ADR-006 (R2) |
-| OD-15 | Template refund policy | 7 days if no guest links were shared; published events stay live | Payments (R1) |
+| OD-14 | Sending channels (platform WhatsApp Business API) | **DECIDED (L-7):** tap queue (WhatsApp, Instagram DM, Messenger) + email auto-send at launch; platform WhatsApp API and SMS later, as admin toggles | none |
+| OD-15 | Template refund policy | **DECIDED (A-09, L-23):** 7 days if no guest link was sent; admin-changeable | none |
 | OD-16 | Support tooling | Integrate an external helpdesk; build only the unified customer view | Support (R2) |
 | OD-17 | Withdrawn (ADR-017): there are no earlier guest links for this project | none | none |
 | OD-18 | B2B / white-label (planners, agencies) scope and timing | R4; schema is tenant-ready now | ADR-005 |
 | OD-19 | Is a third-party product-analytics tool acceptable? | First-party pipeline only in R1 | ADR-012 |
-| OD-20 | Hosting | **Decided in principle:** free testing stage first, then staged growth; stage plan pending | Phase 5 |
-| OD-21 | Allow AI crawlers (GPTBot, ClaudeBot and others) on marketing pages | Allow on marketing pages; disallow on guest and app domains | SEO/GEO robots policy (R1) |
-| OD-22 | Human on-call for production from R1 launch | Name at least two people and a rota before launch | R1 launch |
+| OD-20 | Hosting | **DECIDED 2026-11-09 (final):** production starts near-free on Oracle Cloud Always Free + Cloudflare (Pro recommended), about ₹3k/month, with mandatory safeguards; staged upgrades to M1-HA and beyond (ADR-013 A3) | none |
+| OD-21 | Allow AI crawlers (GPTBot, ClaudeBot and others) on marketing pages | **DECIDED (A-07, L-21):** allowed on marketing pages with full GEO; admin toggle; guest and app pages blocked | none |
+| OD-22 | Human on-call for production from R1 launch | **DECIDED (A-08, L-22):** owner + one more person | none |
 | OD-23 | Payment gateway combo | **DECIDED 2026-11-09:** Cashfree + Razorpay (+PayU optional) | none |
 | OD-24 | Inferred requirements review | **RESOLVED 2026-11-10:** all items reviewed one by one | none |
 
