@@ -10,8 +10,7 @@ Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corr
    - `docs/decisions/` (ADR-001..020 with their amendments; amendments override the original text)
 2. **Before any work:**
    1. Run `git log --oneline -5` and `git status`.
-      - The last commit is the C-8 text corrections of 2026-11-11 (Bible 1.0.2). It sits on top of `2c433cf` (C-7 corrections, Bible 1.0.1), `3d69d82` (this checkpoint) and the v1.0 baseline `dca3e88`.
-      - The C-8 commit was made on branch `claude/invitationhub-continuation-a0dcf2`. Until that branch is merged, `main` still ends at the C-7 commit `2c433cf`; if you are on `main` and do not see C-8, ask the owner about the merge before any work.
+      - The latest commits on `main` are the C-8 text corrections of 2026-11-11 (Bible 1.0.2, `2b198e0`) and, on top of it, a small commit that records its merge into `main` in this file and the communication log. Below them are `2c433cf` (C-7 corrections, Bible 1.0.1), `3d69d82` (this checkpoint) and the v1.0 baseline `dca3e88`.
       - The working tree should be clean.
       - If anything else changed that you did not do, stop and ask the owner. This already happened once, on 2026-11-09 at 09:45.
    2. Read this file, then the relevant section of the Bible, then `OWNER_DECISIONS.md`.
