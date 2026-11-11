@@ -1,12 +1,12 @@
 # GATEWAY_RESEARCH.md: payment gateway and split-settlement research
 
-> **Owner decisions after this research (2026-11-09).** OD-04: gifts go directly to the host's UPI with **no gift fee** (no host gifting fee and no guest fee at launch). OD-23: Cashfree + Razorpay (+PayU). The fee recommendations in §E.1 and §G are kept as research only. See `docs/orchestration/OWNER_DECISIONS.md`.
+> **Owner decisions after this research (2026-11-09).** OD-04: gifts go directly to the host's UPI with **no gift fee** (no host gifting fee and no guest fee at launch). OD-23: Cashfree + Razorpay (+PayU). The fee recommendations in §E.1, §E.3, §F.5 and §G are kept as research only. OD-04a (2026-11-11) keeps a UPI intent button with QR / copy fallback despite §A.3, with failure tracking. See `docs/orchestration/OWNER_DECISIONS.md`.
 
 
 | Field | Value |
 |---|---|
 | Owner | Agent 08 (Payment & Revenue) |
-| Date checked | **2026-11-09** (every source in §Sources was read on this date) |
+| Date checked | **2026-11-09** (every source in §Sources was read on this date, except S33, S74 and S76, which returned 403 or were not opened, as noted there) |
 | Status | Decision research. **Not legal advice.** **COUNSEL** = needs a written opinion from Indian payments counsel. |
 | Related | `PAYMENT_ARCHITECTURE.md` §2, `LEDGER.md`, `TAX_AND_PAYOUT_COMPLIANCE.md`, `BUSINESS_RULES.md` (BR-40..49) |
 
@@ -173,7 +173,7 @@ In the hypothetical split, fees would eat about half of the platform's ₹50 com
 Ship **G1** permanently:
 
 - **Payment.** The host's VPA is shown as a QR plus "copy UPI ID", with no intent link [S37].
-- **Fee.** The host pays a flat or tiered gifting fee. A percentage of gifts cannot be enforced, because the platform never sees the money.
+- **Fee (research only; superseded by OD-04: no gift fee at launch).** The host pays a flat or tiered gifting fee. A percentage of gifts cannot be enforced, because the platform never sees the money.
 - **Records.** Gifts are guest-declared and host-confirmed.
 - **No wallet.** Never build collect-then-disburse [S1 §5-6].
 - **Owner update.** Tell the owner that the X% + Y% cut at payment time is unavailable for gifts.

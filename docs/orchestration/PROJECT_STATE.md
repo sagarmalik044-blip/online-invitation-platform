@@ -1,6 +1,6 @@
 # Project State
 
-Owner: Agent 00. Last updated: 2026-11-11 (T-035, T-036 done).
+Owner: Agent 00. Last updated: 2026-11-11 (C-9 corrections).
 
 ## Current phase
 
@@ -19,7 +19,7 @@ No application code has been changed. All work so far is documentation and analy
 | Database (pre-existing Katha app, moved out) | SQLite file `prisma/dev.db`; one migration (`20260924085950_init`), but scripts use `prisma db push` |
 | Pre-existing prototype | `legacy/` ("Vivaah 3D"): moved with the Katha app. |
 | Unrelated projects in the same folder | `amaze-go-3d/`, `voxel-arrow-escape/` (3D voxel puzzle game, Vite + Capacitor), `arrowflow/` (arrow puzzle game, Vite). Not part of this platform. They are excluded through `.gitignore` (B-01). |
-| Other | `.opencode/skills/` (animation and design skills for another agent tool), `qa/` (43 screenshots), `tsc-errors.txt` (stale, older than the current code) |
+| Other | `.opencode/skills/` (animation and design skills for another agent tool). The `qa/` screenshots and `tsc-errors.txt` seen on 2026-11-08 left with the Katha app (B-05). |
 | Toolchain | Node 24.13.1, npm 11.8, pnpm 10.29, git 2.56, Python 3.12. Docker is not installed on this machine. |
 | Connected services available to agents | Supabase, Cloudflare (R2, D1, KV, Workers: needs authorisation), Canva, Context7 docs, Superdesign, browser automation |
 
@@ -31,9 +31,9 @@ On 2026-11-09 the owner ruled the pre-existing Katha app out of scope after the 
 
 | Phase | Status | Exit evidence |
 |---|---|---|
-| 1. Discovery | **Done** | Audits in `docs/discovery/T-004..T-007`; `docs/product/*` (7 files) |
+| 1. Discovery | **Done** | Audits in `docs/discovery/T-004..T-007`; `docs/product/*` (8 files) |
 | 2. Architecture | **Done** | Bible v0.96, ADR-001..016 (with amendments), detail docs in every `docs/` folder |
-| 3. Review & freeze | **Done 2026-11-10** | Baseline v1.0 frozen; ADR-001..015 and 018..020 accepted; owner decisions in `OWNER_DECISIONS.md` |
+| 3. Review & freeze | **Done 2026-11-10** | Baseline v1.0 frozen; ADR-001..015 and 017..020 accepted (ADR-016 superseded by ADR-017); owner decisions in `OWNER_DECISIONS.md` |
 | 4. Design | **Next** | Design system v1 for InvitationHub; wireframes UJ-01..17; WebView prototypes |
 | 5. Foundation | Not started | |
 | 6. Parallel modules | Not started | |

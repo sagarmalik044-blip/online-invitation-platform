@@ -239,7 +239,7 @@ Acceptance criteria (AC) are written to be testable. Every module additionally i
 | FR-SOC-07 | No download control for guests on protected media | P1 (R1) | PROMPT | No download button; no direct original URL; honest copy (no screenshot-proof claims) |
 
 ## 16. Media downloads (DL)
-OD-02b names photo downloads as one of the two launch revenue streams. Their release slot follows OD-03 (still open; see DISCOVERY_FINDINGS §1).
+OD-02b names photo downloads as one of the two launch revenue streams. They are in R1 (C-1, 2026-11-10; OD-03 is closed).
 
 | ID | Requirement | Pri | Source | Acceptance criteria |
 |---|---|---|---|---|
@@ -261,7 +261,7 @@ OD-02b names photo downloads as one of the two launch revenue streams. Their rel
 | FR-INF-08 | Admin Mismatch tab | P1 (R1) | OWNER (L-12) | Lists influencers whose verification status is MISMATCH with signup details (name, email, handles, signup date, referral stats) and verification details (masked PAN, bank/UPI holder name, failed check, gateway reference IDs, timestamps), so the admin can contact them; admin sets APPROVED or REJECTED with a reason (audited); filter and export |
 | FR-INF-09 | Verification evidence encrypted; PAN masked | P1 (R1) | OWNER (L-12) | `verification_evidence` encrypted at rest with a separate key; PAN shown masked everywhere by default; full PAN visible only to FINANCE with a stated reason, access-logged (FR-AUD-03) |
 | FR-INF-10 | Collaboration campaigns for InvitationHub's own social channels | P1 (R1) | OWNER (L-14) | Admin creates campaigns (`collab_campaigns`: brief, channel, deliverable, reward, dates, disclosure text); influencers join and submit post links (`collab_submissions`); admin approves or rejects; approved rewards post to the ledger and follow payout rules; ASCI disclosure checked on submission |
-| FR-INF-11 | Affiliate suite | P1 (R1) | OWNER (L-14) | Marketing kit (brand assets, captions in the 7 languages), deep links to any template or category with QR, campaign links, tiers with admin-set thresholds and rates, leaderboards (opt-in display name), bonuses (versioned rules), ASCI disclosure helper, analytics per link and campaign; every number from real attribution and ledger data |
+| FR-INF-11 | Affiliate suite | P2 (R2, OD-26) | OWNER (L-14) | Marketing kit (brand assets, captions in the 7 languages), deep links to any template or category with QR, campaign links, tiers with admin-set thresholds and rates, leaderboards (opt-in display name), bonuses (versioned rules), ASCI disclosure helper, analytics per link and campaign; every number from real attribution and ledger data |
 
 ## 18. Affiliate attribution (ATR)
 | ID | Requirement | Pri | Source | Acceptance criteria |
@@ -341,11 +341,11 @@ The pricing toolkit (L-8, R-04) is admin-managed. Fake reference prices, resetti
 
 | ID | Requirement | Pri | Source | Acceptance criteria |
 |---|---|---|---|---|
-| FR-SEO-01 | Metadata/title/description for public pages | R1 basics / R3 centre | PROMPT | R1: generated from DB template/category data with sane defaults. R3: editable and versioned from the admin SEO centre |
+| FR-SEO-01 | Metadata/title/description for public pages | R1 basics / R2 centre (OD-26) | PROMPT | R1: generated from DB template/category data with sane defaults. R2: editable and versioned from the admin SEO centre |
 | FR-SEO-02 | Canonicals, DB-driven sitemaps (templates, categories, landing pages), robots | R1 | PROMPT | Sitemap built from published DB records. Guest and promo pages never in a sitemap. Robots fix: guest paths stay **crawlable** for link-preview bots (not `Disallow`), so they can fetch OG tags, and search bots see `noindex` + `X-Robots-Tag: noindex`. AI crawler policy per FR-SEO-09 |
-| FR-SEO-03 | Structured data | R1 Product/Offer / R3 rest | PROMPT | R1: Product/Offer JSON-LD on template pages, with prices from the server quote contract (`referencePrice` rule, review #26) and validated by a schema validator. R3: FAQPage, Organization, BreadcrumbList managed from the SEO centre |
-| FR-SEO-04 | Redirects and broken links | R1 basics / R3 centre | PROMPT | R1: automatic 301 when a template/category/landing slug changes. R3: admin redirect manager + broken-link monitoring |
-| FR-SEO-05 | Search Console | R1 basics / R3 centre | PROMPT | R1: property verified and sitemap submitted. R3: indexation/performance data in the SEO centre, shown as imported, never estimated |
+| FR-SEO-03 | Structured data | R1 Product/Offer / R2 rest (OD-26) | PROMPT | R1: Product/Offer JSON-LD on template pages, with prices from the server quote contract (`referencePrice` rule, review #26) and validated by a schema validator. R2: FAQPage, Organization, BreadcrumbList managed from the SEO centre |
+| FR-SEO-04 | Redirects and broken links | R1 basics / R2 centre (OD-26) | PROMPT | R1: automatic 301 when a template/category/landing slug changes. R2: admin redirect manager + broken-link monitoring |
+| FR-SEO-05 | Search Console | R1 basics / R2 centre (OD-26) | PROMPT | R1: property verified and sitemap submitted. R2: indexation/performance data in the SEO centre, shown as imported, never estimated |
 | FR-SEO-06 | Core Web Vitals monitoring (RUM) | P1 | PROMPT | See NFR-PF |
 | FR-SEO-07 | Location/occasion landing pages | P2 | PROMPT | Unique content per page |
 | FR-SEO-08 | AI-search (GEO) visibility measurement | P3 | PROMPT | Measured only where data exists; no fabricated citations |
@@ -359,7 +359,7 @@ The pricing toolkit (L-8, R-04) is admin-managed. Fake reference prices, resetti
 | FR-ADM-03 | User management: search, profile, histories, suspend, delete workflow | P1 | PROMPT | Audited |
 | FR-ADM-04 | Event oversight: search, view, stop (suspend) for abuse | P1 | PROMPT + OWNER (L-18) | Only an admin stops an event (FR-RSK-04); suspended events show a neutral page |
 | FR-ADM-05 | Order/payment/refund views and actions by role | P1 | PROMPT | Finance-only refund execution |
-| FR-ADM-06 | Versioned money-rule configuration: prices and offers, influencer commission rules, payout fee rules; `gift_fee_rules` kept dormant; no media-owner share | P1 | PROMPT + OWNER (OD-04, OD-07) | Effective-dated; no retroactive change; no `gift_fee_rules` version can be activated at launch |
+| FR-ADM-06 | Versioned money-rule configuration: prices and offers, influencer commission rules, payout fee rules; no gift-fee table at launch (T-029); no media-owner share | P1 | PROMPT + OWNER (OD-04, OD-07) | Effective-dated; no retroactive change; no gift fee can be configured at launch |
 | FR-ADM-07 | Maker-checker approvals for high-risk changes | P2 | PROMPT | Configurable thresholds; gateway switch (FR-PAY-12) and payout mode (FR-PO-06) use it from R1 |
 | FR-ADM-08 | Platform defaults admin-changeable within legal minimums | P1 | OWNER (L-23, A-09) | Settings: guest data retention (default 180 days after the event), template refund window (default 7 days if no guest link was sent), raw analytics retention (default 13 months), link lifetime (FR-INV-13); each has a legal floor and ceiling set by the privacy or finance owner ⚖; values outside the bounds are rejected; changes versioned and audited |
 

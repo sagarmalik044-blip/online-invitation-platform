@@ -180,7 +180,7 @@ Every alert links to a runbook in `docs/operations/RUNBOOKS.md`. IDs AL-01..AL-2
 | AL-24 | Moderation | Any CSAM hash match (P1); upload rejects for one event or account > 5× baseline (P2); image classifier unavailable (P1, uploads fail closed) | P1 / P2 | RB-15 |
 | AL-25 | Takedown SLA timer | Government or court order received; complaint about specified content; any timer at 50% of its SLA without action; any breach | P1 | RB-15 |
 | AL-26 | WAL archiving | Last archived WAL older than 3 min on either repository, archive-push errors, or spool above 50% of `archive-push-queue-max` | P1 | RB-16 |
-| AL-27 | Restore test | Nightly restore test failed, did not run, or measured RPO > 2 min | P1 | `BACKUP_AND_DR.md` §4 |
+| AL-27 | Restore test | Nightly restore test failed, did not run, or measured RPO > 60 s (OD-25) | P1 | `BACKUP_AND_DR.md` §4 |
 | AL-28 | VM resources | CPU p95 > 60% for 30 min (P2); available memory < 20% (P2) or < 10% (P1); disk > 70% (P2) or > 85% (P1); OOM kill or container restart loop (P1) | P1 / P2 | RB-11 / RB-12 |
 | AL-29 | Origin down | VM heartbeat missing for 2 min, Tunnel connectors down, or origin health check failing from outside | P1 | RB-11 |
 | AL-30 | Oracle account notice | Capacity, idle-reclamation, suspension or termination notice; budget alert above ₹1 | P1 (suspension, reclamation) / P2 | RB-12 |

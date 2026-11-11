@@ -703,7 +703,7 @@ BEGIN
     'guest_groups', 'guests', 'guest_ceremony_access', 'guest_links', 'guest_link_stats',
     'link_events', 'rsvps', 'blessings',
     'share_batches', 'share_messages', 'consent_records', 'host_import_attestations',
-    'import_batches', 'orders', 'order_items', 'invoices', 'entitlements', 'payments', 'refunds',
+    'import_batches', 'orders', 'order_items', 'invoices', 'entitlements', 'payments', 'payment_attempts', 'refunds',
     'promotions', 'promotion_scopes', 'promotion_usage', 'coupons', 'redemptions',
     -- T-029 tenant-scoped launch tables
     'membership_invites', 'shagun_ledger', 'host_upi_payees', 'host_reward_credits', 'moderation_scans',
@@ -727,8 +727,23 @@ BEGIN
     $p$, t);
   END LOOP;
 END $$;
--- Tables without tenant_id (import_rows, ledger_*, webhook_events, idempotency_keys,
--- outbox_events, audit_log, analytics_events) are protected by role grants instead.
+-- C-9: two tables need a policy of their own. suppression_entries has a nullable tenant_id
+-- (null = global suppression visible to every tenant); import_rows inherits its tenant from
+-- its batch.
+ALTER TABLE suppression_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE suppression_entries FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_or_global ON suppression_entries
+  USING (tenant_id IS NULL OR tenant_id = app_tenant() OR app_staff_cross_tenant())
+  WITH CHECK (tenant_id IS NULL OR tenant_id = app_tenant() OR app_staff_cross_tenant());
+ALTER TABLE import_rows ENABLE ROW LEVEL SECURITY;
+ALTER TABLE import_rows FORCE ROW LEVEL SECURITY;
+CREATE POLICY via_batch ON import_rows
+  USING (EXISTS (SELECT 1 FROM import_batches b WHERE b.id = batch_id
+                   AND (b.tenant_id = app_tenant() OR app_staff_cross_tenant())))
+  WITH CHECK (EXISTS (SELECT 1 FROM import_batches b WHERE b.id = batch_id
+                   AND (b.tenant_id = app_tenant() OR app_staff_cross_tenant())));
+-- Tables without tenant_id (ledger_*, webhook_events, idempotency_keys, outbox_events,
+-- audit_log, analytics_events) are protected by role grants instead.
 -- T-036 staff-only or platform-wide tables, also by role grants: takedown_preservations
 -- (isolated bucket, restricted role), rights_requests, retention_runs, account_daily_balances,
 -- reconciliation_runs, reconciliation_items (finance roles); tax_rules_tds, seo_pages,
@@ -744,8 +759,7 @@ END $$;
 -- Catalogue tables (languages, translation_entries, music_tracks, template_music_defaults,
 -- growth_*, promo_page*, collab_campaigns, payout_fee_rules) are platform-wide and
 -- readable by app_api; only the admin service writes them.
--- import_rows inherits via its batch: policy USING (EXISTS (SELECT 1 FROM import_batches b
---   WHERE b.id = batch_id AND (b.tenant_id = app_tenant() OR app_staff_cross_tenant()))).
+-- import_rows: the via_batch policy above implements the batch inheritance.
 
 -- Token format: 22-char base62 (ADR-002). The API validates the format, then passes
 -- SHA-256(token string).

@@ -1,6 +1,6 @@
 # Blockers and Owner Decisions
 
-Owner: Agent 00. Last updated: 2026-11-11 (C-8: the OD table now matches `OWNER_DECISIONS.md`).
+Owner: Agent 00. Last updated: 2026-11-11 (C-9: OD-02b, OD-10a, OD-04a, OD-12a, OD-25 and OD-26 added to the OD table).
 
 Items here stop a phase gate. Each has its impact, a recommended default, and what it blocks. Defaults are reversible engineering proposals; the business owner decides.
 
@@ -28,16 +28,18 @@ OD-01 to OD-16 come from Agent 01. Their impact and rationale are in `docs/produ
 |---|---|---|---|
 | OD-01 | What one template purchase covers | **DECIDED 2026-11-11:** one event with all its functions (OD-01a); guests unlimited at launch, with per-template guest limits and pricing later (OD-01b); free edits until the guest link lifetime ends (OD-01c) | none |
 | OD-02 | Monetisation mix | **DECIDED 2026-11-09:** template purchases only at launch | none |
+| OD-02b | Revenue streams at launch | **DECIDED 2026-11-09:** exactly two, template purchases and photo downloads; influencer share on both for referred hosts | none |
 | OD-03 | Gallery and paid downloads timing | **DECIDED (C-1):** both in R1 | none |
-| OD-04 | Shagun money flow | **DECIDED 2026-11-09:** direct UPI to host; no gift fee at launch | none |
+| OD-04 | Shagun money flow | **DECIDED 2026-11-09:** direct UPI to host; no gift fee at launch. **OD-04a (2026-11-11):** UPI intent button kept with QR / Copy UPI ID fallback and admin failure tracking | none |
 | OD-05 | Who bears gateway fees on gifts | Moot for G1; decide with G2 | G2 |
 | OD-06 | Gift refund policy | G1: none (peer-to-peer). G2: finance-only on documented request. | G2 |
 | OD-07 | Media download revenue | **DECIDED 2026-11-09:** platform revenue; no host or uploader share | none |
 | OD-08 | Media download pricing | **OPEN, needed for R1** (photo downloads are in R1, C-1). Recommended: tiered flat price per event by item count. Decided (OD-08a): prices are admin-set and changeable at any time | Photo downloads (R1, WP-11) |
 | OD-09 | Influencer commission scope | **DECIDED 2026-11-09:** all revenue for referred hosts; additive cut on gift-related amounts only if gift revenue is introduced later, so no gift cut at launch (C-2); AUTO/MANUAL payouts with proofs | none |
 | OD-10 | Languages | **DECIDED 2026-11-09:** en, hi, mr, gu, bn, ta, te at launch | none |
+| OD-10a | Language switcher | **DECIDED 2026-11-09:** sticky, always visible, one click, brief glow at the start of a visit, reduced-motion aware, admin-configurable | none |
 | OD-11 | Brand and domains | **DECIDED 2026-11-09:** InvitationHub; `invitationhub.store`, `invite.invitationhub.store`, `admin.invitationhub.site`, `partners.invitationhub.site`; link `https://invite.invitationhub.store/{event-slug}/{token}` | none |
-| OD-12 | Guest data retention and consent wording | **DECIDED (A-09, L-23):** 180 days after the event by default, admin-changeable within legal minimums; the wording needs lawyer review ⚖ | none (wording: B-04) |
+| OD-12 | Guest data retention and consent wording | **DECIDED (A-09, L-23):** 180 days after the event by default, admin-changeable within legal minimums; the wording needs lawyer review ⚖. **OD-12a (2026-11-11):** the shagun ledger is kept while the host account exists, with safeguards | none (wording: B-04) |
 | OD-13 | Video | **DECIDED 2026-11-09:** photos only at launch; video later | none |
 | OD-14 | Sending channels (platform WhatsApp Business API) | **DECIDED (L-7):** tap queue (WhatsApp, Instagram DM, Messenger) + email auto-send at launch; platform WhatsApp API and SMS later, as admin toggles | none |
 | OD-15 | Template refund policy | **DECIDED (A-09, L-23):** 7 days if no guest link was sent; admin-changeable | none |
@@ -50,6 +52,8 @@ OD-01 to OD-16 come from Agent 01. Their impact and rationale are in `docs/produ
 | OD-22 | Human on-call for production from R1 launch | **DECIDED (A-08, L-22):** owner + one more person | none |
 | OD-23 | Payment gateway combo | **DECIDED 2026-11-09:** Cashfree + Razorpay (+PayU optional) | none |
 | OD-24 | Inferred requirements review | **RESOLVED 2026-11-10:** all items reviewed one by one | none |
+| OD-25 | Database RPO | **DECIDED 2026-11-11:** 1 minute strict for all data; `archive_timeout` 30 s; restore test fails above 60 s | none |
+| OD-26 | Release slot of the extended affiliate suite and the SEO centre | **DECIDED 2026-11-11:** both R2 (Bible §3); admin-set commission stays R1 | none |
 
 ## C. Known limitations accepted by the proposed design
 

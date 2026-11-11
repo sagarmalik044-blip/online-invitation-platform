@@ -33,6 +33,7 @@ setup ─┬─ static ──────────────┐
 | setup | Checkout (depth for affected detection), Node 24, `pnpm install --frozen-lockfile`, Turborepo remote cache | Fails if the lockfile is out of date |
 | static | `turbo lint typecheck`, `dependency-cruiser` boundary rules (module internals; `ai` must not import money modules; frontends must not import `packages/db` or `packages/core`), `gitleaks`, `prettier --check` | Required |
 | unit + property | `turbo test:unit --filter=...[origin/main]`, coverage thresholds per package (`docs/testing/TEST_STRATEGY.md` §3) | Required |
+| authz | Authorization matrix (`docs/testing/TEST_STRATEGY.md` §2): generated allow/deny table tests (role × action × ownership) plus IDOR probes | Required when any `policy.ts` changes (path filter); the full matrix also runs nightly |
 | integration | Service containers `postgres:17` and `valkey/valkey:8`; migrations on an empty database, then `turbo test:integration` for affected packages | Required |
 | migration-check | `prisma migrate diff` against `main`, applied to a scratch database seeded with the previous schema. A **destructive-change detector** (drop/rename column or table, type narrowing, NOT NULL without default) fails unless the PR carries the `migration:contract` label **and** an Agent 06 approval. | Required when `packages/db` changes |
 | security | Semgrep (SAST, including a custom rule against `javascript:` URL sinks), OSV-Scanner (SCA), licence check | New high or critical findings fail the build |
@@ -45,7 +46,7 @@ setup ─┬─ static ──────────────┐
 
 **Required checks for merge to `main`:**
 
-- static, unit + property, integration, build;
+- static, unit + property, integration, build, authz (when a `policy.ts` changes);
 - migration-check, contract, security, visual, image-build, arm64 smoke, lighthouse + e2e smoke (each when its area is affected);
 - one approval from the owning agent, plus cross-cutting reviewers per CODEOWNERS: 02 contracts, 06 migrations, 08 money, 10 security-sensitive paths, 12 `infra/` and compose files.
 

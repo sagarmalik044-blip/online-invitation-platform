@@ -4,7 +4,7 @@
 |---|---|
 | Owner | Agent 08 (Payments & Revenue); security review by Agent 10 |
 | Status | DRAFT v0.2 (T-029, 2026-11-10): aligned with the owner decisions for the baseline v1.0 freeze |
-| Decisions | ADR-007 Amendments 2-3 (money model, gateway combo), ADR-008 (ledger and versioned rules), ADR-020 (influencer verification and payouts), ADR-019 (UPI safety), ADR-004 (outbox), ADR-014 (step-up auth) |
+| Decisions | ADR-007 Amendments 2-5 (money model, gateway combo, UPI intent with fallback), ADR-008 (ledger and versioned rules), ADR-020 (influencer verification and payouts), ADR-019 (UPI safety), ADR-004 (outbox), ADR-014 (step-up auth) |
 | Owner decisions | OD-02b (two revenue streams), OD-04 (shagun direct to host), OD-07 (no media-owner share), OD-09 / OD-09a (influencer share, AUTO/MANUAL payouts), OD-23 (gateway combo), L-8 (pricing toolkit), L-12 / L-13 (just-in-time verification, payout fee), R-1 / R-2 (nothing hard-coded, one-click gateway switch) |
 | Related | `PRICING_AND_PROMOTIONS.md`, `LEDGER.md`, `TAX_AND_PAYOUT_COMPLIANCE.md`, `GATEWAY_RESEARCH.md` §D, §E, §H |
 
@@ -324,7 +324,7 @@ sequenceDiagram
   G->>WEB: tap "Send shagun"
   WEB->>API: GET /v1/guest-view/{token}/shagun -> {enabled, verifiedName, upiIdMasked, presets, qr}
   Note over API: enabled only if event PUBLISHED, payee ACTIVE (verified, not cooling), event past gifting cool-down, event not stopped by admin
-  WEB-->>G: "Goes to: <verified name>, verified" + QR + "Copy UPI ID" + disclaimer
+  WEB-->>G: "Goes to: <verified name>, verified" + "Pay with UPI app" (intent) + QR + "Copy UPI ID" + disclaimer
   G->>UPI: scan QR (another phone) or paste UPI ID; pays bank-to-bank
   G->>WEB: optional "I've sent shagun" {amount, blessing, displayName?, anonymous}
   WEB->>API: POST /v1/guest-view/{token}/shagun (Turnstile, soft limits)
@@ -334,7 +334,7 @@ sequenceDiagram
 
 Rules:
 
-- **QR plus "Copy UPI ID" only, no `upi://pay` button.** NPCI blocks P2P intent initiation (`GATEWAY_RESEARCH.md` §A.3). The QR is generated server-side from the stored, verified UPI ID; all parameters are URL-encoded. The note field carries a short reference so the host can match the payment, never guest PII.
+- **UPI intent button with QR and "Copy UPI ID" fallback (OD-04a).** NPCI OC-76A requires payer apps to decline P2P intent initiation (`GATEWAY_RESEARCH.md` §A.3), so the `upi://pay` intent is expected to fail in most apps; after a failed or abandoned intent the sheet shows the QR and the copy button. Every step emits analytics events (`shagun_intent_clicked`, `shagun_app_opened`, `shagun_intent_failed` (guest taps "payment did not work"), `shagun_qr_shown`, `shagun_copy_clicked`, `shagun_declared` with `method`), and the admin panel reports intent failure rates per OS, app and in-app browser. An admin toggle (`gifts.upi_intent_button`, live setting) hides the button without a deploy (R-1). ⚖ confirm the circular on npci.org.in before build. The QR is generated server-side from the stored, verified UPI ID; all parameters are URL-encoded. The note field carries a short reference so the host can match the payment, never guest PII.
 - **Verified payee name.** When the host registers a UPI ID, `gifts` calls `validateAccount` on a payout rail (UPI ID lookup) and stores the returned holder name. Guests see "goes to: <name>, verified". A mismatch between that name and the host's account name or the names on the invitation **raises the risk score** (ADR-019); it does not block a genuine host.
 - **UPI ID change** needs step-up re-authentication, then a **24 h cooling period** with alerts on every host channel and a one-click "this wasn't me" cancel. The previous verified UPI ID stays in effect until the period ends (BR-49).
 - **Gifting cool-down** on new events (default set by admin) before the shagun panel appears. Invitation links themselves are never delayed.
@@ -457,7 +457,7 @@ sequenceDiagram
 - **MANUAL**: every payout waits for admin approval of its bundle; maker-checker above the threshold (BR-37).
 - Switching mode is a maker-checker action, audit-logged. In a payment incident the first containment step is MANUAL mode (`INCIDENT_RESPONSE.md` §5).
 
-**Payout fee (L-13):** the rail's transfer fee (₹3-5, default from `payout_fee_rules`, versioned by rail, mode and amount band) is **deducted from the influencer's payout** and shown as its own line on the statement. The admin can change or zero it. Journals: J-10 (recovery line) and J-18 (fee charged by the rail), `LEDGER.md` §3. GST and TDS treatment of the recovery ⚖ (L-TAX-10).
+**Payout fee (L-13):** the rail's transfer fee (published rail prices run ₹3-15, `GATEWAY_RESEARCH.md` §B.2 and §F.2; L-13 assumed ₹3-5; the actual value comes from `payout_fee_rules`, versioned by rail, mode and amount band) is **deducted from the influencer's payout** and shown as its own line on the statement. The admin can change or zero it. Journals: J-10 (recovery line) and J-18 (fee charged by the rail), `LEDGER.md` §3. GST and TDS treatment of the recovery ⚖ (L-TAX-10).
 
 **Rails:** payout routing uses `routing_rules` with `product_kind = PAYOUT`: Cashfree Payouts primary, RazorpayX fallback. Beneficiaries are registered lazily on whichever rail pays. A payout in an UNKNOWN state is resolved on its original rail before any retry (§3.6).
 

@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Version | **1.0: frozen baseline (2026-11-10)**; 1.0.1 and 1.0.2 text corrections (2026-11-11, C-7 and C-8), no decision changed; 1.0.3 owner decision OD-01 (a, b, c; 2026-11-11); 1.0.4 owner decisions OD-08a and L-24..L-26 (2026-11-11, propagation pending). Change control is on: any change needs an owner decision or ADR, recorded in `docs/orchestration/OWNER_DECISIONS.md` and the change log. |
+| Version | **1.0: frozen baseline (2026-11-10)**; 1.0.1 and 1.0.2 text corrections (2026-11-11, C-7 and C-8), no decision changed; 1.0.3 owner decision OD-01 (a, b, c; 2026-11-11); 1.0.4 owner decisions OD-08a and L-24..L-26 (2026-11-11, propagation pending); 1.0.5 owner decisions OD-04a, OD-12a, OD-25, OD-26 and text corrections C-9 (2026-11-11). Change control is on: any change needs an owner decision or ADR, recorded in `docs/orchestration/OWNER_DECISIONS.md` and the change log. |
 | Date | 2026-11-09 |
 | Owner | Agent 00, Master Orchestrator |
 | Status | Phases 1-3 complete (discovery, architecture, review and freeze). **Next: Phase 4 Design.** |
@@ -52,8 +52,9 @@ This is the single source of truth. Detail lives in `docs/`, and this document s
 1. **Nothing hard-coded.** Every text, offer, hook, price, commission, toggle, language, feature and provider must be changeable, switchable off or removable from the admin portal or configuration without a code change. Each feature sits behind a flag and a module boundary.
 2. **Gateway switchable in one click.** Payment gateways run as a multi-provider combo. The admin portal can switch or start a gateway in one click (with maker-checker) without interrupting the website.
 3. **Hosting replaceable.** The hosting provider can be changed later while scaling without changing website behaviour (ADR-013 portability rules).
-4. **Guest-to-customer hooks are admin-managed.** Preview-card brand line, post-RSVP/shagun call-to-action, footer and gallery branding, and the guest offer + host reward can each be edited, A/B-tested, translated, switched off, or extended with new hooks from the admin portal.
-5. **Photos first.** The event social gallery launches with photos only. Video stays a documented later option (OD-13).
+4. **Approval before finalising.** One-way-door items (link formats, money flows, providers) are finalised only after explicit owner approval (register rule R-4).
+
+Two owner decisions apply throughout and are often read with the rules: **guest-to-customer hooks are admin-managed** (GH-1: preview-card brand line, post-RSVP/shagun call-to-action, footer and gallery branding, guest offer + host reward, each editable, A/B-testable, translatable, switchable off or extendable from the admin portal) and **photos first** (OD-13: the gallery launches with photos only; video stays a documented later option).
 
 ## 1. Product Vision
 
@@ -184,7 +185,7 @@ Detail: `docs/product/NON_FUNCTIONAL_REQUIREMENTS.md`. That file is authoritativ
 |---|---|
 | Availability | Guest invitation resolver + shell 99.95%; RSVP / blessing 99.9%; payments 99.9% (excluding gateway); dashboard, studio and portals 99.5% |
 | Latency (p95 / p99) | Guest shell (cache hit) 100 / 250 ms; guest-view API 150 / 400 ms; RSVP 300 / 800 ms; quote/coupon 300 / 800 ms |
-| Recovery (RPO / RTO) | Ledger and payments ≤ 1 min / ≤ 1 h; events and guests ≤ 5 min / ≤ 1 h; media ≤ 24 h / ≤ 4 h; quarterly timed restore drill |
+| Recovery (RPO / RTO) | All database data (ledger, payments, events, guests) ≤ 1 min / ≤ 1 h (OD-25; NFR-RC-01/02); media ≤ 24 h / ≤ 4 h; quarterly timed restore drill |
 | Web vitals (p75) | LCP ≤ 2.5 s on 4G mid-range Android; INP ≤ 200 ms; CLS ≤ 0.1; guest invite 2D JS ≤ 150 KB gz |
 | Frame time | Low-end mobile 2D only at 16.7 ms; mid 11.1-16.7 ms; high-end mobile 8.3-11.1 ms; desktop 16.7 ms; high-refresh 6.1-8.3 ms; WebGL failure falls back to 2D with no blank screen |
 | Scale | Stateless instances; queue-based heavy work; CDN-first guest path; partitioning of analytics and link events above 100 M rows; load profiles LT-01..06 before capacity claims |
@@ -265,7 +266,7 @@ Detail: `docs/architecture/` (Agent 02). Decisions: ADR-001, ADR-004, ADR-005.
 |---|---|
 | Guest opens invitation | Guest domain → shell cached server-side per `invitation_version` (R1; edge resolver in R2), guest-agnostic and pre-warmed on publish → `GET /v1/guest-view/{token}` (rate-limited, cache-private; names, ceremonies, RSVP state) → render. The open event is recorded asynchronously and bot-filtered. |
 | Template purchase | Quote (server prices, promotions, attribution) → order (idempotency key) → gateway order on the routed provider (Cashfree primary, Razorpay secondary; OD-23) → checkout → webhook (verified, deduped) → order PAID in one transaction with ledger journal + entitlement grant + outbox events |
-| Gift (G1) | The host registers their own UPI VPA. The guest page builds a UPI intent / QR (amount, note), and money moves guest bank → host bank directly; **the platform never holds it**. The platform stores a *declared* gift and blessing (display choices respected), flagged unverified until the host marks it received. There is no gift fee, no gifting-feature entitlement and no gift ledger journal at launch (OD-04, BR-41). G2 (any gift earning method) is deferred until after scale and needs counsel sign-off and a new owner decision ⚖. |
+| Gift (G1) | The host registers their own UPI VPA. The guest page shows a UPI intent button with the QR code and "Copy UPI ID" as the fallback (amount, note; OD-04a: the intent is expected to fail in most apps under NPCI OC-76A, and its failures are tracked in the admin panel), and money moves guest bank → host bank directly; **the platform never holds it**. The platform stores a *declared* gift and blessing (display choices respected), flagged unverified until the host marks it received. There is no gift fee, no gifting-feature entitlement and no gift ledger journal at launch (OD-04, BR-41). G2 (any gift earning method) is deferred until after scale and needs counsel sign-off and a new owner decision ⚖. |
 | Guest import | Upload → `import_batch` → worker (deterministic parse, AI for messy inputs) → `import_rows` with issues and confidence → host review UI → commit in one transaction with dedupe |
 | Media upload | Presigned PUT to quarantine → worker scan / re-encode / derivatives → moderation → signed delivery |
 | Influencer payout | Commission PENDING → (refund window elapsed, no open dispute) APPROVED → (influencer verified just in time, L-12) PAYABLE → payout request → automated checks and proof bundle → **AUTO mode:** paid when every check passes and the amount is within the admin-set caps; **MANUAL mode, a failed check or over cap:** admin approval (maker-checker above the threshold) → provider payout → webhook → PAID + ledger (OD-09a; `docs/payments/PAYMENT_ARCHITECTURE.md` §5.8-5.10) |
@@ -294,7 +295,7 @@ Detail: `docs/database/` (Agent 06). Decisions: ADR-005, ADR-008.
   - Unique constraints for dedupe: `(event_id, phone_e164)` on guests, every provider ID, webhook event IDs.
   - Idempotency keys.
 - **Ledger.** Append-only double-entry (`ledger_journals`, `ledger_entries`). UPDATE and DELETE are revoked by trigger. Balances are derived.
-- **Versioned configuration tables:** `product_prices`, `promotions`, `revenue_share_rules`, `commission_agreements`, `flag_versions`. Transactions reference the version row they used.
+- **Versioned configuration tables:** `product_prices`, `scoped_prices`, `promotions`, `commission_agreements`, `tax_rules_gst`, `tax_rules_tds`, `payout_fee_rules`, `flag_versions`. Transactions reference the version row they used.
 - **Entity groups:**
 
 | Group | Entities |
@@ -305,7 +306,7 @@ Detail: `docs/database/` (Agent 06). Decisions: ADR-005, ADR-008.
 | Guests | guests, guest_groups, guest_ceremony_access, guest_links, link_events, rsvps, blessings |
 | Messaging | share_batches, share_messages, suppression_list |
 | Commerce | products, product_prices, orders, order_items, payments, payment_attempts, webhook_events, refunds, promotions, coupons, redemptions |
-| Money | ledger accounts/journals/entries, gifts, linked_accounts |
+| Money | ledger accounts/journals/entries, account_daily_balances, credit_notes, reconciliation runs/items; shagun_ledger and host_upi_payees (record only, no platform money) |
 | Media | media_items, media_derivatives, media_moderation, likes, comments, media_download_purchases, entitlements |
 | Partners | influencers, referral_links, attributions, commission_agreements, commissions, commission_adjustments, payout_requests, payouts, payout_items |
 | Platform | analytics_events (partitioned), rollups, notifications, audit_log, feature_flags, flag_versions, outbox, import_batches, import_rows, seo_pages, redirects |
@@ -373,7 +374,7 @@ Detail: `docs/backend/` (Agent 05). Decisions: ADR-004.
 | 10 | rsvp | 05 | rsvps, blessings | `rsvp.submitted`, `blessing.submitted` |
 | 11 | ai | 07 | import_batches, import_rows, ai_usage | `import.ready_for_review` |
 | 12 | payments | 08 | payments, attempts, webhook_events, refunds | `payment.captured` |
-| 13 | gifts | 08 | gifts (G1 declared, G2-ready), host UPI payee settings, gift_fee_rules | `gift.declared`, `gift.confirmed` |
+| 13 | gifts | 08 | shagun_ledger (guest-declared, host-confirmed), host_upi_payees | `gift.declared`, `gift.confirmed` |
 | 14 | media | 05 | media_items, derivatives, moderation | `media.ready` |
 | 15 | social | 05 | likes, comments | `media.liked` |
 | 16 | media-sales | 08 | media_download_purchases, entitlements | `media_purchase.paid` |
@@ -441,7 +442,7 @@ Detail: `docs/security/` (Agent 10). Decisions: ADR-002, ADR-005, ADR-010, ADR-0
 Detail: `docs/payments/` (Agent 08). Decisions: ADR-007 (provider and settlement), ADR-008 (ledger and versioned financial rules).
 
 - **Multi-gateway combo (owner rule 2).** Every gateway sits behind the `PaymentProvider` interface. Decided combo (OD-23, 2026-11-09; research in `GATEWAY_RESEARCH.md` §E, §H): Cashfree primary, Razorpay secondary kept warm, PayU as an optional third UPI route only with a signed 0% quote. New checkouts and payout batches switch in seconds from the admin portal; refunds, disputes and unknown-status payouts finish on the original gateway; automatic failover on health checks; maker-checker on admin changes, with a one-person kill switch that must be reviewed within 24 hours.
-- **Provider details** (ADR-007 with Amendments 2-4; the same flow runs on every gateway behind `PaymentProvider`):
+- **Provider details** (ADR-007 with Amendments 2-5; the same flow runs on every gateway behind `PaymentProvider`):
   - Orders + Checkout for template purchases and photo downloads, the two revenue streams (OD-02b). The platform is the **principal seller** of its own digital goods and issues the GST invoices.
   - **Gifts never pass through the platform.** Guests pay the host directly by UPI. There is no fee or commission at launch (OD-04), and the shagun ledger is a record only. Gift earnings come only after scale, with counsel (G2).
   - Cashfree Payouts (RazorpayX fallback) for influencer commissions. These are the platform's own payables, with just-in-time PAN and bank/UPI verification and TDS under IT Act 2025 s.393. The transfer fee is deducted from the influencer. No royalties (OD-07), no withdrawable wallet.
@@ -528,7 +529,7 @@ Detail: `docs/testing/` (Agent 11).
 | Integration | Vitest against real Postgres and Redis: Testcontainers in CI only; native or branch databases locally (no Docker on the dev machine) | Every repository, policy and outbox flow |
 | Contract | OpenAPI schema tests; consumer tests on the typed client | Every API change |
 | Authorization | Generated allow/deny matrix per role and resource; cross-tenant and IDOR tests | Release gate |
-| E2E | Playwright (desktop, mobile emulation, WebKit) | Journeys UJ-01..06, 08..12 (`docs/testing/TEST_STRATEGY.md`) |
+| E2E | Playwright (desktop, mobile emulation, WebKit) | Journeys UJ-01..12 (`docs/testing/TEST_STRATEGY.md`) |
 | Payments | Every gateway's test mode (Cashfree sandbox, Razorpay test mode, PayU test only if enabled); webhook replay, duplicate, out-of-order and amount-mismatch tests; reconciliation fixtures | Release gate |
 | Template QA | Render matrix: devices, languages, long/short/missing names, Indic scripts, slow network, low-end tier, 3D fallback | Publishing gate |
 | Real device | Low-end Android + iPhone inside WhatsApp and Instagram WebViews; link-preview cards | R1 exit |
@@ -624,7 +625,7 @@ Detail: `docs/operations/` (Agent 12).
 - **Database.** Continuous WAL archiving / point-in-time recovery (RPO ≤ 1 min for financial data). Daily snapshots retained 35 days. A weekly encrypted logical backup to a separate account and region.
 - **Object storage.** Versioning on `originals`, plus lifecycle rules and cross-region replication for paid media.
 - **Configuration.** Infrastructure as code in git. Secrets backed up by the manager.
-- **Drills.** Quarterly timed restore into staging with data verification (row counts, ledger balance checks). Failover drills for database, cache and queue. Results are recorded in `docs/operations/DRILL_LOG.md`.
+- **Drills.** Quarterly timed restore into the isolated recovery environment (never into staging, `docs/testing/TEST_STRATEGY.md` §4) with data verification (row counts, ledger balance checks). Failover drills for database, cache and queue. Results are recorded in `docs/operations/DRILL_LOG.md`.
 - **DR scenarios with runbooks:**
   - database corruption;
   - region outage;
@@ -643,7 +644,7 @@ Detail: `docs/operations/` (Agent 12).
 |---|---|---|
 | 1 Discovery | **Done.** Research T-007, product T-003 (audits T-004..T-006 covered the out-of-scope Katha app and are withdrawn as inputs by ADR-017) | Reports logged |
 | 2 Architecture | **Done.** This document, ADR-001..020 (ADR-016 superseded by ADR-017) and the domain docs | All domain docs written |
-| 3 Review & freeze | **Done 2026-11-10** (OD-08 still open; OD-01 was decided on 2026-11-11). Domain reviews; owner decisions OD-01..20; inferred-requirement decisions (`PROPOSED_ADDITIONS.md`) | Baseline v1.0 published; change control on |
+| 3 Review & freeze | **Done 2026-11-10** (OD-08 still open; OD-01 was decided on 2026-11-11). Domain reviews; owner decisions OD-01..24; inferred-requirement decisions (`PROPOSED_ADDITIONS.md`) | Baseline v1.0 published; change control on |
 | 4 Design | Design system v1 (tokens, primitives, motion), wireframes for every R1 journey (UJ-01..17; UJ-14 withdrawn), template section library spec, 3D hero concept and tier fallbacks | Design review approved; prototype tested on low-end Android in WhatsApp |
 | 5 Foundation | **First ticket: Prisma 7 + RLS spike** (ADR-005 A1). Then the new monorepo scaffold (fresh code, no migration); Postgres + migrations; api/worker skeletons; kernel (IDs, errors, money, idempotency, outbox, policy, flags); Better Auth; CI/CD; environments; observability; backup + restore drill | "Hello module" through CI to staging; empty-DB restore drill passes |
 | 6 Parallel modules | R1 modules by owner, in worktrees (see 25.2) | Module DoD each |
@@ -704,7 +705,7 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | OD-01 | What one template purchase covers | **DECIDED 2026-11-11.** OD-01a: one event, including all its functions (FR-EVT-03). OD-01b: guests unlimited at launch; guest limits per template and pricing change later, from admin. OD-01c: free edits until the guest link lifetime ends (24 h after the event day, L-1), then the promo page stays |
 | OD-02 | Monetisation mix | **DECIDED 2026-11-09:** template purchases at launch, no subscriptions; OD-02b: exactly two revenue streams, template purchases and photo downloads |
 | OD-03 | Gallery + downloads timing | **DECIDED (C-1, from OD-02b):** photo gallery and paid photo downloads in R1 |
-| OD-04 | Shagun money flow | **DECIDED 2026-11-09:** gift goes directly to the host's UPI; no platform fee or commission on gifts at launch; shagun ledger for records; gift earnings only after scale |
+| OD-04 | Shagun money flow | **OD-04a (2026-11-11):** UPI intent button kept with QR / Copy UPI ID fallback and admin failure tracking. **DECIDED 2026-11-09:** gift goes directly to the host's UPI; no platform fee or commission on gifts at launch; shagun ledger for records; gift earnings only after scale |
 | OD-05 | Who bears gateway fees on gifts | Moot for G1 (UPI direct, no gateway). Decide with G2. |
 | OD-06 | Gift refund policy | G1 (launch): none, because the platform never holds gift money (OD-04). G2: finance-only on documented request; decide with G2 |
 | OD-07 | Media download revenue | **DECIDED 2026-11-09:** platform revenue; no host or uploader share; influencer share only if referred |
@@ -712,7 +713,7 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | OD-09 | Influencer commission scope | **DECIDED 2026-11-09:** all platform revenue, only for influencer-referred hosts; additive cut on gift-related amounts only if gift revenue is introduced later, so no gift cut at launch (C-2); AUTO/MANUAL payouts with proof bundle |
 | OD-10 | Launch market, currency, languages | **DECIDED 2026-11-09:** India, INR; English, Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu |
 | OD-11 | Brand and domains | **DECIDED 2026-11-09:** InvitationHub; website `invitationhub.store`, guest links `https://invite.invitationhub.store/{event-slug}/{token}`, admin `admin.invitationhub.site`, influencer `partners.invitationhub.site` |
-| OD-12 | Guest data retention and consent wording | **DECIDED (A-09):** 180 days default, admin-changeable within legal minimums; wording needs lawyer review ⚖ |
+| OD-12 | Guest data retention and consent wording | **OD-12a (2026-11-11):** the shagun ledger is kept while the host account exists, with safeguards. **DECIDED (A-09):** 180 days default, admin-changeable within legal minimums; wording needs lawyer review ⚖ |
 | OD-13 | Video | **DECIDED 2026-11-09:** not at launch; photos-only gallery; video kept as a documented later option |
 | OD-14 | Sending channels | **DECIDED:** tap queue + email auto-send at launch; platform WhatsApp API and SMS later, as admin toggles |
 | OD-15 | Template refund policy | **DECIDED (A-09):** 7 days if no guest link was sent; admin-changeable |
@@ -724,6 +725,8 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | OD-21 | AI crawlers on marketing pages | **DECIDED (A-07):** allowed with full GEO; admin toggle; guest and app pages blocked |
 | OD-22 | On-call | **DECIDED (A-08):** owner + one more person |
 | OD-23 | Payment gateway combo | **DECIDED 2026-11-09:** Cashfree primary, Razorpay secondary (warm), PayU optional third UPI route only with a signed 0% quote; one-click switch from admin |
+| OD-25 | Database RPO | **DECIDED 2026-11-11:** 1 minute strict for all data; `archive_timeout` 30 s; the nightly restore test fails above 60 s |
+| OD-26 | Release slot of the extended affiliate suite and the SEO centre | **DECIDED 2026-11-11:** both R2 (section 3); admin-set commission per influencer, template and campaign stays in R1 |
 
 ---
 
@@ -750,12 +753,13 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | Date | Version | Change | By |
 |---|---|---|---|
 | 2026-11-08 | 0.9 | First proposed baseline from Phase 1 discovery | 00 |
+| 2026-11-08 | 0.95 | Compliance revision: staged gifting (ADR-007), messaging consent (ADR-006), DPDP/IT Rules controls. T-020 review resolutions 1-29 applied (`docs/orchestration/ARCHITECTURE_REVIEW.md`): dedicated guest domain, version-keyed guest-agnostic shells, separate check-in credential, entitlements and privacy modules, split rule tables, HA Redis, separate analytics database, RLS spike first. OD-21, OD-22 added. | 00 |
+| 2026-11-09 | 0.96 | Database review resolutions 30-37: dual token format (ADR-002 A2), trust-safety module, taxonomies as reference tables, transaction-local tenant context, `attribution_touches` in OLTP. | 00 |
+| 2026-11-09 | 0.97 | Scope correction per owner decision (ADR-017): pre-existing Katha app out of scope; Katha-derived requirements withdrawn; inferred requirements moved to `PROPOSED_ADDITIONS.md`; gift requirement restated (staged model is a proposed path, OD-04); OD-02, OD-10 redefined; OD-17 withdrawn; OD-23 added. | 00 |
+| 2026-11-09 | 0.98 | Owner decisions: brand InvitationHub and domains (Model A, ADR-002 A4; the 09:45 option-2 record is superseded); event-slug link format; template-only launch; influencer and media-download rules; 7 languages and sticky switcher; photos-only gallery; growth hooks; one-click gateway combo; no-hard-coding rule. Katha code moved out of the repository (B-05). | 00 |
 | 2026-11-10 | **1.0** | Baseline frozen. T-029 propagated every owner decision into all detail docs (product, architecture/API/backend, database, payments/security, frontend/AI/analytics, testing/DevOps/operations). Added ADR-018..020 and ADR amendments; R1 scope is fixed (release table, WP-1..15); OD-03, OD-12, OD-14, OD-15, OD-21, OD-22 closed. OD-01 remains open. | 00 |
 | 2026-11-11 | 1.0.1 | Text corrections on the owner's instruction, no decision changed (C-7): the §4 inferred-requirements table now shows the OD-24 outcomes; the §25.4 OD-09 row carries the C-2 qualifier. | 00 |
 | 2026-11-11 | 1.0.2 | Text corrections on the owner's instruction after a full project audit, no decision changed (C-8). Stale lines now match existing decisions: §1 photos only; §3 release scoping label; §4 requirement count and ID ranges recounted (255 rows, FR-RSK group); §5 NFR status wording; §6 journey releases (UJ-05..08 in R1) and UJ-14..17 added; §7 external services, purchase, gift and payout flows; §13 gallery moderation cover (C-6); §14 gateway combo decided (OD-23), provider details, AUTO/MANUAL payouts (OD-09a); §18 hosting stages (OD-20 final); §19 E2E journeys and gateway test modes; §20 git note; §23 "Privacy · Contact" link in place of "remove me" (L-11) and retention status; §25.1 phase status; §25.3 and §25.4 OD-02, OD-06 and OD-08 rows (OD-08 is open and needed for R1). | 00 |
 | 2026-11-11 | 1.0.3 | Owner decision OD-01, now closed: one template purchase covers one event with all its functions (OD-01a); guests are unlimited at launch, with guest limits per template and pricing to change later from admin (OD-01b); free edits until the guest link lifetime ends (OD-01c). | 00 |
 | 2026-11-11 | 1.0.4 | Owner decisions on the photo gallery: download prices are admin-set and can be changed or discounted at any time (OD-08a; the pricing model OD-08 stays open); photos are compressed at upload to an Instagram-like level (L-24); the host sees guest photos locked with a price tag until the download is bought, which supersedes host pre-approval of uploads (L-25); the host is notified when guests add photos (L-26). Recorded in §25.4; detail-doc propagation is T-037 and three follow-up questions are open (L-25a). | 00 |
-| 2026-11-09 | 0.98 | Owner decisions: brand InvitationHub and domains (Model A, ADR-002 A4; the 09:45 option-2 record is superseded); event-slug link format; template-only launch; influencer and media-download rules; 7 languages and sticky switcher; photos-only gallery; growth hooks; one-click gateway combo; no-hard-coding rule. Katha code moved out of the repository (B-05). | 00 |
-| 2026-11-09 | 0.97 | Scope correction per owner decision (ADR-017): pre-existing Katha app out of scope; Katha-derived requirements withdrawn; inferred requirements moved to `PROPOSED_ADDITIONS.md`; gift requirement restated (staged model is a proposed path, OD-04); OD-02, OD-10 redefined; OD-17 withdrawn; OD-23 added. | 00 |
-| 2026-11-09 | 0.96 | Database review resolutions 30-37: dual token format (ADR-002 A2), trust-safety module, taxonomies as reference tables, transaction-local tenant context, `attribution_touches` in OLTP. | 00 |
-| 2026-11-08 | 0.95 | Compliance revision: staged gifting (ADR-007), messaging consent (ADR-006), DPDP/IT Rules controls. T-020 review resolutions 1-29 applied (`docs/orchestration/ARCHITECTURE_REVIEW.md`): dedicated guest domain, version-keyed guest-agnostic shells, separate check-in credential, entitlements and privacy modules, split rule tables, HA Redis, separate analytics database, RLS spike first. OD-21, OD-22 added. | 00 |
+| 2026-11-11 | 1.0.5 | Owner decisions OD-04a (UPI intent kept with fallback and failure tracking), OD-12a (shagun ledger kept while the host account exists), OD-25 (RPO 1 min strict, archive every 30 s) and OD-26 (affiliate suite extras and SEO centre in R2), plus text corrections C-9 after the owner's audit: owner rules list matches the register (R-4); §5 RPO; §7 gift flow; §11 versioned tables, entity groups and module inventory (no `gifts`, `linked_accounts`, `gift_fee_rules`, `revenue_share_rules`); §14 ADR-007 amendment range; §24 drills never restore into staging; §25.1 owner decisions OD-01..24; change log in version order. | 00 |

@@ -61,7 +61,7 @@ Rule: the pooled total plus the direct slots stays below `max_connections` minus
 
 - `shared_buffers = 768MB`, `effective_cache_size = 2GB`, `work_mem = 8MB`, `maintenance_work_mem = 256MB`.
 - `wal_level = logical` from day one, so the move to managed Postgres needs no restart (section 10). `max_wal_senders = 5`, `max_replication_slots = 5`, `max_slot_wal_keep_size = 10GB`, which caps WAL kept for a stuck slot.
-- `archive_mode = on`, `archive_command = 'pgbackrest --stanza=ih archive-push %p'`, `archive_timeout = 60s`.
+- `archive_mode = on`, `archive_command = 'pgbackrest --stanza=ih archive-push %p'`, `archive_timeout = 30s` (OD-25).
 
 **RLS context must be transaction-local.** It is always set with `set_config(..., true)` inside the transaction (SQL file section 0). Session-level settings are forbidden, because a transaction-mode pooler would leak them to another client. A lint rule plus a test assert this.
 
@@ -121,7 +121,7 @@ Every job supports `--dry-run`, logs counts (not values), alerts on failure, and
 
 | Item | Setting |
 |---|---|
-| WAL archiving | `archive_timeout = 60s` with `archive-async=y`: a WAL segment is pushed at least every 60 s, so the **RPO is about 1 minute** (NFR-RC-01). |
+| WAL archiving | `archive_timeout = 30s` with `archive-async=y`: a WAL segment is pushed at least every 30 s, so the **RPO stays within 1 minute, strict** (NFR-RC-01, OD-25). |
 | Repositories | **Two encrypted repositories in India** (`repo1-cipher-type = aes-256-cbc`, a separate passphrase for each repo, kept in Doppler). <ul><li>`repo1`: OCI Object Storage in the home region (Mumbai or Hyderabad).</li><li>`repo2`: S3 `ap-south-1` in a **separate AWS account**, with versioning and a deny-delete policy for the app's IAM user.</li></ul> R2 and B2 are not used for database backups (no India jurisdiction). |
 | Full / differential | Full weekly (Sunday 03:00 IST), differential daily (03:00 IST), to both repos. |
 | PITR window | `repo1-retention-full = 2` (≈ 14 days), `repo2-retention-full = 5` (≈ 35 days). |

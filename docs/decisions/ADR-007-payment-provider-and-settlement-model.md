@@ -28,7 +28,7 @@
 | G1 (**R1**, Amendments 3-4) | **Direct guest → host UPI.** The guest page shows the host's verified UPI payee via QR or copied UPI ID; money moves bank to bank. The platform records a guest-declared gift in the shagun ledger, which the host confirms. | **None at launch** (no fee, no commission) | DECIDED (OD-04) |
 | G2 (later, conditional) | **Split settlement through a licensed provider** (Route or an equivalent PA/bank product) with a percentage platform commission, **only after** written provider approval of the use case **and** counsel sign-off. The commission engine (ADR-008) is built so G2 is a configuration switch plus an adapter, not a redesign. | Configurable % commission (bps), versioned | BLOCKED on OD-04 |
 
-UPI intent behaviour inside in-app browsers (WhatsApp/Instagram WebViews) is tested on real devices before G1 ships. If the UPI intent cannot open, fall back to a QR code and to copying the VPA.
+UPI intent behaviour inside in-app browsers (WhatsApp/Instagram WebViews) is measured on real devices before G1 ships (Amendment 5). If the UPI intent cannot open or the payment is declined, the sheet falls back to a QR code and to copying the VPA.
 
 ### Influencer commissions (royalties withdrawn by Amendment 2)
 
@@ -85,7 +85,7 @@ Sandbox mode is impossible in production builds, and the app refuses to start wi
   - Changing the host's UPI VPA needs step-up re-authentication and starts a 24-hour cooling period, with notifications on all channels.
   - New accounts get a gifting cool-down.
   - Guest pages have report-and-suspend for fraudulent events.
-  - G1 is not committed until the real-device test of the UPI intent in WhatsApp and Instagram in-app browsers (NFR-CP-02) passes. QR and copy-VPA fallbacks are required.
+  - The real-device test of the UPI intent in WhatsApp and Instagram in-app browsers (NFR-CP-02) measures the failure rate and feeds the admin report; it is a measurement, not a gate (Amendment 5). QR and copy-VPA fallbacks are required.
 - **TDS timing.** The commission liability and TDS may be due on credit rather than on payment. The ledger supports both timings, and the CA decides which applies (L-TAX-03).
 
 ## Amendment 2: owner decisions (2026-11-09)
@@ -106,10 +106,14 @@ Sandbox mode is impossible in production builds, and the app refuses to start wi
 ## Amendment 3: final money model for launch (owner decisions, 2026-11-09)
 
 - **Revenue streams at launch: two.** Template purchases and photo downloads.
-- **Gifts:** the guest pays the host directly by UPI (QR scan or copy UPI ID). The platform holds nothing and charges no fee or commission on gifts. G2 and the guest-fee variant are deferred until after scale, with counsel.
+- **Gifts:** the guest pays the host directly by UPI (intent button with QR scan or copy UPI ID as the fallback, Amendment 5). The platform holds nothing and charges no fee or commission on gifts. G2 and the guest-fee variant are deferred until after scale, with counsel.
 - **Gift records:** the dashboard keeps a shagun ledger (guest-declared, host-confirmed) for gift history and reports. It is a record only, not a balance.
 - **Gateways (OD-23):** Cashfree primary, Razorpay secondary (warm), PayU optional third UPI route only with a signed 0% quote. All three sit behind `PaymentProvider`, with a one-click admin switch and automatic failover.
 
 ## Amendment 4: reconciliation (2026-11-10)
 
 The additive influencer cut on gift amounts (Amendment 2) applies only if gift revenue is introduced later. At launch the platform has no gift revenue, so there is no influencer cut on gifts. Influencer commission applies to template sales and photo downloads.
+
+## Amendment 5: UPI intent kept with fallback and failure tracking (owner decision OD-04a, 2026-11-11)
+
+The shagun sheet keeps a "Pay with UPI app" intent button, with the QR code and "Copy UPI ID" as the fallback after a failed or abandoned intent. NPCI circular NPCI/UPI/2023-24/OC/76A (effective 1 April 2024) requires payer apps to decline P2P intent transactions (initiation modes 04 and 05), so the intent is expected to fail in most apps; the owner accepts this. Every step is instrumented (intent clicked, app opened, "payment did not work", QR shown, copy clicked, gift declared by method), and the admin panel shows the failure data per OS, app and in-app browser. A live admin setting hides the button without a deploy (R-1). This supersedes the "QR scan or copy UPI ID" wording of Amendment 3 and turns the real-device intent test of §G1 into a measurement rather than a gate. No gift fee at launch (OD-04 unchanged). ⚖ The circular text was confirmed from two secondary sources on 2026-11-11 and must be checked on npci.org.in before build.

@@ -169,6 +169,16 @@ Run during LT-01 at the sustained rate (near-free: during NF-1). Each fault is i
 | CDN purge of all guest shells | Origin absorbs the cold cache | Origin p95 ≤ 1 s during warm-up; no errors |
 | One backup repository unreachable for 30 min | WAL queues in the spool; archiving catches up | AL-26 fires; no PITR gap after recovery |
 
+### LT-07: Gateway failover (NFR-SC-06, NFR-LT-10)
+
+Run together with the LT-03 payment burst. The primary gateway stub is switched to 5xx and timeouts; new checkouts must move to the secondary within the NFR-LT-10 window with no duplicate capture; the kill switch is exercised once.
+
+| Step | Pass criteria |
+|---|---|
+| Primary gateway stub returns 5xx / timeouts for 10 min during LT-03 | New checkouts on the secondary within 60 s (limit 120 s, NFR-LT-10); zero duplicate captures; webhook replay reconciles; the failover alert (AL-21) fires |
+| Kill switch on, then off | Checkout shows "try again" within 60 s; guest-path SLOs unaffected; checkouts resume within 60 s of switching back |
+| Failover during a refund in flight | The refund completes on the original gateway (drain mode); ledger balanced |
+
 ## 4. Reporting
 
 Each run produces `docs/testing/reports/{YYYY-MM-DD}-{LT-xx}-{release}.md` containing:

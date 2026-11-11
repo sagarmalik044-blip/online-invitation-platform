@@ -23,7 +23,7 @@
 - Gateways: Cashfree primary, Razorpay secondary (warm), PayU optional (OD-23). "Gateway sandbox" means each gateway's test mode.
 - Guest link: `https://invite.invitationhub.store/{event-slug}/{token}`, short alias `/i/{token}` (ADR-002 Amendment 4).
 - **Not in R1, so no scenarios:** video (OD-13), royalties or any media-owner share (OD-07), the guest opt-out list (L-11), phone OTP and Google sign-in as defaults (L-15), platform-sent WhatsApp messages.
-- **Withdrawn IDs (never reused):** A04-09 and A12-03 (opt-out list, L-11).
+- **Withdrawn IDs (never reused):** A04-09 and A12-03 (opt-out list, L-11). **Unassigned IDs (numbering gap, never used):** A04-05 and A04-08.
 - Each journey's failure paths come from `docs/product/USER_JOURNEYS.md`.
 
 ## Coverage summary
@@ -38,6 +38,7 @@ Every R1 group is covered by all nine verification types:
 | UJ-04 Links, tap queue, email, reminders | F, I, D, S, R, P, E, Doc, Reg |
 | UJ-05 Guest open → RSVP / blessing / thank-you | F, I, D, S, R, P, E, Doc, Reg |
 | UJ-06 Photo upload, scan, report and hide | F, I, D, S, R, P, E, Doc, Reg |
+| UJ-07 Host buys photo downloads | F, I, D, S, R, P, E, Doc, Reg |
 | UJ-08 Influencer signup, verification, payouts | F, I, D, S, R, P, E, Doc, Reg |
 | UJ-09 Template publish workflow + system QA | F, I, D, S, R, P, E, Doc, Reg |
 | UJ-10 Pricing toolkit / coupon change | F, I, D, S, R, P, E, Doc, Reg |
@@ -167,6 +168,20 @@ Every R1 group is covered by all nine verification types:
 | A06-08 | E | Image classifier unavailable | Uploads fail closed with "try again later"; nothing is published unscanned; reports are still accepted |
 | A06-09 | P | 50 concurrent guest uploads during a guest burst on the near-free VM | Scans and derivatives finish within the NFR-LT-08 job SLA; guest-view p95 stays ≤ 150 ms (worker CPU cap holds) |
 | A06-10 | R / Doc / Reg | Upload and report flows at 320-430 px inside WebViews; content policy and grievance officer linked; runbook RB-15 present; gallery regression | Pass |
+
+## UJ-07 Host buys photo downloads
+
+| ID | Type | Test case | Pass criteria |
+|---|---|---|---|
+| A07-01 | F | Host opens the gallery of an event with 300 approved photos and chooses "Download all"; a second host chooses 25 selected photos | Server quote per the pricing toolkit and the OD-08 model (prices admin-set, OD-08a), GST-inclusive; payment on the active gateway; verified webhook → purchase PAID; `MEDIA_DOWNLOAD` entitlement granted; export job starts; the host gets a time-limited link whose expiry is the admin setting (FR-DL-03) |
+| A07-02 | I | A referred host buys a download; an unreferred host buys another | Ledger: 100% platform revenue on stream `photos` (J-01); commission accrual only for the referred host (J-02, BR-56, OD-09); GST invoice issued automatically within 5 min (FR-PAY-08) |
+| A07-03 | D | A photo is removed after purchase but before export (UJ-07.F2) | Excluded from the zip; the purchase item row stays; no partial refund; the host sees which photo was excluded |
+| A07-04 | S | A guest token, a co-host without `gallery.moderate` and a second host try the download link; the link is reused after expiry; the signed URL is tampered with | Every attempt denied; no stored photo leaves; each issue is logged in `media_access_log` with `purchase_id` |
+| A07-05 | R | Locked gallery view, price tag and the download flow at 320-430 px inside WhatsApp and Instagram WebViews (L-25) | Locked view and purchase control render; checkout completes in the in-app browser or hands off cleanly |
+| A07-06 | P | 20 concurrent export jobs of 300 photos each on the near-free VM | Jobs finish within the NFR-LT-08 job SLA; guest-view p95 stays ≤ 150 ms; the worker CPU cap holds |
+| A07-07 | E | Export job fails twice (UJ-07.F1); the gateway webhook arrives twice; a refund is requested (UJ-07.F3) | Retried and the host notified, never charged twice; the duplicate webhook is ignored (ADR-007); refund on the original gateway with ledger reversal and commission reversal if unpaid (BR-32) |
+| A07-08 | Doc | Download pricing copy, the GST invoice template and the UJ-07 help text match the decided OD-08 model and OD-08a | Reviewed and signed off |
+| A07-09 | Reg | Download purchase, export and refund flows in the regression pack on every gateway sandbox | Pass |
 
 ## UJ-08 Influencer signup, verification and payouts
 

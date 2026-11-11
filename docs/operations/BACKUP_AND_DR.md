@@ -10,19 +10,19 @@
 
 | Class | Data | RPO | RTO (near-free stage) | RTO (from M1-HA) | Source |
 |---|---|---|---|---|---|
-| C1 Financial | Orders, payments, refunds, ledger, commissions, payouts, invoices, webhook inbox, shagun ledger, influencer verification evidence | ≈ 1 min (WAL archived every 60 s to two repos) | Logical incident: ≤ 1 h. **VM loss: 1-2 h (accepted, ADR-013 A3).** | ≤ 1 h | NFR-RC-01 |
-| C2 Core event data | Events, invitations and versions, guests, links, RSVPs, blessings, consent records, risk cases, audit log | ≈ 1 min | As C1 | ≤ 1 h | NFR-RC-02 |
+| C1 Financial | Orders, payments, refunds, ledger, commissions, payouts, invoices, webhook inbox, shagun ledger, influencer verification evidence | ≤ 1 min strict (OD-25; WAL archived every 30 s to two repos) | Logical incident: ≤ 1 h. **VM loss: 1-2 h (accepted, ADR-013 A3).** | ≤ 1 h | NFR-RC-01 |
+| C2 Core event data | Events, invitations and versions, guests, links, RSVPs, blessings, consent records, risk cases, audit log | ≤ 1 min strict (OD-25) | As C1 | ≤ 1 h | NFR-RC-02 |
 | C3 Media (photos) | Originals, template assets (derivatives are regenerated) | ≤ 24 h (nightly originals copy) | ≤ 4 h | ≤ 4 h | NFR-RC-03 |
 | C4 Analytics | Raw analytics events, rollups | ≤ 24 h (loss tolerable) | ≤ 24 h | ≤ 24 h | NFR-RC-04 |
 | C5 Configuration | IaC, compose files, app config, flags and business configuration (in the DB, so C1/C2), secrets | IaC: git. Secrets: Doppler versioning + sealed copy. | ≤ 2 h to rebuild an environment | ≤ 2 h | Bible §24 |
 
-**RPO evidence for C1.** `archive_timeout = 60s` bounds the age of unarchived WAL to about a minute [HOSTING_COMPARISON S47]; push time adds seconds. The nightly restore test measures the real RPO every night (§4). If drills show C1 losing more than 60 s, lower `archive_timeout` to 30 s; that roughly doubles OCI requests above the 50k free requests a month (overage price: ?).
+**RPO evidence for C1 and C2.** `archive_timeout = 30s` bounds the age of unarchived WAL to about half a minute [HOSTING_COMPARISON S47]; push time adds seconds, so the measured RPO stays within the 1-minute target (OD-25). The nightly restore test measures the real RPO every night (§4) and fails above 60 s. The 30 s cycle roughly doubles OCI requests compared with 60 s; the 50k free requests a month are still enough at launch volume (overage price: ?).
 
 ## 2. Backup inventory and schedule
 
 | # | What | Method | Frequency | Retention | Encryption | Location |
 |---|---|---|---|---|---|---|
-| B1 | PostgreSQL OLTP: WAL | pgBackRest `archive-push` (async) to **both** repositories | Continuous; a segment at least every 60 s | PITR window: 14 days (repo1), 35 days (repo2) | pgBackRest `aes-256-cbc`, a different passphrase per repo | repo1 OCI + repo2 S3 |
+| B1 | PostgreSQL OLTP: WAL | pgBackRest `archive-push` (async) to **both** repositories | Continuous; a segment at least every 30 s (OD-25) | PITR window: 14 days (repo1), 35 days (repo2) | pgBackRest `aes-256-cbc`, a different passphrase per repo | repo1 OCI + repo2 S3 |
 | B2 | PostgreSQL OLTP: base backups | pgBackRest full + differential | Full weekly (Sunday 02:00 IST); differential daily (02:00 IST) | repo1: 2 fulls; repo2: 5 fulls | As B1 | repo1 + repo2 |
 | B3 | PostgreSQL OLTP: logical dump | `pg_dump -Fc`, client-side encrypted (age, key held offline) | Nightly 01:30 IST | 30 daily + 13 monthly | Client-side | repo2 account, separate bucket prefix |
 | B4 | Analytics database | `pg_dump -Fc`, client-side encrypted | Nightly | 7 daily | Client-side | repo2 account |
@@ -44,7 +44,7 @@
 - If a restore brings deleted records back, the deletion log is replayed after the restore (RB-01, RB-16).
 - The privacy notice states this backup retention (Agent 10).
 
-## 3. pgBackRest design (60 s, two encrypted India repositories)
+## 3. pgBackRest design (30 s, two encrypted India repositories)
 
 **`postgresql.conf` (OLTP):**
 
@@ -52,7 +52,7 @@
 wal_level = logical            # ready for logical replication to M1-HA without a restart
 archive_mode = on
 archive_command = 'pgbackrest --stanza=main archive-push %p'
-archive_timeout = 60
+archive_timeout = 30
 max_wal_senders = 10
 max_replication_slots = 10
 ```
@@ -114,16 +114,16 @@ pg1-path=/var/lib/postgresql/data
 
 **Nightly restore test (on the VM):**
 
-1. Runs as the `restore-test` Compose profile in the low-traffic window: CPU capped at 0.5, memory at 1.5 GB, its own scratch directory on the data volume, no network except the repository endpoint. Skipped (and alerted) if available memory is below 2 GB.
+1. Runs as the `restore-test` Compose profile in the low-traffic window: CPU capped at 0.5, memory at 1.5 GB, its own scratch directory on the data volume, no network except the repository endpoint. Skipped (and alerted) if available memory is below 1.6 GB (its own 1.5 GB cap plus margin; `INFRASTRUCTURE.md` §4 leaves about 1.9 GB).
 2. Restores the latest backup plus WAL from the night's repository to *now − 5 min* (`--type=time`).
 3. Checks:
    - recovery completes and the instance promotes;
    - `pg_amcheck` on the ledger, orders, payments, guests, links and RSVPs tables;
    - the ledger balance query returns 0 imbalanced journals;
    - row counts on hot tables within ±1% of production at the target time;
-   - **RPO measured:** newest `ledger_entries.created_at` within 2 min of the target time.
+   - **RPO measured:** newest `ledger_entries.created_at` and `rsvps.created_at` within 60 s of the target time (OD-25, strict).
 4. Records duration, repository, RPO and result as metrics (dashboard 2) and destroys the scratch data.
-5. A failure, a skipped run or an RPO above 2 min raises AL-27 (P1).
+5. A failure, a skipped run or an RPO above 60 s raises AL-27 (P1).
 
 The monthly off-VM restore covers what the nightly test cannot: survival of the backups without the Oracle account, and the amd64 path.
 
@@ -145,6 +145,7 @@ The monthly off-VM restore covers what the nightly test cannot: survival of the 
 | DR-12 | Bad template publish | Reports, render failures | Roll back the version | RB-07 |
 | DR-13 | Bad deploy | Rollback triggers | Switch back to the previous colour | RB-08 |
 | DR-14 | Cloudflare global outage | Probes from Better Stack | No low-cost mitigation; status page off Cloudflare | RB-02 |
+| DR-15 | Mass link abuse, token enumeration or mass-send spam (Bible §24) | AL-10, AL-16, AL-32 | Bot-speed blocks and rate limits; revoke and regenerate the affected links; admin stop of the event if needed (L-18) | RB-09 |
 
 ## 6. Clean-room recovery (DR-11, worst case)
 

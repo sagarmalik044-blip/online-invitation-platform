@@ -42,11 +42,11 @@ Each agent has one accountable area, its own task queue (see `TASK_REGISTRY.md`)
 | `MASTER_BUILD_BIBLE.md` | 00 | Request updates | Agents send section updates to 00; 00 merges them and records the change. |
 | Pre-existing Katha code | none | none | **Out of scope (ADR-017)** and moved out of the repository to `Downloads\katha-app` (B-05). |
 
-## Current activations (Phase 3: Review & freeze)
+## Current activations (Phase 4 Design is next; baseline v1.0, Bible 1.0.5)
 
 | Agent | Status | Last task |
 |---|---|---|
-| 00 | Active | Consolidation, T-020 resolutions, baseline v0.96 |
+| 00 | Active | Baseline v1.0 freeze, C-7..C-9 corrections, T-035/T-036 drafting, owner decision records |
 | 01 | Idle | T-003, T-023 done |
 | 02 + 05 | Idle | T-010, T-015 done; trust-safety module + dual-token follow-up done |
 | 03 + 04 + 07 + 09 | Idle | T-014, T-016, T-017 done |

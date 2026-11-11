@@ -142,14 +142,14 @@ Erasure propagates to search indexes, caches (CDN purge) and the analytics `user
 
 | Class | Default | Legal floor / note | Job behaviour |
 |---|---|---|---|
-| R-GUEST | Event end (last function) + **180 d**; host may extend to max 2 y (BR-60) | No statutory minimum; must not exceed purpose ⚖ | Minimise: keep first name and anonymous RSVP counts; delete phone, email, notes, blessings, transliterations |
+| R-GUEST | Event end (last function) + **180 d**; host may extend to max 2 y (BR-60, within the BR-133 bounds) | No statutory minimum; must not exceed purpose ⚖ | Minimise: keep first name and anonymous RSVP counts; delete phone, email, notes, blessings, transliterations |
 | R-MEDIA | Event + 12 months; 30-day warning (BR-61) | — | Delete originals and derivatives; CDN purge |
 | R-AI-SRC | 7 d after import approved, rejected or abandoned (BR-64) | — | Delete source files and staging rows |
 | R-ANL | Raw analytics **13 months** (BR-62) | — | Drop partitions; aggregates kept |
 | R-LOG | Processing and security logs ≥ 1 y | **Floor 1 year** (DPDP Rule 8(3)) | Drop after the period |
 | R-FIN | Statutory (8 y ⚖) | **Floor = statutory period** (CA) | Keep; pseudonymise identity after account deletion |
 | R-KYC | Verification evidence linked to any payout: R-FIN. Evidence for influencers never paid: 1 y after the last attempt or on account deletion ⚖ | TDS-record floor for paid payees | Delete or keep per link to payouts; legal hold wins |
-| R-SHAGUN | While the host account exists, or until the host deletes the record ⚖ (L-DP-14) | — | Guest contact details are never part of the record; deleted with the host account |
+| R-SHAGUN | While the host account exists, or until the host deletes the record ⚖ (L-DP-14; OD-12a: the guest's name becomes "Removed guest" on a guest erasure request, the amount stays) | — | Guest contact details are never part of the record; deleted with the host account |
 | R-RISK | Closed cases without action: 1 y; cases with a stop, fraud or law-enforcement link: 3 y or legal hold ⚖ | — | Delete or anonymise |
 | R-UGC-PRES | 180 d (or legal hold) | **Floor 180 days** (IT Rules) | Delete from the vault after expiry unless on hold |
 | R-AUDIT | 8 y financial and permission actions; 1 y other | Floor per ADR-009 A1 | Partition drop |

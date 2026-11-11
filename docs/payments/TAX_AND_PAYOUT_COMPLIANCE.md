@@ -4,7 +4,7 @@
 |---|---|
 | Owner | Agent 08; compliance review by Agent 10 |
 | Status | DRAFT v0.2 (T-029, 2026-11-10). **Every item in this file needs CA review before go-live (⚖).** |
-| Decisions | ADR-007 Amendments 2-3, ADR-020, owner decisions OD-07, OD-09a, L-12, L-13, R-06 (automatic GST invoices) |
+| Decisions | ADR-007 Amendments 2-5, ADR-020, owner decisions OD-07, OD-09a, L-12, L-13, R-06 (automatic GST invoices) |
 | Sources | `docs/discovery/T-007-india-compliance-research.md` §3 |
 
 Rates, sections and thresholds below are the research's understanding as of 2026-11-10. They are stored as **configuration in `tax_rules` versions**, never as code constants, so the CA's answers change data, not software.
@@ -114,7 +114,7 @@ Signup is instant and has no KYC: the influencer gets a promo code, a referral l
 - **Modes (OD-09a).** AUTO or MANUAL, an admin toggle with maker-checker. AUTO pays only when every automated check passes and the amount is within the admin-set caps; anything else goes to the manual queue. MANUAL sends every payout to the admin with its proof bundle (`PAYMENT_ARCHITECTURE.md` §5.10).
 - **Proof bundle.** Each payout carries an immutable bundle (captured and reconciled payments with settlement IDs, refund window passed, no chargeback, attribution valid, fraud checks, PAN and bank verified, TDS computed, fee applied), hashed and referenced by J-10. The admin can cross-verify every provider ID.
 - **Rails.** Cashfree Payouts primary, RazorpayX fallback, selected by `routing_rules` (`product_kind = PAYOUT`). Idempotency key = payout item ID. Mode IMPS or UPI within rail limits, otherwise NEFT. Beneficiaries are registered lazily on the rail that pays.
-- **Payout fee (L-13).** The rail's ₹3-5 transfer fee is deducted from the influencer's payout per the active `payout_fee_rules` version (by rail, mode and amount band; admin-changeable, including to zero) and shown on the statement. The platform's own fee cost is booked by J-18.
+- **Payout fee (L-13).** The rail's transfer fee (published rail prices ₹3-15, `GATEWAY_RESEARCH.md` §B.2; L-13 assumed ₹3-5) is deducted from the influencer's payout per the active `payout_fee_rules` version (by rail, mode and amount band; admin-changeable, including to zero) and shown on the statement. The platform's own fee cost is booked by J-18.
 - **Funding.** Finance tops up each rail's `BANK_PAYOUTS` account (J-17). Payout creation fails with a clear status if the balance is insufficient, and is never retried blindly.
 - **Approvals in MANUAL mode.** Maker-checker, with a second approver above the threshold (BR-37). The approver sees the proof bundle, verification status, FY TDS position, the commissions included, risk flags and prior payouts.
 - **Minimum and limits.** Minimum ₹500 (BR-34). One open request per payee (BR-35). AUTO caps per payout and per day, plus a platform-wide daily cap, blunt account-takeover damage.

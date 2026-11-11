@@ -339,7 +339,7 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
   - **One-person kill switch**, which a second person must review within 24 h.
   - Provider orders, payment attempts, a webhook inbox per provider, refunds and disputes (always on the **original** gateway), chargebacks, reconciliation per provider.
 - **Interface:** `createProviderOrder`, `handleCheckoutResult`, `ingestWebhook(provider, raw, headers)`, `processWebhookEvent(id)` (job), `applyCapture`, `executeRefund`, `reconcile(provider, date)` (job), `route(method)`, `proposeRoutingChange(rules, reason)`, `approveRoutingChange(changeId)`, `activateKillSwitch(provider, reason)`, `reviewKillSwitch(id, decision)`, `recordHealth(sample)`, `evaluateFailover(now)` (job), `providerStatus()`, `paymentProof(orderId)` (captured, reconciled, settlement IDs; read by payouts).
-- **Owns:** `payments`, `payment_attempts`, `webhook_events`, `provider_refunds`, `reconciliation_runs`, `reconciliation_items`, `provider_configs` (non-secret settings and secret *references* only; PayU's signed-quote reference), `routing_rules` (versioned, per method), `provider_health`.
+- **Owns:** `payments`, `payment_attempts`, `webhook_events`, `refunds`, `reconciliation_runs`, `reconciliation_items`, `provider_configs` (non-secret settings and secret *references* only; PayU's signed-quote reference), `routing_rules` (versioned, per method), `provider_health`.
 - **Events:** → `payment.captured`, `payment.failed`, `refund.processed`, `reconciliation.mismatch`, `routing.changed`, `provider.failover_started`, `provider.failover_ended`, `provider.kill_switch_activated`, `provider.kill_switch_reviewed`.
 - **Policies:** system and webhook only for payment state changes; finance reads; `staff:payments.route.propose` (finance, admin); `staff:payments.route.approve` (admin or finance, ≠ proposer, step-up); `staff:payments.kill` (admin + step-up), reviewed by a different staff member.
 - **Config:** provider keys and webhook secrets per provider (secrets, current and previous), amount tolerance (0), failover thresholds (error rate, latency, consecutive failed probes), probe interval, failback (manual by default), kill-switch review window (24 h), **sandbox forbidden when NODE_ENV=production**.
@@ -353,7 +353,7 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
 ### 22. ledger (08)
 - **Responsibility:** chart of accounts, journals and entries (append-only, balanced), balances views (ADR-008). A clearing account per gateway; the payout transfer-fee journal. No gift journals at launch (ADR-008 Amendment 2); the royalty accounts are withdrawn.
 - **Interface:** `post(tx, journal)` (idempotent by key), `balance(account, asOf)`, `statement(account, range)`, `trialBalance(date)`.
-- **Owns:** `ledger_accounts`, `ledger_journals`, `ledger_entries`, `ledger_daily_balances`.
+- **Owns:** `ledger_accounts`, `ledger_journals`, `ledger_entries`, `account_daily_balances`.
 - **Events:** → `journal.posted`.
 - **Policies:** system writes only; `staff:ledger.read` (finance).
 - **Config:** chart-of-accounts seed.
@@ -366,9 +366,9 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
   - **Host UPI payees**: the name is verified through the `VerificationProvider` port and shown to guests ("goes to: <name>, verified"). Changing the UPI ID needs step-up re-authentication, then a **24 h cooling period** with alerts on all channels. New events get a gifting cool-down.
   - **Shagun ledger**: guest-declared entries that the host confirms, plus entries the host records (for example cash). It is a record only, not accounting and not a balance.
   - Display controls (amounts hidden publicly by default) and host statements.
-  - G2 (split settlement with a commission) is deferred until after scale, with counsel ⚖. Its fields and `gift_fee_rules` stay dormant.
+  - G2 (split settlement with a commission) is deferred until after scale, with counsel ⚖. Its fields stay dormant; no `gift_fee_rules` table exists (OD-04, T-029).
 - **Interface:** `getGiftingSettings`, `updateGiftingSettings`, `addPayee(upiId)`, `changePayee(upiId)` (step-up; starts the cooling period), `activatePayee(payeeId)` (job, at the end of cooling), `guestShagunSheet(token)` (payee name, verified flag, UPI ID and QR payload; only inside the sheet for a valid token, never in the cached shell or OG tags), `declareEntry(token, input)`, `recordHostEntry(eventId, input)`, `confirmEntry`, `markNotReceived`, `listLedger`, `hostStatement`.
-- **Owns:** `gifting_settings`, `host_upi_payees` (verified name, cooling period), `shagun_ledger` (supersedes `gifts`), `gift_status_history` (status history of ledger entries), `gift_fee_rules` (G2 only; dormant, no rows at launch).
+- **Owns:** `gifting_settings`, `host_upi_payees` (verified name, cooling period), `shagun_ledger` (supersedes `gifts`), `gift_status_history` (status history of ledger entries; `gifting_settings` and `gift_status_history` are not in `DATA_MODEL.md` yet, reconciled in T-038 a).
 - **Events:** → `gift.declared`, `gift.confirmed`, `upi_payee.added`, `upi_payee.change_requested`, `upi_payee.activated`, `upi_payee.name_mismatch` (risk signal).
 - **Calls:** L1, events, invitations (guest capability), the `VerificationProvider` port. It never posts ledger journals at launch.
 - **Policies:** guest capability to declare; the host (and a co-host with `shagun.view`) reads; only the owner adds or changes a payee (step-up).
@@ -379,7 +379,7 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
 ### 24. media-sales (08) — R1, photo downloads
 - **Responsibility:** photo download products and quotes, purchases, entitlement to exports. The platform sells as principal and keeps the revenue: **no host or uploader share, no royalties** (OD-07). The influencer share for referred hosts is handled by `commissions`.
 - **Interface:** `quoteDownload`, `createPurchase` (via orders), `onPaid` (grants the entitlement and starts the export), `listPurchases`.
-- **Owns:** `media_download_purchases`, `revenue_share_rules` (versioned; holds no media-owner share, ADR-008 Amendment 2).
+- **Owns:** `media_download_purchases`, `media_download_purchase_items` (no revenue-share table: OD-07 removed it in T-029).
 - **Events:** → `media_purchase.paid`; ← `order.paid`, `order.refunded`.
 - **Policies:** host buys for its own events; finance reads.
 - **Config:** download product definitions and rule versions.
@@ -525,10 +525,10 @@ Adapters live in `packages/core/src/adapters/<port>/`. The provider for each por
 | growth | `growth_hooks`, `growth_hook_variants`, `growth_experiments`, `promo_pages`, `promo_page_blocks`, `host_reward_credits` |
 | promotions | `products`, `product_prices`, `promotions`, `promotion_versions`, `coupons`, `redemptions`, `quotes` |
 | orders | `orders`, `order_items`, `order_status_history`, `invoices`, `invoice_counters`, `refund_requests` |
-| payments | `payments`, `payment_attempts`, `webhook_events`, `provider_refunds`, `reconciliation_runs`, `reconciliation_items`, `provider_configs`, `routing_rules`, `provider_health` |
-| ledger | `ledger_accounts`, `ledger_journals`, `ledger_entries`, `ledger_daily_balances` |
-| gifts | `gifting_settings`, `host_upi_payees`, `shagun_ledger`, `gift_status_history`, `gift_fee_rules` (G2, dormant) |
-| media-sales | `media_download_purchases`, `revenue_share_rules` |
+| payments | `payments`, `payment_attempts`, `webhook_events`, `refunds`, `reconciliation_runs`, `reconciliation_items`, `provider_configs`, `routing_rules`, `provider_health` |
+| ledger | `ledger_accounts`, `ledger_journals`, `ledger_entries`, `account_daily_balances` |
+| gifts | `host_upi_payees`, `shagun_ledger` (`gifting_settings`, `gift_status_history`: reconcile with `DATA_MODEL.md` in T-038 a) |
+| media-sales | `media_download_purchases`, `media_download_purchase_items` |
 | affiliates | `referral_links`, `referral_clicks`, `attributions` |
 | commissions | `commission_agreements`, `commission_agreement_versions`, `commissions`, `commission_adjustments` |
 | payouts | `payout_requests`, `payouts`, `payout_items`, `tds_records`, `payee_bank_refs`, `payout_fee_rules` |

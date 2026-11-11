@@ -103,7 +103,7 @@ All money is in paise, reported net of refunds unless labelled "gross". Every me
 | Registration conversion | `user_registered` / unique visitors, same period and attribution source |
 | Purchase conversion | Distinct users with `purchase_succeeded` / unique visitors (session-based variant also shown) |
 | Funnel F1 (acquisition) | home → template_previewed → template_selected → checkout_started → purchase_succeeded, per user within 7 days |
-| Funnel F2 (activation) | purchase → event_created → invitation_published → guest_import_committed or guest added → first `invitation_shared`, per event |
+| Funnel F2 (activation) | purchase → event_created → invitation_published → guest_import_committed or first `link_created` → first `invitation_shared`, per event |
 | Funnel F3 (guest loop) | links created → shared → opened (`first_open`) → RSVP, per event and in aggregate |
 | AOV | Net revenue / paid orders |
 | Gross / net revenue | Σ `total_paise` captured; net = gross − refunds − GST (ledger-reconciled; ADR-008) |

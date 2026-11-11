@@ -1370,6 +1370,7 @@ model Payment {
 
 model PaymentAttempt {
   id                String   @id @db.Uuid
+  tenantId          String   @db.Uuid // C-9: RLS, as DATA_MODEL §4 states
   paymentId         String   @db.Uuid
   providerPaymentId String   @unique
   method            String?
@@ -1380,6 +1381,7 @@ model PaymentAttempt {
 
   payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
 
+  @@index([tenantId, paymentId])
   @@map("payment_attempts")
 }
 
@@ -3138,9 +3140,8 @@ model TemplateQaFinding {
 //    R1  payments and ledger: credit_notes (FR-PAY-08), account_daily_balances,
 //        reconciliation_runs, reconciliation_items (FR-PAY-07)
 //    R1  platform: ai_usage (FR-AI-10 quotas)
-//    Later  seo_pages, seo_page_versions, redirects, search_console_snapshots (SEO centre:
-//        R2 in Bible §3, "R3 centre" in FR-SEO-01..05; the two texts differ, flagged for
-//        Agent 00), support_case_links (helpdesk integration, R2, OD-16)
+//    Later  seo_pages, seo_page_versions, redirects, search_console_snapshots (SEO centre,
+//        R2 per OD-26), support_case_links (helpdesk integration, R2, OD-16)
 //
 //  Columns added while drafting, beyond the catalogue (recorded in DATA_MODEL.md §14):
 //    tenant_id on media_download_purchase_items, commission_adjustments, payee_tds_ledger,

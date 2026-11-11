@@ -57,7 +57,7 @@ The SLOs below apply **from M1-HA onward**. Until then, NFR-AV-07 governs.
 
 | ID | Data | RPO | RTO |
 |---|---|---|---|
-| NFR-RC-01 | Financial ledger, orders, payments, shagun ledger | ≤ 1 min (pgBackRest every 60 s / PITR) | ≤ 1 h from M1-HA; ≤ 2 h in the near-free stage (NFR-AV-07) |
+| NFR-RC-01 | Financial ledger, orders, payments, shagun ledger | ≤ 1 min strict (OD-25; pgBackRest WAL archive every 30 s / PITR; the nightly restore test fails above 60 s) | ≤ 1 h from M1-HA; ≤ 2 h in the near-free stage (NFR-AV-07) |
 | NFR-RC-02 | Events, guests, RSVPs, links | ≤ 1 min (same backups) | ≤ 1 h from M1-HA; ≤ 2 h in the near-free stage |
 | NFR-RC-03 | Photos (R2) | ≤ 24 h (versioned storage) | ≤ 4 h |
 | NFR-RC-04 | Analytics raw events | ≤ 24 h (loss tolerable) | ≤ 24 h |
@@ -80,9 +80,10 @@ The SLOs below apply **from M1-HA onward**. Until then, NFR-AV-07 governs.
 | NFR-PF-05 | Guest invitation (2D tier) | ≤ 150 KB | ≤ 600 KB before user interaction | 3D, music and gallery photos lazy after tap; language switcher and mute button included in the budget |
 | NFR-PF-06 | Homepage (without 3D) | ≤ 200 KB | ≤ 1 MB | 3D assets lazy, tiered |
 | NFR-PF-07 | 3D scene assets per tier | low: none · mid: ≤ 1.5 MB · high: ≤ 4 MB | Draco/KTX2 compression |
-| NFR-PF-08 | Fonts per script | ≤ 120 KB per script on first render (subset, `font-display: swap`); only the active language's script is loaded; switching language loads the new script lazily | Seven launch scripts |
+| NFR-PF-08 | Fonts per script | ≤ 120 KB per script on first render (subset, `font-display: swap`); only the active language's script is loaded; switching language loads the new script lazily | Six scripts for the seven launch languages (Hindi and Marathi share Devanagari) |
 | NFR-PF-09 | Photos (gallery and invitation photos) | Thumbnail ≤ 40 KB (AVIF/WebP); preview ≤ 250 KB at 1080 px; gallery initial view ≤ 1 MB with lazy loading; originals never sent to guests | Photos only (OD-13) |
 | NFR-PF-10 | Invitation music | ≤ 1.5 MB per track (compressed, streamed); loaded only after the tap-to-open gesture; never preloaded in data-saver mode | FR-REN-10 |
+| NFR-PF-11 | Per-route JS budgets: marketplace and template detail; dashboard and studio; admin and partner portals (desktop profile) | ≤ 220 KB; ≤ 350 KB; ≤ 400 KB | Route-specific (see PERFORMANCE_AND_LOAD_TESTS §6) | Enforced by Lighthouse CI budgets; `FRONTEND_ARCHITECTURE.md` §9 cites this row (C-9) |
 
 ### 5.3 Frame-time budgets per device tier
 Animation must be frame-rate independent (delta-time based, `requestAnimationFrame`), GPU-friendly (transform/opacity), and adapt quality at runtime.
@@ -147,7 +148,7 @@ Measurement: real devices per tier (at least one physical device each), recorded
 |---|---|
 | NFR-AC-01 | WCAG 2.2 AA for Website A and B (including focus, contrast, keyboard, screen reader, target size) |
 | NFR-AC-02 | Reduced motion; alt text required for uploaded template imagery; captions for any video with speech once video exists (later option) |
-| NFR-AC-03 | Minimum body text 16 px on guest pages; rendering tested in all seven launch scripts (Latin, Devanagari, Gujarati, Bengali, Tamil, Telugu); `lang` attribute set per language |
+| NFR-AC-03 | Minimum body text 16 px on guest pages; rendering tested in all six launch scripts (Latin, Devanagari, Gujarati, Bengali, Tamil, Telugu); `lang` attribute set per language |
 | NFR-AC-04 | **Language switcher accessibility:** keyboard reachable and operable; accessible name in every language ("Language / भाषा …"); each option labelled in its own script with `lang`; target ≥ 24×24 CSS px (WCAG 2.5.8); the start-of-visit glow lasts ≤ 5 s and then stops (WCAG 2.2.2), and is off under `prefers-reduced-motion`; never hides focused content (WCAG 2.4.11); the change is announced to screen readers and keeps the scroll position |
 | NFR-AC-05 | Music mute button: accessible name and state (pressed/not pressed), keyboard operable, target ≥ 24×24 CSS px, does not overlap other controls at 320 px width |
 | NFR-CP-01 | Browsers: latest 2 versions of Chrome, Safari (iOS/macOS), Edge, Firefox, Samsung Internet; Android 9+ WebView; iOS 15+ |

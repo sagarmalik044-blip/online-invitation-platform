@@ -320,9 +320,9 @@ All admin routes require the staff realm and MFA. Access to customer data needs 
 |---|---|---|---|---|---|
 | GET | `/admin/risk/cases` | admin, support | - | `?filter[status,severity,signal,subjectType]&sort=-score&cursor` → Risk tab: score, top signals with evidence summary, subject, age | L-18 |
 | GET | `/admin/risk/cases/{caseId}` | admin, support | - | → case detail: score history, every signal with its evidence, linked entities (host, events, UPI payee, links), notes, timeline. Needs `X-Access-Reason`. | L-18 |
-| PATCH | `/admin/risk/cases/{caseId}` | admin | N (If-Match) | `{status: OPEN\|INVESTIGATING\|CLEARED\|ACTIONED, assigneeId?}` | L-18 |
+| PATCH | `/admin/risk/cases/{caseId}` | admin | N (If-Match) | `{status: OPEN\|INVESTIGATING\|ACTIONED\|DISMISSED\|CLOSED, assigneeId?}` (`RiskCaseStatus`) | L-18 |
 | POST | `/admin/risk/cases/{caseId}/notes` | admin, support | K | `{text}` | L-18 |
-| POST | `/admin/risk/investigations` | admin | - | `{subject{type: user\|event\|upi_payee\|ip_prefix, id}, views[]: link_velocity\|send_pattern\|open_geo\|rsvp_pattern\|report_timeline\|payee_changes\|related_accounts, from, to}` → aggregated views. Read-only, access-logged with `X-Access-Reason`; never returns raw tokens or full phone numbers. | L-18 |
+| POST | `/admin/risk/investigations` | admin | - | `{subject{type: user\|event\|influencer (`RiskSubjectType`), id}, views[]: link_velocity\|send_pattern\|open_geo\|rsvp_pattern\|report_timeline\|payee_changes\|related_accounts, from, to}` → aggregated views. Read-only, access-logged with `X-Access-Reason`; never returns raw tokens or full phone numbers. | L-18 |
 | POST | `/admin/risk/cases/{caseId}/stop-event` | admin ‡ | K | `{eventId, reason}` → `events.suspend`, the same command as `/admin/events/{eventId}/suspend`. Only a staff actor can call it. | L-18, ADM-04 |
 | GET / POST | `/admin/risk/rules` | admin (POST ‡) | K | Versioned soft-limit rules: soft thresholds, bot-speed hard limits, signal weights, sensitive-name lists | L-17 |
 
@@ -431,12 +431,12 @@ The ledger is a record only. No money moves through the platform and no fee is c
 | Method | Path | Realm | Idem | Rate | Request → Response | FR |
 |---|---|---|---|---|---|---|
 | GET / PUT | `/events/{eventId}/gifting-settings` | C (owner) | N | user-write | `{enabled, payeeId, presets[], min, max, showAmountsPublicly: false}` | GIFT-01, 07 |
-| GET | `/me/upi-payees` | C | - | user-write | → `{payeeId, upiIdMasked, verifiedName, status: PENDING_VERIFICATION\|ACTIVE\|COOLING\|REJECTED, coolingEndsAt?}` | GIFT-10 |
+| GET | `/me/upi-payees` | C | - | user-write | → `{payeeId, upiIdMasked, verifiedName, status: PENDING_VERIFICATION\|COOLING\|ACTIVE\|SUPERSEDED\|DISABLED (`HostUpiPayeeStatus`), coolingEndsAt?}` | GIFT-10 |
 | POST | `/me/upi-payees` | C (step-up) | K | money | `{upiId}` → payee PENDING_VERIFICATION. The verified name is what guests see. | GIFT-01, 10 |
 | POST | `/me/upi-payees/{payeeId}/replace` | C (step-up) | K | money | `{upiId}` → new payee in a 24 h cooling period, with alerts on all channels; the old payee stays active until then | GIFT-10 |
-| GET | `/events/{eventId}/shagun-ledger` | C (owner; co-host with `shagun.view`) | - | user-write | `?filter[status,source]&cursor` → entries `{amount?, guestName, message, source: GUEST_DECLARED\|HOST_RECORDED, status: DECLARED\|HOST_CONFIRMED\|NOT_RECEIVED}` with declared and confirmed totals kept separate | GIFT-06 |
-| POST | `/events/{eventId}/shagun-ledger` | C | K | user-write | `{guestId?, name?, amount, mode: upi\|cash\|other, note?}` → host-recorded entry | GIFT-06 |
-| PATCH | `/events/{eventId}/shagun-ledger/{entryId}` | C | N | user-write | `{status: HOST_CONFIRMED\|NOT_RECEIVED}` | GIFT-06 |
+| GET | `/events/{eventId}/shagun-ledger` | C (owner; co-host with `shagun.view`) | - | user-write | `?filter[hostConfirmation,source]&cursor` → entries `{amount, guestName, message, source: GUEST_DECLARED\|HOST_RECORDED (derived: guest-declared entries carry `guestId`), hostConfirmation: UNCONFIRMED\|RECEIVED\|NOT_RECEIVED (`ShagunConfirmation`)}` with declared and confirmed totals kept separate | GIFT-06 |
+| POST | `/events/{eventId}/shagun-ledger` | C | K | user-write | `{guestId?, name?, amount, note?}` → host-recorded entry (no payment-mode column exists in `shagun_ledger`) | GIFT-06 |
+| PATCH | `/events/{eventId}/shagun-ledger/{entryId}` | C | N | user-write | `{hostConfirmation: RECEIVED\|NOT_RECEIVED}` | GIFT-06 |
 
 ## 27. Photo gallery and downloads (`media`, `trust-safety`, `media-sales`)
 

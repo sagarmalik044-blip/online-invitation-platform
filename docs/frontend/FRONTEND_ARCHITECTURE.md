@@ -55,7 +55,7 @@ Every public route also exists under `/{locale}` for the non-English launch lang
 
 | Route | Purpose | Rendering | Cache | FR |
 |---|---|---|---|---|
-| `/` | Homepage (section 4 of the PRD) | ISR(3600) + client 3D island | CDN 1 h; tag `home` | FR-EXP-01..03 |
+| `/` | Homepage (PRD §3, Website A) | ISR(3600) + client 3D island | CDN 1 h; tag `home` | FR-EXP-01..03 |
 | `/templates` | Marketplace list, search, filters (URL-driven) | ISR(300) for the base list; client fetch for filter/search results | Results `s-maxage=60` | FR-MKT-01..03 |
 | `/templates/[slug]` | Template detail, live preview, price | ISR(300) for content; **price fetched fresh** (D island, `no-store`) | Content tag `template:{id}` | FR-MKT-04,05,09 |
 | `/categories/[slug]`, `/occasions/[slug]` | Category and occasion landing pages | ISR(3600) | tag `seo:{page}` | FR-SEO-07 |
@@ -163,9 +163,9 @@ All partner routes render D. The server checks that the session belongs to an ac
 | Public content | Home, categories, template content | ISR + on-demand `revalidateTag` from admin publish events; Cloudflare purge by the same tags |
 | Public dynamic | Prices, availability, coupon quotes, sale countdown end times | `no-store`; never cached at the CDN |
 | Private | Dashboard, studio, admin, partner portal | `no-store`, `Cache-Control: private` |
-| Guest shell | HTML at `/{eventSlug}/{token}` on `invite.` | Cloudflare-cached per URL. The origin renders one shell per `invitation_version` and locale. Responses carry `Cache-Tag: invver:{id}, event:{id}` so a republish, a revoke or the link-lifetime expiry purges every guest URL of the event. **Never contains guest data or ceremony details.** |
-| Promo page | The same URL after the link lifetime | Cloudflare-cached per URL, tagged `promo:{pageVersion}`. Personal blocks (thank-you, memories) come only from the guest JSON. |
-| Guest data | `GET /v1/guest/{token}/view` (ENDPOINT_CATALOGUE_R1 §10; ADR-002 §7 calls it `guest-view`) | `private, no-store`; rate-limited |
+| Guest shell | HTML at `/{eventSlug}/{token}` on `invite.` | A Cloudflare Worker rewrites the request to the guest-agnostic shell `/_shell/{eventSlug}/v{invitationVersion}` (ADR-002 Amendment 5); only that shell URL is cached, so the token is never a cache key and never logged at the edge (NFR-SC-02). The origin renders one shell per `invitation_version` and locale. Responses carry `Cache-Tag: invver:{id}, event:{id}` so a republish, a revoke or the link-lifetime expiry purges the shell. **Never contains guest data or ceremony details.** |
+| Promo page | The same URL after the link lifetime | Served through the same Worker and cached by promo page version (`promo:{pageVersion}`), never by token. Personal blocks (thank-you, memories) come only from the guest JSON. |
+| Guest data | `GET /v1/guest-view/{token}` (the canonical path, ENDPOINT_CATALOGUE_R1 §10; ADR-002 §7) | `private, no-store`; rate-limited |
 
 - **State:**
   - server state goes in TanStack Query;
@@ -192,7 +192,7 @@ All guest routes and promo pages are served from `invite.invitationhub.store` (O
    - the common sections (cover, hosts, story) and skeletons;
    - the generic greeting;
    - the sticky language switcher and the mute button (hidden until music is available).
-2. **Guest data fetch.** `GET /v1/guest/{token}/view` returns:
+2. **Guest data fetch.** `GET /v1/guest-view/{token}` returns:
    - `{ state, firstName, salutation, group, sections[], ceremonies[], rsvp, locale, languages[], music, shagun, galleryAccess, hooks[], promo?, thankYou? }`
    - `sections[]` and `ceremonies[]` list only what this guest is invited to (§4.5). `firstName` is in the invitation's script, host override first (§6).
    - `shagun` carries the verified payee name and the UPI data only for a valid token. They never appear in the shell, OG tags or HTML source (FR-GIFT-09).
@@ -304,7 +304,7 @@ The resolver returns a typed state. Every non-active state renders a designed pa
 | Form | Generated from the pinned template version's `schema.json` (ADR-003): typed slots with max length, fallback text, required flags. |
 | Preview | `template-runtime` renders the draft in the same React tree (no iframe for 2D). Updates are debounced to ≤ 300 ms (FR-CUST-02). A 3D-tier preview runs in a sandboxed iframe with the tier forced. Toggle: Mobile 390 / Tablet 768 / Desktop 1440, with a "WebView simulation" (2D tier). |
 | View as guest | A picker previews any ceremony combination and any enabled language, using the same composition as the guest runtime (§4.5). |
-| Autosave | 1.2 s debounce plus Ctrl/Cmd+S. `PATCH /v1/invitations/{id}/draft` with `If-Match: <revision>`. On 409, show a merge dialog (mine / theirs / view diff); never silently overwrite (FR-CUST-09). This also protects co-host edits. Unload guard plus local-storage draft buffer for crash recovery. |
+| Autosave | 1.2 s debounce plus Ctrl/Cmd+S. `PUT /v1/events/{eventId}/invitation/draft` with `If-Match: <ETag>` (ENDPOINT_CATALOGUE_R1 §4). On 409, show a merge dialog (mine / theirs / view diff); never silently overwrite (FR-CUST-09). This also protects co-host edits. Unload guard plus local-storage draft buffer for crash recovery. |
 | Undo/redo | Command pattern in the editor store (field set, section reorder, visibility toggle, asset swap). 100-step history per session. Server revisions provide cross-session restore. |
 | Version history | A panel lists revisions (autosave points collapsed per 10 minutes) and published versions. "Restore" creates a new draft revision from the snapshot; it never mutates history. |
 | Publish | Validation (required slots, asset and music licences, budgets, link allow-list) → diff view vs the last published version → warning "N guests already have links; they will see this version after republish" (FR-CUST-05) → publish creates `invitation_version`. |
@@ -350,10 +350,10 @@ Numbers are from NFR-PF; they are enforced by Lighthouse CI and `@next/bundle-an
 | Guest invite (2D tier) | ≤ 150 KB | ≤ 600 KB total before interaction; 3D and audio after the tap; only the guest's sections are fetched |
 | Promo page | ≤ 150 KB | Template carousel images lazy |
 | Homepage (no 3D) | ≤ 200 KB | 3D chunk lazy on viewport; ≤ 1.5 MB (mid) / ≤ 4 MB (high) assets |
-| Marketplace / detail | ≤ 200 KB | Preview renderer chunk lazy |
-| Dashboard / studio | ≤ 300 KB | Editor chunks split per panel |
-| Partner portal | ≤ 250 KB | Charts lazy |
-| Admin | ≤ 350 KB | Charts lazy-loaded per tile |
+| Marketplace / detail | ≤ 220 KB (NFR-PF-11) | Preview renderer chunk lazy |
+| Dashboard / studio | ≤ 350 KB (NFR-PF-11) | Editor chunks split per panel |
+| Partner portal | ≤ 400 KB (NFR-PF-11, desktop profile) | Charts lazy |
+| Admin | ≤ 400 KB (NFR-PF-11, desktop profile) | Charts lazy-loaded per tile |
 
 Practices:
 

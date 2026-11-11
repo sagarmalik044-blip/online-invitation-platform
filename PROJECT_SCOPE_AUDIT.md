@@ -233,7 +233,7 @@ Technology choices (stack, monorepo, API service, auth library, hosting options)
 
 ### D. What needs to be corrected so the project follows only the approved vision?
 
-**Proposed corrections. Not applied; awaiting owner approval.**
+**Proposed corrections (applied on 2026-11-09 after the owner's decision, ADR-017; kept here as the audit's record).**
 
 1. **Decide Katha's status first.** Everything else depends on it. Options:
    - (a) **Out of scope:** the new platform is built fresh and ignores Katha.

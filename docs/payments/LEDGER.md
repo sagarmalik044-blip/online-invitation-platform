@@ -4,7 +4,7 @@
 |---|---|
 | Owner | Agent 08; physical schema by Agent 06 |
 | Status | DRAFT v0.2 (T-029, 2026-11-10): royalties and the media-owner share removed (OD-07); per-provider accounts (OD-23); payout fee journal (L-13) |
-| Decision | ADR-008; ADR-007 Amendments 2-3; ADR-020 |
+| Decision | ADR-008; ADR-007 Amendments 2-5; ADR-020 |
 
 ⚖ means the accounting treatment must be confirmed by the CA before go-live. These are the platform's operational books; statutory books may live in an accounting system fed from this ledger.
 
@@ -22,7 +22,7 @@ ledger_entries  (id, journal_id, account_id, direction DR|CR, amount_paise bigin
 - **Immutable:** UPDATE and DELETE on `ledger_*` are revoked from the application role and blocked by trigger. A correction is a new journal with `reverses_journal_id` set.
 - **Idempotent:** `idempotency_key = <journal type>:<source id>[:<sub id>]`. Posting twice is a no-op that returns the existing journal.
 - **Derived balances:** `account_balances_daily` is a materialised rollup for reporting. Entries are always the source of truth.
-- **Normal balance:** assets and expenses are debit-normal; liabilities, revenue and contra-revenue are credit-normal. An influencer payable can go negative, which represents an amount offset against future earnings (BR-32).
+- **Normal balance:** assets, expenses and contra-revenue (`REVENUE_REFUNDS:*`) are debit-normal, which is why J-04 debits contra-revenue; liabilities and revenue are credit-normal. An influencer payable can go negative, which represents an amount offset against future earnings (BR-32).
 - **Per provider.** Accounts that mirror a gateway or payout rail are per-owner with `owner_type = provider` (`CASHFREE`, `RAZORPAY`, `PAYU`), so each provider reconciles on its own (OD-23).
 
 ## 2. Chart of accounts
@@ -80,7 +80,7 @@ ledger_entries  (id, journal_id, account_id, direction DR|CR, amount_paise bigin
 | J-13 | `DISPUTE_OPENED` | Dispute created and the provider debits the amount | `DISPUTE_HOLD[p]` T | `GATEWAY_CLEARING[p]` T |
 | J-13w | `DISPUTE_WON` | Dispute won | `GATEWAY_CLEARING[p]` T | `DISPUTE_HOLD[p]` T |
 | J-13l | `DISPUTE_LOST` | Dispute lost | `REVENUE_REFUNDS:<stream>` X; `GST_OUTPUT_PAYABLE` G (⚖ whether a credit note is allowed); else `CHARGEBACK_LOSS` | `DISPUTE_HOLD[p]` T; plus J-05 or J-05b |
-| J-14 | `DUPLICATE_CAPTURE` | Second capture on a PAID order, on any provider (BR-07) | `GATEWAY_CLEARING[p]` amount | `CUSTOMER_REFUND_PAYABLE` amount (then the refund flow runs on that provider) |
+| J-14 | `DUPLICATE_CAPTURE` | Second capture on a PAID order, on any provider (BR-07) | `GATEWAY_CLEARING[p]` amount | `CUSTOMER_REFUND_PAYABLE` amount (then the refund flow runs on that provider **without J-04**, because the payable is already credited here; only J-04b/J-04c follow. Finance review in T-038 d ⚖) |
 | J-15 | *Retired* (was `G2_GIFT_SPLIT`) | — | — | ID reserved for a future, counsel-approved G2 ⚖ |
 | J-15t | *Retired* (was `G2_TRANSFER_SETTLED`) | — | — | Same |
 | J-16 | `MANUAL_REFUND_PAYOUT` | Refund the provider can no longer process, paid via a rail | `CUSTOMER_REFUND_PAYABLE` | `BANK_PAYOUTS[r]` |

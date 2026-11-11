@@ -294,7 +294,7 @@ All three share the same edge and supporting services:
 | Layer | **M1: Lightsail Mumbai, managed Postgres** | M2: self-managed on 2 VMs (DO BLR1 or Lightsail) | M3: Cloud Run + Supabase |
 |---|---|---|---|
 | api + worker + Valkey | One 4 GB VM running Docker Compose: api, worker, Valkey (AOF everysec, `noeviction`), analytics PG, OTel collector | Same | Cloud Run api (min 1 instance) + worker pool (1). Aiven Valkey. |
-| Postgres | Lightsail managed, HA 2 GB, PITR | PG 17 on a 2nd VM. pgBackRest with `archive_timeout = 60s` to S3 `ap-south-1`. | Supabase Pro + PITR |
+| Postgres | Lightsail managed, HA 2 GB, PITR | PG 17 on a 2nd VM. pgBackRest with `archive_timeout = 30s` (OD-25) to S3 `ap-south-1`. | Supabase Pro + PITR |
 | Growth changes | 2 api VMs + Lightsail LB, separate worker VM, analytics VM, HA 4 GB DB | Primary + streaming standby (manual promote), 2 api VMs, worker VM | More instances, Aiven Business (HA) |
 
 ### 9.4 Itemised monthly cost (estimates, before GST)
@@ -610,8 +610,8 @@ Only the provider implementation behind each module changes.
 #### 9.10.1 Design
 
 1. **One Oracle Always Free Ampere A1 VM** in the home region (Mumbai or Hyderabad [S33]), running Docker Compose: both Next.js apps (Node SSR), api, worker, Valkey (AOF everysec, `noeviction`) and Postgres 17. Caddy is optional because Cloudflare Tunnel terminates TLS to the origin.
-2. **Cloudflare Free in front.** Cache Rules (10 on Free [S69]) for static assets, ISR output and guest shells, with `stale-while-revalidate` / `stale-if-error` [S57]. The free WAF ruleset, 1 rate rule [S51], and Turnstile.
-3. **Postgres backups:** pgBackRest with `archive_timeout = 60s` (RPO about 1 min [S47]), async archive, encrypted, **two repositories** [S47]:
+2. **Cloudflare Pro in front** (OD-20; §9.10.6 item 7; the research baseline was Cloudflare Free). Cache Rules for static assets, ISR output and guest shells, with `stale-while-revalidate` / `stale-if-error` [S57]. The OWASP managed ruleset, 2 rate rules [S51], and Turnstile.
+3. **Postgres backups:** pgBackRest with `archive_timeout = 30s` (RPO within 1 min, OD-25 [S47]), async archive, encrypted, **two repositories** [S47]:
    - **OCI Object Storage in the home region**: 20 GB and 50k requests a month free [S59];
    - **S3 `ap-south-1` in a separate AWS account**.
 
@@ -649,7 +649,7 @@ Only the provider implementation behind each module changes.
 
 **Memory** (about 9 of 12 GB): Postgres 3, Next.js 2 × 0.75, api 1, worker + ClamAV ~2.5 (?), Valkey 0.5, Tunnel/OTel 0.5.
 
-**NFR design rate** (125 opens/s, the Growth peak season) is at the edge of this box. **LT-01 must pass on this exact VM before go-live.**
+**NFR design rate** (125 opens/s, the Growth peak season) is at the edge of this box. **LT-NF must pass on this exact VM before go-live (`PERFORMANCE_AND_LOAD_TESTS.md` §3a).**
 
 #### 9.10.4 Accepted risks compared with M1-HA, and the RTO
 
@@ -657,7 +657,7 @@ Only the provider implementation behind each module changes.
 |---|---|---|
 | VM, host or AZ failure | **Everything except cached guest shells stops** | LB fails over in about 1-2 min |
 | RTO for VM loss | Rebuild with IaC + pgBackRest restore + WAL replay: **≈ 1-2 h (L)**. **Unbounded if Oracle has no A1 capacity**; then rebuild on Lightsail M1 from the S3 copy (≈ 2 h, L). | Minutes |
-| RPO | ≈ 1 min (WAL every 60 s, two repos) | 5 min PITR + journal |
+| RPO | ≤ 1 min strict (WAL every 30 s, two repos; OD-25) | 5 min PITR + journal |
 | SLA, support, account | None, none, can be suspended | AWS SLA and support, Paid account |
 | Ops | Self-managed Postgres, Valkey, OS: patching, upgrades, vacuum, disk | Managed database and Valkey |
 | WAF | Free ruleset, 1 rate rule | Pro: OWASP, 2 rules |
@@ -694,7 +694,7 @@ Payment gateways have **no fixed fees**:
 3. **Rebuild IaC for both Oracle and Lightsail M1**, drilled quarterly. Images built for amd64 and arm64.
 4. **Origin lockdown:** Cloudflare Tunnel only, no open ports; SSH through Tunnel or Access with keys and MFA.
 5. **Container CPU and memory limits**; worker concurrency caps; disk alerts at 70%.
-6. **Every go-live gate item in §9.9.2** except HA and warm DR: penetration test, security review, LT-01 on this VM, paging to 2 people, payment KYC.
+6. **Every go-live gate item in §9.9.2** except HA and warm DR: penetration test, security review, LT-NF on this VM, paging to 2 people, payment KYC.
 7. **Cloudflare Pro**, to honour "no security shortcut".
 
 #### 9.10.7 Upgrade triggers to M1-HA (any one) and the move

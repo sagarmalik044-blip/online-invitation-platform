@@ -145,7 +145,7 @@ Rules:
 
 Rules:
 
-- Animate only `transform`, `opacity` and (sparingly) `filter: blur()` on small elements. Never animate layout properties.
+- Animate only `transform` and `opacity` (ADR-015). Never animate layout properties or filters.
 - One cinematic motion per viewport. UI motion never delays input: content is interactive at t = 0.
 - **Reduced motion** (`prefers-reduced-motion: reduce`) has an equivalent for every token:
   - durations go to ≤ 80 ms or to an instant cross-fade;

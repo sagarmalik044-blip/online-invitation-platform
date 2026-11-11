@@ -110,7 +110,7 @@ Decisions are tracked in [PROPOSED_ADDITIONS.md](PROPOSED_ADDITIONS.md).
 | EC-11 | 5,000-row XLSX with merged cells and multiple sheets |
 | EC-12 | Photo of a handwritten guest list in Hinglish |
 | EC-13 | Host deletes the account with DECLARED shagun entries not yet marked |
-| EC-14 | Admin tries to activate a `gift_fee_rules` version (must be rejected at launch) |
+| EC-14 | Admin tries to configure a gift fee (no such rule table exists at launch, T-029; the admin UI offers nothing to activate) |
 | EC-15 | Wedding-season peak: 1,000+ opens/s across many events; near-free stage hits an upgrade trigger |
 | EC-16 | WebGL context lost mid-scroll on homepage |
 | EC-17 | Guest asks not to be emailed again (no opt-out list; host removes the email; L-11) |

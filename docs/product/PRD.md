@@ -140,7 +140,7 @@ Phases follow the master prompt's execution phases; product scoping below is for
 **Release question resolved (C-1, 2026-11-10):** photo gallery and paid photo downloads are in R1, following OD-02b (two revenue streams at launch). See `docs/orchestration/OWNER_DECISIONS.md` C-1.
 
 ### P2 — Growth and monetization
-Event photo gallery (upload, likes, comments, moderation) and paid photo downloads (timing per OD-03); influencer portal end to end (instant signup, affiliate suite, collaboration campaigns, attribution, commissions, just-in-time verification, AUTO/MANUAL payouts with proof bundle, payout fee deducted); promotions engine at full depth (campaigns, influencer-specific discounts); conversational AI form-filling; advanced analytics (cohorts, LTV, attribution); SEO/GEO control centre; customer support tools; 3D homepage hero and premium 3D templates.
+Extended affiliate suite (tiers, leaderboards, bonuses, marketing kit; OD-26; the influencer core, the gallery and paid downloads are R1); promotions engine at full depth (campaigns, influencer-specific discounts); conversational AI form-filling; advanced analytics (cohorts, LTV, attribution); SEO/GEO control centre; customer support tools; 3D homepage hero and premium 3D templates.
 
 ### P3 — Scale and enterprise
 Multi-tenant white-label (planners/agencies), custom domains, external designer marketplace, post-event memories book, ML fraud scoring on top of the rules, additional markets/currencies.
@@ -171,7 +171,7 @@ Video invitations and video in the gallery (OD-13); platform WhatsApp Business A
 | OOS-17 | **Platform WhatsApp Business API** (and SMS) sending | L-7: a later option |
 | OOS-18 | Subscriptions and royalties / media-owner shares | OD-02, OD-07 |
 | OOS-19 | Automatic stopping of events or delaying of host links by the system | L-18: only an admin stops an event |
-| OOS-20 | File or APK uploads (anything other than verified images) | A-05 |
+| OOS-20 | File or APK uploads (anything other than verified images) | `PROPOSED_ADDITIONS.md` A-05 (verified images only), not assumption A-05 below |
 
 ## 7. Assumptions (to be confirmed)
 

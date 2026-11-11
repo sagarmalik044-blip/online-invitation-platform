@@ -61,7 +61,7 @@ Failure/edge paths
 5. Review screen highlights: low confidence, invalid phone, missing name, uncertain transliterations, duplicates within the batch and against existing guests.
 6. Host edits, corrects transliterations, merges duplicates, removes rows, ticks functions per guest or in bulk by group (FR-GST-09).
 7. Approve → guests created in one transaction; each gets a secure link token; import report saved.
-8. Undo: batch can be rolled back within N hours if no links sent (BR-66).
+8. Undo: batch can be rolled back within 24 h (admin-changeable) if no links were sent (BR-66).
 
 Failure/edge paths
 - UJ-03.F1 Unsupported/encrypted PDF: clear error, suggest CSV template download.

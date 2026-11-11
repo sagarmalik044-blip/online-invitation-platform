@@ -115,7 +115,7 @@ flowchart TB
 | Container limits | Every container has CPU and memory limits. The worker starts at `cpus: 0.75`, with CPU-heavy queues at concurrency 1, so the API p95 stays within budget. Starting memory split (estimate, tuned by LT-01 on this VM): Postgres 3 GB, two Next.js apps 0.75 GB each, api 1 GB, worker with ClamAV 2.5 GB, Valkey 0.5 GB, Tunnel and OTel 0.5 GB. |
 | Edge | Cloudflare caches static assets, ISR output and guest shells (`stale-while-revalidate`, `stale-if-error`). Origin lockdown: Tunnel only; SSH through Tunnel or Access, with keys and MFA. |
 | Object storage | R2 for photos and music only. **No payment data in R2**, because R2 offers no India jurisdiction. |
-| Backups | pgBackRest with `archive_timeout = 60s` (RPO about 1 minute) to **two encrypted India repositories**: OCI Object Storage in the home region, and S3 Mumbai in a separate AWS account. A **nightly automated restore test** checks ledger invariants. |
+| Backups | pgBackRest with `archive_timeout = 30s` (RPO within 1 minute, strict; OD-25) to **two encrypted India repositories**: OCI Object Storage in the home region, and S3 Mumbai in a separate AWS account. A **nightly automated restore test** checks ledger invariants. |
 | Rebuild | IaC (OpenTofu) rebuilds the stack on Oracle **or** on Lightsail M1, drilled quarterly. |
 | Mandatory safeguards | `HOSTING_COMPARISON.md` §9.10.6: Pay-As-You-Go tenancy with budget alerts, the two backup repositories, rebuild IaC, Tunnel-only origin, container limits, Cloudflare Pro, and every go-live gate item except HA and warm DR (penetration test, security review, LT-01 on this VM, paging to two people, payment KYC). |
 | On-call | The owner plus one more person (L-22). |
