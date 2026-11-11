@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Version | **1.0: frozen baseline (2026-11-10)**; 1.0.1 and 1.0.2 text corrections (2026-11-11, C-7 and C-8), no decision changed; 1.0.3 owner decision OD-01 (a, b, c; 2026-11-11). Change control is on: any change needs an owner decision or ADR, recorded in `docs/orchestration/OWNER_DECISIONS.md` and the change log. |
+| Version | **1.0: frozen baseline (2026-11-10)**; 1.0.1 and 1.0.2 text corrections (2026-11-11, C-7 and C-8), no decision changed; 1.0.3 owner decision OD-01 (a, b, c; 2026-11-11); 1.0.4 owner decisions OD-08a and L-24..L-26 (2026-11-11, propagation pending). Change control is on: any change needs an owner decision or ADR, recorded in `docs/orchestration/OWNER_DECISIONS.md` and the change log. |
 | Date | 2026-11-09 |
 | Owner | Agent 00, Master Orchestrator |
 | Status | Phases 1-3 complete (discovery, architecture, review and freeze). **Next: Phase 4 Design.** |
@@ -708,7 +708,7 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | OD-05 | Who bears gateway fees on gifts | Moot for G1 (UPI direct, no gateway). Decide with G2. |
 | OD-06 | Gift refund policy | G1 (launch): none, because the platform never holds gift money (OD-04). G2: finance-only on documented request; decide with G2 |
 | OD-07 | Media download revenue | **DECIDED 2026-11-09:** platform revenue; no host or uploader share; influencer share only if referred |
-| OD-08 | Media download pricing model | **OPEN, needed for R1** (photo downloads are in R1, C-1). Recommended: tiered flat price per event |
+| OD-08 | Media download pricing model | **OPEN, needed for R1** (photo downloads are in R1, C-1). Recommended: tiered flat price per event (slabs by photo count). **Decided (OD-08a):** the prices are admin-set and can be changed, discounted or put on offer at any time |
 | OD-09 | Influencer commission scope | **DECIDED 2026-11-09:** all platform revenue, only for influencer-referred hosts; additive cut on gift-related amounts only if gift revenue is introduced later, so no gift cut at launch (C-2); AUTO/MANUAL payouts with proof bundle |
 | OD-10 | Launch market, currency, languages | **DECIDED 2026-11-09:** India, INR; English, Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu |
 | OD-11 | Brand and domains | **DECIDED 2026-11-09:** InvitationHub; website `invitationhub.store`, guest links `https://invite.invitationhub.store/{event-slug}/{token}`, admin `admin.invitationhub.site`, influencer `partners.invitationhub.site` |
@@ -729,6 +729,13 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 
 **OD-24 resolved (2026-11-10):** every inferred requirement was reviewed one by one with the owner. The outcomes are in `docs/product/PROPOSED_ADDITIONS.md` and `docs/orchestration/OWNER_DECISIONS.md` (L-1..L-23). Detail-doc propagation is task T-029.
 
+**Owner decisions of 2026-11-11 on the photo gallery (L-24, L-25, L-26; `docs/orchestration/OWNER_DECISIONS.md`). Not yet propagated into the detail docs (task T-037).** Until T-037 is done, these override any conflicting text in this document and in the detail docs:
+
+- **L-24.** Photos are compressed at upload to about the level Instagram uses. Only the compressed photo is stored, so the paid download is that photo, not a camera original. This replaces "full resolution" in BR-54 and the 4 MB original in WL-07.
+- **L-25.** The host sees guest photos locked, with a price tag and a download (purchase) control. This supersedes the host seeing and approving every upload (UJ-06 step 5, FR-SOC-05). Guests keep the full social gallery.
+- **L-26.** The host is notified when guests add photos (push notification or message), with truthful wording.
+- **Open follow-ups (L-25a):** viewing through a guest link, who moderates, and the notification channels at launch.
+
 ## Assumptions (to be confirmed)
 
 - **A-1.** Launch market is India and currency INR, with 7 launch languages (OD-10). Gateways are Cashfree + Razorpay (+PayU) (OD-23).
@@ -747,6 +754,7 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | 2026-11-11 | 1.0.1 | Text corrections on the owner's instruction, no decision changed (C-7): the §4 inferred-requirements table now shows the OD-24 outcomes; the §25.4 OD-09 row carries the C-2 qualifier. | 00 |
 | 2026-11-11 | 1.0.2 | Text corrections on the owner's instruction after a full project audit, no decision changed (C-8). Stale lines now match existing decisions: §1 photos only; §3 release scoping label; §4 requirement count and ID ranges recounted (255 rows, FR-RSK group); §5 NFR status wording; §6 journey releases (UJ-05..08 in R1) and UJ-14..17 added; §7 external services, purchase, gift and payout flows; §13 gallery moderation cover (C-6); §14 gateway combo decided (OD-23), provider details, AUTO/MANUAL payouts (OD-09a); §18 hosting stages (OD-20 final); §19 E2E journeys and gateway test modes; §20 git note; §23 "Privacy · Contact" link in place of "remove me" (L-11) and retention status; §25.1 phase status; §25.3 and §25.4 OD-02, OD-06 and OD-08 rows (OD-08 is open and needed for R1). | 00 |
 | 2026-11-11 | 1.0.3 | Owner decision OD-01, now closed: one template purchase covers one event with all its functions (OD-01a); guests are unlimited at launch, with guest limits per template and pricing to change later from admin (OD-01b); free edits until the guest link lifetime ends (OD-01c). | 00 |
+| 2026-11-11 | 1.0.4 | Owner decisions on the photo gallery: download prices are admin-set and can be changed or discounted at any time (OD-08a; the pricing model OD-08 stays open); photos are compressed at upload to an Instagram-like level (L-24); the host sees guest photos locked with a price tag until the download is bought, which supersedes host pre-approval of uploads (L-25); the host is notified when guests add photos (L-26). Recorded in §25.4; detail-doc propagation is T-037 and three follow-up questions are open (L-25a). | 00 |
 | 2026-11-09 | 0.98 | Owner decisions: brand InvitationHub and domains (Model A, ADR-002 A4; the 09:45 option-2 record is superseded); event-slug link format; template-only launch; influencer and media-download rules; 7 languages and sticky switcher; photos-only gallery; growth hooks; one-click gateway combo; no-hard-coding rule. Katha code moved out of the repository (B-05). | 00 |
 | 2026-11-09 | 0.97 | Scope correction per owner decision (ADR-017): pre-existing Katha app out of scope; Katha-derived requirements withdrawn; inferred requirements moved to `PROPOSED_ADDITIONS.md`; gift requirement restated (staged model is a proposed path, OD-04); OD-02, OD-10 redefined; OD-17 withdrawn; OD-23 added. | 00 |
 | 2026-11-09 | 0.96 | Database review resolutions 30-37: dual token format (ADR-002 A2), trust-safety module, taxonomies as reference tables, transaction-local tenant context, `attribution_touches` in OLTP. | 00 |

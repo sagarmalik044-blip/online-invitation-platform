@@ -69,6 +69,10 @@ Owner: business owner (decides); Agent 00 records them. Each entry is binding. A
 | OD-01a | **One template purchase covers one event**, including all of that event's functions (mehendi, sangeet, wedding, reception and so on; FR-EVT-03). Another event needs another purchase; multi-event offers remain possible as bundles or coupons from the pricing toolkit (L-8). Changeable from admin (R-1). | 2026-11-11 | Bible §25.4 |
 | OD-01b | **Guests per template purchase: unlimited at launch.** Planned later change (owner): guest limits per template, and pricing changed along with them. Both must be changeable from the admin portal without a code change (R-1). The data model already allows it (`entitlements.kind = GUEST_CAP` with `limit_value`). | 2026-11-11 | Bible §25.4, `DATA_MODEL.md` (`entitlements`) |
 | OD-01c | **Free edits until the guest link lifetime ends** (24 h after the event day ends, L-1). After that the link stays as the promotional page. | 2026-11-11 | Bible §25.4 |
+| OD-08a | **Photo download prices are set by the admin** and can be changed at any time, discounted or put on offer (pricing toolkit, L-8; R-1). The pricing *model* (slabs by photo count, per photo, or flat) is still open as OD-08. | 2026-11-11 | Bible §25.4 |
+| L-24 | **Photos are compressed at upload**, lightly, to about the level Instagram uses; not heavily. Only the compressed photo is stored, so it is also what a host downloads. The exact size and quality are admin settings (R-1). | 2026-11-11 | Bible §25.4 note; propagation T-037 |
+| L-25 | **The host sees the event's guest photos in locked form**, with a price tag and a download (purchase) control; buying the download unlocks them. **This supersedes the earlier position** that the host sees and approves every uploaded photo (UJ-06 step 5, FR-SOC-05). Guests keep the full social gallery as before: view, upload, like, comment, report. | 2026-11-11 | Bible §25.4 note; propagation T-037 |
+| L-26 | **The host is notified when guests add photos**, by push notification or message, with wording such as "someone sent your event memories; download to see them". The wording must stay truthful (no false urgency, L-8). | 2026-11-11 | Bible §25.4 note; propagation T-037 |
 
 ## Pending decisions
 
@@ -76,5 +80,6 @@ Owner: business owner (decides); Agent 00 records them. Each entry is binding. A
 |---|---|---|
 | OD-20a | Exact Stage 0 free stack and stage triggers | **Resolved** by OD-20 final (near-free production) |
 | OD-01 | What one template purchase covers | **Resolved 2026-11-11** by OD-01a, OD-01b and OD-01c. Agent 00 note for Phase 4 design (not a decision): a host must not be able to reuse one purchase for another event by moving the event date |
-| OD-08 | Photo download pricing model | **OPEN, needed for R1** (photo downloads are in R1, C-1). Recommended: tiered flat price per event |
+| OD-08 | Photo download pricing model | **OPEN, needed for R1** (photo downloads are in R1, C-1). Recommended: tiered flat price per event (slabs by photo count). Prices themselves are admin-set (OD-08a) |
+| L-25a | Follow-ups to L-24..L-26 that the owner has not answered yet: (1) a host can open any guest link and view the gallery there, so the lock is on the host dashboard and on downloads, not on viewing as a guest; (2) who approves or removes photos now that the host no longer sees them before paying; (3) which channels carry the host notification at launch (web push needs browser permission and, on iPhone, an installed web app; email and the dashboard are the dependable channels) | **OPEN** |
 | OD-24 | 28 inferred requirements in `docs/product/PROPOSED_ADDITIONS.md` | **Resolved 2026-11-10**: all reviewed one by one (see PROPOSED_ADDITIONS and L-1..L-23) |

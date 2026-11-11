@@ -6,11 +6,12 @@ Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corr
 
 1. **The source of truth is files, not chat.** If chat, a summary or memory disagrees with these files, the files win.
    - `MASTER_BUILD_BIBLE.md` (v1.0 frozen; 1.0.1 and 1.0.2 text corrections, no decision changed)
-   - `docs/orchestration/OWNER_DECISIONS.md` (every owner decision: R-1..R-4, OD-*, L-1..L-23, C-1..C-8)
+   - `docs/orchestration/OWNER_DECISIONS.md` (every owner decision: R-1..R-4, OD-*, L-1..L-26, C-1..C-8)
    - `docs/decisions/` (ADR-001..020 with their amendments; amendments override the original text)
 2. **Before any work:**
    1. Run `git log --oneline -5` and `git status`.
       - The latest commit on `main` is the OD-01 decision record of 2026-11-11 (Bible 1.0.3). Below it are `0339a7d` (records the C-8 merge), `2b198e0` (C-8 corrections, Bible 1.0.2), `2c433cf` (C-7 corrections, Bible 1.0.1), `3d69d82` (this checkpoint) and the v1.0 baseline `dca3e88`.
+      - Branch `claude/invitationhub-continuation-a0dcf2` is one commit ahead of `main`: the photo gallery decisions of 2026-11-11 (OD-08a, L-24..L-26, Bible 1.0.4). It is committed there and not merged into `main` yet; if you are on `main` and do not see L-24..L-26, ask the owner about the merge before any work.
       - The working tree should be clean.
       - If anything else changed that you did not do, stop and ask the owner. This already happened once, on 2026-11-09 at 09:45.
    2. Read this file, then the relevant section of the Bible, then `OWNER_DECISIONS.md`.
@@ -67,6 +68,7 @@ Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corr
 |---|---|---|
 | OD-08 | **OPEN, owner decision needed before R1:** photo download pricing model. Photo downloads are in R1 (C-1), so this is no longer a later-release item. Recommended: tiered flat price per event. | Bible §25.4, `docs/product/USER_JOURNEYS.md` UJ-07 |
 | B-04 | Lawyer and CA review not engaged; questions are ready. | `docs/security/LEGAL_REVIEW_QUESTIONS.md` |
+| L-24, L-25, L-26 | **Decided 2026-11-11 but not yet in the detail docs (T-037):** photos compressed at upload (Instagram-like); the host sees guest photos locked with a price tag until the download is bought (this supersedes host pre-approval in UJ-06 and FR-SOC-05); the host is notified when guests add photos. Three follow-ups are **open** (L-25a): viewing through a guest link, who moderates, notification channels. | `OWNER_DECISIONS.md`, Bible §25.4 |
 | T-035 | Agent 06 must review the 5 tables Agent 00 added (price scopes, bundles, template QA) and add them, plus `analytics_events` and `idempotency_keys`, to the ERD. | `TASK_REGISTRY.md` |
 | T-036 | **The Prisma draft is partial:** 102 of the 143 catalogued tables. 37 are not drafted, including R1 tables for the influencer program, payouts, photo gallery and downloads. Agent 06 must draft them before Phase 6. | `TASK_REGISTRY.md` |
 | OD-05, OD-06, OD-16, OD-18, OD-19 | **Not owner-decided.** They have recommended defaults and are deferred to a later release (G2, R2, R3 or R4). Confirm with the owner before that release. | Bible §25.4, `BLOCKERS.md` |

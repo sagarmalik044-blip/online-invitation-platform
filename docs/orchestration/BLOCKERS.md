@@ -33,7 +33,7 @@ OD-01 to OD-16 come from Agent 01. Their impact and rationale are in `docs/produ
 | OD-05 | Who bears gateway fees on gifts | Moot for G1; decide with G2 | G2 |
 | OD-06 | Gift refund policy | G1: none (peer-to-peer). G2: finance-only on documented request. | G2 |
 | OD-07 | Media download revenue | **DECIDED 2026-11-09:** platform revenue; no host or uploader share | none |
-| OD-08 | Media download pricing | **OPEN, needed for R1** (photo downloads are in R1, C-1). Recommended: tiered flat price per event by item count | Photo downloads (R1, WP-11) |
+| OD-08 | Media download pricing | **OPEN, needed for R1** (photo downloads are in R1, C-1). Recommended: tiered flat price per event by item count. Decided (OD-08a): prices are admin-set and changeable at any time | Photo downloads (R1, WP-11) |
 | OD-09 | Influencer commission scope | **DECIDED 2026-11-09:** all revenue for referred hosts; additive cut on gift-related amounts only if gift revenue is introduced later, so no gift cut at launch (C-2); AUTO/MANUAL payouts with proofs | none |
 | OD-10 | Languages | **DECIDED 2026-11-09:** en, hi, mr, gu, bn, ta, te at launch | none |
 | OD-11 | Brand and domains | **DECIDED 2026-11-09:** InvitationHub; `invitationhub.store`, `invite.invitationhub.store`, `admin.invitationhub.site`, `partners.invitationhub.site`; link `https://invite.invitationhub.store/{event-slug}/{token}` | none |
