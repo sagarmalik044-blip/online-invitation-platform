@@ -4,7 +4,7 @@ Owner: Agent 00. Last updated: 2026-11-11 (C-8).
 
 ## Current phase
 
-**Phase 4: Design is next** (T-030..T-034); it starts on the owner's go-ahead. Phases 1-3 are complete and baseline v1.0 was frozen on 2026-11-10. Still open: OD-01 and OD-08 (owner decisions), B-04 (lawyer and CA review), T-035 and T-036 (database draft).
+**Phase 4: Design is next** (T-030..T-034); it starts on the owner's go-ahead. Phases 1-3 are complete and baseline v1.0 was frozen on 2026-11-10. Still open: OD-08 (owner decision; OD-01 was decided on 2026-11-11), B-04 (lawyer and CA review), T-035 and T-036 (database draft).
 
 No application code has been changed. All work so far is documentation and analysis.
 

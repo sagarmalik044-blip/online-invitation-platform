@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Version | **1.0: frozen baseline (2026-11-10)**; 1.0.1 and 1.0.2 text corrections (2026-11-11, C-7 and C-8), no decision changed. Change control is on: any change needs an owner decision or ADR, recorded in `docs/orchestration/OWNER_DECISIONS.md` and the change log. |
+| Version | **1.0: frozen baseline (2026-11-10)**; 1.0.1 and 1.0.2 text corrections (2026-11-11, C-7 and C-8), no decision changed; 1.0.3 owner decision OD-01 (a, b, c; 2026-11-11). Change control is on: any change needs an owner decision or ADR, recorded in `docs/orchestration/OWNER_DECISIONS.md` and the change log. |
 | Date | 2026-11-09 |
 | Owner | Agent 00, Master Orchestrator |
 | Status | Phases 1-3 complete (discovery, architecture, review and freeze). **Next: Phase 4 Design.** |
@@ -78,7 +78,7 @@ Detail: `docs/product/BRD.md`.
 
 | Stream | Description | Source | Status |
 |---|---|---|---|
-| RS-01 Template sales | Host buys a premium template; base/sale price, coupons, referral and influencer discounts | PROMPT | CONFIRMED stream; scope of one purchase is OD-01 |
+| RS-01 Template sales | Host buys a premium template; base/sale price, coupons, referral and influencer discounts | PROMPT | CONFIRMED stream. Scope of one purchase (OD-01, decided 2026-11-11): one event with all its functions (OD-01a), guests unlimited at launch (OD-01b), free edits until the guest link lifetime ends (OD-01c) |
 | RS-02 Gift / shagun | **Decided (OD-04, 2026-11-09):** at launch the guest pays the host **directly to the host's UPI ID**. The platform holds no money and takes **no fee or commission on gifts**. The dashboard keeps a shagun ledger (guest-declared, host-confirmed) for gift history and reports. Gift earning methods are added only after scale, with counsel (research: `GATEWAY_RESEARCH.md` §G). | PROMPT + OWNER | DECIDED: no gift revenue at launch |
 | RS-03 Paid media downloads | Host buys download access to the event's photos. **Decided (OD-07):** revenue goes to the platform; no host or uploader share. If the host was influencer-referred, the influencer's share is cut (OD-09). | PROMPT + OWNER | DECIDED 2026-11-09 |
 | RS-04 Entitlements / subscriptions | Feature restriction by subscription or entitlement (prompt §5.4) | PROMPT | **Not at launch (OD-02 decided).** The entitlement engine keeps subscriptions possible later. |
@@ -643,7 +643,7 @@ Detail: `docs/operations/` (Agent 12).
 |---|---|---|
 | 1 Discovery | **Done.** Research T-007, product T-003 (audits T-004..T-006 covered the out-of-scope Katha app and are withdrawn as inputs by ADR-017) | Reports logged |
 | 2 Architecture | **Done.** This document, ADR-001..020 (ADR-016 superseded by ADR-017) and the domain docs | All domain docs written |
-| 3 Review & freeze | **Done 2026-11-10** (OD-01 and OD-08 still open). Domain reviews; owner decisions OD-01..20; inferred-requirement decisions (`PROPOSED_ADDITIONS.md`) | Baseline v1.0 published; change control on |
+| 3 Review & freeze | **Done 2026-11-10** (OD-08 still open; OD-01 was decided on 2026-11-11). Domain reviews; owner decisions OD-01..20; inferred-requirement decisions (`PROPOSED_ADDITIONS.md`) | Baseline v1.0 published; change control on |
 | 4 Design | Design system v1 (tokens, primitives, motion), wireframes for every R1 journey (UJ-01..17; UJ-14 withdrawn), template section library spec, 3D hero concept and tier fallbacks | Design review approved; prototype tested on low-end Android in WhatsApp |
 | 5 Foundation | **First ticket: Prisma 7 + RLS spike** (ADR-005 A1). Then the new monorepo scaffold (fresh code, no migration); Postgres + migrations; api/worker skeletons; kernel (IDs, errors, money, idempotency, outbox, policy, flags); Better Auth; CI/CD; environments; observability; backup + restore drill | "Hello module" through CI to staging; empty-DB restore drill passes |
 | 6 Parallel modules | R1 modules by owner, in worktrees (see 25.2) | Module DoD each |
@@ -690,7 +690,7 @@ Detail: `docs/operations/` (Agent 12).
    - wireframes for every R1 journey (UJ-01..17);
    - template section library and per-guest composition prototype;
    - language switcher, mute and tap-queue prototypes tested in WhatsApp, Instagram and Facebook WebViews.
-2. **Owner:** decide OD-01 (what one template purchase covers) and OD-08 (photo download pricing model; needed for R1 because photo downloads are in R1, C-1). Engage the lawyer and CA (B-04) with `docs/security/LEGAL_REVIEW_QUESTIONS.md`.
+2. **Owner:** decide OD-08 (photo download pricing model; needed for R1 because photo downloads are in R1, C-1). Engage the lawyer and CA (B-04) with `docs/security/LEGAL_REVIEW_QUESTIONS.md`.
 3. **Phase 5 preparation:**
    - Oracle Cloud PAYG account, Cloudflare zones for both domains, and Cashfree/Razorpay merchant onboarding (sandbox first);
    - first engineering ticket: the Prisma + RLS spike, plus the guest-shell edge-cache spike (ADR-002 Amendment 5).
@@ -701,7 +701,7 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 
 | ID | Decision | Recommended default |
 |---|---|---|
-| OD-01 | What one template purchase covers | **OPEN.** Recommended: one event, unlimited guests, edits until the guest link lifetime ends |
+| OD-01 | What one template purchase covers | **DECIDED 2026-11-11.** OD-01a: one event, including all its functions (FR-EVT-03). OD-01b: guests unlimited at launch; guest limits per template and pricing change later, from admin. OD-01c: free edits until the guest link lifetime ends (24 h after the event day, L-1), then the promo page stays |
 | OD-02 | Monetisation mix | **DECIDED 2026-11-09:** template purchases at launch, no subscriptions; OD-02b: exactly two revenue streams, template purchases and photo downloads |
 | OD-03 | Gallery + downloads timing | **DECIDED (C-1, from OD-02b):** photo gallery and paid photo downloads in R1 |
 | OD-04 | Shagun money flow | **DECIDED 2026-11-09:** gift goes directly to the host's UPI; no platform fee or commission on gifts at launch; shagun ledger for records; gift earnings only after scale |
@@ -746,6 +746,7 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | 2026-11-10 | **1.0** | Baseline frozen. T-029 propagated every owner decision into all detail docs (product, architecture/API/backend, database, payments/security, frontend/AI/analytics, testing/DevOps/operations). Added ADR-018..020 and ADR amendments; R1 scope is fixed (release table, WP-1..15); OD-03, OD-12, OD-14, OD-15, OD-21, OD-22 closed. OD-01 remains open. | 00 |
 | 2026-11-11 | 1.0.1 | Text corrections on the owner's instruction, no decision changed (C-7): the §4 inferred-requirements table now shows the OD-24 outcomes; the §25.4 OD-09 row carries the C-2 qualifier. | 00 |
 | 2026-11-11 | 1.0.2 | Text corrections on the owner's instruction after a full project audit, no decision changed (C-8). Stale lines now match existing decisions: §1 photos only; §3 release scoping label; §4 requirement count and ID ranges recounted (255 rows, FR-RSK group); §5 NFR status wording; §6 journey releases (UJ-05..08 in R1) and UJ-14..17 added; §7 external services, purchase, gift and payout flows; §13 gallery moderation cover (C-6); §14 gateway combo decided (OD-23), provider details, AUTO/MANUAL payouts (OD-09a); §18 hosting stages (OD-20 final); §19 E2E journeys and gateway test modes; §20 git note; §23 "Privacy · Contact" link in place of "remove me" (L-11) and retention status; §25.1 phase status; §25.3 and §25.4 OD-02, OD-06 and OD-08 rows (OD-08 is open and needed for R1). | 00 |
+| 2026-11-11 | 1.0.3 | Owner decision OD-01, now closed: one template purchase covers one event with all its functions (OD-01a); guests are unlimited at launch, with guest limits per template and pricing to change later from admin (OD-01b); free edits until the guest link lifetime ends (OD-01c). | 00 |
 | 2026-11-09 | 0.98 | Owner decisions: brand InvitationHub and domains (Model A, ADR-002 A4; the 09:45 option-2 record is superseded); event-slug link format; template-only launch; influencer and media-download rules; 7 languages and sticky switcher; photos-only gallery; growth hooks; one-click gateway combo; no-hard-coding rule. Katha code moved out of the repository (B-05). | 00 |
 | 2026-11-09 | 0.97 | Scope correction per owner decision (ADR-017): pre-existing Katha app out of scope; Katha-derived requirements withdrawn; inferred requirements moved to `PROPOSED_ADDITIONS.md`; gift requirement restated (staged model is a proposed path, OD-04); OD-02, OD-10 redefined; OD-17 withdrawn; OD-23 added. | 00 |
 | 2026-11-09 | 0.96 | Database review resolutions 30-37: dual token format (ADR-002 A2), trust-safety module, taxonomies as reference tables, transaction-local tenant context, `attribution_touches` in OLTP. | 00 |

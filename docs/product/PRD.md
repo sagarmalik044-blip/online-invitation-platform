@@ -180,7 +180,7 @@ Video invitations and video in the gallery (OD-13); platform WhatsApp Business A
 | A-01 | Launch market is India; INR first; currency field kept configurable | Payment provider and tax design change |
 | A-02 | Launch languages: English, Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu (**DECIDED**, OD-10); more added as data from admin | — |
 | A-03 | Gateways: Cashfree primary, Razorpay secondary (warm), PayU optional only with a signed 0% quote (**DECIDED**, OD-23) | Adapter swap behind `PaymentProvider`; no ADR change |
-| A-04 | One person can host multiple events; one purchased template can be used for N events per licence terms (OWNER DECISION OD-01) | Entitlement model changes |
+| A-04 | One person can host multiple events; one template purchase covers one event with all its functions (OD-01a, decided 2026-11-11) | Entitlement model changes |
 | A-05 | Hosts are individuals or small businesses, not enterprises, in P1 | Tenancy model simpler in P1 |
 | A-06 | Most guests open links in WhatsApp in-app browser on Android | Test matrix priority |
 | A-07 | Brand **InvitationHub** with the domains in §1 (**DECIDED**, OD-11) | — |

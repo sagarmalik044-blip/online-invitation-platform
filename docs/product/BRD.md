@@ -29,7 +29,7 @@
 - **Legal guardrails, built into the system:** the strike-through must be the lowest real price of the last 30 days (BR-101); timers never reset (BR-102); no fake stock (BR-103) — CCPA dark-pattern guidelines ⚖.
 - Limits: validity window, global usage limit, per-user redemption limit, minimum order amount.
 - Free templates allowed (price 0); a free template still creates a zero-value order for entitlement and analytics (PROPOSED).
-- Licence scope of a purchase (OD-01, open): **PROPOSED default = one purchase unlocks the template for one event, unlimited guests, with free edits until the event ends** (the former "+ 30 days" is moot because links switch to the promo page 24 h after the event day, BR-72).
+- Licence scope of a purchase (OD-01, **decided 2026-11-11**): one purchase unlocks the template for one event, including all its functions (OD-01a); unlimited guests at launch, with guest limits per template and pricing to change later from admin (OD-01b); free edits until the guest link lifetime ends, 24 h after the event day (OD-01c, BR-72).
 - Refund: 7 days if no guest link was sent (default, admin-changeable within legal minimums; BR-08, BR-133).
 - Tax: GST on digital goods; invoices generated automatically for every paid order; rate, invoicing and HSN/SAC handling require CA review ⚖.
 

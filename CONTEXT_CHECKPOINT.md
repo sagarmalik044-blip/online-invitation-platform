@@ -10,7 +10,7 @@ Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corr
    - `docs/decisions/` (ADR-001..020 with their amendments; amendments override the original text)
 2. **Before any work:**
    1. Run `git log --oneline -5` and `git status`.
-      - The latest commits on `main` are the C-8 text corrections of 2026-11-11 (Bible 1.0.2, `2b198e0`) and, on top of it, a small commit that records its merge into `main` in this file and the communication log. Below them are `2c433cf` (C-7 corrections, Bible 1.0.1), `3d69d82` (this checkpoint) and the v1.0 baseline `dca3e88`.
+      - The latest commit on `main` is the OD-01 decision record of 2026-11-11 (Bible 1.0.3). Below it are `0339a7d` (records the C-8 merge), `2b198e0` (C-8 corrections, Bible 1.0.2), `2c433cf` (C-7 corrections, Bible 1.0.1), `3d69d82` (this checkpoint) and the v1.0 baseline `dca3e88`.
       - The working tree should be clean.
       - If anything else changed that you did not do, stop and ask the owner. This already happened once, on 2026-11-09 at 09:45.
    2. Read this file, then the relevant section of the Bible, then `OWNER_DECISIONS.md`.
@@ -51,6 +51,7 @@ Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corr
   - first engineering tickets: the Prisma + RLS spike and the guest-shell edge-cache spike (ADR-002 Amendment 5).
 - **R1 scope** is fixed in Bible §3 (release table) and §25.2 (WP-1..WP-15). Requirements are in `docs/product/FUNCTIONAL_REQUIREMENTS.md` (Source and Priority columns).
 - **Money:**
+  - one template purchase = one event with all its functions, unlimited guests at launch (guest limits per template and pricing change later, from admin), free edits until the guest link lifetime ends (OD-01, decided 2026-11-11);
   - two revenue streams (templates, photo downloads);
   - shagun goes directly to the host's UPI with no fee;
   - gateways Cashfree + Razorpay (+PayU) with a one-click switch;
@@ -64,7 +65,6 @@ Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corr
 
 | ID | Item | Where |
 |---|---|---|
-| OD-01 | **OPEN, owner decision needed:** what one template purchase covers. Recommended: one event, unlimited guests, edits until the link lifetime ends. | Bible §25.4 |
 | OD-08 | **OPEN, owner decision needed before R1:** photo download pricing model. Photo downloads are in R1 (C-1), so this is no longer a later-release item. Recommended: tiered flat price per event. | Bible §25.4, `docs/product/USER_JOURNEYS.md` UJ-07 |
 | B-04 | Lawyer and CA review not engaged; questions are ready. | `docs/security/LEGAL_REVIEW_QUESTIONS.md` |
 | T-035 | Agent 06 must review the 5 tables Agent 00 added (price scopes, bundles, template QA) and add them, plus `analytics_events` and `idempotency_keys`, to the ERD. | `TASK_REGISTRY.md` |

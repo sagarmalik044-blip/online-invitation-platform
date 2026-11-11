@@ -53,7 +53,7 @@ Statuses: `queued`, `in progress`, `blocked`, `review`, `done`.
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
 | T-020 | Independent architecture review by each domain agent | 02..12 | T-010..T-019 | done (37 findings resolved in `ARCHITECTURE_REVIEW.md`) |
-| T-021 | Owner decisions OD-01..OD-20 recorded in ADRs | owner + 00 | T-008 | done for the freeze (2026-11-10; register: `OWNER_DECISIONS.md`). OD-01 and OD-08 remain open and are tracked there |
+| T-021 | Owner decisions OD-01..OD-20 recorded in ADRs | owner + 00 | T-008 | done for the freeze (2026-11-10; register: `OWNER_DECISIONS.md`). OD-01 was decided on 2026-11-11; OD-08 remains open and is tracked there |
 | T-022 | Publish approved baseline v1.0 and change-control rule | 00 | T-020, T-021, T-023, OD-24 | done (2026-11-10) |
 | T-023 | Align product docs with T-020 review resolutions | 01 | T-020 | done |
 | T-024 | Provenance audit of inherited requirements (`PROJECT_SCOPE_AUDIT.md`) | 00 | owner request | done |

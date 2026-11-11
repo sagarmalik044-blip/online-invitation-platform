@@ -13,7 +13,7 @@
 
 | ID | Decision | Status | Outcome / recommended default | Technical impact |
 |---|---|---|---|---|
-| OD-01 | Licence scope of a template purchase (one event? N events? time-bound?) | OPEN | Recommended: one purchase = one event, unlimited guests, edits until the event ends (the link becomes a promo page 24 h after the event day, L-1) | Entitlement model, pricing UX, refund rules |
+| OD-01 | Licence scope of a template purchase (one event? N events? time-bound?) | **DECIDED** 2026-11-11 | One purchase = one event with all its functions (OD-01a); unlimited guests at launch, guest limits per template and pricing later (OD-01b); free edits until the guest link lifetime ends, 24 h after the event day (OD-01c, L-1) | Entitlement model, pricing UX, refund rules |
 | OD-02 | Monetisation mix | **DECIDED** 2026-11-09 | Template purchases at launch; **no subscriptions**. OD-02b: exactly two launch revenue streams, template purchases and photo downloads | Pricing pages, entitlement engine kept generic |
 | OD-03 | Gallery + paid downloads in R1 or later? | **DECIDED** (C-1, 2026-11-10) | Photo gallery and paid photo downloads are in R1, derived from OD-02b. The earlier default (gallery R2, downloads R3) is superseded | R1 scope includes storage, moderation cover (C-6) and protected delivery |
 | OD-04 | Gift money path | **DECIDED** 2026-11-09 | Guest pays the host directly to the host's UPI ID; platform holds no gift money; **no fee or commission on gifts** at launch; shagun ledger (guest-declared, host-confirmed) as a record; gift earnings (G2) deferred until after scale with counsel ⚖ | No gateway in the gift flow; `host_upi_payees`, `shagun_ledger`; `gift_fee_rules` dormant |

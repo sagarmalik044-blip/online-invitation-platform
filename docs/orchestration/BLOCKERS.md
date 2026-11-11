@@ -26,7 +26,7 @@ OD-01 to OD-16 come from Agent 01. Their impact and rationale are in `docs/produ
 
 | ID | Decision | Recommended default | Blocks |
 |---|---|---|---|
-| OD-01 | What one template purchase covers | **OPEN.** Recommended: one event, unlimited guests, edits until the guest link lifetime ends | Entitlement model (R1) |
+| OD-01 | What one template purchase covers | **DECIDED 2026-11-11:** one event with all its functions (OD-01a); guests unlimited at launch, with per-template guest limits and pricing later (OD-01b); free edits until the guest link lifetime ends (OD-01c) | none |
 | OD-02 | Monetisation mix | **DECIDED 2026-11-09:** template purchases only at launch | none |
 | OD-03 | Gallery and paid downloads timing | **DECIDED (C-1):** both in R1 | none |
 | OD-04 | Shagun money flow | **DECIDED 2026-11-09:** direct UPI to host; no gift fee at launch | none |
