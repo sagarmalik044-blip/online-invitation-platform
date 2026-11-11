@@ -10,7 +10,7 @@ Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corr
    - `docs/decisions/` (ADR-001..020 with their amendments; amendments override the original text)
 2. **Before any work:**
    1. Run `git log --oneline -5` and `git status`.
-      - The latest commit on `main` is the photo gallery decision record `a6c137e` of 2026-11-11 (OD-08a, L-24..L-26, Bible 1.0.4), merged into `main` on 2026-11-11 (the merge is recorded in the next commit). Below it are `faba5b4` (OD-01, Bible 1.0.3), `0339a7d` (records the C-8 merge), `2b198e0` (C-8 corrections, Bible 1.0.2), `2c433cf` (C-7 corrections, Bible 1.0.1), `3d69d82` (this checkpoint) and the v1.0 baseline `dca3e88`.
+      - The latest commit on `main` is the T-035/T-036 database draft completion of 2026-11-11. Below it are `c09e3b9` (records the merge of the gallery decisions), `a6c137e` (OD-08a, L-24..L-26, Bible 1.0.4), `faba5b4` (OD-01, Bible 1.0.3), `0339a7d` (records the C-8 merge), `2b198e0` (C-8 corrections, Bible 1.0.2), `2c433cf` (C-7 corrections, Bible 1.0.1), `3d69d82` (this checkpoint) and the v1.0 baseline `dca3e88`.
       - The working tree should be clean.
       - If anything else changed that you did not do, stop and ask the owner. This already happened once, on 2026-11-09 at 09:45.
    2. Read this file, then the relevant section of the Bible, then `OWNER_DECISIONS.md`.
@@ -68,8 +68,8 @@ Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corr
 | OD-08 | **OPEN, owner decision needed before R1:** photo download pricing model. Photo downloads are in R1 (C-1), so this is no longer a later-release item. Recommended: tiered flat price per event. | Bible §25.4, `docs/product/USER_JOURNEYS.md` UJ-07 |
 | B-04 | Lawyer and CA review not engaged; questions are ready. | `docs/security/LEGAL_REVIEW_QUESTIONS.md` |
 | L-24, L-25, L-26 | **Decided 2026-11-11 but not yet in the detail docs (T-037):** photos compressed at upload (Instagram-like); the host sees guest photos locked with a price tag until the download is bought (this supersedes host pre-approval in UJ-06 and FR-SOC-05); the host is notified when guests add photos. Three follow-ups are **open** (L-25a): viewing through a guest link, who moderates, notification channels. | `OWNER_DECISIONS.md`, Bible §25.4 |
-| T-035 | Agent 06 must review the 5 tables Agent 00 added (price scopes, bundles, template QA) and add them, plus `analytics_events` and `idempotency_keys`, to the ERD. | `TASK_REGISTRY.md` |
-| T-036 | **The Prisma draft is partial:** 102 of the 143 catalogued tables. 37 are not drafted, including R1 tables for the influencer program, payouts, photo gallery and downloads. Agent 06 must draft them before Phase 6. | `TASK_REGISTRY.md` |
+| T-035 | **Done 2026-11-11:** the 5 tables Agent 00 added were reviewed (they match the catalogue) and are in the ERD with `analytics_events` and `idempotency_keys`. | `TASK_REGISTRY.md` |
+| T-036 | **Done 2026-11-11:** the 37 missing tables are drafted (139 of 143; the 4 Better Auth tables come from its CLI in Phase 5), classified R1 or later, the payout constraints are enabled in the SQL draft, and `prisma validate` passes on Prisma CLI 7.10.1. One text gap found: the SEO centre is R2 in Bible §3 but "R3 centre" in FR-SEO-01..05 (`DATA_MODEL.md` §14). | `TASK_REGISTRY.md`, `docs/database/DATA_MODEL.md` §14 |
 | OD-05, OD-06, OD-16, OD-18, OD-19 | **Not owner-decided.** They have recommended defaults and are deferred to a later release (G2, R2, R3 or R4). Confirm with the owner before that release. | Bible §25.4, `BLOCKERS.md` |
 | C-1..C-6 | **Derived by Agent 00** from the owner's statements during T-029; the owner was not asked about each one directly. The owner may object, especially to C-1 (photo gallery and paid downloads in R1). | `OWNER_DECISIONS.md` |
 | L-R1..L-R3 | Accepted risks to watch | `docs/orchestration/BLOCKERS.md` §D |
@@ -82,7 +82,7 @@ Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corr
 | Agents, tasks, log, state | `docs/orchestration/` |
 | Requirements, rules, journeys | `docs/product/` (inferred items and their outcomes: `PROPOSED_ADDITIONS.md`) |
 | Architecture, API, modules, jobs | `docs/architecture/`, `docs/api/`, `docs/backend/` |
-| Data model, Prisma draft (valid but partial: 102 models; 37 tables pending, T-036) | `docs/database/` |
+| Data model, Prisma draft (complete: 139 models, valid on Prisma 7.10.1; T-036 notes in `DATA_MODEL.md` §14) | `docs/database/` |
 | Payments, ledger, tax | `docs/payments/` |
 | Security, privacy, incidents | `docs/security/` |
 | Frontend, design, AI, analytics | `docs/frontend/`, `docs/ai/`, `docs/analytics/` |

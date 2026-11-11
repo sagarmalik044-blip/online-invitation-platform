@@ -1,6 +1,6 @@
 # Data Model
 
-Owner: Agent 06. Status: **DRAFT for the baseline v1.0 freeze**. Baseline: Bible, ADR-002/004/005/007/008/009/010/012/013/018/019/020, `docs/orchestration/OWNER_DECISIONS.md`, `docs/product/BUSINESS_RULES.md`.
+Owner: Agent 06. Status: **baseline v1.0; drafting completed by T-035 and T-036 (2026-11-11)**. Baseline: Bible, ADR-002/004/005/007/008/009/010/012/013/018/019/020, `docs/orchestration/OWNER_DECISIONS.md`, `docs/product/BUSINESS_RULES.md`.
 
 This file catalogues every table, grouped by owning module (Bible section 11, ADR-004). A module is the only writer of its tables. Other modules read through its service or its events.
 
@@ -14,7 +14,7 @@ This file catalogues every table, grouped by owning module (Bible section 11, AD
   - Guest opt-out and "remove me" states are dropped (L-11).
   - Product kinds are limited to the two revenue streams (OD-02b).
 
-- Physical schema (partial draft): [`schema.draft.prisma`](schema.draft.prisma). It holds 102 of the 143 tables catalogued here. 37 tables are not drafted yet, including R1 tables of the influencer program, payouts, photo gallery and downloads, trust and safety, and privacy; they are task T-036 in `docs/orchestration/TASK_REGISTRY.md`. The four Better Auth tables are generated in Phase 5.
+- Physical schema: [`schema.draft.prisma`](schema.draft.prisma). It holds 139 of the 143 tables catalogued here (T-036 drafted the remaining 37 on 2026-11-11; section 14 lists what the drafting added). The four Better Auth tables are generated in Phase 5. The draft passes `prisma validate` on Prisma CLI 7.10.1.
 - Database-level guarantees Prisma cannot express: [`sql/ledger_and_rls.draft.sql`](sql/ledger_and_rls.draft.sql)
 - Diagrams: [`ERD.md`](ERD.md)
 
@@ -336,4 +336,44 @@ Hook impressions and clicks are analytics events (consent-gated, except essentia
 
 ## 13. Not modelled yet (deferred, in the registry)
 
-Subscriptions and recurring billing (RS-04 option), white-label custom domains (OD-18), video templates and renders (OD-13; photos only at launch), push device tokens, recommendation features, **G2 gift settlement and any gift fee** (OD-04, after scale and counsel ⚖), the **guest opt-out list** (L-11), and the platform WhatsApp API. The pricing-toolkit tables (`price_scopes`, `scoped_prices`, `bundle_items`; L-8) and the template QA tables (`template_qa_runs`, `template_qa_findings`; L-6) were not in the T-029 contract. Agent 00 added them under an ownership override on 2026-11-10; Agent 06 reviews them in T-035.
+Subscriptions and recurring billing (RS-04 option), white-label custom domains (OD-18), video templates and renders (OD-13; photos only at launch), push device tokens, recommendation features, **G2 gift settlement and any gift fee** (OD-04, after scale and counsel ⚖), the **guest opt-out list** (L-11), and the platform WhatsApp API. The pricing-toolkit tables (`price_scopes`, `scoped_prices`, `bundle_items`; L-8) and the template QA tables (`template_qa_runs`, `template_qa_findings`; L-6) were not in the T-029 contract. Agent 00 added them under an ownership override on 2026-11-10; Agent 06 reviewed them in T-035 (2026-11-11): the models match this catalogue, and they, `analytics_events` and `idempotency_keys` are now in `ERD.md`.
+
+## 14. T-036 drafting notes (2026-11-11)
+
+The 37 tables below were catalogued at the freeze but not in the Prisma draft. They are now drafted at the end of `schema.draft.prisma`, their guards are in `sql/ledger_and_rls.draft.sql`, and `ERD.md` shows every one. Release classification follows Bible §3 and §25.2.
+
+| Release | Tables | Why |
+|---|---|---|
+| R1 | `media_items`, `media_derivatives`, `media_moderation_actions`, `media_likes`, `media_comments`, `media_access_log`, `media_download_purchases`, `media_download_purchase_items` | WP-11 photo gallery and paid downloads (C-1) |
+| R1 | `content_reports`, `takedown_actions`, `takedown_preservations` | Gallery reports and takedowns (FR-SOC-06, C-6) |
+| R1 | `influencers`, `referral_links`, `referral_clicks`, `attributions`, `commission_agreements`, `commissions`, `commission_adjustments`, `tax_rules_tds`, `payee_tds_ledger`, `payees`, `payout_requests`, `payouts`, `payout_items` | WP-12 influencer program core |
+| R1 | `notifications`, `rights_requests`, `retention_runs` | L-26 host notices (launch channels open, L-25a); DPDP rights workflow (ADR-009 A1); retention evidence (L-23) |
+| R1 | `credit_notes`, `account_daily_balances`, `reconciliation_runs`, `reconciliation_items` | GST documents (FR-PAY-08) and daily reconciliation (FR-PAY-07) |
+| R1 | `ai_usage` | AI quotas and cost metering (FR-AI-10) |
+| Later | `seo_pages`, `seo_page_versions`, `redirects`, `search_console_snapshots` | SEO centre. Bible §3 puts the full SEO/GEO centre in R2; FR-SEO-01..05 say "R3 centre". The two texts differ; Agent 00 to align (no decision changed here) |
+| Later | `support_case_links` | Helpdesk integration (OD-16, R2) |
+
+**Columns added by the drafting, beyond the rows above** (the table rows above are unchanged; this list is the delta):
+
+| Table | Column | Reason |
+|---|---|---|
+| `media_download_purchase_items`, `commission_adjustments`, `payee_tds_ledger`, `payouts`, `payout_items` | `tenant_id` | Row-Level Security on every tenant-scoped financial or media row (ADR-005) |
+| `media_access_log` | `purchase_id` | Ties a DOWNLOAD_SIGNED issue to the purchase it served |
+| `media_download_purchases` | `exported_at` | Export job timestamp (UJ-07) |
+| `content_reports` | `details` | Reporter's free text, minimised |
+| `commissions` | `currency`, `accrual_journal_id` | Money convention; ledger linkage (invariant 3) |
+| `commission_agreements` | `created_by`, `reason` | Maker-checker and audit trail, as for every versioned rule |
+| `payees` | `destination_kind` | Payout routing per method (`routing_rules`) |
+| `payout_requests` | `requested_by` | The maker-checker CHECK (reviewer ≠ requester) needs the requester |
+| `payouts` | `currency`, `journal_id` | Money convention; the PAYOUT journal (invariant 3) |
+| `notifications` | `dedupe_key` | Coalesces bursts of "guests added photos" notices (L-26) |
+| `rights_requests` | `handled_by` | Accountability for the DPDP workflow |
+| `credit_notes` | `invoice_id` | A credit note always references the original invoice (TAX_AND_PAYOUT_COMPLIANCE §2) |
+| `reconciliation_runs` | `report_storage_key`, `matched_count`, `mismatch_count`, `started_by` | Evidence and counts for the finance task |
+| `reconciliation_items` | `payment_id`, `refund_id`, `payout_id`, `note` | Links a mismatch to the ledger-side row |
+| `ai_usage` | `event_id`, `currency` | Per-event quotas (FR-AI-10) |
+| `seo_pages` | `published_version_id`, `updated_by` | Version pointer and audit |
+| `redirects` | `status`, `created_by` | Admin can retire a redirect without deleting it (R-1) |
+| `support_case_links` | `provider` | The helpdesk product is data, not code (OD-16) |
+
+**Owner decisions of 2026-11-11 not yet propagated (T-037):** `media_items.original_storage_key` holds the compressed stored photo (L-24); the host's locked view (L-25) is derived from `media_download_purchases`, not stored; `notifications` carries L-26 with the channel left open (L-25a). T-037 may rename or add columns; nothing in this draft pre-empts the open L-25a answers.

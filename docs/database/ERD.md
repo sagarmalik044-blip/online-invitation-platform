@@ -1,8 +1,10 @@
 # Entity Relationship Diagrams
 
-Owner: Agent 06. Status: DRAFT for the baseline v1.0 freeze. Column detail is in [`DATA_MODEL.md`](DATA_MODEL.md). The diagrams show relationships and the attributes that matter for integrity. Every tenant-scoped table also carries `tenant_id`; it is omitted from most boxes below.
+Owner: Agent 06. Status: baseline v1.0, updated by T-035 and T-036 (2026-11-11). Column detail is in [`DATA_MODEL.md`](DATA_MODEL.md). The diagrams show relationships and the attributes that matter for integrity. Every tenant-scoped table also carries `tenant_id`; it is omitted from most boxes below.
 
 T-029 (2026-11-10): royalties, the media-owner share and gift fees are gone. Sections 1, 6, 7, 7a and 8 are updated, and sections 7b, 11, 12, 13 and 14 are new.
+
+T-035 and T-036 (2026-11-11): the pricing-toolkit and template-QA tables are in section 2; credit notes, daily balances and reconciliation in section 3; TDS rules and the payee TDS ledger in section 8; notifications and retention runs in section 9; idempotency keys, analytics events, AI usage, redirects, search-console snapshots and helpdesk links in section 10. Every table in `DATA_MODEL.md` now appears in a diagram, and every one except the four Better Auth tables is in `schema.draft.prisma`.
 
 ## 1. Identity and tenancy
 
@@ -56,7 +58,23 @@ erDiagram
   PROMOTIONS ||--|| PROMOTION_USAGE : counters
   PROMOTIONS ||--o{ COUPONS : "codes"
   PROMOTIONS ||--o{ REDEMPTIONS : "reserved / consumed"
-  PRODUCTS { enum kind "TEMPLATE_LICENSE or MEDIA_DOWNLOAD" }
+  PRICE_SCOPES ||--o{ SCOPED_PRICES : "region / language prices (L-8)"
+  PRODUCTS ||--o{ SCOPED_PRICES : "versioned, same rules as PRODUCT_PRICES"
+  PRODUCTS ||--o{ BUNDLE_ITEMS : "bundle (kind BUNDLE)"
+  PRODUCTS ||--o{ BUNDLE_ITEMS : "component (never a bundle)"
+  TEMPLATE_VERSIONS ||--o{ TEMPLATE_QA_RUNS : "automatic QA (L-6)"
+  TEMPLATE_QA_RUNS ||--o{ TEMPLATE_QA_FINDINGS : reports
+  PRODUCTS { enum kind "TEMPLATE_LICENSE, MEDIA_DOWNLOAD or BUNDLE" }
+  PRICE_SCOPES { enum kind "REGION or LANGUAGE"
+    text code "UK with kind" }
+  SCOPED_PRICES { uuid scope_id FK
+    int version
+    tstzrange validity "no overlap per product, scope, currency" }
+  BUNDLE_ITEMS { uuid bundle_product_id FK
+    uuid component_product_id FK
+    int quantity }
+  TEMPLATE_QA_RUNS { enum status "latest run must be PASSED to publish" }
+  TEMPLATE_QA_FINDINGS { enum severity "BLOCKER blocks publishing" }
   PRODUCT_PRICES { uuid product_id FK
     int version
     bigint base_paise
@@ -86,6 +104,11 @@ erDiagram
   PAYMENTS ||--o{ REFUNDS : "refunded (same provider)"
   ORDERS ||--o| INVOICES : "GST invoice"
   REFUNDS ||--o| CREDIT_NOTES : "credit note"
+  INVOICES ||--o{ CREDIT_NOTES : "against the original invoice"
+  LEDGER_ACCOUNTS ||--o{ ACCOUNT_DAILY_BALANCES : "derived, rebuildable"
+  RECONCILIATION_RUNS ||--o{ RECONCILIATION_ITEMS : "mismatches become finance tasks"
+  RECONCILIATION_ITEMS }o..o| PAYMENTS : matches
+  RECONCILIATION_ITEMS }o..o| REFUNDS : matches
   ORDER_ITEMS ||--o| ENTITLEMENTS : grants
   LEDGER_JOURNALS ||--|{ LEDGER_ENTRIES : "balanced lines"
   LEDGER_ACCOUNTS ||--o{ LEDGER_ENTRIES : posts
@@ -97,6 +120,14 @@ erDiagram
   LEDGER_JOURNALS { enum type "no gift type"
     text source_type "never a gift source" }
   LEDGER_ACCOUNTS { enum owner_type "PLATFORM or INFLUENCER" }
+  CREDIT_NOTES { uuid refund_id FK "one per refund"
+    uuid invoice_id FK
+    text number UK "own gap-free series per FY" }
+  ACCOUNT_DAILY_BALANCES { uuid account_id PK
+    date date PK }
+  RECONCILIATION_RUNS { date run_date
+    enum provider "UK with run_date"
+    enum status }
   PAYMENTS { uuid order_id FK "NOT NULL"
     enum provider "CASHFREE, RAZORPAY, PAYU" }
   ORDERS { enum status
@@ -265,6 +296,12 @@ erDiagram
   PAYEES ||--o{ PAYOUT_REQUESTS : requests
   PAYOUT_REQUESTS ||--o| PAYOUTS : executes
   PAYOUT_FEE_RULES ||--o{ PAYOUTS : "transfer fee version"
+  TAX_RULES_TDS ||--o{ PAYEE_TDS_LEDGER : "versioned rule (2% at launch)"
+  PAYEES ||--o{ PAYEE_TDS_LEDGER : "per financial year"
+  CAMPAIGNS |o--o{ REFERRAL_LINKS : "campaign link"
+  TEMPLATES |o--o{ REFERRAL_LINKS : "template link"
+  TEMPLATES |o--o{ COMMISSION_AGREEMENTS : "template rate"
+  CAMPAIGNS |o--o{ COMMISSION_AGREEMENTS : "campaign rate"
   PAYOUTS ||--|{ PAYOUT_ITEMS : settles
   PAYOUT_ITEMS }o--o| COMMISSIONS : "one active item each"
   PAYOUT_ITEMS }o--o| COLLAB_SUBMISSIONS : "one active item each"
@@ -273,6 +310,13 @@ erDiagram
     text pan_masked
     bytea pan_ciphertext
     text destination_token "provider reference" }
+  TAX_RULES_TDS { text code "UK with version"
+    int rate_bps
+    int rate_no_pan_bps
+    enum timing "ON_CREDIT or ON_PAYMENT" }
+  COMMISSION_AGREEMENTS { enum scope
+    int rate_bps "or flat_paise, exactly one"
+    tstzrange validity "no overlap per scope key" }
   PAYOUTS { bigint gross_paise "= tds + transfer_fee + net"
     bigint transfer_fee_paise
     text proof_bundle_key }
@@ -300,6 +344,14 @@ erDiagram
   EVENTS ||--o{ THANK_YOU_DISPATCHES : "thank-you and memories"
   GUESTS ||--o{ THANK_YOU_DISPATCHES : "interacting guests only"
   CONSENT_RECORDS |o--o{ THANK_YOU_DISPATCHES : "required unless ON_PAGE"
+  USERS ||--o{ NOTIFICATIONS : "platform notices (L-26)"
+  RETENTION_RUNS }o..o{ PLATFORM_SETTINGS : "settings snapshot (L-23)"
+  NOTIFICATIONS { text kind "data, not enum"
+    enum channel "launch channels open (L-25a)"
+    text dedupe_key "one PENDING per user and key" }
+  RETENTION_RUNS { text class
+    jsonb counts
+    jsonb settings_snapshot }
 ```
 
 ## 10. Platform plumbing and live settings
@@ -311,6 +363,28 @@ erDiagram
   AUDIT_LOG }o..o{ USERS : "actor"
   SEO_PAGES ||--o{ SEO_PAGE_VERSIONS : history
   PLATFORM_SETTINGS ||--o{ PLATFORM_SETTING_VERSIONS : "append-only history"
+  USERS |o--o{ AI_USAGE : "quota metering (FR-AI-10)"
+  USERS ||--o{ SUPPORT_CASE_LINKS : "external helpdesk (OD-16, R2)"
+  SEO_PAGES }o..o{ REDIRECTS : "slug changes (R1 automatic; admin manager later)"
+  IDEMPOTENCY_KEYS { text scope
+    text key "UK with scope"
+    enum status
+    timestamptz expires_at "money scopes 30 days, others 24 h" }
+  ANALYTICS_EVENTS { timestamptz occurred_at PK "partitioned monthly; separate analytics instance"
+    uuid id PK
+    text name
+    jsonb props "catalogue-governed; no raw IP" }
+  AI_USAGE { text feature
+    int input_tokens
+    int cost_minor }
+  REDIRECTS { text from_path UK
+    text to_path "never itself"
+    int status_code "301, 302 or 308" }
+  SEARCH_CONSOLE_SNAPSHOTS { date date
+    text query
+    text page "UK with date and source; imported, never estimated" }
+  SUPPORT_CASE_LINKS { text external_ref UK
+    enum status }
   PLATFORM_SETTINGS { text key UK
     jsonb value "read live"
     jsonb min_value "legal floor"

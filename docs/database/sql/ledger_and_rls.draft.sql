@@ -8,6 +8,11 @@
 -- fee and no gift journal (OD-04); guards for the launch tables added; the link lifetime
 -- is computed live (section 9). Portable to managed Postgres: nothing here needs a
 -- superuser or session_replication_role.
+-- T-036 (2026-11-11): guards for the 37 tables drafted after the freeze (media, trust and
+-- safety, influencer program and payouts, privacy, ledger reporting, platform): append-only
+-- triggers (section 2), TDS and commission-agreement exclusions (3), CHECKs (4), the R1
+-- payout indexes and constraints now enabled (5), RLS on the new tenant tables (6),
+-- media_access_log and referral_clicks partitions (7), credit-note numbering (8).
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
@@ -174,7 +179,10 @@ DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY[
     'host_reward_credits', 'risk_signals', 'risk_case_notes', 'verification_evidence',
-    'platform_setting_versions', 'payout_fee_rules'
+    'platform_setting_versions', 'payout_fee_rules',
+    -- T-036 tables (2026-11-11)
+    'media_moderation_actions', 'media_access_log', 'takedown_actions', 'attributions',
+    'commission_agreements', 'commission_adjustments', 'tax_rules_tds', 'credit_notes'
   ] LOOP
     EXECUTE format(
       'CREATE TRIGGER %I BEFORE UPDATE OR DELETE ON %I
@@ -256,9 +264,25 @@ ALTER TABLE routing_rules
     tstzrange(valid_from, coalesce(valid_to, 'infinity'::timestamptz), '[)') WITH &&
   ) WHERE (status = 'ACTIVE');
 
--- R3 tables follow the same pattern when drafted:
--- tax_rules_tds (payouts)      (code)  -- influencer commission TDS only; no royalty TDS (OD-07)
--- commission_agreements (influencer_id, scope, template_id, campaign_id)
+-- T-036: TDS rule versions never overlap per code. Influencer commission TDS only; no
+-- royalty TDS (OD-07).
+ALTER TABLE tax_rules_tds
+  ADD CONSTRAINT tax_rules_tds_no_overlap EXCLUDE USING gist (
+    code WITH =,
+    tstzrange(valid_from, coalesce(valid_to, 'infinity'::timestamptz), '[)') WITH &&
+  );
+
+-- T-036: one ACTIVE commission agreement per scope key at a time. NULL target columns are
+-- part of the key (coalesced to the nil uuid), so the platform default, each influencer
+-- default and each template or campaign rate form their own series.
+ALTER TABLE commission_agreements
+  ADD CONSTRAINT commission_agreements_no_overlap EXCLUDE USING gist (
+    scope::text WITH =,
+    coalesce(influencer_id, '00000000-0000-0000-0000-000000000000'::uuid) WITH =,
+    coalesce(template_id,   '00000000-0000-0000-0000-000000000000'::uuid) WITH =,
+    coalesce(campaign_id,   '00000000-0000-0000-0000-000000000000'::uuid) WITH =,
+    tstzrange(valid_from, coalesce(valid_to, 'infinity'::timestamptz), '[)') WITH &&
+  ) WHERE (status = 'ACTIVE');
 -- Removed by T-029: gift_fee_rules (no gift fee at launch, OD-04) and revenue_share_rules
 -- (no media-owner share, OD-07).
 
@@ -408,6 +432,121 @@ ALTER TABLE event_music
 ALTER TABLE name_transliterations
   ADD CONSTRAINT name_transliterations_one_subject CHECK (num_nonnulls(guest_id, field_key) = 1);
 
+-- ---- T-036 tables (2026-11-11) ----------------------------------------------
+-- media (WP-11): one uploader reference, matching uploader_kind; sizes positive.
+ALTER TABLE media_items
+  ADD CONSTRAINT media_items_uploader_shape CHECK (
+       (uploader_kind = 'GUEST' AND uploader_guest_id IS NOT NULL AND uploader_user_id IS NULL)
+    OR (uploader_kind IN ('HOST', 'CO_HOST') AND uploader_user_id IS NOT NULL AND uploader_guest_id IS NULL)),
+  ADD CONSTRAINT media_items_bytes_positive CHECK (bytes > 0),
+  ADD CONSTRAINT media_items_video_flagged CHECK (kind = 'IMAGE' OR duration_ms IS NOT NULL);  -- VIDEO stays behind a flag (OD-13)
+
+ALTER TABLE media_derivatives
+  ADD CONSTRAINT media_derivatives_bytes_positive CHECK (bytes > 0);
+
+ALTER TABLE media_likes
+  ADD CONSTRAINT media_likes_one_liker CHECK (num_nonnulls(liker_guest_id, liker_user_id) = 1);
+
+ALTER TABLE media_comments
+  ADD CONSTRAINT media_comments_one_author CHECK (num_nonnulls(author_guest_id, author_user_id) = 1),
+  ADD CONSTRAINT media_comments_body_len CHECK (char_length(body) BETWEEN 1 AND 500);
+
+ALTER TABLE media_download_purchases
+  ADD CONSTRAINT media_download_purchases_counts CHECK (
+    item_count >= 0 AND download_count >= 0 AND (download_limit IS NULL OR download_limit > 0)),
+  ADD CONSTRAINT media_download_purchases_ready_shape CHECK (
+    status <> 'READY' OR (export_storage_key IS NOT NULL AND expires_at IS NOT NULL));
+
+-- trust and safety: SLA clock after creation; legal orders carry a reference.
+ALTER TABLE content_reports
+  ADD CONSTRAINT content_reports_sla_after_create CHECK (sla_due_at > created_at),
+  ADD CONSTRAINT content_reports_resolved_shape CHECK (
+    status NOT IN ('ACTIONED', 'REJECTED') OR (resolved_by IS NOT NULL AND resolved_at IS NOT NULL));
+
+ALTER TABLE takedown_actions
+  ADD CONSTRAINT takedown_actions_order_ref CHECK (
+    basis NOT IN ('GOVT_ORDER', 'COURT_ORDER') OR order_ref IS NOT NULL),
+  ADD CONSTRAINT takedown_actions_report_basis CHECK (basis <> 'REPORT' OR report_id IS NOT NULL);
+
+ALTER TABLE takedown_preservations
+  ADD CONSTRAINT takedown_preservations_window CHECK (preserved_until > created_at);
+
+-- influencers (WP-12): internal link targets; one of rate / flat; scope matches its target;
+-- maker-checker on rates; non-negative money.
+ALTER TABLE referral_links
+  ADD CONSTRAINT referral_links_internal_path CHECK (destination_path ~ '^/([^/]|$)'),
+  ADD CONSTRAINT referral_links_code_format CHECK (code::text ~ '^[A-Z0-9-]{4,20}$');  -- same rule as coupons (BR-13)
+
+ALTER TABLE attributions
+  ADD CONSTRAINT attributions_window_positive CHECK (window_days > 0),
+  ADD CONSTRAINT attributions_touch_shape CHECK (touch_type <> 'CLICK' OR referral_link_id IS NOT NULL);
+
+ALTER TABLE commission_agreements
+  ADD CONSTRAINT commission_agreements_rate_or_flat CHECK (num_nonnulls(rate_bps, flat_paise) = 1),
+  ADD CONSTRAINT commission_agreements_rate_range CHECK (rate_bps IS NULL OR rate_bps BETWEEN 0 AND 10000),
+  ADD CONSTRAINT commission_agreements_flat_nonneg CHECK (flat_paise IS NULL OR flat_paise >= 0),
+  ADD CONSTRAINT commission_agreements_hold_nonneg CHECK (hold_days >= 0),
+  ADD CONSTRAINT commission_agreements_scope_shape CHECK (
+       (scope = 'PLATFORM_DEFAULT'   AND influencer_id IS NULL     AND template_id IS NULL     AND campaign_id IS NULL)
+    OR (scope = 'INFLUENCER_DEFAULT' AND influencer_id IS NOT NULL AND template_id IS NULL     AND campaign_id IS NULL)
+    OR (scope = 'TEMPLATE'           AND template_id IS NOT NULL   AND campaign_id IS NULL)
+    OR (scope = 'CAMPAIGN'           AND campaign_id IS NOT NULL   AND template_id IS NULL)),
+  ADD CONSTRAINT commission_agreements_maker_checker CHECK (approved_by IS NULL OR approved_by <> created_by),
+  ADD CONSTRAINT commission_agreements_active_approved CHECK (status <> 'ACTIVE' OR approved_by IS NOT NULL);
+
+ALTER TABLE commissions
+  ADD CONSTRAINT commissions_amounts_nonneg CHECK (base_paise >= 0 AND amount_paise >= 0);
+
+ALTER TABLE tax_rules_tds
+  ADD CONSTRAINT tax_rules_tds_rates CHECK (
+    rate_bps BETWEEN 0 AND 10000 AND rate_no_pan_bps BETWEEN rate_bps AND 10000 AND threshold_paise >= 0);
+
+ALTER TABLE payee_tds_ledger
+  ADD CONSTRAINT payee_tds_ledger_nonneg CHECK (cumulative_paise >= 0 AND tds_deducted_paise >= 0);
+
+ALTER TABLE payout_requests
+  ADD CONSTRAINT payout_requests_amount_positive CHECK (amount_paise > 0),
+  ADD CONSTRAINT payout_requests_reviewer_not_requester CHECK (reviewed_by IS NULL OR reviewed_by <> requested_by),
+  ADD CONSTRAINT payout_requests_approved_shape CHECK (
+    status NOT IN ('APPROVED', 'REJECTED') OR (reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL));
+
+ALTER TABLE payouts
+  ADD CONSTRAINT payouts_nonneg CHECK (gross_paise >= 0 AND tds_paise >= 0 AND transfer_fee_paise >= 0),
+  ADD CONSTRAINT payouts_paid_shape CHECK (status <> 'PAID' OR (provider_payout_id IS NOT NULL AND processed_at IS NOT NULL)),
+  ADD CONSTRAINT payouts_proof_before_paid CHECK (status NOT IN ('PROCESSING', 'PAID') OR checks_passed_at IS NOT NULL);  -- OD-09a
+
+ALTER TABLE payout_items
+  ADD CONSTRAINT payout_items_amount_positive CHECK (amount_paise > 0);
+
+-- privacy: DPDP clocks derive from receipt (ADR-009 Amendment 1).
+ALTER TABLE rights_requests
+  ADD CONSTRAINT rights_requests_clocks CHECK (
+    target_at = received_at + interval '30 days' AND due_at = received_at + interval '90 days');
+
+-- ledger reporting and GST documents.
+ALTER TABLE credit_notes
+  ADD CONSTRAINT credit_notes_nonneg CHECK (
+    taxable_paise >= 0 AND cgst_paise >= 0 AND sgst_paise >= 0 AND igst_paise >= 0);
+
+ALTER TABLE account_daily_balances
+  ADD CONSTRAINT account_daily_balances_nonneg CHECK (debit_paise >= 0 AND credit_paise >= 0);
+
+ALTER TABLE reconciliation_runs
+  ADD CONSTRAINT reconciliation_runs_counts CHECK (matched_count >= 0 AND mismatch_count >= 0);
+
+-- platform.
+ALTER TABLE ai_usage
+  ADD CONSTRAINT ai_usage_nonneg CHECK (input_tokens >= 0 AND output_tokens >= 0 AND cost_minor >= 0);
+
+ALTER TABLE redirects
+  ADD CONSTRAINT redirects_not_self CHECK (from_path <> to_path),
+  ADD CONSTRAINT redirects_status_code CHECK (status_code IN (301, 302, 308)),
+  ADD CONSTRAINT redirects_paths CHECK (from_path ~ '^/' AND (to_path ~ '^/' OR to_path ~ '^https://'));
+
+ALTER TABLE search_console_snapshots
+  ADD CONSTRAINT search_console_snapshots_nonneg CHECK (
+    clicks >= 0 AND impressions >= 0 AND ctr_bps BETWEEN 0 AND 10000 AND position_x100 >= 0);
+
 -- Refunds may never exceed the captured amount.
 CREATE OR REPLACE FUNCTION assert_refund_within_capture() RETURNS trigger
 LANGUAGE plpgsql AS $$
@@ -513,21 +652,30 @@ CREATE UNIQUE INDEX translation_entries_one_published
 CREATE UNIQUE INDEX name_transliterations_identity
   ON name_transliterations (event_id, guest_id, field_key, target_script) NULLS NOT DISTINCT;
 
--- R1 payouts (influencer payouts are in R1, OD-09a). Kept commented until those tables are
--- drafted in schema.draft.prisma (T-036); same file, applied with those tables:
--- CREATE UNIQUE INDEX payout_requests_one_open ON payout_requests (payee_id)
---   WHERE status IN ('REQUESTED', 'APPROVED', 'PROCESSING');                         -- BR-35
--- CREATE UNIQUE INDEX payout_items_commission_once ON payout_items (commission_id)
---   WHERE active AND commission_id IS NOT NULL;
--- CREATE UNIQUE INDEX payout_items_collab_once ON payout_items (collab_submission_id)
---   WHERE active AND collab_submission_id IS NOT NULL;
--- ALTER TABLE payout_items ADD CONSTRAINT payout_items_one_source
---   CHECK (num_nonnulls(commission_id, collab_submission_id) = 1);   -- no royalty source (OD-07)
--- ALTER TABLE payouts ADD CONSTRAINT payouts_math
---   CHECK (gross_paise = tds_paise + transfer_fee_paise + net_paise AND net_paise >= 0);  -- L-13
--- ALTER TABLE payout_requests ADD CONSTRAINT payout_requests_maker_checker
---   CHECK (reviewed_by IS NULL OR second_approver_id IS NULL OR reviewed_by <> second_approver_id);
--- ALTER TABLE payees ADD CONSTRAINT payees_influencer_only CHECK (kind = 'INFLUENCER');  -- no media owner
+-- R1 payouts (influencer payouts are in R1, OD-09a). Enabled by T-036 (2026-11-11) together
+-- with the payouts tables in schema.draft.prisma:
+CREATE UNIQUE INDEX payout_requests_one_open ON payout_requests (payee_id)
+  WHERE status IN ('REQUESTED', 'APPROVED', 'PROCESSING');                         -- BR-35
+CREATE UNIQUE INDEX payout_items_commission_once ON payout_items (commission_id)
+  WHERE active AND commission_id IS NOT NULL;
+CREATE UNIQUE INDEX payout_items_collab_once ON payout_items (collab_submission_id)
+  WHERE active AND collab_submission_id IS NOT NULL;
+ALTER TABLE payout_items ADD CONSTRAINT payout_items_one_source
+  CHECK (num_nonnulls(commission_id, collab_submission_id) = 1);   -- no royalty source (OD-07)
+ALTER TABLE payouts ADD CONSTRAINT payouts_math
+  CHECK (gross_paise = tds_paise + transfer_fee_paise + net_paise AND net_paise >= 0);  -- L-13
+ALTER TABLE payout_requests ADD CONSTRAINT payout_requests_maker_checker
+  CHECK (reviewed_by IS NULL OR second_approver_id IS NULL OR reviewed_by <> second_approver_id);
+ALTER TABLE payees ADD CONSTRAINT payees_influencer_only CHECK (kind = 'INFLUENCER');  -- no media owner
+
+-- T-036: media likes (one like per liker per photo), notification bursts, gallery dedupe.
+CREATE UNIQUE INDEX media_likes_guest_once
+  ON media_likes (media_item_id, liker_guest_id) WHERE liker_guest_id IS NOT NULL;
+CREATE UNIQUE INDEX media_likes_user_once
+  ON media_likes (media_item_id, liker_user_id) WHERE liker_user_id IS NOT NULL;
+CREATE UNIQUE INDEX notifications_pending_dedupe
+  ON notifications (user_id, dedupe_key) WHERE dedupe_key IS NOT NULL AND status = 'PENDING';
+-- media_items (event_id, sha256) is a plain unique in the Prisma draft (dedupe, FR-MED-08).
 
 -- -----------------------------------------------------------------------------
 -- 6. Row-Level Security (defence in depth, ADR-005)
@@ -545,8 +693,7 @@ LANGUAGE sql STABLE AS $$
 $$;
 
 -- Apply to every tenant-scoped table that holds guest, media or financial data
--- (R1 core plus the T-029 launch tables; tables of modules not drafted yet, such as
--- influencers, payees, payouts, commissions and media_items, are added with their migrations).
+-- (R1 core, the T-029 launch tables and the T-036 tables).
 DO $$
 DECLARE t text;
 BEGIN
@@ -562,7 +709,14 @@ BEGIN
     'membership_invites', 'shagun_ledger', 'host_upi_payees', 'host_reward_credits', 'moderation_scans',
     'name_transliterations', 'event_music', 'reminder_schedules', 'thank_you_dispatches',
     'influencer_social_profiles', 'influencer_verifications', 'verification_evidence',
-    'collab_submissions'
+    'collab_submissions',
+    -- T-036 tenant-scoped tables (2026-11-11)
+    'media_items', 'media_derivatives', 'media_moderation_actions', 'media_likes', 'media_comments',
+    'media_access_log', 'media_download_purchases', 'media_download_purchase_items',
+    'content_reports', 'takedown_actions',
+    'influencers', 'referral_links', 'attributions', 'commission_agreements', 'commissions',
+    'commission_adjustments', 'payee_tds_ledger', 'payees', 'payout_requests', 'payouts', 'payout_items',
+    'notifications', 'credit_notes', 'support_case_links'
   ] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
@@ -575,6 +729,12 @@ BEGIN
 END $$;
 -- Tables without tenant_id (import_rows, ledger_*, webhook_events, idempotency_keys,
 -- outbox_events, audit_log, analytics_events) are protected by role grants instead.
+-- T-036 staff-only or platform-wide tables, also by role grants: takedown_preservations
+-- (isolated bucket, restricted role), rights_requests, retention_runs, account_daily_balances,
+-- reconciliation_runs, reconciliation_items (finance roles); tax_rules_tds, seo_pages,
+-- seo_page_versions, redirects, search_console_snapshots (catalogue, admin service writes);
+-- ai_usage has a nullable tenant_id (platform-level calls) and is read by the quota service
+-- only. referral_clicks lives in the analytics instance with analytics_events.
 -- Staff-only T-029 tables are protected by role grants (app_staff role, staff realm only;
 -- never app_report, never the host API):
 --   risk_signals, risk_scores, risk_cases, risk_case_notes, soft_limit_rules,
@@ -681,6 +841,10 @@ CREATE INDEX analytics_events_name_time ON analytics_events (name, occurred_at);
 CREATE INDEX analytics_events_brin_time ON analytics_events USING brin (occurred_at);
 CREATE INDEX link_events_link_time ON link_events (link_id, occurred_at);
 CREATE INDEX audit_log_resource ON audit_log (resource_type, resource_id, occurred_at);
+-- T-036: media_access_log is partitioned monthly by issued_at in the OLTP instance (RC-LOG);
+-- referral_clicks is partitioned monthly by occurred_at in the analytics instance.
+CREATE INDEX media_access_log_item_time ON media_access_log (media_item_id, issued_at);
+CREATE INDEX referral_clicks_link_time ON referral_clicks (referral_link_id, occurred_at);
 
 CREATE TRIGGER audit_log_append_only
   BEFORE UPDATE OR DELETE ON audit_log
@@ -712,6 +876,8 @@ BEGIN
   -- and unique per FY; the CA confirms the prefix and format ⚖.
   RETURN format('%s/%s/%s', p_prefix, p_fy, lpad(v::text, 6, '0'));
 END $$;
+-- T-036: credit notes use the same function with their own counter key and prefix, e.g.
+-- next_invoice_number('CN2627', 'IHCN'), so each document type has its own gap-free series ⚖.
 
 -- -----------------------------------------------------------------------------
 -- 9. Live admin settings (owner rule R-1; L-1, L-23)
