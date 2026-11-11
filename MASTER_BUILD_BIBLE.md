@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Version | **1.0: frozen baseline (2026-11-10)**. Change control is on: any change needs an owner decision or ADR, recorded in `docs/orchestration/OWNER_DECISIONS.md` and the change log. |
+| Version | **1.0: frozen baseline (2026-11-10)**; 1.0.1 text corrections (2026-11-11, C-7), no decision changed. Change control is on: any change needs an owner decision or ADR, recorded in `docs/orchestration/OWNER_DECISIONS.md` and the change log. |
 | Date | 2026-11-09 |
 | Owner | Agent 00, Master Orchestrator |
 | Status | Phases 1-3 complete (discovery, architecture, review and freeze). **Next: Phase 4 Design.** |
@@ -159,22 +159,22 @@ Detail: `docs/product/FUNCTIONAL_REQUIREMENTS.md`. 203 requirements across the 2
 | Audit | FR-AUD-01..03 | Feature management | FR-FF-01..05 |
 | Homepage / experience | FR-EXP-01..06 | | |
 
-**Inferred requirements awaiting owner approval.** These are not in the prompt and are **not approved**; each decision is tracked in `docs/product/PROPOSED_ADDITIONS.md`:
+**Inferred requirements (reviewed one by one with the owner, OD-24, 2026-11-10).** These were not in the prompt. The full decision wording is in the Decision column of `docs/product/PROPOSED_ADDITIONS.md`:
 
-| ID | Requirement |
-|---|---|
-| MR-02 | Per-guest link-preview cards |
-| MR-03 | In-app browser compatibility |
-| MR-04 | Multi-ceremony events with per-guest ceremony access (data model from R1) |
-| MR-05 | Link permanence |
-| MR-06 | Guest opt-out / suppression |
-| MR-10 | Asset/font/music licensing registry |
-| MR-11 | TRAI DLT for SMS |
-| MR-12 | Children's data |
-| MR-13 | GST invoices |
-| MR-14 | Grievance / takedown process |
-| MR-15 | Host KYC for gift receipt |
-| MR-16 | Abuse reporting on invitations |
+| ID | Requirement | Owner outcome |
+|---|---|---|
+| MR-02 | Per-guest link-preview cards | Approved (S-03), with an admin-managed brand line |
+| MR-03 | In-app browser compatibility | Approved (S-04): WhatsApp, Instagram and Facebook in-app browsers, plus Telegram |
+| MR-04 | Multi-ceremony events with per-guest ceremony access (data model from R1) | Approved for R1 (S-05): the host ticks per guest which functions they are invited to |
+| MR-05 | Link permanence | Approved, modified (S-01): the link stays live until 24 h after the event day ends (admin-configurable, applies live), then becomes an admin-managed page (ADR-018) |
+| MR-06 | Guest opt-out / suppression | Rejected for now (S-06); revisit before DPDP core obligations (~13 May 2027) or before any platform-sent messaging |
+| MR-10 | Asset/font/music licensing registry | Approved and extended (S-09): licence check before publishing, copyright-free music library, host can change the music, guest mute button |
+| MR-11 | TRAI DLT for SMS | Not needed now (R-06): no SMS or phone OTP at launch; phone OTP only after DLT registration (C-3) |
+| MR-12 | Children's data | Approved, owner design (R-05): no profiling or ads based on a child's data; parental consent tick |
+| MR-13 | GST invoices | Approved (R-06): generated automatically |
+| MR-14 | Grievance / takedown process | Approved (R-06): grievance officer named on the site, with an automatic complaint system |
+| MR-15 | Host KYC for gift receipt | Not needed (R-06): gifts go directly to the host |
+| MR-16 | Abuse reporting on invitations | Approved and expanded (A-05): report button, upload-time photo scan, UPI name check, upload and link restrictions, bot protection (ADR-019) |
 
 ## 5. Non-functional Requirements
 
@@ -702,7 +702,7 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | OD-06 | Gift refund policy | Finance-only, on documented request |
 | OD-07 | Media download revenue | **DECIDED 2026-11-09:** platform revenue; no host or uploader share; influencer share only if referred |
 | OD-08 | Media download pricing model | Tiered flat price per event |
-| OD-09 | Influencer commission scope | **DECIDED 2026-11-09:** all platform revenue, only for influencer-referred hosts; additive cut on gift-related amounts; AUTO/MANUAL payouts with proof bundle |
+| OD-09 | Influencer commission scope | **DECIDED 2026-11-09:** all platform revenue, only for influencer-referred hosts; additive cut on gift-related amounts only if gift revenue is introduced later, so no gift cut at launch (C-2); AUTO/MANUAL payouts with proof bundle |
 | OD-10 | Launch market, currency, languages | **DECIDED 2026-11-09:** India, INR; English, Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu |
 | OD-11 | Brand and domains | **DECIDED 2026-11-09:** InvitationHub; website `invitationhub.store`, guest links `https://invite.invitationhub.store/{event-slug}/{token}`, admin `admin.invitationhub.site`, influencer `partners.invitationhub.site` |
 | OD-12 | Guest data retention and consent wording | **DECIDED (A-09):** 180 days default, admin-changeable within legal minimums; wording needs lawyer review ⚖ |
@@ -737,6 +737,7 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 |---|---|---|---|
 | 2026-11-08 | 0.9 | First proposed baseline from Phase 1 discovery | 00 |
 | 2026-11-10 | **1.0** | Baseline frozen. T-029 propagated every owner decision into all detail docs (product, architecture/API/backend, database, payments/security, frontend/AI/analytics, testing/DevOps/operations). Added ADR-018..020 and ADR amendments; R1 scope is fixed (release table, WP-1..15); OD-03, OD-12, OD-14, OD-15, OD-21, OD-22 closed. OD-01 remains open. | 00 |
+| 2026-11-11 | 1.0.1 | Text corrections on the owner's instruction, no decision changed (C-7): the §4 inferred-requirements table now shows the OD-24 outcomes; the §25.4 OD-09 row carries the C-2 qualifier. | 00 |
 | 2026-11-09 | 0.98 | Owner decisions: brand InvitationHub and domains (Model A, ADR-002 A4; the 09:45 option-2 record is superseded); event-slug link format; template-only launch; influencer and media-download rules; 7 languages and sticky switcher; photos-only gallery; growth hooks; one-click gateway combo; no-hard-coding rule. Katha code moved out of the repository (B-05). | 00 |
 | 2026-11-09 | 0.97 | Scope correction per owner decision (ADR-017): pre-existing Katha app out of scope; Katha-derived requirements withdrawn; inferred requirements moved to `PROPOSED_ADDITIONS.md`; gift requirement restated (staged model is a proposed path, OD-04); OD-02, OD-10 redefined; OD-17 withdrawn; OD-23 added. | 00 |
 | 2026-11-09 | 0.96 | Database review resolutions 30-37: dual token format (ADR-002 A2), trust-safety module, taxonomies as reference tables, transaction-local tenant context, `attribution_touches` in OLTP. | 00 |

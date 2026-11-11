@@ -59,7 +59,7 @@ Statuses: `queued`, `in progress`, `blocked`, `review`, `done`.
 | T-024 | Provenance audit of inherited requirements (`PROJECT_SCOPE_AUDIT.md`) | 00 | owner request | done |
 | T-025 | Scope corrections after owner decision "Katha out of scope" (ADR-017, `PROPOSED_ADDITIONS.md`) | 00 | T-024 | done |
 | T-026 | Payment gateway research: splits, fees, zero-fee UPI, wallet model, multi-gateway combo | 08 | owner request | done (`docs/payments/GATEWAY_RESEARCH.md`) |
-| T-027 | Hosting research: lean vs AWS vs Supabase/Firebase, minimal M1, HA variant | 12 | owner request | in progress (`docs/devops/HOSTING_COMPARISON.md`) |
+| T-027 | Hosting research: lean vs AWS vs Supabase/Firebase, minimal M1, HA variant | 12 | owner request | done (input to OD-20, decided 2026-11-09; `docs/devops/HOSTING_COMPARISON.md`) |
 | T-028 | Move Katha code out of the repository (B-05) | 00 | owner approval | done |
 | T-029 | Propagate owner decisions into every detail doc | 01-12 | owner decisions | done (2026-11-10; digest `T-029_DECISION_DIGEST.md`) |
 
@@ -74,3 +74,9 @@ Phase 4+ tickets are created from the approved roadmap (Bible section 25) after 
 | T-032 | Template section library + per-guest composition prototype (2D/3D tiers) | 04 + 03 | T-030 | queued |
 | T-033 | WebView prototype tests: language switcher, mute, tap queue, UPI QR (WhatsApp, Instagram, Facebook) | 11 + 04 | T-031 | queued |
 | T-034 | Affiliate suite feature design (marketing kit, campaigns, tiers, leaderboards) | 09 + 03 | v1.0 | queued |
+
+## Carry-over from baseline v1.0
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| T-035 | Review the tables Agent 00 added under an ownership override (`price_scopes`, `scoped_prices`, `bundle_items`, `template_qa_runs`, `template_qa_findings`) and add them to the ERD diagram | 06 | v1.0 | queued |

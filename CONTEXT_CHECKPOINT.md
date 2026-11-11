@@ -1,55 +1,83 @@
 # CONTEXT CHECKPOINT: read this first in every new session
 
-Written 2026-11-10 by Agent 00, when the session context was about 96% full. **Every future session (human or AI) must start here.** Never rely on chat memory or summaries. Only the files listed below are the truth.
+Written 2026-11-10 by Agent 00 when the session context was about 96% full. Corrected 2026-11-11 after an audit (C-7). **Every future session (human or AI) must start here.** Never rely on chat memory or summaries. Only the files listed below are the truth.
 
 ## 1. Hard rules against drift, hallucination and context loss
 
 1. **The source of truth is files, not chat.** If chat, a summary or memory disagrees with these files, the files win.
-   - `MASTER_BUILD_BIBLE.md` (v1.0, frozen)
-   - `docs/orchestration/OWNER_DECISIONS.md` (every owner decision: R-1..R-4, OD-*, L-1..L-23, C-1..C-6)
+   - `MASTER_BUILD_BIBLE.md` (v1.0 frozen; 1.0.1 text corrections, no decision changed)
+   - `docs/orchestration/OWNER_DECISIONS.md` (every owner decision: R-1..R-4, OD-*, L-1..L-23, C-1..C-7)
    - `docs/decisions/` (ADR-001..020 with their amendments; amendments override the original text)
 2. **Before any work:**
-   1. Run `git log --oneline -5` and `git status`. The last known good commit is `dca3e88` (baseline v1.0) and the working tree was clean. If anything changed that you did not do, stop and ask the owner. This already happened once, on 2026-11-09 at 09:45.
+   1. Run `git log --oneline -5` and `git status`.
+      - The last commit is the C-7 text corrections of 2026-11-11 (Bible 1.0.1). It sits on top of `3d69d82` (this checkpoint) and the v1.0 baseline `dca3e88`.
+      - The working tree should be clean.
+      - If anything else changed that you did not do, stop and ask the owner. This already happened once, on 2026-11-09 at 09:45.
    2. Read this file, then the relevant section of the Bible, then `OWNER_DECISIONS.md`.
 3. **Never invent a decision.**
-   - Anything not in `OWNER_DECISIONS.md` or an ADR is **not decided**. Ask the owner (in Hinglish, explain first, recommend one option).
-   - Never treat pre-existing or other code as this project's base (ADR-017). The Katha app is out of scope and lives in `C:\Users\sagar\Downloads\katha-app`.
-4. **Change control is on.** Any change to the baseline needs an owner decision or an ADR, recorded in `OWNER_DECISIONS.md`, the Bible change log and `docs/orchestration/AGENT_COMMUNICATION_LOG.md`, all in the same change.
-5. **Owner rule R-1: nothing hard-coded.** Everything is admin-changeable, can be switched off and is removable. Where the law forbids that (fake discounts, deleting erasure rules), say so plainly.
+   - Anything not in `OWNER_DECISIONS.md` or an ADR is **not decided**. Ask the owner.
+   - Never treat pre-existing or other code as this project's base (ADR-017).
+4. **Change control is on.** Any change to the baseline needs an owner decision or an ADR, recorded in the same change in all three places: `OWNER_DECISIONS.md`, the Bible change log and `docs/orchestration/AGENT_COMMUNICATION_LOG.md`.
+5. **Owner rules (binding, `OWNER_DECISIONS.md`):**
+   - **R-1 Nothing hard-coded.** Everything is admin-changeable, can be switched off and is removable. Where the law forbids that (fake discounts, deleting erasure rules), say so plainly.
+   - **R-2 One-click gateway switch.** Payment gateways run as a combo, and the admin can switch them without the website stopping.
+   - **R-3 Hosting is replaceable.** Providers can change during scaling without affecting website functions.
+   - **R-4 Approval before finalising.** One-way-door items (link formats, money flows, providers) are finalised only after the owner's explicit approval.
 6. **Verify, don't assume.** Cite file and line numbers. Check prices, laws and vendor terms against sources (the research is in `docs/payments/GATEWAY_RESEARCH.md` and `docs/devops/HOSTING_COMPARISON.md`). Mark legal items ⚖.
-7. **Commit only when the owner asks.** Never push without approval. There is no remote yet.
+7. **Safety:**
+   - Never print or commit `.env`, secrets or `*.db` files.
+   - Keep the owner's personal details private.
+   - Commit only when the owner asks. Never push without approval; there is no remote yet.
 
-## 2. Current state (2026-11-10)
+## 2. How to work with the owner
+
+- The owner writes Hinglish. Reply in Hinglish, with file names and code in English.
+- Explain first, simply, with pros, cons and an example; then ask.
+- Ask one decision at a time, or at most 4 together, always with a recommendation.
+- The owner often answers in their own words or asks counter-questions. Answer those before moving on.
+
+## 3. Current state (2026-11-11)
 
 - **Product:** InvitationHub.
   - `invitationhub.store`: website, marketplace, host dashboard.
   - `invite.invitationhub.store/{event-slug}/{token}`: guest links.
   - `admin.invitationhub.site` / `partners.invitationhub.site`: staff and influencer portals.
-- **Phases 1-3 are done.** Baseline v1.0 is frozen; ADR-001..015 and 018..020 are accepted. **Phase 4 Design is next** (`docs/orchestration/TASK_REGISTRY.md`, T-030..T-034). No application code has been written yet.
+- **Phases 1-3 are done.** Baseline v1.0 is frozen.
+  - ADR-001..015 and ADR-017..020 are accepted; ADR-016 is superseded by ADR-017.
+  - No application code has been written yet.
+- **Next: Phase 4 Design** (`docs/orchestration/TASK_REGISTRY.md`, T-030..T-034), which starts only on the owner's go-ahead.
+- **Phase 5 preparation** (Bible §25.3), to plan after Phase 4:
+  - Oracle Cloud PAYG account, Cloudflare zones for both domains, Cashfree/Razorpay sandbox onboarding;
+  - first engineering tickets: the Prisma + RLS spike and the guest-shell edge-cache spike (ADR-002 Amendment 5).
 - **R1 scope** is fixed in Bible §3 (release table) and §25.2 (WP-1..WP-15). Requirements are in `docs/product/FUNCTIONAL_REQUIREMENTS.md` (Source and Priority columns).
 - **Money:**
   - two revenue streams (templates, photo downloads);
   - shagun goes directly to the host's UPI with no fee;
   - gateways Cashfree + Razorpay (+PayU) with a one-click switch;
-  - influencer commission only for referred hosts, with just-in-time verification and AUTO/MANUAL payouts.
+  - influencer commission only for referred hosts, with just-in-time verification and AUTO/MANUAL payouts. No gift cut at launch (C-2).
 - **Hosting:** near-free production on Oracle Always Free with safeguards (ADR-013 Amendment 3). Upgrade triggers lead to M1-HA.
+- **Not part of this project:**
+  - the Katha app, moved to `C:\Users\sagar\Downloads\katha-app` (ADR-017);
+  - the game folders `amaze-go-3d`, `arrowflow` and `voxel-arrow-escape` in the repo root (git-ignored; Bible assumption A-4).
 
-## 3. Open items (do not assume answers)
+## 4. Open items (do not assume answers)
 
 | ID | Item | Where |
 |---|---|---|
-| OD-01 | What one template purchase covers (recommended: one event, unlimited guests, edits until the link lifetime ends) | Bible §25.4 |
-| B-04 | Lawyer and CA review not engaged; questions are ready | `docs/security/LEGAL_REVIEW_QUESTIONS.md` |
-| OD-16, OD-18, OD-19 | Support tool, B2B/white-label timing, third-party analytics tool | Bible §25.4 |
+| OD-01 | **OPEN, owner decision needed:** what one template purchase covers. Recommended: one event, unlimited guests, edits until the link lifetime ends. | Bible §25.4 |
+| B-04 | Lawyer and CA review not engaged; questions are ready. | `docs/security/LEGAL_REVIEW_QUESTIONS.md` |
+| T-035 | Agent 06 must review the 5 tables Agent 00 added (price scopes, bundles, template QA) and add them to the ERD. | `TASK_REGISTRY.md` |
+| OD-05, OD-06, OD-08, OD-16, OD-18, OD-19 | **Not owner-decided.** They have recommended defaults and are deferred to a later release (G2, R2, R3 or R4). Confirm with the owner before that release. | Bible §25.4, `BLOCKERS.md` |
+| C-1..C-6 | **Derived by Agent 00** from the owner's statements during T-029; the owner was not asked about each one directly. The owner may object, especially to C-1 (photo gallery and paid downloads in R1). | `OWNER_DECISIONS.md` |
 | L-R1..L-R3 | Accepted risks to watch | `docs/orchestration/BLOCKERS.md` §D |
 
-## 4. Where everything is
+## 5. Where everything is
 
 | Need | File |
 |---|---|
 | Index of all docs | `docs/README.md` |
 | Agents, tasks, log, state | `docs/orchestration/` |
-| Requirements, rules, journeys | `docs/product/` (inferred items: `PROPOSED_ADDITIONS.md`) |
+| Requirements, rules, journeys | `docs/product/` (inferred items and their outcomes: `PROPOSED_ADDITIONS.md`) |
 | Architecture, API, modules, jobs | `docs/architecture/`, `docs/api/`, `docs/backend/` |
 | Data model, Prisma draft (valid, 102 models) | `docs/database/` |
 | Payments, ledger, tax | `docs/payments/` |
@@ -58,6 +86,6 @@ Written 2026-11-10 by Agent 00, when the session context was about 96% full. **E
 | Tests, DevOps, release, runbooks | `docs/testing/`, `docs/devops/`, `docs/deployment/`, `docs/operations/` |
 | Scope audit (why Katha is out) | `PROJECT_SCOPE_AUDIT.md` |
 
-## 5. How to resume
+## 6. How to resume
 
-Start a **new session** in this folder and say: *"Read CONTEXT_CHECKPOINT.md and continue the InvitationHub project."* The first reply must confirm the git state and name the next step from §2 or §3 before doing anything.
+Start a **new session** in this folder and say: *"Read CONTEXT_CHECKPOINT.md and continue the InvitationHub project."* The first reply must confirm the git state and name the next step from §3 or §4 before doing anything.
