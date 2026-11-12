@@ -1,24 +1,24 @@
 # CONTEXT CHECKPOINT: read this first in every new session
 
-Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 audits, and rewritten on 2026-11-11 (evening) so that a fresh session can continue without any chat history. **Every future session (human or AI) must start here.** Never rely on chat memory or summaries. Only the files listed below are the truth.
+Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 audits, rewritten on 2026-11-11 (evening) so that a fresh session can continue without any chat history, and updated on 2026-11-12 after the gallery decisions L-27..L-30, OD-08 and the correction C-10 were committed (`539397d`). **Every future session (human or AI) must start here.** Never rely on chat memory or summaries. Only the files listed below are the truth.
 
 ## 1. Hard rules against drift, hallucination and context loss
 
 1. **The source of truth is files, not chat.** If chat, a summary or memory disagrees with these files, the files win.
    - `MASTER_BUILD_BIBLE.md` (v1.0 frozen 2026-11-10; 1.0.1 and 1.0.2 text corrections; 1.0.3 OD-01; 1.0.4 OD-08a and L-24..L-26; 1.0.5 OD-04a, OD-12a, OD-25, OD-26 and C-9; 1.0.6 L-27; 1.0.7 L-28 and L-29; 1.0.8 L-30; 1.0.9 OD-08)
-   - `docs/orchestration/OWNER_DECISIONS.md` (every owner decision: R-1..R-4, OD-*, L-1..L-26, C-1..C-9; pending questions at the end)
+   - `docs/orchestration/OWNER_DECISIONS.md` (every owner decision: R-1..R-4, OD-*, L-1..L-30, C-1..C-10; pending questions at the end)
    - `docs/decisions/` (ADR-001..020 with their amendments; amendments override the original text)
 2. **Before any work:**
    1. Run `git log --oneline -5`, `git status` and `git worktree list`.
-      - The latest commit on `main` is `96fd4ee` (C-9 corrections and owner decisions OD-04a, OD-12a, OD-25, OD-26; Bible 1.0.5), followed by the checkpoint rewrite commit that records this file. Below them: `c94179f` (T-035/T-036 database draft), `c09e3b9` (merge record), `a6c137e` (OD-08a, L-24..L-26, Bible 1.0.4), `faba5b4` (OD-01, Bible 1.0.3), `0339a7d`, `2b198e0` (C-8), `2c433cf` (C-7), `3d69d82` (first checkpoint) and the v1.0 baseline `dca3e88`.
+      - The latest commit on `main` is `539397d` (owner decisions L-27..L-30, OD-08 and correction C-10; Bible 1.0.9), followed by the checkpoint update commit that records this file. Below them: `0e57961` (checkpoint rewrite), `96fd4ee` (C-9 corrections and owner decisions OD-04a, OD-12a, OD-25, OD-26; Bible 1.0.5), `c94179f` (T-035/T-036 database draft), `c09e3b9` (merge record), `a6c137e` (OD-08a, L-24..L-26, Bible 1.0.4), `faba5b4` (OD-01, Bible 1.0.3), `0339a7d`, `2b198e0` (C-8), `2c433cf` (C-7), `3d69d82` (first checkpoint) and the v1.0 baseline `dca3e88`.
       - The working tree should be clean. There is no remote.
-      - Sessions run in git worktrees under `.claude/worktrees/` on branches named `claude/invitationhub-continuation-*`. A session commits only when the owner asks, then fast-forwards `main` (`git -C "<repo root>" merge --ff-only <branch>`). Old session branches that are already merged (for example `claude/invitationhub-continuation-a0dcf2`, `claude/invitationhub-continuation-dab7b7`) can be ignored. If a branch is **ahead of `main`** with a commit you did not make, read its diff and ask the owner before merging.
+      - Sessions run in git worktrees under `.claude/worktrees/` on branches named `claude/invitationhub-continuation-*`. A session commits only when the owner asks, then fast-forwards `main` (`git -C "<repo root>" merge --ff-only <branch>`). Old session branches that are already merged (for example `claude/invitationhub-continuation-a0dcf2`, `claude/invitationhub-continuation-dab7b7`, `claude/invitationhub-continuation-f3fc88`) can be ignored. If a branch is **ahead of `main`** with a commit you did not make, read its diff and ask the owner before merging.
       - If anything else changed that you did not do, stop and ask the owner. This already happened once, on 2026-11-09 at 09:45.
    2. Read this file, then the relevant section of the Bible, then `OWNER_DECISIONS.md`.
 3. **Never invent a decision.**
    - Anything not in `OWNER_DECISIONS.md` or an ADR is **not decided**. Ask the owner.
    - Never treat pre-existing or other code as this project's base (ADR-017).
-4. **Change control is on.** Any change to the baseline needs an owner decision or an ADR, recorded in the same change in all three places: `OWNER_DECISIONS.md`, the Bible change log and `docs/orchestration/AGENT_COMMUNICATION_LOG.md`. Text corrections get a `C-n` row (C-7, C-8, C-9 are the pattern); decisions get `OD-*` or `L-*` rows.
+4. **Change control is on.** Any change to the baseline needs an owner decision or an ADR, recorded in the same change in all three places: `OWNER_DECISIONS.md`, the Bible change log and `docs/orchestration/AGENT_COMMUNICATION_LOG.md`. Text corrections get a `C-n` row (C-7..C-10 are the pattern); decisions get `OD-*` or `L-*` rows. When the owner picks against the recommendation, record the choice and note the consequence once (L-30 and OD-08 are examples).
 5. **Owner rules (binding, `OWNER_DECISIONS.md`):**
    - **R-1 Nothing hard-coded.** Everything is admin-changeable, can be switched off and is removable. Where the law forbids that (fake discounts, deleting erasure rules), say so plainly.
    - **R-2 One-click gateway switch.** Payment gateways run as a combo, and the admin can switch them without the website stopping.
@@ -43,17 +43,17 @@ Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 
 - **Check the Source column before explaining.** Many requirements come from the original build prompt (source PROMPT in `FUNCTIONAL_REQUIREMENTS.md`), not from the owner. Never present such a feature as the owner's choice or repeat it in an example without saying it is from the prompt; the owner corrected this on 2026-11-11 (comments on photos, L-29). Whenever the gallery comes up, say that it closes with the link lifetime (BR-72) and that only purchased downloads and the thank-you memories view (FR-NTF-07) remain.
 - The owner asked to run "some tests" after the commits of 2026-11-11; they had not said which. Ask what they want tested (there is no application code yet, so "tests" probably means a review or walkthrough of the documents, or a check of the drafts).
 
-## 3. Current state (2026-11-11, evening)
+## 3. Current state (2026-11-12)
 
 - **Product:** InvitationHub.
   - `invitationhub.store`: website, marketplace, host dashboard.
   - `invite.invitationhub.store/{event-slug}/{token}`: guest links.
   - `admin.invitationhub.site` / `partners.invitationhub.site`: staff and influencer portals.
-- **Phases 1-3 are done.** Baseline v1.0 is frozen (Bible 1.0.5 after today's records).
-  - ADR-001..015 and ADR-017..020 are accepted; ADR-016 is superseded by ADR-017. ADR-007 now has Amendment 5 (UPI intent kept with fallback).
+- **Phases 1-3 are done.** Baseline v1.0 is frozen (Bible 1.0.9).
+  - ADR-001..015 and ADR-017..020 are accepted; ADR-016 is superseded by ADR-017. ADR-007 has Amendment 5 (UPI intent kept with fallback); ADR-002 has Amendment 6 (host viewer hint cookie, L-27).
   - No application code has been written yet. Everything is documentation, the Prisma draft and the SQL draft.
 - **Database draft is complete** (T-035, T-036 done 2026-11-11): 139 of 143 catalogued tables in `docs/database/schema.draft.prisma` (the 4 Better Auth tables come from its CLI in Phase 5), `prisma validate` passes, guards in `docs/database/sql/ledger_and_rls.draft.sql`, every table in `docs/database/ERD.md`, drafting notes and release classification in `DATA_MODEL.md` §14.
-- **Next: Phase 4 Design** (`docs/orchestration/TASK_REGISTRY.md`, T-030..T-034), which starts only on the owner's go-ahead. The owner has not given it yet.
+- **Next: Phase 4 Design** (`docs/orchestration/TASK_REGISTRY.md`, T-030..T-034), which starts only on the owner's go-ahead. The owner has not given it yet. Every owner question that Design depended on is now answered (L-25a closed, OD-08 decided). T-037 (gallery propagation) and T-038 (C-9 follow-ups) need no owner input and can run before or alongside Design.
 - **Phase 5 preparation** (Bible §25.3), to plan after Phase 4:
   - Oracle Cloud PAYG account, Cloudflare zones for both domains, Cashfree/Razorpay sandbox onboarding;
   - first engineering tickets: the Prisma + RLS spike and the guest-shell edge-cache spike (ADR-002 Amendment 5).
@@ -71,7 +71,7 @@ Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 
   - the Katha app, moved to `C:\Users\sagar\Downloads\katha-app` (ADR-017);
   - the game folders `amaze-go-3d`, `arrowflow` and `voxel-arrow-escape` in the repo root (git-ignored; Bible assumption A-4).
 
-## 4. What happened on 2026-11-11 (so you do not redo it)
+## 4. What happened on 2026-11-11 and 2026-11-12 (so you do not redo it)
 
 1. OD-01 decided and recorded (`faba5b4`).
 2. Photo gallery decisions OD-08a, L-24..L-26 recorded in another session (`a6c137e`), reviewed by the owner and merged (`c09e3b9`).
@@ -80,12 +80,13 @@ Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 
 5. Four decisions taken with the owner (OD-04a, OD-12a, OD-25, OD-26) and all 40 real findings fixed in place as C-9 across 42 files (`96fd4ee`). Re-grep found no stale text left; eight extra stale lines outside the audit list were fixed too.
 6. This checkpoint rewritten.
 7. (Evening, new session.) The owner asked for a "dynamic" guest link bound to the sending device or IP. Explained why that cannot be built (see the log) and offered host-login detection, the passcode option and a later OTP unlock. The owner chose host-login detection.
-8. L-27 recorded: `OWNER_DECISIONS.md` (L-25a question 1 resolved), ADR-002 Amendment 6, Bible 1.0.6, cookie-rule mirrors in eight detail docs, DATA_MODEL setting key, T-037 scope, PROJECT_STATE, log, this file. Commit pending the owner's request.
+8. L-27 recorded: `OWNER_DECISIONS.md` (L-25a question 1 resolved), ADR-002 Amendment 6, Bible 1.0.6, cookie-rule mirrors in eight detail docs, DATA_MODEL setting key, T-037 scope, PROJECT_STATE, log, this file.
 9. L-25a question 2 raised. The owner: scan at upload, no host approval, at first no report system; after the legal explanation (complaint route is an IT Rules duty) the owner chose a report button on every photo plus uploader self-delete. Recorded as L-28.
-10. The owner corrected Agent 00: they never asked for comments (only likes), and the gallery is not permanent. Agent 00 had repeated "comment" from the prompt-sourced FR-SOC-04 and the L-25 wording. Recorded as L-29 (comments removed), the L-25 row corrected, the error logged, a rule added to §2. Bible 1.0.7. Commit pending the owner's request.
-11. (2026-11-12) L-25a question 3 raised; the owner chose in-app + email + web push at launch (against the recommendation). Recorded as L-30, Bible 1.0.8; L-25a closed; T-037 unblocked. Commit pending the owner's request.
-12. (2026-11-12) OD-08 raised; the owner chose one flat price per event (against the slab recommendation). Recorded with two unobjected defaults; Bible 1.0.9; UJ-07, FR-DL-01, BRD, DISCOVERY_FINDINGS, BLOCKERS, DATA_MODEL updated. Commit pending the owner's request.
+10. The owner corrected Agent 00: they never asked for comments (only likes), and the gallery is not permanent. Agent 00 had repeated "comment" from the prompt-sourced FR-SOC-04 and the L-25 wording. Recorded as L-29 (comments removed), the L-25 row corrected, the error logged, a rule added to §2. Bible 1.0.7.
+11. (2026-11-12) L-25a question 3 raised; the owner chose in-app + email + web push at launch (against the recommendation). Recorded as L-30, Bible 1.0.8; L-25a closed; T-037 unblocked.
+12. (2026-11-12) OD-08 raised; the owner chose one flat price per event (against the slab recommendation). Recorded with two unobjected defaults; Bible 1.0.9; UJ-07, FR-DL-01, BRD, DISCOVERY_FINDINGS, BLOCKERS, DATA_MODEL updated.
 13. (2026-11-12) The owner asked where "until the link lifetime ends" in the OD-08 record came from. It was Agent 00's wording; corrected everywhere as C-10 (download not tied to the link lifetime; uploads close with the link, BR-72).
+14. (2026-11-12) On the owner's instruction: items 7-13 committed as `539397d` (22 files), this checkpoint updated and committed, and `main` fast-forwarded to the session branch `claude/invitationhub-continuation-f3fc88`.
 
 ## 5. Open items, in the order to raise them (do not assume answers)
 
@@ -131,4 +132,4 @@ Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 
 
 ## 7. How to resume
 
-Start a **new session** in this folder and say: *"Read CONTEXT_CHECKPOINT.md and continue the InvitationHub project."* The first reply must confirm the git state (§1.2) and name the next step from §5 before doing anything. The natural next step is §5 A, first row (the Phase 4 go-ahead), unless the owner asks for something else, such as committing the uncommitted decisions, the tests they mentioned, or running T-037/T-038 first.
+Start a **new session** in this folder and say: *"Read CONTEXT_CHECKPOINT.md and continue the InvitationHub project."* The first reply must confirm the git state (§1.2) and name the next step from §5 before doing anything. The natural next step is §5 A, first row (the Phase 4 go-ahead), unless the owner asks for something else, such as the tests they mentioned or running T-037/T-038 first. Explain what Phase 4 produces (T-030..T-034: wireframes, design system, component specs, template factory design, editor design; see `TASK_REGISTRY.md`) before asking for the go-ahead.
