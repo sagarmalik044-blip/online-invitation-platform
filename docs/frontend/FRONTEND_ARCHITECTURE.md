@@ -193,7 +193,8 @@ All guest routes and promo pages are served from `invite.invitationhub.store` (O
    - the generic greeting;
    - the sticky language switcher and the mute button (hidden until music is available).
 2. **Guest data fetch.** `GET /v1/guest-view/{token}` returns:
-   - `{ state, firstName, salutation, group, sections[], ceremonies[], rsvp, locale, languages[], music, shagun, galleryAccess, hooks[], promo?, thankYou? }`
+   - `{ state, firstName, salutation, group, sections[], ceremonies[], rsvp, locale, languages[], music, shagun, galleryAccess, viewerIsHost, hooks[], promo?, thankYou? }`
+   - `viewerIsHost` (ADR-002 Amendment 6, L-27) is true only when the browser carries a valid host viewer hint for the event's owner. While the admin setting `gallery.lock_for_host_on_guest_link` is on, the gallery section then renders the locked host view of L-25 (count, price tag, download control leading to the dashboard) instead of the guest gallery; nothing else on the page changes. It is never used for authorisation.
    - `sections[]` and `ceremonies[]` list only what this guest is invited to (§4.5). `firstName` is in the invitation's script, host override first (§6).
    - `shagun` carries the verified payee name and the UPI data only for a valid token. They never appear in the shell, OG tags or HTML source (FR-GIFT-09).
    - **Timeout 2.5 s.** On failure keep the generic greeting and show a quiet retry. Never show a blank page.
@@ -214,7 +215,7 @@ Detection uses UA tokens for WhatsApp, Instagram, Facebook (FBAN/FBAV), Messenge
 | Bot checks | Turnstile on RSVP and report forms runs inside WebViews (L-16). If the challenge fails twice, show "Open in browser". Viewing the invitation never depends on it. |
 | Calendar | `.ics` download falls back to a Google Calendar URL in WebViews. |
 | Maps | Maps URL (no key) as the primary action; the embed iframe only in full browsers. |
-| Cookies | None on this host. Guest identity = token in the path. |
+| Cookies | None set on this host. Guest identity = token in the path. A logged-in host's browser sends only the privilege-free host viewer hint cookie (ADR-002 Amendment 6, L-27), which the BFF forwards to `/v1/guest-view/{token}`. |
 | Back button | RSVP, shagun and report are sheets with history entries, so "back" closes the sheet and doesn't leave the invite. |
 
 ### 4.4 Link states

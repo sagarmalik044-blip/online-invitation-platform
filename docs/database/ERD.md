@@ -347,7 +347,7 @@ erDiagram
   USERS ||--o{ NOTIFICATIONS : "platform notices (L-26)"
   RETENTION_RUNS }o..o{ PLATFORM_SETTINGS : "settings snapshot (L-23)"
   NOTIFICATIONS { text kind "data, not enum"
-    enum channel "launch channels open (L-25a)"
+    enum channel "IN_APP, EMAIL, WEB_PUSH at launch; WHATSAPP, SMS later (L-30)"
     text dedupe_key "one PENDING per user and key" }
   RETENTION_RUNS { text class
     jsonb counts

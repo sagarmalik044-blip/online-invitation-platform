@@ -53,7 +53,7 @@ browser (analytics-client)          domain modules (server)
 - The banner offers equal-weight "Accept all", "Reject non-essential" and "Customise" (no dark patterns, CCPA guidelines). Preferences are reachable from the footer.
 - The consent record is stored server-side through the privacy module (ADR-009 §2) with the notice version, and is emitted as `consent_updated`.
 - Without ANL consent, the client sends only ESS events: no `anon_id` and no session stitching beyond the server session.
-- **Guest invitation pages** (`invite.invitationhub.store`) set no cookies at all and show no banner by default. Guest events are ESS host-feature facts disclosed in the invitation privacy notice, or ESS-AGG counters with no identifiers (hook impressions, language switches, mute). This is to be confirmed in the legal review (B-04).
+- **Guest invitation pages** (`invite.invitationhub.store`) set no cookies at all and show no banner by default (a logged-in host's browser does send the privilege-free host viewer hint cookie (ADR-002 Amendment 6, L-27), which is never used for analytics). Guest events are ESS host-feature facts disclosed in the invitation privacy notice, or ESS-AGG counters with no identifiers (hook impressions, language switches, mute). This is to be confirmed in the legal review (B-04).
 
 ### 2.1 Profiling adults with consent; never children (L-9, ADR-009 Amendment 2)
 

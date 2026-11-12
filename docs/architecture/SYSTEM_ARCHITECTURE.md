@@ -70,7 +70,7 @@ flowchart TB
 | `invitationhub.store` (`www.` redirects) | Website, marketplace, host login, dashboard, studio, checkout |
 | `admin.invitationhub.site` | Staff console |
 | `partners.invitationhub.site` | Influencer portal |
-| `invite.invitationhub.store` | Guest invitations `/{event-slug}/{token}` (alias `/i/{token}`), and the promo page after the link lifetime. Sets no cookies; host cookies are `__Host-` host-only. |
+| `invite.invitationhub.store` | Guest invitations `/{event-slug}/{token}` (alias `/i/{token}`), and the promo page after the link lifetime. Sets no cookies and receives only the privilege-free host viewer hint cookie (ADR-002 Amendment 6, L-27); host session cookies are `__Host-` host-only. |
 | `api.invitationhub.store` | Public only for provider webhooks. Frontends reach the API on an internal service URL. |
 | `media.invitationhub.store` | Signed media delivery (photos, music) |
 
@@ -243,9 +243,9 @@ sequenceDiagram
     W-->>G: minimal HTML with per-guest OG tags (first name, event title, admin brand line; no PII)
   else human
     W-->>G: shell rendered once per invitationVersionId (server fragment cache) + CDN static assets
-    G->>W: GET /api/v1/guest-view/{token} (no cookies)
+    G->>W: GET /api/v1/guest-view/{token} (no guest cookies; host viewer hint if the host is logged in, ADR-002 A6)
     W->>A: proxy
-    A-->>G: {firstName, nameInScript, ceremonies[] ticked only, rsvp, shagun, gallery, music, locale} (private, no-store)
+    A-->>G: {firstName, nameInScript, ceremonies[] ticked only, rsvp, shagun, gallery, music, locale, viewerIsHost} (private, no-store)
     A->>Q: link.opened (bot-filtered, first-open flag)
   end
 ```

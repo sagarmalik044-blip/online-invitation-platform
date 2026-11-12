@@ -5,7 +5,7 @@ Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 
 ## 1. Hard rules against drift, hallucination and context loss
 
 1. **The source of truth is files, not chat.** If chat, a summary or memory disagrees with these files, the files win.
-   - `MASTER_BUILD_BIBLE.md` (v1.0 frozen 2026-11-10; 1.0.1 and 1.0.2 text corrections; 1.0.3 OD-01; 1.0.4 OD-08a and L-24..L-26; 1.0.5 OD-04a, OD-12a, OD-25, OD-26 and C-9)
+   - `MASTER_BUILD_BIBLE.md` (v1.0 frozen 2026-11-10; 1.0.1 and 1.0.2 text corrections; 1.0.3 OD-01; 1.0.4 OD-08a and L-24..L-26; 1.0.5 OD-04a, OD-12a, OD-25, OD-26 and C-9; 1.0.6 L-27; 1.0.7 L-28 and L-29; 1.0.8 L-30; 1.0.9 OD-08)
    - `docs/orchestration/OWNER_DECISIONS.md` (every owner decision: R-1..R-4, OD-*, L-1..L-26, C-1..C-9; pending questions at the end)
    - `docs/decisions/` (ADR-001..020 with their amendments; amendments override the original text)
 2. **Before any work:**
@@ -40,6 +40,7 @@ Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 
 - Explain first, simply, with pros, cons and an example; then ask. When the owner says "samajh nahi aaya", explain again with a concrete example before asking again.
 - Ask one decision at a time, or at most 4 together, always with a recommendation. The owner often answers in their own words, picks against the recommendation (fine: record it and note the consequence once), or asks counter-questions. Answer those before moving on.
 - The owner wants everything they decide applied immediately in the files ("saath ke saath changes"), then asked whether to commit.
+- **Check the Source column before explaining.** Many requirements come from the original build prompt (source PROMPT in `FUNCTIONAL_REQUIREMENTS.md`), not from the owner. Never present such a feature as the owner's choice or repeat it in an example without saying it is from the prompt; the owner corrected this on 2026-11-11 (comments on photos, L-29). Whenever the gallery comes up, say that it closes with the link lifetime (BR-72) and that only purchased downloads and the thank-you memories view (FR-NTF-07) remain.
 - The owner asked to run "some tests" after the commits of 2026-11-11; they had not said which. Ask what they want tested (there is no application code yet, so "tests" probably means a review or walkthrough of the documents, or a check of the drafts).
 
 ## 3. Current state (2026-11-11, evening)
@@ -59,11 +60,11 @@ Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 
 - **R1 scope** is fixed in Bible §3 (release table) and §25.2 (WP-1..WP-15). Requirements are in `docs/product/FUNCTIONAL_REQUIREMENTS.md` (Source and Priority columns).
 - **Money:**
   - one template purchase = one event with all its functions, unlimited guests at launch (guest limits per template and pricing change later, from admin), free edits until the guest link lifetime ends (OD-01);
-  - two revenue streams (templates, photo downloads); photo download prices are admin-set and changeable at any time (OD-08a); the pricing *model* is still open (OD-08);
+  - two revenue streams (templates, photo downloads); photo download prices are admin-set and changeable at any time (OD-08a); the model is one flat price per event, photos uploaded after the purchase included, the purchased download not tied to the link lifetime, no price adjustment for removed photos (OD-08, 2026-11-12; wording corrected by C-10);
   - shagun goes directly to the host's UPI with no fee (OD-04). The guest page keeps a "Pay with UPI app" intent button with QR / Copy UPI ID fallback and admin failure tracking; NPCI OC-76A makes P2P intent fail in most apps and the owner accepts that (OD-04a). The shagun ledger stays while the host account exists, with three safeguards (OD-12a). Lawful gift-income routes (host-paid feature fee, flat guest service fee, G2 with a licensed PA, PPI partner) are research only (`GATEWAY_RESEARCH.md` §F.5, §G) until the owner decides;
   - gateways Cashfree + Razorpay (+PayU) with a one-click switch (OD-23);
   - influencer commission only for referred hosts, admin-set per influencer, template or campaign, with just-in-time verification and AUTO/MANUAL payouts (OD-09, OD-09a, L-12). No gift cut at launch (C-2).
-- **Photo gallery (decided 2026-11-11, propagation pending in T-037):** photos compressed at upload to an Instagram-like level (L-24); the host sees guest photos locked with a price tag until the download is bought (L-25); the host is notified when guests add photos (L-26).
+- **Photo gallery (decided 2026-11-11, propagation pending in T-037):** photos compressed at upload to an Instagram-like level (L-24); the host sees guest photos locked with a price tag until the download is bought (L-25); the host is notified when guests add photos (L-26); a logged-in host opening a guest link of their own event sees the locked gallery there too, through a privilege-free viewer hint cookie (L-27, ADR-002 Amendment 6). The owner rejected IP blocking, fingerprinting and first-open device binding after explanation; the lock is soft by accepted design and the real protection is the download lock. Moderation (L-28): scan at upload, no host approval, per-photo report button into the staff queue ⚖, uploader self-delete. Likes only, no comments on photos (L-29). The gallery closes with the link lifetime (BR-72). Host notices in-app, by email and by web push at launch (L-30, 2026-11-12; web push limits recorded). L-25a is closed; T-037 is unblocked and queued.
 - **Hosting:** near-free production on Oracle Always Free with safeguards (ADR-013 Amendment 3) and Cloudflare Pro in front (OD-20). Upgrade triggers lead to M1-HA. RPO is 1 minute strict for all database data, `archive_timeout` 30 s (OD-25).
 - **Release slots:** the extended affiliate suite (tiers, leaderboards, bonuses, marketing kit) and the SEO centre are R2 (OD-26).
 - **Not part of this project:**
@@ -78,6 +79,13 @@ Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 
 4. The owner pasted an external audit of 45 claims. Every claim was verified against the files: 40 real, 2 already fixed, 3 not defects. Root causes (recorded in the log): detail docs written in parallel on 2026-11-08 without cross-checks; later ADR amendments not re-read; T-029 propagation driven by a digest; C-7/C-8 were decision audits, not contract audits; Agent 06 rate-limited; context pressure.
 5. Four decisions taken with the owner (OD-04a, OD-12a, OD-25, OD-26) and all 40 real findings fixed in place as C-9 across 42 files (`96fd4ee`). Re-grep found no stale text left; eight extra stale lines outside the audit list were fixed too.
 6. This checkpoint rewritten.
+7. (Evening, new session.) The owner asked for a "dynamic" guest link bound to the sending device or IP. Explained why that cannot be built (see the log) and offered host-login detection, the passcode option and a later OTP unlock. The owner chose host-login detection.
+8. L-27 recorded: `OWNER_DECISIONS.md` (L-25a question 1 resolved), ADR-002 Amendment 6, Bible 1.0.6, cookie-rule mirrors in eight detail docs, DATA_MODEL setting key, T-037 scope, PROJECT_STATE, log, this file. Commit pending the owner's request.
+9. L-25a question 2 raised. The owner: scan at upload, no host approval, at first no report system; after the legal explanation (complaint route is an IT Rules duty) the owner chose a report button on every photo plus uploader self-delete. Recorded as L-28.
+10. The owner corrected Agent 00: they never asked for comments (only likes), and the gallery is not permanent. Agent 00 had repeated "comment" from the prompt-sourced FR-SOC-04 and the L-25 wording. Recorded as L-29 (comments removed), the L-25 row corrected, the error logged, a rule added to §2. Bible 1.0.7. Commit pending the owner's request.
+11. (2026-11-12) L-25a question 3 raised; the owner chose in-app + email + web push at launch (against the recommendation). Recorded as L-30, Bible 1.0.8; L-25a closed; T-037 unblocked. Commit pending the owner's request.
+12. (2026-11-12) OD-08 raised; the owner chose one flat price per event (against the slab recommendation). Recorded with two unobjected defaults; Bible 1.0.9; UJ-07, FR-DL-01, BRD, DISCOVERY_FINDINGS, BLOCKERS, DATA_MODEL updated. Commit pending the owner's request.
+13. (2026-11-12) The owner asked where "until the link lifetime ends" in the OD-08 record came from. It was Agent 00's wording; corrected everywhere as C-10 (download not tied to the link lifetime; uploads close with the link, BR-72).
 
 ## 5. Open items, in the order to raise them (do not assume answers)
 
@@ -85,11 +93,7 @@ Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 
 
 | ID | Question | Recommendation already given | Where |
 |---|---|---|---|
-| L-25a (1) | A host can open any guest link and view the gallery as a guest, so where does the "locked until purchase" view apply? | Lock on the host dashboard and on downloads only; the guest link shows the guest gallery (preview quality) | `OWNER_DECISIONS.md` pending table |
-| L-25a (2) | Who approves or removes photos now that the host no longer pre-approves uploads (L-25 superseded host pre-approval)? | Automated scan + hide-on-report + staff queue (C-6); host can still remove from the locked view | same |
-| L-25a (3) | Which channels carry the host notification at launch (L-26)? | In-app + email at launch; web push later (needs browser permission, installed web app on iPhone); WhatsApp later (L-7) | same |
-| OD-08 | Photo download pricing **model** (prices themselves are admin-set, OD-08a) | Tiered flat price per event by photo count; per-photo and single flat price are the alternatives | Bible §25.4, UJ-07 |
-| Phase 4 go-ahead | Start Design (T-030..T-034)? | Yes, after L-25a, because wireframes need the gallery answers | `TASK_REGISTRY.md` |
+| Phase 4 go-ahead | Start Design (T-030..T-034)? | Yes, now: L-25a is closed (L-27, L-28, L-30). T-037 and T-038 can run first or alongside | `TASK_REGISTRY.md` |
 | Gift income model | Whether to build the host-paid shagun feature fee (pricing-toolkit product) and/or the flat guest service fee, and when | Launch without a fee (OD-04); add the host feature fee first (lowest risk); guest fee in R2 with counsel | `GATEWAY_RESEARCH.md` §F.5, §G |
 | FR-INV-11 | Group/family link (INFERRED-SKILL, P2) is not registered in `PROPOSED_ADDITIONS.md` | Register it and ask (T-038 c) | `FUNCTIONAL_REQUIREMENTS.md` |
 
@@ -97,7 +101,7 @@ Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 
 
 | ID | Task | Blocked on | Where |
 |---|---|---|---|
-| T-037 | Propagate L-24..L-26 into the detail docs (list of affected files in the task row) | L-25a answers | `TASK_REGISTRY.md` |
+| T-037 | Propagate L-24..L-30 into the detail docs (list of affected files in the task row; the L-27 cookie-rule mirrors are already done; L-29 removes photo comments from the catalogue, the Prisma draft and the endpoint list; L-30 adds `push_subscriptions`) | none (can start now) | `TASK_REGISTRY.md` |
 | T-038 | C-9 follow-ups: regenerate the `MODULE_SPECS.md` ownership index from `DATA_MODEL.md` (names such as `gifting_settings`, `gift_status_history`); catalogue `invoice_number_counters`, `audit_log_fin`, `attribution_touches`; register FR-INV-11; finance review of LEDGER J-14 + J-04; cross-reference check script for the Definition of Done | none (can start now) | `TASK_REGISTRY.md` |
 | B-04 | Lawyer and CA review not engaged; questions are ready | owner | `docs/security/LEGAL_REVIEW_QUESTIONS.md` |
 | ⚖ NPCI | Confirm circular NPCI/UPI/2023-24/OC/76A on npci.org.in before the shagun sheet is built (OD-04a relied on two secondary sources) | Phase 5 | ADR-007 A5 |
@@ -127,4 +131,4 @@ Written 2026-11-10 by Agent 00. Corrected 2026-11-11 after the C-7, C-8 and C-9 
 
 ## 7. How to resume
 
-Start a **new session** in this folder and say: *"Read CONTEXT_CHECKPOINT.md and continue the InvitationHub project."* The first reply must confirm the git state (§1.2) and name the next step from §5 before doing anything. The natural next step is §5 A, first row (L-25a question 1), unless the owner asks for something else, such as the tests they mentioned.
+Start a **new session** in this folder and say: *"Read CONTEXT_CHECKPOINT.md and continue the InvitationHub project."* The first reply must confirm the git state (§1.2) and name the next step from §5 before doing anything. The natural next step is §5 A, first row (the Phase 4 go-ahead), unless the owner asks for something else, such as committing the uncommitted decisions, the tests they mentioned, or running T-037/T-038 first.

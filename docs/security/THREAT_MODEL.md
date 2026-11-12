@@ -44,7 +44,7 @@ flowchart TB
   end
   subgraph Hosts["Separate hostnames"]
     WO["invitationhub.store (website, dashboard, studio, checkout)"]
-    GO["invite.invitationhub.store (guest runtime, no cookies)"]
+    GO["invite.invitationhub.store (guest runtime, sets no cookies)"]
     MO["media.invitationhub.store (signed media)"]
     WH["api.invitationhub.store (webhooks only)"]
     AO["admin.invitationhub.site (staff realm, MFA)"]

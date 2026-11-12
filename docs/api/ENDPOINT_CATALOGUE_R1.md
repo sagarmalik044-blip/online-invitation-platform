@@ -7,7 +7,7 @@ Owner: Agent 05. Status: Proposed, contract v1 draft (updated for T-029). Paths 
 | Realm | Browser address | Notes |
 |---|---|---|
 | Customer (host) | `https://invitationhub.store/api/v1/*` | Website, marketplace, dashboard, studio, checkout. `www.` redirects. |
-| Guest | `https://invite.invitationhub.store/api/v1/*` | No cookies. Guest link `https://invite.invitationhub.store/{event-slug}/{token}`, short alias `/i/{token}`, gallery `/{event-slug}/{token}/gallery`. After the link lifetime the same URL shows the promo page. |
+| Guest | `https://invite.invitationhub.store/api/v1/*` | No guest cookies; a logged-in host's browser also sends the privilege-free host viewer hint cookie (ADR-002 Amendment 6, L-27). Guest link `https://invite.invitationhub.store/{event-slug}/{token}`, short alias `/i/{token}`, gallery `/{event-slug}/{token}/gallery`. After the link lifetime the same URL shows the promo page. |
 | Staff | `https://admin.invitationhub.site/api/v1/*` | Staff realm, MFA |
 | Partner | `https://partners.invitationhub.site/api/v1/*` | Influencer realm |
 | Webhooks | `https://api.invitationhub.store/v1/webhooks/*` | Providers only |
@@ -169,7 +169,7 @@ Email recipients are skipped only when they have no address or have used the per
 | Method | Path | Realm | Idem | Rate | Request → Response | FR |
 |---|---|---|---|---|---|---|
 | GET | `/internal/links/{token}/resolve` | Svc | - | guest-read | `{token}` → `{state: ACTIVE\|REVOKED\|SUPERSEDED\|ENDED\|SUSPENDED, eventId, invitationVersionId, og{firstName, eventTitle, imageUrl, brandLine}, locale, promoPageKey?}`. `ENDED` (link lifetime passed, evaluated live) → the web app renders the promo page (§18). Other inactive states render the friendly variant. | INV-04, 05, L-1 |
-| GET | `/guest-view/{token}` | G | - | guest-read | The per-guest data path (ADR-002 §7) → `{firstName, nameInScript?, salutation, group?, ceremonies[] (ticked only; sections and assets of other functions are never included), rsvp{state, deadline}, blessingsEnabled, shagunEnabled, galleryEnabled, musicEnabled, locale}`. `shagunEnabled` is true when the host has a verified UPI payee: shagun by direct UPI is R1, with no fee (OD-04). | INV-02, AUTH-07, L-2 |
+| GET | `/guest-view/{token}` | G | - | guest-read | The per-guest data path (ADR-002 §7) → `{firstName, nameInScript?, salutation, group?, ceremonies[] (ticked only; sections and assets of other functions are never included), rsvp{state, deadline}, blessingsEnabled, shagunEnabled, galleryEnabled, musicEnabled, locale, viewerIsHost}`. `shagunEnabled` is true when the host has a verified UPI payee: shagun by direct UPI is R1, with no fee (OD-04). `viewerIsHost` is true only when a valid host viewer hint cookie belongs to the event's owner (ADR-002 Amendment 6, L-27); it grants nothing and only switches the gallery section to the locked host view while the admin setting `gallery.lock_for_host_on_guest_link` is on. | INV-02, AUTH-07, L-2, L-27 |
 | GET | `/guest/{token}/rsvp` | G | - | guest-read | → current RSVP | RSVP-02 |
 | PUT | `/guest/{token}/rsvp` † | G | N | guest-write | `{response, ceremonyResponses?[], message?, consents?[{messageType: thank_you, channel: email\|whatsapp}]}` → RSVP. Fails with `RSVP_DEADLINE_PASSED`. | RSVP-01, 02, 03 |
 | POST | `/guest/{token}/blessings` | G | K | guest-write | `{message, displayName \| anonymous}` → blessing (PENDING moderation by default) | GIFT-08 |

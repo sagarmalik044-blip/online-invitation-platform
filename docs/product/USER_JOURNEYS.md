@@ -134,14 +134,14 @@ Failure/edge paths
 
 ## UJ-07 Host buys photo downloads (Host)
 1. Host opens the gallery → "Download all / selected photos in full quality".
-2. Server quote: price per the pricing toolkit and the download pricing model (OD-08), any offer or code, tax, total.
+2. Server quote: the event's flat download price (OD-08: one price per event, whatever the photo count, admin-set per OD-08a), any offer or code from the pricing toolkit, tax, total. One purchase covers all of the event's photos, including any uploaded after the purchase (uploads close with the link, BR-72). The host buys from the dashboard, before or after the link ends; the download is not tied to the link lifetime (media retention R-MEDIA).
 3. Pays through the active gateway; verified webhook → purchase PAID → ledger entries: 100% platform revenue, minus an influencer commission only if the host was referred (BR-56, BR-111). There is no host, uploader or media-owner share.
 4. GST invoice generated automatically.
 5. Zip/export job runs async; host gets a time-limited download link; downloads logged.
 
 Failure/edge paths
 - UJ-07.F1 Export job fails: retried; host notified; never charged twice.
-- UJ-07.F2 Photo removed after purchase but before export: excluded; price adjustment policy (OD-08).
+- UJ-07.F2 Photo removed after purchase (report or uploader delete): excluded from the export; no price adjustment (OD-08); the admin may grant a toolkit credit case by case (R-1).
 - UJ-07.F3 Refund requested: finance approval; refund on the original gateway; ledger reversal; influencer commission reversed if not yet paid (BR-32).
 
 ## UJ-08 Influencer lifecycle (Influencer, Admin, Finance)

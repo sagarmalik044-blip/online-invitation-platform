@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Version | **1.0: frozen baseline (2026-11-10)**; 1.0.1 and 1.0.2 text corrections (2026-11-11, C-7 and C-8), no decision changed; 1.0.3 owner decision OD-01 (a, b, c; 2026-11-11); 1.0.4 owner decisions OD-08a and L-24..L-26 (2026-11-11, propagation pending); 1.0.5 owner decisions OD-04a, OD-12a, OD-25, OD-26 and text corrections C-9 (2026-11-11). Change control is on: any change needs an owner decision or ADR, recorded in `docs/orchestration/OWNER_DECISIONS.md` and the change log. |
+| Version | **1.0: frozen baseline (2026-11-10)**; 1.0.1 and 1.0.2 text corrections (2026-11-11, C-7 and C-8), no decision changed; 1.0.3 owner decision OD-01 (a, b, c; 2026-11-11); 1.0.4 owner decisions OD-08a and L-24..L-26 (2026-11-11, propagation pending); 1.0.5 owner decisions OD-04a, OD-12a, OD-25, OD-26 and text corrections C-9 (2026-11-11); 1.0.6 owner decision L-27, host-login detection on the guest link (ADR-002 Amendment 6; 2026-11-11); 1.0.7 owner decisions L-28 (photo moderation: scan, no host approval, report button, self-delete) and L-29 (likes only, no comments; 2026-11-11); 1.0.8 owner decision L-30, host notification channels in-app + email + web push at launch (2026-11-12); 1.0.9 owner decision OD-08, one flat photo-download price per event (2026-11-12). Change control is on: any change needs an owner decision or ADR, recorded in `docs/orchestration/OWNER_DECISIONS.md` and the change log. |
 | Date | 2026-11-09 |
 | Owner | Agent 00, Master Orchestrator |
 | Status | Phases 1-3 complete (discovery, architecture, review and freeze). **Next: Phase 4 Design.** |
@@ -204,7 +204,7 @@ Detail: `docs/product/USER_JOURNEYS.md`. Every journey includes its failure and 
 | UJ-04 | Generate, share, revoke and regenerate personal links; bulk share with safeguards | R1 |
 | UJ-05 | Guest opens the link in a WhatsApp in-app browser, then RSVP, shagun (direct to the host's UPI), blessing | R1 (C-1) |
 | UJ-06 | Guest uploads photos, upload-time scan, host moderation, gallery | R1 (C-1) |
-| UJ-07 | Host buys photo downloads | R1 (C-1; pricing model OD-08 open) |
+| UJ-07 | Host buys photo downloads | R1 (C-1; pricing model OD-08: one flat price per event) |
 | UJ-08 | Influencer instant signup, links/codes, attributed sale, commission lifecycle, just-in-time verification, payout | R1 core (extended affiliate suite R2) |
 | UJ-09 | Admin template publish workflow (validate, QA, approve, canary, publish) | R1 |
 | UJ-10 | Admin pricing / coupon change (versioned, audited) | R1 |
@@ -228,7 +228,7 @@ Detail: `docs/architecture/` (Agent 02). Decisions: ADR-001, ADR-004, ADR-005.
       |                |                 |                    |                     |
  invitationhub.store  invite.invitationhub.store  admin.invitationhub.site  partners.invitationhub.site  media.invitationhub.store
  apps/web: website,   apps/web, guest hostname,   apps/admin (Next.js, same build, two hostnames)       (signed URLs)
- marketplace, host    no cookies (ADR-002 A4)                                                                |
+ marketplace, host    no cookies set (A4, A6)                                                                |
  dashboard, studio                                                                                           |
            |                    |                                          |
            +---------- HTTPS (typed client from packages/contracts) -------+
@@ -307,7 +307,7 @@ Detail: `docs/database/` (Agent 06). Decisions: ADR-005, ADR-008.
 | Messaging | share_batches, share_messages, suppression_list |
 | Commerce | products, product_prices, orders, order_items, payments, payment_attempts, webhook_events, refunds, promotions, coupons, redemptions |
 | Money | ledger accounts/journals/entries, account_daily_balances, credit_notes, reconciliation runs/items; shagun_ledger and host_upi_payees (record only, no platform money) |
-| Media | media_items, media_derivatives, media_moderation, likes, comments, media_download_purchases, entitlements |
+| Media | media_items, media_derivatives, media_moderation, likes (comments removed, L-29), media_download_purchases, entitlements |
 | Partners | influencers, referral_links, attributions, commission_agreements, commissions, commission_adjustments, payout_requests, payouts, payout_items |
 | Platform | analytics_events (partitioned), rollups, notifications, audit_log, feature_flags, flag_versions, outbox, import_batches, import_rows, seo_pages, redirects |
 
@@ -344,7 +344,7 @@ Detail: `docs/frontend/` (Agents 03 and 04). Decisions: ADR-003, ADR-015.
 | Marketplace | `/templates`, `/templates/[slug]` | ISR; prices fetched fresh |
 | Host dashboard | `/dashboard/**` | Dynamic |
 | Studio | `/studio/[eventId]` | Dynamic; draft state; autosave with optimistic concurrency; version history and restore |
-| Guest runtime | **Guest subdomain** `invite.invitationhub.store/{event-slug}/{token}` (ADR-002 Amendment 4); `/i/{token}` is a short alias for QR codes | Version-keyed, guest-agnostic shell (no ceremony details), then client fetch of guest JSON; no cookies; no auth bundle |
+| Guest runtime | **Guest subdomain** `invite.invitationhub.store/{event-slug}/{token}` (ADR-002 Amendment 4); `/i/{token}` is a short alias for QR codes | Version-keyed, guest-agnostic shell (no ceremony details), then client fetch of guest JSON; sets no cookies (receives only the host viewer hint, ADR-002 A6); no auth bundle |
 | Event gallery (photos at launch) | `invite.invitationhub.store/{event-slug}/{token}/gallery` | Signed media URLs |
 
 Browsers call `/api/v1` on their own site, which proxies to `apps/api` with a 60-second signed service token. The realm comes from the hostname (ADR-001 Amendment 1).
@@ -376,7 +376,7 @@ Detail: `docs/backend/` (Agent 05). Decisions: ADR-004.
 | 12 | payments | 08 | payments, attempts, webhook_events, refunds | `payment.captured` |
 | 13 | gifts | 08 | shagun_ledger (guest-declared, host-confirmed), host_upi_payees | `gift.declared`, `gift.confirmed` |
 | 14 | media | 05 | media_items, derivatives, moderation | `media.ready` |
-| 15 | social | 05 | likes, comments | `media.liked` |
+| 15 | social | 05 | likes (no comments, L-29) | `media.liked` |
 | 16 | media-sales | 08 | media_download_purchases, entitlements | `media_purchase.paid` |
 | 17 | influencers | 05 | influencers, KYC status | `influencer.approved` |
 | 18 | affiliates | 08 | referral_links, attributions, clicks | `attribution.recorded` |
@@ -424,7 +424,7 @@ Detail: `docs/security/` (Agent 10). Decisions: ADR-002, ADR-005, ADR-010, ADR-0
   - MFA for staff and for payout-enabled partners.
   - Step-up re-authentication for sensitive actions.
   - Nonce-based CSP without `unsafe-inline`, plus HSTS.
-  - Guest invitations are served on `invite.invitationhub.store`, which sets no cookies. Website and host-app session cookies use the `__Host-` prefix (host-only, no `Domain`), so they never reach the guest subdomain and cannot be overwritten from it. State-changing requests need `Origin` = own origin plus a CSRF token. No dangling DNS records. Staff and influencer portals sit on a separate registrable domain (`invitationhub.site`). See ADR-002 Amendment 4.
+  - Guest invitations are served on `invite.invitationhub.store`, which sets no cookies and receives only the privilege-free host viewer hint cookie (ADR-002 Amendment 6, L-27). Website and host-app session cookies use the `__Host-` prefix (host-only, no `Domain`), so they never reach the guest subdomain and cannot be overwritten from it. State-changing requests need `Origin` = own origin plus a CSRF token. No dangling DNS records. Staff and influencer portals sit on a separate registrable domain (`invitationhub.site`). See ADR-002 Amendment 4.
   - URL fields restricted to `https:`.
   - CSV export neutralises formulas.
   - Upload pipeline as in ADR-010.
@@ -644,7 +644,7 @@ Detail: `docs/operations/` (Agent 12).
 |---|---|---|
 | 1 Discovery | **Done.** Research T-007, product T-003 (audits T-004..T-006 covered the out-of-scope Katha app and are withdrawn as inputs by ADR-017) | Reports logged |
 | 2 Architecture | **Done.** This document, ADR-001..020 (ADR-016 superseded by ADR-017) and the domain docs | All domain docs written |
-| 3 Review & freeze | **Done 2026-11-10** (OD-08 still open; OD-01 was decided on 2026-11-11). Domain reviews; owner decisions OD-01..24; inferred-requirement decisions (`PROPOSED_ADDITIONS.md`) | Baseline v1.0 published; change control on |
+| 3 Review & freeze | **Done 2026-11-10** (OD-01 decided 2026-11-11; OD-08 decided 2026-11-12). Domain reviews; owner decisions OD-01..24; inferred-requirement decisions (`PROPOSED_ADDITIONS.md`) | Baseline v1.0 published; change control on |
 | 4 Design | Design system v1 (tokens, primitives, motion), wireframes for every R1 journey (UJ-01..17; UJ-14 withdrawn), template section library spec, 3D hero concept and tier fallbacks | Design review approved; prototype tested on low-end Android in WhatsApp |
 | 5 Foundation | **First ticket: Prisma 7 + RLS spike** (ADR-005 A1). Then the new monorepo scaffold (fresh code, no migration); Postgres + migrations; api/worker skeletons; kernel (IDs, errors, money, idempotency, outbox, policy, flags); Better Auth; CI/CD; environments; observability; backup + restore drill | "Hello module" through CI to staging; empty-DB restore drill passes |
 | 6 Parallel modules | R1 modules by owner, in worktrees (see 25.2) | Module DoD each |
@@ -691,7 +691,7 @@ Detail: `docs/operations/` (Agent 12).
    - wireframes for every R1 journey (UJ-01..17);
    - template section library and per-guest composition prototype;
    - language switcher, mute and tap-queue prototypes tested in WhatsApp, Instagram and Facebook WebViews.
-2. **Owner:** decide OD-08 (photo download pricing model; needed for R1 because photo downloads are in R1, C-1). Engage the lawyer and CA (B-04) with `docs/security/LEGAL_REVIEW_QUESTIONS.md`.
+2. **Owner:** OD-08 decided 2026-11-12 (one flat photo-download price per event). Engage the lawyer and CA (B-04) with `docs/security/LEGAL_REVIEW_QUESTIONS.md`.
 3. **Phase 5 preparation:**
    - Oracle Cloud PAYG account, Cloudflare zones for both domains, and Cashfree/Razorpay merchant onboarding (sandbox first);
    - first engineering ticket: the Prisma + RLS spike, plus the guest-shell edge-cache spike (ADR-002 Amendment 5).
@@ -709,7 +709,7 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | OD-05 | Who bears gateway fees on gifts | Moot for G1 (UPI direct, no gateway). Decide with G2. |
 | OD-06 | Gift refund policy | G1 (launch): none, because the platform never holds gift money (OD-04). G2: finance-only on documented request; decide with G2 |
 | OD-07 | Media download revenue | **DECIDED 2026-11-09:** platform revenue; no host or uploader share; influencer share only if referred |
-| OD-08 | Media download pricing model | **OPEN, needed for R1** (photo downloads are in R1, C-1). Recommended: tiered flat price per event (slabs by photo count). **Decided (OD-08a):** the prices are admin-set and can be changed, discounted or put on offer at any time |
+| OD-08 | Media download pricing model | **DECIDED 2026-11-12:** one flat price per event, whatever the photo count; photos uploaded after the purchase included (uploads close with the link, BR-72); the purchased download is not tied to the link lifetime; removed photos excluded from the export with no price adjustment; "selected photos" not offered at launch. **OD-08a:** the price is admin-set and can be changed, discounted or put on offer at any time; slabs possible later from admin |
 | OD-09 | Influencer commission scope | **DECIDED 2026-11-09:** all platform revenue, only for influencer-referred hosts; additive cut on gift-related amounts only if gift revenue is introduced later, so no gift cut at launch (C-2); AUTO/MANUAL payouts with proof bundle |
 | OD-10 | Launch market, currency, languages | **DECIDED 2026-11-09:** India, INR; English, Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu |
 | OD-11 | Brand and domains | **DECIDED 2026-11-09:** InvitationHub; website `invitationhub.store`, guest links `https://invite.invitationhub.store/{event-slug}/{token}`, admin `admin.invitationhub.site`, influencer `partners.invitationhub.site` |
@@ -732,12 +732,16 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 
 **OD-24 resolved (2026-11-10):** every inferred requirement was reviewed one by one with the owner. The outcomes are in `docs/product/PROPOSED_ADDITIONS.md` and `docs/orchestration/OWNER_DECISIONS.md` (L-1..L-23). Detail-doc propagation is task T-029.
 
-**Owner decisions of 2026-11-11 on the photo gallery (L-24, L-25, L-26; `docs/orchestration/OWNER_DECISIONS.md`). Not yet propagated into the detail docs (task T-037).** Until T-037 is done, these override any conflicting text in this document and in the detail docs:
+**Owner decisions of 2026-11-11 and 2026-11-12 on the photo gallery (L-24, L-25, L-26, L-27, L-28, L-29, L-30; `docs/orchestration/OWNER_DECISIONS.md`). Not yet propagated into the detail docs (task T-037), except the cookie rule of L-27, which is in ADR-002 Amendment 6 and its mirrors.** Until T-037 is done, these override any conflicting text in this document and in the detail docs:
 
 - **L-24.** Photos are compressed at upload to about the level Instagram uses. Only the compressed photo is stored, so the paid download is that photo, not a camera original. This replaces "full resolution" in BR-54 and the 4 MB original in WL-07.
 - **L-25.** The host sees guest photos locked, with a price tag and a download (purchase) control. This supersedes the host seeing and approving every upload (UJ-06 step 5, FR-SOC-05). Guests keep the full social gallery.
 - **L-26.** The host is notified when guests add photos (push notification or message), with truthful wording.
-- **Open follow-ups (L-25a):** viewing through a guest link, who moderates, and the notification channels at launch.
+- **L-27 (answers L-25a question 1).** A logged-in host who opens a guest link of their own event sees the locked gallery there too, detected through a privilege-free viewer hint cookie (ADR-002 Amendment 6); the lock is soft and the real protection is the download lock, which lives only on `invitationhub.store`. No IP blocking, no fingerprinting, no device claim; forwarding stays allowed (BR-73); admin toggle, default on.
+- **L-28 (answers L-25a question 2).** Photos are scanned at upload and violating content is never accepted (L-19); no host approval step; every photo has a report button, a reported photo is hidden pending staff review (BR-123, C-6) ⚖; uploaders can delete their own photos (BR-63). This replaces the host pre-approval of BR-90 and UJ-06 step 5.
+- **L-29.** Likes only; no comments on photos. Comments came from the prompt (FR-SOC-04), not from the owner, and are removed (endpoint, `media_comments`, BR-90 comment moderation, "commented" interaction in BR-134/UJ-15). Blessings on the invitation are unchanged.
+- **Gallery lifetime (unchanged, for clarity):** the guest gallery is reachable only within the link lifetime (BR-72: 24 h after the event day ends, admin-set). Afterwards only the host's purchased downloads and the thank-you and memories view for interacting guests (FR-NTF-07, selected photos) remain.
+- **L-30 (answers L-25a question 3).** The L-26 notice reaches the host in-app (FR-NTF-05 becomes P1 R1), by email and by web push, all at launch; bursts coalesced; each channel an admin toggle and a host preference. Web push is limited by the permission prompt and, on iPhone, by the Home Screen install, so email and the dashboard remain the channels that reach every host. L-25a is closed; T-037 is unblocked.
 
 ## Assumptions (to be confirmed)
 
@@ -763,3 +767,7 @@ The full list with impact and recommended defaults is in `docs/orchestration/BLO
 | 2026-11-11 | 1.0.3 | Owner decision OD-01, now closed: one template purchase covers one event with all its functions (OD-01a); guests are unlimited at launch, with guest limits per template and pricing to change later from admin (OD-01b); free edits until the guest link lifetime ends (OD-01c). | 00 |
 | 2026-11-11 | 1.0.4 | Owner decisions on the photo gallery: download prices are admin-set and can be changed or discounted at any time (OD-08a; the pricing model OD-08 stays open); photos are compressed at upload to an Instagram-like level (L-24); the host sees guest photos locked with a price tag until the download is bought, which supersedes host pre-approval of uploads (L-25); the host is notified when guests add photos (L-26). Recorded in §25.4; detail-doc propagation is T-037 and three follow-up questions are open (L-25a). | 00 |
 | 2026-11-11 | 1.0.5 | Owner decisions OD-04a (UPI intent kept with fallback and failure tracking), OD-12a (shagun ledger kept while the host account exists), OD-25 (RPO 1 min strict, archive every 30 s) and OD-26 (affiliate suite extras and SEO centre in R2), plus text corrections C-9 after the owner's audit: owner rules list matches the register (R-4); §5 RPO; §7 gift flow; §11 versioned tables, entity groups and module inventory (no `gifts`, `linked_accounts`, `gift_fee_rules`, `revenue_share_rules`); §14 ADR-007 amendment range; §24 drills never restore into staging; §25.1 owner decisions OD-01..24; change log in version order. | 00 |
+| 2026-11-11 | 1.0.6 | Owner decision L-27: a logged-in host opening a guest link of their own event sees the locked gallery there too, through a privilege-free host viewer hint cookie (ADR-002 Amendment 6); IP blocking, device fingerprinting and first-open device binding rejected; forwarding and the passcode option unchanged. §12 cookie sentence, §4 and §8 guest-runtime rows, §25.4 note. Mirrors updated: SC-02, API_CONVENTIONS, ENDPOINT_CATALOGUE §10 (`viewerIsHost`), SYSTEM_ARCHITECTURE, FRONTEND_ARCHITECTURE, ANALYTICS_ARCHITECTURE, THREAT_MODEL, DATA_MODEL (setting key). Remaining propagation in T-037. | 00 |
+| 2026-11-11 | 1.0.7 | Owner decisions L-28 (photo moderation after L-25: scan at upload, no host approval, per-photo report button into the staff queue, uploader self-delete) and L-29 (likes only; comments on photos removed, they came from the prompt and not from the owner). §11 media entity row and §13 social module row say comments are removed; §25.4 note adds L-28, L-29 and the gallery-lifetime clarification. Detail-doc propagation in T-037. | 00 |
+| 2026-11-12 | 1.0.8 | Owner decision L-30: host notification channels at launch are in-app, email and web push (against the recommendation to defer web push; the permission and iPhone limits are recorded). L-25a is closed and T-037 unblocked. §25.4 note. | 00 |
+| 2026-11-12 | 1.0.9 | Owner decision OD-08: one flat photo-download price per event (against the slab recommendation), photos uploaded after the purchase included (uploads close with the link, BR-72), the purchased download not tied to the link lifetime, no price adjustment for removed photos, "selected" purchase not offered at launch; wording corrected before commit on the owner's question (C-10). §4 UJ-07 row, §25.1 phase table and next steps, §25.4 OD-08 row. Detail docs: UJ-07, FR-DL-01, BRD, DISCOVERY_FINDINGS, BLOCKERS, DATA_MODEL. | 00 |

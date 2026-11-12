@@ -243,7 +243,7 @@ OD-02b names photo downloads as one of the two launch revenue streams. They are 
 
 | ID | Requirement | Pri | Source | Acceptance criteria |
 |---|---|---|---|---|
-| FR-DL-01 | Host purchases photo download access (all/selected) | P1 (R1) | PROMPT + OWNER (OD-02b) | Server quote; verified payment; pricing toolkit applies (FR-PRM-07..14) |
+| FR-DL-01 | Host purchases photo download access for the whole event | P1 (R1) | PROMPT + OWNER (OD-02b, OD-08) | One flat price per event, admin-set (OD-08a), whatever the photo count; covers photos uploaded after the purchase (uploads close with the link, BR-72); the purchased download is not tied to the link lifetime (media retention R-MEDIA); server quote; verified payment; pricing toolkit applies (FR-PRM-07..14). "Selected photos" (from the prompt) is not offered at launch because the host sees photos locked (L-25); `scope = SELECTED` stays for a later admin option |
 | FR-DL-02 | Revenue to the platform; influencer share only when the host was referred (OD-07, OD-09) | P1 (R1) | PROMPT + OWNER | Split stored on purchase with rule version ids; no host or uploader share |
 | FR-DL-03 | Async export (zip) with expiring link; download log | P1 (R1) | PROMPT | Link expiry configurable |
 | FR-DL-04 | Withdrawn: no media-owner earnings or royalties (OD-07) | — | OWNER | — |

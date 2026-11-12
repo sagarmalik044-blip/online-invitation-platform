@@ -105,7 +105,7 @@ The owner chose **option 2**: personalised guest links live on the **main domain
 | Hostname | Serves | Cookies |
 |---|---|---|
 | `invitationhub.store` (`www.` redirects here) | Website, marketplace, host login, dashboard, studio, checkout | Host session, `__Host-` prefix (host-only) |
-| `invite.invitationhub.store` | Guest invitations, RSVP, blessings, gifts, photo gallery | **None** |
+| `invite.invitationhub.store` | Guest invitations, RSVP, blessings, gifts, photo gallery | **Sets none**; receives only the privilege-free host viewer hint (Amendment 6) |
 | `admin.invitationhub.site` | Staff portal | Staff session (host-only, MFA) |
 | `partners.invitationhub.site` | Influencer portal | Partner session (host-only, MFA before payouts) |
 | `api.invitationhub.store` | Provider webhooks only | None |
@@ -119,7 +119,7 @@ The owner chose **option 2**: personalised guest links live on the **main domain
 
 **Security controls** (adapted from the superseded Amendment 3):
 1. Session cookies on `invitationhub.store` and the portals use the `__Host-` prefix: host-only, `Secure`, `Path=/`, no `Domain`. They are never sent to `invite.invitationhub.store`, and that subdomain cannot overwrite them.
-2. `invite.invitationhub.store` never sets cookies.
+2. `invite.invitationhub.store` never sets cookies. The only cookie it receives is the host viewer hint of Amendment 6, which carries no privilege.
 3. State-changing requests are accepted only when `Origin` equals the app's own origin, plus a CSRF token. `SameSite` alone does not separate subdomains of the same site.
 4. CORS allows only the app's own origin.
 5. Strict nonce-based CSP on every host; all user content is sanitised and escaped.
@@ -138,3 +138,18 @@ The owner chose **option 2**: personalised guest links live on the **main domain
 3. The per-guest JSON (`GET /v1/guest-view/{token}`) is still fetched from the API. If the API is down, the page shows the generic greeting and all sections the event has, with ceremony details withheld. RSVP and uploads show "please try again shortly".
 4. Cost: Workers Free while within its limits, otherwise Workers Paid (~$5/month). Verify in the Phase 5 spike that the CPU limits allow the mapping step (no server rendering in the Worker).
 5. Tokens are never part of a cache key and never logged at the edge (Amendment 1 §4).
+
+## Amendment 6: host viewer hint on the guest link (owner decision L-27, 2026-11-11)
+
+**Problem.** L-25 shows the host the event's guest photos locked until the download is bought, but a host can open any guest link of their own event and see the guest gallery there. The owner asked whether the link could detect the sending device or IP, and hide the gallery on any other device. That cannot be built honestly: a web page cannot know which device a WhatsApp, Instagram or Facebook message reached; IPs are shared (CGNAT, home Wi-Fi) and change; device fingerprinting is out of scope (§9, PRD OOS-07, ADR-009 ⚖); and a first-open device claim locks out genuine guests (cleared cookies, in-app browser versus Chrome, one link per family). The owner chose host-login detection and accepts that it is soft.
+
+**Decision.**
+1. **Viewer hint cookie.** At host login `invitationhub.store` sets one extra cookie, `ih_vh`, with `Domain=invitationhub.store`, `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, lifetime bound to the session (refreshed with it; cleared at logout, on password change and on revoke-all-sessions). Value: a key id plus an HMAC of the host account id and a per-session random salt, under a dedicated key. It holds no session id, no name and nothing a reader could use. It is the only cookie the guest subdomain ever receives.
+2. **No privilege.** The hint is a UX signal only. The API never authorises anything from it. Downloads are sold and served only on `invitationhub.store` against the `__Host-` session and `media_download_purchases`.
+3. **Where it is read.** `GET /v1/guest-view/{token}` (§7): the guest BFF forwards the hint to the API in a header (never the raw cookie into logs); the API verifies the signature and compares the account with the event owner; the response gains `viewerIsHost: boolean`. A bad, foreign or absent hint means `false` and the normal guest view.
+4. **What changes on the page.** When `viewerIsHost` is true and the admin setting `gallery.lock_for_host_on_guest_link` (`platform_settings`, BOOLEAN, default true, owner module media sales; R-1) is on, the gallery section renders the locked host view of L-25 (photo count, price tag, a download control that leads to the dashboard) instead of the guest gallery. Everything else on the page (RSVP, shagun, blessings, music) is unchanged. The exact locked presentation is Phase 4 design (`WIREFRAMES.md`).
+5. **Cache and edge.** The Worker of Amendment 5 strips the `Cookie` header before fetching or caching the shell; the shell stays guest-agnostic and cookie-independent; the hint is never part of a cache key and never logged at the edge. Only the per-guest JSON, already `private, no-store`, varies with it.
+6. **Unchanged.** `invite.invitationhub.store` still sets no cookies (Amendment 4 §2). Session cookies stay `__Host-` and never reach the subdomain (Amendment 4 §1). Forwarding is allowed (BR-73). The per-event passcode of §9 remains the option for private galleries. No fingerprinting (§9, ADR-009). Guests get no cookie.
+7. **Threats accepted.** Cookie tossing from the guest subdomain can only plant a hint that fails verification, which shows the guest view. XSS on a guest page cannot read the hint (`HttpOnly`) and gains nothing from it. A host in a private window, another browser or a logged-out state sees the guest view; the owner accepts this because the paid value is the download, not the viewing.
+
+**Consequences.** The Amendment 4 table now reads "sets none; receives the viewer hint" for the guest subdomain; SC-02, `API_CONVENTIONS.md`, `ENDPOINT_CATALOGUE_R1.md` §10, `SYSTEM_ARCHITECTURE.md`, `FRONTEND_ARCHITECTURE.md`, `DATA_MODEL.md` (setting key) and the Bible carry the same sentence. Tests to add (T-037): a cookie-scope test that the hint grants nothing and that a forged hint yields `viewerIsHost=false`; a Worker test that the shell cache ignores cookies; an acceptance row for the locked view on the host-detected guest link. Legal: the hint is a first-party cookie strictly necessary for logged-in hosts, listed in the cookie notice; counsel confirms the classification ⚖ (B-04, L-DP-10).

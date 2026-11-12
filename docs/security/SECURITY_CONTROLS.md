@@ -15,7 +15,7 @@
 | ID | Control | Owner | Verify |
 |---|---|---|---|
 | SC-01 | Only `api` and `worker` hold database credentials. Frontends use the typed API client (ADR-001). | 02 | dependency-cruiser rule; infrastructure review |
-| SC-02 | **Cookie-less guest host.** Guest runtime on `invite.invitationhub.store` sets no cookies. Website and portal sessions use `__Host-` host-only cookies; state changes need own-origin `Origin` plus a CSRF token; CORS own-origin only; no dangling DNS. Portals on the separate domain `invitationhub.site`. | 02 / 04 | Config test; cookie-scope test; DNS audit |
+| SC-02 | **Cookie-less guest host.** Guest runtime on `invite.invitationhub.store` sets no cookies; the only cookie it receives is the host viewer hint (`Domain=invitationhub.store`, HMAC-signed, HttpOnly, no privilege; ADR-002 Amendment 6, L-27). Website and portal sessions use `__Host-` host-only cookies; state changes need own-origin `Origin` plus a CSRF token; CORS own-origin only; no dangling DNS. Portals on the separate domain `invitationhub.site`. | 02 / 04 | Config test; cookie-scope test; DNS audit |
 | SC-03 | Module boundary: `ai` cannot import money modules. Only `payments`, `orders`, `commissions`, `payouts` and `ledger` write ledger tables (database grants). | 02 / 06 | CI boundary check; grant test |
 
 ## V2 Authentication / V3 Session

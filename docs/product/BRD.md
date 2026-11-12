@@ -45,7 +45,7 @@
 - Protected photos are view-only by default. The host can buy download access (full resolution, zip export).
 - **Revenue goes to the platform.** There is no host, uploader or media-owner share, and therefore no royalties, no media-owner payables and no royalty TDS (BR-50..53 superseded/withdrawn; BR-56).
 - An influencer commission applies only when the buying host was referred (BR-111).
-- Pricing model (OD-08, open; needed for R1): PROPOSED tiered flat price per event.
+- Pricing model (OD-08, decided 2026-11-12): one flat price per event, admin-set (OD-08a); photos uploaded after the purchase included (uploads close with the link, BR-72); the purchased download is not tied to the link lifetime; no price adjustment for removed photos.
 
 ### RS-04 Subscriptions / entitlements (not at launch)
 - Not sold at launch (OD-02). Keep the entitlement engine generic (feature flags + entitlement checks) so plans such as "Planner Pro" (multiple events, white-label) can be sold later without rework.
