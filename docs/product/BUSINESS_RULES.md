@@ -3,13 +3,13 @@
 | Field | Value |
 |---|---|
 | Owner | Agent 01 — Product Discovery & Business Analyst |
-| Status | DRAFT v0.2 (T-029: aligned with owner decisions, 2026-11-10) |
+| Status | DRAFT v0.2 (T-029: aligned with owner decisions, 2026-11-10). T-037 (2026-11-13): photo-gallery decisions L-24..L-30 propagated (BR-54, BR-63, BR-90, BR-93, BR-134) |
 | Status values | **CONFIRMED** (stated in master prompt) · **OWNER** (owner decision, ID in brackets) · **PROPOSED** (reasonable default, reversible) · **OWNER DECISION** (must be approved before build) · **SUPERSEDED** / **WITHDRAWN** (kept for traceability, not a rule) · ⚖ = needs counsel or CA sign-off |
 | Rule | All numeric values are configurable, versioned admin settings (owner rule R-1). A rule change creates a new version with an effective date; past transactions keep the version they were computed with. |
 
 ID ranges: 01-09 pricing · 10-19 coupons · 20-29 attribution · 30-39 commission & payout · 40-49 gifts · 50-59 media downloads · 60-69 data retention & import · 70-79 guest links · 80-89 RSVP · 90-99 moderation & display · **100-109 pricing toolkit** · **110-119 influencer programme** · **120-129 abuse, risk and soft limits** · **130-139 post-event, messaging, defaults and children** · **140-149 shagun (continued)** · **150-159 payment gateways**.
 
-Owner decisions in `docs/orchestration/OWNER_DECISIONS.md` (OD-02..OD-23, L-1..L-23) override any rule below that conflicts with them.
+Owner decisions in `docs/orchestration/OWNER_DECISIONS.md` (OD-02..OD-23, L-1..L-23, and the later entries up to L-30 and OD-26) override any rule below that conflicts with them.
 
 ---
 
@@ -91,7 +91,7 @@ Owner decisions in `docs/orchestration/OWNER_DECISIONS.md` (OD-02..OD-23, L-1..L
 | BR-51 | (Former) "media owner" = uploader; split per item. | Defined who earns | WITHDRAWN (OD-07) |
 | BR-52 | (Former) no owner share on the buyer's own items. | Avoided circular payments | WITHDRAWN (OD-07): no owner share exists |
 | BR-53 | (Former) owner earnings follow the payout rules; unclaimed earnings policy. | Compliance | WITHDRAWN (OD-07): no owner earnings or royalty TDS |
-| BR-54 | Guests have no download for protected media; host-purchased downloads are full resolution; previews are reduced resolution and may be watermarked. | Prompt 4.7 | CONFIRMED |
+| BR-54 | Guests have no download for protected media; a host-purchased download is the compressed photo stored at upload (only that photo is stored; the exact size and quality are admin settings); previews are reduced resolution and may be watermarked. | Prompt 4.7; L-24 | CONFIRMED / OWNER (L-24) — replaces the former "full resolution" |
 | BR-55 | Product copy may say "downloads are restricted"; it must not claim screenshots or screen recording are prevented. | Prompt 4.7 | CONFIRMED |
 | BR-56 | Photo download revenue goes 100% to the platform, minus the influencer share only when the buying host was referred (BR-111). | Two launch revenue streams | OWNER (OD-07, OD-09, OD-02b) |
 
@@ -102,7 +102,7 @@ Owner decisions in `docs/orchestration/OWNER_DECISIONS.md` (OD-02..OD-23, L-1..L
 | BR-60 | Guest PII (name, phone, email) is deleted or anonymised **180 days** after the event end date (default, admin-changeable within legal minimums, BR-133) unless the host exports; aggregates kept. The host may extend guest retention up to the admin-set maximum (default 730 days, BR-133 bounds). The shagun ledger is kept while the host account exists, with safeguards (OD-12a). | Guests are third parties | OWNER (L-23, OD-12a) ⚖ |
 | BR-61 | Event photos retained 12 months after the event; host warned 30 days before deletion; paid extension possible (owner decision). | Storage cost CD-05 | PROPOSED / OWNER DECISION (extension pricing) |
 | BR-62 | Raw analytics events retained **13 months** (default, admin-changeable within legal minimums); aggregated metrics indefinitely; IPs never stored raw in analytics. | Privacy | OWNER (L-23) |
-| BR-63 | Uploader can delete their own photos at any time; deletion propagates to galleries and future exports, not to exports already downloaded. | Fairness | PROPOSED |
+| BR-63 | Uploader can delete their own photos at any time; deletion propagates to galleries and future exports, not to exports already downloaded. | Fairness | OWNER (L-28: uploader self-delete confirmed by the owner) / PROPOSED (propagation) |
 | BR-64 | AI import staging data and uploaded source files are deleted 7 days after approval/abandonment. | Minimization | PROPOSED |
 | BR-65 | Financial records and influencer verification evidence retained for the statutory period (to be confirmed by CA, typically 8 years in India) with pseudonymised identity after account deletion. | Tax law | OWNER DECISION (CA) ⚖ |
 | BR-66 | An approved import batch can be undone within 24 h if no links from it have been shared. | Mistakes | PROPOSED |
@@ -136,10 +136,10 @@ Owner decisions in `docs/orchestration/OWNER_DECISIONS.md` (OD-02..OD-23, L-1..L
 
 | ID | Rule | Rationale | Status |
 |---|---|---|---|
-| BR-90 | Default moderation: gallery uploads and media comments PENDING until host approval; blessings/wishes visible after host approval (host may switch to auto-approve). Every photo first passes the upload-time scan (BR-124). | Abuse, safety | PROPOSED |
+| BR-90 | Default moderation: every photo first passes the upload-time scan (BR-124); a photo that passes appears in the guest gallery at once, with **no host approval step**; every photo carries a report button (BR-123). There are **no comments on photos** (likes only, BR-91). Blessings/wishes on the invitation are visible after host approval (host may switch to auto-approve). If host approval of photos is ever wanted again, it returns as a per-event toggle, default off (L-28, R-1). | Abuse, safety | OWNER (L-28, L-29) for photos — replaces the former host pre-approval of uploads and comment moderation / PROPOSED (blessings) |
 | BR-91 | Likes show the liker's display name (first name + initial by default). | Prompt 4.7 | CONFIRMED (show name) / PROPOSED (format) |
 | BR-92 | Reported **photos** are hidden pending review by default (BR-123). Reported invitations are not hidden automatically (BR-122). | Safety | OWNER (L-19) — replaces the former report-count threshold |
-| BR-93 | Galleries of children's events default to "guests with link only", uploads require approval, and are never indexed. | Children | PROPOSED |
+| BR-93 | Galleries of children's events default to "guests with link only" and are never indexed. Uploads follow BR-90: scanned at upload, no host approval step, a report button on every photo. | Children | PROPOSED. Agent 00 consequence of L-28, not a separate owner decision: the former default "uploads require approval" for children's events disappeared together with the host pre-approval mode. ⚖ Owner to confirm for children's events (alternative: the per-event approval toggle of BR-90, default on for children's events only) |
 | BR-94 | Testimonials on marketing pages are real, consented and attributable; no generated testimonials. | Honesty | CONFIRMED (prompt 15) |
 | BR-95 | "Trending" labels are computed from real engagement over a disclosed period; editorial picks are labelled "Editor's pick". | Dark-pattern rules | PROPOSED |
 
@@ -198,7 +198,7 @@ ADR-019. Genuine hosts are never blocked or delayed.
 | BR-131 | After the link lifetime (BR-72) the same URL shows the **post-event page**: thank-you and memories first for guests who interacted (BR-134), then the admin-managed promotional page (benefits, offers, a funnel of at most three steps before payment). The page never shows a raw 404 and carries no data from the expired invitation beyond that guest's thank-you. | Keep the referral chain going | OWNER (L-1) |
 | BR-132 | Purchases from a promo page are attributed to the originating event and host, so the guest offer can credit the host reward (BR-109). | Closed loop | OWNER (GH-1, L-1) |
 | BR-133 | **Defaults**, each admin-changeable within legal minimums (floors and ceilings set by the privacy/finance owner; out-of-range values are rejected): guest data kept 180 days after the event (BR-60), template refund 7 days if no link was sent (BR-08), raw analytics kept 13 months (BR-62). Changes are versioned and audited. | Owner choice | OWNER (L-23) ⚖ (floors) |
-| BR-134 | **Thank-you and memories** go only to guests who interacted (declared shagun, uploaded a photo, liked or commented, left a blessing). They are always shown on the guest's page; an email or WhatsApp message is sent only if the guest ticked consent for that message type. Guests who did not interact receive nothing. | Respectful messaging | OWNER (L-4) |
+| BR-134 | **Thank-you and memories** go only to guests who interacted (declared shagun, uploaded a photo, liked a photo, left a blessing). They are always shown on the guest's page; an email or WhatsApp message is sent only if the guest ticked consent for that message type. Guests who did not interact receive nothing. | Respectful messaging | OWNER (L-4; "commented" removed by L-29) |
 | BR-135 | Consent for platform-initiated messages is captured per message type and channel, unticked by default, withdrawable at any time. A guest **opt-out list is not built now**; revisit before the DPDP core obligations (~13 May 2027) or before any platform-sent bulk messaging. | DPDP readiness | OWNER (L-11) ⚖ |
 | BR-136 | Gallery and downloads are **photos only** at launch; video is a later option behind a flag. | Cost and scope | OWNER (OD-13) |
 | BR-137 | **Children's data:** analytics and ads profiling only for hosts and adult guests, with consent; no profiling or ads based on a child's data; a children's event needs a parental-consent tick that records responsibility with the parent. | DPDP children's provisions | OWNER (L-9) ⚖ |

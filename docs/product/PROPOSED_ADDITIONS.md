@@ -69,3 +69,11 @@ Source tags:
 | K-15 | Katha hotfix bundle treated as project work | B-02 | WITHDRAWN |
 | K-16 | Archive of Katha's real-money gifts | `MIGRATION_PLAN.md` | WITHDRAWN |
 | K-17 | Paste-a-list guest import regression | `ACCEPTANCE_MATRIX_R1.md` | WITHDRAWN |
+
+## 3. Awaiting owner decision
+
+Registered after the OD-24 review. Each item stays **PENDING** until the owner decides; build work may not depend on it.
+
+| ID | Item | Source | Where it appears | Recommendation | Decision |
+|---|---|---|---|---|---|
+| S-12 | Group/family link: one link for a household instead of one link per guest | INFERRED-SKILL | FR-INV-11 (P2); registered by T-038 (c) after the C-9 audit | Owner decides whether to build it and in which release. If approved, the design must settle how RSVP, function ticks, shagun declarations and thank-you messages work for several people behind one link | **PENDING**: awaiting owner decision |

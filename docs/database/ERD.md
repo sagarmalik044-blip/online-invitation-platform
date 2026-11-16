@@ -6,6 +6,8 @@ T-029 (2026-11-10): royalties, the media-owner share and gift fees are gone. Sec
 
 T-035 and T-036 (2026-11-11): the pricing-toolkit and template-QA tables are in section 2; credit notes, daily balances and reconciliation in section 3; TDS rules and the payee TDS ledger in section 8; notifications and retention runs in section 9; idempotency keys, analytics events, AI usage, redirects, search-console snapshots and helpdesk links in section 10. Every table in `DATA_MODEL.md` now appears in a diagram, and every one except the four Better Auth tables is in `schema.draft.prisma`.
 
+T-037 (2026-11-13): `MEDIA_COMMENTS` is removed from sections 7 and 7a (likes only, L-29); `PUSH_SUBSCRIPTIONS` is added to section 9 (host web push, L-30); `MEDIA_ITEMS` shows the stored compressed photo (L-24) in section 7.
+
 ## 1. Identity and tenancy
 
 ```mermaid
@@ -220,8 +222,7 @@ erDiagram
   EVENTS ||--o{ MEDIA_ITEMS : "gallery (photos only)"
   MEDIA_ITEMS ||--o{ MEDIA_DERIVATIVES : renditions
   MEDIA_ITEMS ||--o{ MEDIA_MODERATION_ACTIONS : history
-  MEDIA_ITEMS ||--o{ MEDIA_LIKES : liked
-  MEDIA_ITEMS ||--o{ MEDIA_COMMENTS : discussed
+  MEDIA_ITEMS ||--o{ MEDIA_LIKES : "liked (likes only, L-29)"
   MEDIA_ITEMS ||--o{ MEDIA_ACCESS_LOG : "signed URL log"
   ORDERS ||--o| MEDIA_DOWNLOAD_PURCHASES : "buys (platform revenue)"
   MEDIA_DOWNLOAD_PURCHASES ||--|{ MEDIA_DOWNLOAD_PURCHASE_ITEMS : includes
@@ -231,6 +232,9 @@ erDiagram
   TEMPLATE_VERSIONS ||--o| TEMPLATE_MUSIC_DEFAULTS : "default music"
   MUSIC_TRACKS |o--o{ EVENT_MUSIC : "chosen by host"
   EVENTS ||--o| EVENT_MUSIC : "music (guest can mute)"
+  MEDIA_ITEMS { text storage_key "stored compressed photo only (L-24)"
+    enum moderation_status "no host approval (L-28)"
+    text sha256 "UK with event_id" }
   MUSIC_TRACKS { uuid license_id FK
     enum status "APPROVED after licence check"
     text content_hash UK }
@@ -242,7 +246,6 @@ erDiagram
 erDiagram
   CONTENT_REPORTS }o..o| MEDIA_ITEMS : targets
   CONTENT_REPORTS }o..o| BLESSINGS : targets
-  CONTENT_REPORTS }o..o| MEDIA_COMMENTS : targets
   CONTENT_REPORTS ||--o{ TAKEDOWN_ACTIONS : "actioned by"
   TAKEDOWN_ACTIONS ||--o| TAKEDOWN_PRESERVATIONS : preserves
   MEDIA_ITEMS ||--o{ MODERATION_SCANS : "upload-time scan"
@@ -345,10 +348,15 @@ erDiagram
   GUESTS ||--o{ THANK_YOU_DISPATCHES : "interacting guests only"
   CONSENT_RECORDS |o--o{ THANK_YOU_DISPATCHES : "required unless ON_PAGE"
   USERS ||--o{ NOTIFICATIONS : "platform notices (L-26)"
+  USERS ||--o{ PUSH_SUBSCRIPTIONS : "web push, one per browser (L-30)"
   RETENTION_RUNS }o..o{ PLATFORM_SETTINGS : "settings snapshot (L-23)"
   NOTIFICATIONS { text kind "data, not enum"
     enum channel "IN_APP, EMAIL, WEB_PUSH at launch; WHATSAPP, SMS later (L-30)"
-    text dedupe_key "one PENDING per user and key" }
+    text dedupe_key "one PENDING per user, channel and key" }
+  PUSH_SUBSCRIPTIONS { uuid user_id FK
+    bytea endpoint_hash UK
+    bytea subscription_ciphertext "endpoint and browser keys, encrypted"
+    int failure_count }
   RETENTION_RUNS { text class
     jsonb counts
     jsonb settings_snapshot }

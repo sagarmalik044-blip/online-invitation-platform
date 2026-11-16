@@ -1,6 +1,6 @@
 # Endpoint Catalogue: Release R1
 
-Owner: Agent 05. Status: Proposed, contract v1 draft (updated for T-029). Paths are relative to `/v1`. Conventions are in `API_CONVENTIONS.md`. R1 is the launch release.
+Owner: Agent 05. Status: Proposed, contract v1 draft (updated for T-029 and T-037). Paths are relative to `/v1`. Conventions are in `API_CONVENTIONS.md`. R1 is the launch release.
 
 **Hostnames (ADR-002 Amendment 4).** Browsers never call `apps/api` directly. Each site forwards same-origin `/api/v1/*` to the API, and the realm comes from the hostname.
 
@@ -22,7 +22,7 @@ Owner: Agent 05. Status: Proposed, contract v1 draft (updated for T-029). Paths 
 - **†** means a Cloudflare Turnstile token is required in `X-Captcha-Response` (L-16).
 - **‡** (staff and partner tables) means **step-up** re-authentication is required.
 
-Endpoints deferred beyond R1 are listed only in §17. Sections 18-27 were added by T-029 and are part of the R1 contract.
+Endpoints deferred beyond R1 are listed only in §17. Sections 18-27 were added by T-029 and section 28 by T-037; all are part of the R1 contract.
 
 ## 1. Auth and session (`auth`)
 
@@ -54,7 +54,7 @@ Better Auth is mounted under `/v1/auth/*`. The contract-relevant operations are 
 |---|---|---|---|---|---|---|
 | GET | `/me` | C | - | user-write | → profile | USER-01 |
 | PATCH | `/me` | C | N | user-write | `{name?, phone?, locale?}` → profile | USER-01 |
-| GET / PATCH | `/me/notification-preferences` | C | N | user-write | preferences per channel and category | NTF-04 |
+| GET / PATCH | `/me/notification-preferences` | C | N | user-write | preferences per channel (in-app, email, web push; L-30) and category. A channel the admin has switched off is reported as unavailable and cannot be turned on. Email marketing preferences and the one-click unsubscribe below are unchanged. | NTF-04, NTF-05, NTF-08, L-30 |
 | POST | `/me/exports` | C | K | bulk | → `202 {exportJobId}` (zip of the account's data) | USER-05 |
 | GET | `/me/exports/{exportJobId}` | C | - | user-write | → `{status, downloadUrl?, expiresAt}` | USER-05 |
 | POST | `/me/deletion` | C (step-up via password) | K | bulk | `{reason?}` → `{status: PENDING_DELETION, purgeAt}` | USER-06 |
@@ -169,7 +169,7 @@ Email recipients are skipped only when they have no address or have used the per
 | Method | Path | Realm | Idem | Rate | Request → Response | FR |
 |---|---|---|---|---|---|---|
 | GET | `/internal/links/{token}/resolve` | Svc | - | guest-read | `{token}` → `{state: ACTIVE\|REVOKED\|SUPERSEDED\|ENDED\|SUSPENDED, eventId, invitationVersionId, og{firstName, eventTitle, imageUrl, brandLine}, locale, promoPageKey?}`. `ENDED` (link lifetime passed, evaluated live) → the web app renders the promo page (§18). Other inactive states render the friendly variant. | INV-04, 05, L-1 |
-| GET | `/guest-view/{token}` | G | - | guest-read | The per-guest data path (ADR-002 §7) → `{firstName, nameInScript?, salutation, group?, ceremonies[] (ticked only; sections and assets of other functions are never included), rsvp{state, deadline}, blessingsEnabled, shagunEnabled, galleryEnabled, musicEnabled, locale, viewerIsHost}`. `shagunEnabled` is true when the host has a verified UPI payee: shagun by direct UPI is R1, with no fee (OD-04). `viewerIsHost` is true only when a valid host viewer hint cookie belongs to the event's owner (ADR-002 Amendment 6, L-27); it grants nothing and only switches the gallery section to the locked host view while the admin setting `gallery.lock_for_host_on_guest_link` is on. | INV-02, AUTH-07, L-2, L-27 |
+| GET | `/guest-view/{token}` | G | - | guest-read | The per-guest data path (ADR-002 §7) → `{firstName, nameInScript?, salutation, group?, ceremonies[] (ticked only; sections and assets of other functions are never included), rsvp{state, deadline}, blessingsEnabled, shagunEnabled, galleryEnabled, musicEnabled, locale, viewerIsHost}`. `shagunEnabled` is true when the host has a verified UPI payee: shagun by direct UPI is R1, with no fee (OD-04). `viewerIsHost` is true only when a valid host viewer hint cookie belongs to the event's owner (ADR-002 Amendment 6, L-27); it grants nothing and only switches the gallery section to the locked host view (L-25: photo count, price tag, download control) while the admin setting `gallery.lock_for_host_on_guest_link` is on. The gallery endpoints below do not read the hint, and no download is ever served on the guest hostname (§10 notes). | INV-02, AUTH-07, L-2, L-27 |
 | GET | `/guest/{token}/rsvp` | G | - | guest-read | → current RSVP | RSVP-02 |
 | PUT | `/guest/{token}/rsvp` † | G | N | guest-write | `{response, ceremonyResponses?[], message?, consents?[{messageType: thank_you, channel: email\|whatsapp}]}` → RSVP. Fails with `RSVP_DEADLINE_PASSED`. | RSVP-01, 02, 03 |
 | POST | `/guest/{token}/blessings` | G | K | guest-write | `{message, displayName \| anonymous}` → blessing (PENDING moderation by default) | GIFT-08 |
@@ -182,17 +182,19 @@ Email recipients are skipped only when they have no address or have used the per
 | GET | `/guest/{token}/music` | G | - | guest-read | → `{track{title, artist, durationMs}, url (signed, media.invitationhub.store), mutedByDefault}`. The mute button in a bottom corner is client-side. | L-5 |
 | GET | `/guest/{token}/shagun` | G | - | guest-read | → `{enabled, payee{name, verified: true}, upiId, qrPayload, presets[], min, max}` ("goes to: <name>, verified"). Hidden while the payee is unverified or in cooling, or during the event's gifting cool-down. Never in the cached shell or OG tags. | GIFT-02, 09, OD-04 |
 | POST | `/guest/{token}/shagun` | G | K | guest-write | `{amount?, message?, displayName \| anonymous}` → shagun ledger entry `DECLARED`. No payment passes through the platform. | GIFT-03, 05, OD-04 |
-| GET | `/guest/{token}/gallery` | G | - | guest-read | `?cursor` → approved photos with batch-signed preview URLs (5 min) | SOC-01, MED-05 |
+| GET | `/guest/{token}/gallery` | G | - | guest-read | `?cursor` → photos that passed the upload scan, with batch-signed preview URLs (5 min). There is no host approval step (L-28). Photos hidden pending review after a report, and removed photos, are not listed. Reachable only within the link lifetime (BR-72); afterwards the endpoint returns `410` with the promo variant. | SOC-01, MED-05, L-28 |
 | POST | `/guest/{token}/gallery/uploads` | G | K | upload | `{contentType: image/jpeg\|image/png\|image/webp\|image/heic, bytes}` → `{mediaItemId, uploadUrl}` (presigned PUT to quarantine; images only, no other files) | SOC-02, MED-01, L-19 |
-| POST | `/guest/{token}/gallery/uploads/{mediaItemId}/complete` | G | N | guest-write | → `202` (scan starts) | MED-02, L-19 |
-| GET | `/guest/{token}/gallery/uploads/{mediaItemId}` | G | - | guest-read | → `{status: PROCESSING\|PENDING_APPROVAL\|READY\|REJECTED, messageKey?}`. A content-policy rejection carries "this content violates the rules and cannot be shared". | L-19 |
+| POST | `/guest/{token}/gallery/uploads/{mediaItemId}/complete` | G | N | guest-write | → `202` (scan starts; a photo that passes is compressed lightly, and only the compressed photo is stored, L-24; size and quality are admin settings, see NFR WL-07) | MED-02, L-19, L-24 |
+| GET | `/guest/{token}/gallery/uploads/{mediaItemId}` | G | - | guest-read | → `{status: PROCESSING\|READY\|REJECTED, messageKey?}`. `READY` means the photo passed the scan and is in the guest gallery at once; there is no host approval (L-28). A content-policy rejection carries "this content violates the rules and cannot be shared". | L-19, L-28 |
 | POST | `/guest/{token}/gallery/{mediaItemId}/report` † | G | K | guest-write | `{reason, details?}` → content report. The photo is hidden pending review by default (admin-switchable); the SLA timer starts. | SOC-06, L-19 |
-| PUT / DELETE | `/guest/{token}/gallery/{mediaItemId}/like` | G | N | guest-write | Like or unlike (when the host enables reactions) | SOC-03 |
-| POST | `/guest/{token}/gallery/{mediaItemId}/comments` | G | K | guest-write | `{text}` → comment (moderated) | SOC-04 |
+| PUT / DELETE | `/guest/{token}/gallery/{mediaItemId}/like` | G | N | guest-write | Like or unlike (when the host enables reactions). Likes only; there are no comments on photos (L-29). | SOC-03, L-29 |
+| DELETE | `/guest/{token}/gallery/{mediaItemId}` | G | N | guest-write | Uploader self-delete → `204`. Only the guest the token belongs to, and only for a photo that guest uploaded; any other photo returns `404 NOT_FOUND`. A photo removed after a download purchase is left out of the re-built export with no price adjustment (OD-08). | MED-06, BR-63, L-28 |
 
 **Token format (ADR-002).** Every `{token}` path parameter in this section, and the web routes `/{event-slug}/{token}` and `/i/{token}`, is a 22-character base62 token (128-bit). It is resolved by `SHA-256(token)` against `guest_links.token_hash`. Anything else returns the uniform `404 NOT_FOUND` before any lookup. There is only one format (ADR-017).
 
 **Guest data path.** The per-guest JSON is `GET /v1/guest-view/{token}`, the name used in ADR-002. All other guest actions use `/v1/guest/{token}/...`. There is no `/guest/{token}/view` path and no alias.
+
+**Gallery on the guest hostname (L-25, L-27, L-28).** Guests keep the social gallery: view, upload, like and report on every photo (no comments, L-29). The locked host view on the guest link is a presentation switch driven by `viewerIsHost` in the guest-view payload; it needs no new guest endpoint and the hint grants nothing (ADR-002 Amendment 6). The soft lock is accepted by the owner (L-27): the gallery list endpoint above does not read the hint. Downloads are sold and served only on `invitationhub.store` against the host's real session (§27); no download, purchase or signed export URL is issued under the guest realm, and no guest endpoint accepts or returns one.
 
 **No opt-out endpoint.** The guest opt-out list is not built (L-11, ADR-009 Amendment 2). Guests exercise their data rights through `POST /privacy/requests`.
 
@@ -290,6 +292,10 @@ All admin routes require the staff realm and MFA. Access to customer data needs 
 | Design pending (L-14) | Affiliate suite extras: tiers, leaderboards, bonuses |
 
 **Moved into R1 by T-029:** shagun (§10, §26), photo gallery and downloads (§10, §27), ceremonies and per-guest access (§5, §7), co-hosts (§22), the Google sign-in toggle (§1), the influencer programme with referral links, commissions and payouts (§20).
+
+**Moved into R1 by T-037:** in-app host notices (FR-NTF-05 is now P1, L-30) and web push (NTF-08, L-30), both in §28. The uploader self-delete route `DELETE /guest/{token}/gallery/{mediaItemId}` (BR-63, confirmed in L-28) was missing from the catalogue and is added in §10.
+
+**Removed by T-037:** `POST /guest/{token}/gallery/{mediaItemId}/comments` (SOC-04; photos have likes only, L-29); the host gallery approval mode (`approval: auto|manual` in the gallery settings) and the host's approve and reject statuses on a photo (L-28).
 
 **Removed by T-029:** phone-OTP endpoints, royalty endpoints (none remain), the guest opt-out ("remove me") endpoint and opt-out filters, the `whatsapp_assisted` and `sms_link` share modes (replaced by `tap_queue_whatsapp`, `tap_queue_instagram`, `tap_queue_messenger`, `email_auto`), `/guest/{token}/view` (now `/guest-view/{token}`), `/webhooks/razorpay` (replaced by `/webhooks/payments/{provider}`).
 
@@ -442,9 +448,29 @@ The ledger is a record only. No money moves through the platform and no fee is c
 
 | Method | Path | Realm | Idem | Rate | Request → Response | FR |
 |---|---|---|---|---|---|---|
-| GET / PUT | `/events/{eventId}/gallery-settings` | C | N | user-write | `{enabled, guestUploads, approval: auto\|manual, reactions}` | SOC-05 |
-| GET | `/events/{eventId}/gallery` | C | - | user-write | `?filter[status]` → photos with moderation state, including HIDDEN_REPORTED | SOC-05 |
-| PATCH | `/events/{eventId}/gallery/{mediaItemId}` | C (owner; co-host with `gallery.moderate`) | N | user-write | `{status: APPROVED\|REJECTED\|REMOVED}` | SOC-05 |
-| POST | `/events/{eventId}/gallery/{mediaItemId}/report` | C | K | user-write | `{reason}` → content report | SOC-06 |
-| POST | `/events/{eventId}/media-downloads` | C | K | money | `{scope: all\|selected, mediaItemIds?[]}` → `{productId, quoteId}` for the normal order flow (§4) | DL-01 |
-| GET | `/events/{eventId}/media-downloads/{purchaseId}` | C | - | user-write | → `{status, downloadUrl? (signed, single-user, expiring)}` | DL-03 |
+| GET / PUT | `/events/{eventId}/gallery-settings` | C | N | user-write | `{enabled, guestUploads, reactions}`. There is no approval mode: a photo that passes the upload scan appears in the guest gallery at once (L-28). | SOC-05, L-28 |
+| GET | `/events/{eventId}/gallery` | C | - | user-write | `?cursor` → **until the download is purchased: the locked view.** The host sees the event's guest photos in locked form, with a price tag and a download (purchase) control; buying the download unlocks them (L-25, owner's words). The locked view carries the photo count (L-27). **After the purchase: the unlocked view** of the event's photos, with `?filter[status]` (for example `HIDDEN_REPORTED`, `REMOVED`). The host's dashboard access does not end with the guest link lifetime (OD-08, C-10). | SOC-05, L-25, L-27 |
+| PATCH | `/events/{eventId}/gallery/{mediaItemId}` | C (owner; co-host with `gallery.moderate`) | N | user-write | `{status: REMOVED}` → host removal (FR-MED-06). The host does not approve or reject photos (L-28). Offered in the unlocked (purchased) view. | SOC-05, MED-06, L-28 |
+| POST | `/events/{eventId}/gallery/{mediaItemId}/report` | C | K | user-write | `{reason}` → content report. This is how the host acts on a photo in the locked view; the photo is hidden pending review by default (BR-123, admin toggle) and goes to the staff queue. Agent 00 note in L-28, not an owner decision: in the locked view host removal works through the report button, in the unlocked (purchased) view directly. | SOC-06, L-28 |
+| POST | `/events/{eventId}/media-downloads` | C | K | money | `{scope: all}` → `{productId, quoteId}` for the normal order flow (§4). One flat price per event, admin-set and changeable, with offers and discounts from the pricing toolkit (OD-08, OD-08a, L-8); the price is never hard-coded (R-1). One purchase covers all of the event's photos, including photos uploaded after the purchase (uploads close with the link, BR-72). The `selected` scope (with `mediaItemIds`) is not offered at launch (OD-08); it stays in the data model for a later admin option. | DL-01, OD-08 |
+| GET | `/events/{eventId}/media-downloads/{purchaseId}` | C | - | user-write | → `{status, downloadUrl? (signed, single-user, expiring)}`. The download is the compressed photo that was stored (L-24). The purchased download is not tied to the guest link lifetime (C-10); it follows the media retention class R-MEDIA, and the export can be re-built. A photo removed after the purchase (report or uploader delete) is left out with no price adjustment (OD-08). | DL-03, OD-08 |
+
+**Contract notes for §27.**
+- All routes above are customer realm on `invitationhub.store`. Downloads are sold and served only there, against the real session and the purchase record; there is no download route on the guest hostname (§10 notes, L-27).
+- Photo comments do not exist (L-29). Likes are on the guest side (§10).
+- The locked view is described only by the owner's words (L-25) and the photo count (L-27). Any further payload detail (for example blurred previews) is a Phase 4 design decision and is not part of this contract yet.
+
+## 28. Host notifications and web push (`notifications`)
+
+Host notices for new guest photos (L-26) reach the host in-app, by email (FR-NTF-01) and by web push, all at launch (L-30). The platform creates the notices in the worker; bursts are coalesced into one notice per admin-set window (`notifications.dedupe_key`). Each channel is an admin toggle and a host preference (R-1). Notice wording is a translation key or admin-managed content and must stay truthful, with no false urgency (L-8, §16). The platform WhatsApp API and SMS stay later options (FR-NTF-03).
+
+| Method | Path | Realm | Idem | Rate | Request → Response | FR |
+|---|---|---|---|---|---|---|
+| GET | `/me/notifications` | C | - | user-write | `?filter[read]&cursor` → cursor list `{data[] (notice key, params, createdAt, readAt?, link?), page}` plus `unreadCount` for the dashboard badge | NTF-05, L-30 |
+| POST | `/me/notifications/{notificationId}/read` | C | N | user-write | → `204`, notice marked read | NTF-05 |
+| POST | `/me/notifications:mark-all-read` | C | K | user-write | → `{updated}` | NTF-05 |
+| GET | `/me/push/vapid-public-key` | C | - | user-write | → `{publicKey}`. Public by nature; the private key never leaves the server (key custody is in `SECURITY_CONTROLS.md`). | NTF-08, L-30 |
+| POST | `/me/push-subscriptions` | C | N | user-write | `{endpoint, expirationTime?, keys{p256dh, auth}}` (the browser's standard push subscription) → `{subscriptionId}`. Sending the same `endpoint` again updates the existing subscription. The client shows the browser's permission prompt only after a host action, never on first visit (L-30). Returns `403 FEATURE_DISABLED` while the web push channel is switched off by the admin. | NTF-08, L-30 |
+| DELETE | `/me/push-subscriptions/{subscriptionId}` | C | N | user-write | Unsubscribe this browser → `204`. A subscription the push service reports as expired or gone is also removed by the worker. | NTF-08, L-30 |
+
+Web push works on Android browsers; on iPhone only after the host adds the site to the Home Screen (iOS 16.4 or later). Email and the dashboard are therefore the channels that reach every host (L-30).

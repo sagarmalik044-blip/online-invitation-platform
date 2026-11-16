@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Owner | Agent 01 — Product Discovery & Business Analyst (targets) · Agent 02/12 (feasibility) |
-| Status | DRAFT v0.2 (T-029: aligned with owner decisions, 2026-11-10) — **every target below is a PROPOSAL** until load tests and owner review confirm it |
+| Status | DRAFT v0.2 (T-029: aligned with owner decisions, 2026-11-10; T-037, 2026-11-13: L-24 and L-27 in WL-07, NFR-PF-09 and NFR-SE-06) — **every target below is a PROPOSAL** until load tests and owner review confirm it |
 | Rule | No capacity, availability or performance claim may be made externally until measured (prompt 9, 15.15) |
 | Hosting stage | Production starts near-free on Oracle Cloud Always Free with Cloudflare in front (OD-20 final, ADR-013 Amendment 3). The availability exception in NFR-AV-07 applies until M1-HA. |
 
@@ -19,7 +19,7 @@
 | WL-04 | Send burst | A host sends 300 links in 10 minutes through the tap queue or email auto-send; 70% open within 30 minutes | Prompt 9 "high invitation-link traffic" |
 | WL-05 | Peak-day concurrency | 5% of the season's events send on the same auspicious date: ~2,500 events × 300 guests ≈ 750,000 opens in a 6-hour window. **Average ≈ 35 opens/s** (750,000 ÷ 21,600 s). **Design rate ≈ 125 opens/s sustained**, about 3.6× the average, because sends cluster in evening hours and ~70% of opens land within 30 min of each send (WL-04). **Spike test ≈ 1,250 opens/s** (10× the design rate). Capacity is sized to the design rate, not the average. The near-free stage is sized by its own load test and the upgrade triggers in NFR-AV-07. | Load test profile LT-01 |
 | WL-06 | Gateway payment bursts | **≤ 50 payments/s platform-wide** is the ceiling for purchase bursts (template purchases and photo downloads; e.g. a flash sale or coupon spike). Shagun does **not** touch any gateway (direct guest → host UPI, BR-40); shagun declarations (≤ 20% of guests) are ordinary writes, counted with RSVP write load. Re-model before any gift earning method (G2, BR-142). | Load test profile LT-03 |
-| WL-07 | Photo uploads per event (gallery) | Photos only (OD-13): median 300 photos, p95 3,000; average original 4 MB before client-side resize; every photo scanned at upload | Storage and scan cost model |
+| WL-07 | Photo uploads per event (gallery) | Photos only (OD-13): median 300 photos, p95 3,000; the file picked on the phone averages about 4 MB before client-side resize (workload assumption for upload bandwidth and scan load only); every photo scanned at upload, then compressed lightly, to about the level Instagram uses, and only the compressed photo is stored and later downloaded by the host (L-24); the stored size and quality per photo are admin settings, with the admin-set default as the storage basis | Storage and scan cost model |
 | WL-08 | Analytics events | ~30 events per guest session; peak 40,000 events/s ingestion during spikes (batched) | Ingestion design |
 | WL-09 | AI work | 10% of events use AI import (1-20 pages each); every imported or edited guest name is transliterated (batched); every photo is classified at upload | AI quota and cost |
 | WL-10 | Read:write ratio on guest paths | ≥ 50:1 | Cache-first resolver |
@@ -81,7 +81,7 @@ The SLOs below apply **from M1-HA onward**. Until then, NFR-AV-07 governs.
 | NFR-PF-06 | Homepage (without 3D) | ≤ 200 KB | ≤ 1 MB | 3D assets lazy, tiered |
 | NFR-PF-07 | 3D scene assets per tier | low: none · mid: ≤ 1.5 MB · high: ≤ 4 MB | Draco/KTX2 compression |
 | NFR-PF-08 | Fonts per script | ≤ 120 KB per script on first render (subset, `font-display: swap`); only the active language's script is loaded; switching language loads the new script lazily | Six scripts for the seven launch languages (Hindi and Marathi share Devanagari) |
-| NFR-PF-09 | Photos (gallery and invitation photos) | Thumbnail ≤ 40 KB (AVIF/WebP); preview ≤ 250 KB at 1080 px; gallery initial view ≤ 1 MB with lazy loading; originals never sent to guests | Photos only (OD-13) |
+| NFR-PF-09 | Photos (gallery and invitation photos) | Thumbnail ≤ 40 KB (AVIF/WebP); preview ≤ 250 KB at 1080 px; gallery initial view ≤ 1 MB with lazy loading; the stored photo (the compressed upload, L-24) is never sent to guests, who get previews only; the host's purchased download is that stored photo, whose size and quality are admin settings (L-24, R-1) | Photos only (OD-13); L-24 |
 | NFR-PF-10 | Invitation music | ≤ 1.5 MB per track (compressed, streamed); loaded only after the tap-to-open gesture; never preloaded in data-saver mode | FR-REN-10 |
 | NFR-PF-11 | Per-route JS budgets: marketplace and template detail; dashboard and studio; admin and partner portals (desktop profile) | ≤ 220 KB; ≤ 350 KB; ≤ 400 KB | Route-specific (see PERFORMANCE_AND_LOAD_TESTS §6) | Enforced by Lighthouse CI budgets; `FRONTEND_ARCHITECTURE.md` §9 cites this row (C-9) |
 
@@ -120,7 +120,7 @@ Measurement: real devices per tier (at least one physical device each), recorded
 | NFR-SE-03 | Secrets in a secrets manager; none in repo, images or logs; rotation procedure |
 | NFR-SE-04 | Rate limits on auth, magic links, OTP (only while enabled), token resolution, coupon apply, RSVP, reports, uploads, AI, media URL issuance; Turnstile on signup, login, RSVP and report forms (FR-AUTH-11); limits for hosts are soft (BR-120) except bot-like speed |
 | NFR-SE-05 | Token enumeration resistance: ≥ 128-bit tokens, uniform responses, alert on resolution failure spikes |
-| NFR-SE-06 | CSP, frame-ancestors none on guest pages, Referrer-Policy strict, X-Content-Type-Options; `invite.invitationhub.store` sets no cookies; staff and partner portals on the separate `invitationhub.site` domain |
+| NFR-SE-06 | CSP, frame-ancestors none on guest pages, Referrer-Policy strict, X-Content-Type-Options; `invite.invitationhub.store` sets no cookies and receives only the privilege-free host viewer hint, which grants nothing (ADR-002 Amendment 6, L-27); staff and partner portals on the separate `invitationhub.site` domain |
 | NFR-SE-07 | Upload pipeline: verified images only (magic bytes, re-encode), size limits, malware scan, upload-time content scan (FR-MED-09), no SVG, no other files or APKs |
 | NFR-SE-08 | Dependency and container scanning in CI; critical CVEs block release |
 | NFR-SE-09 | Security review gate before production for auth, tokens, payments, uploads, guest data (prompt 3.2 Agent 10) |

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Owner | Agent 01 — Product Discovery & Business Analyst |
-| Status | DRAFT v0.2 (T-029: aligned with owner decisions, 2026-11-10) |
+| Status | DRAFT v0.2 (T-029: aligned with owner decisions, 2026-11-10). T-037 (2026-11-13): photo-gallery decisions L-24, L-25 and L-28 propagated (RS-03, R-10) |
 | Rule | **Every number in this document is "configurable, owner to confirm".** No number here may be hard-coded; all live in versioned admin configuration (prompt 15.3, owner rule R-1). ⚖ = needs counsel or CA sign-off. |
 
 ---
@@ -40,9 +40,9 @@
 - Shagun is an engagement and trust feature that feeds thank-you messages (BR-134) and the post-gift call-to-action (growth hooks), not a revenue line.
 - **Deferred ⚖:** G2 licensed split settlement with % commission, or a separate guest platform fee (ADR-007 A2). Needs written provider approval, counsel sign-off (drip pricing, GST) and a new owner decision.
 
-### RS-03 Paid photo downloads (CONFIRMED prompt 4.7; OWNER OD-07, OD-13)
+### RS-03 Paid photo downloads (CONFIRMED prompt 4.7; OWNER OD-07, OD-08, OD-13, L-24, L-25)
 - The gallery is **photos only** at launch; video is a later option.
-- Protected photos are view-only by default. The host can buy download access (full resolution, zip export).
+- Protected photos are view-only for guests. The host sees the event's guest photos locked, with a price tag and a download (purchase) control; buying the download unlocks them (L-25) and gives a zip export. Photos are compressed lightly at upload and only the compressed photo is stored, so the download is that photo, not a camera original; the exact size and quality are admin settings (L-24).
 - **Revenue goes to the platform.** There is no host, uploader or media-owner share, and therefore no royalties, no media-owner payables and no royalty TDS (BR-50..53 superseded/withdrawn; BR-56).
 - An influencer commission applies only when the buying host was referred (BR-111).
 - Pricing model (OD-08, decided 2026-11-12): one flat price per event, admin-set (OD-08a); photos uploaded after the purchase included (uploads close with the link, BR-72); the purchased download is not tied to the link lifetime; no price adjustment for removed photos.
@@ -120,7 +120,7 @@ None. The pre-existing app in the workspace is out of scope (ADR-017), so its bu
 | R-06 | Photo storage costs grow unbounded | Retention + per-event quotas + compression; photos only |
 | R-07 | Withdrawn: media-owner payouts no longer exist (OD-07) | — |
 | R-08 | Scope explosion delays launch (many items moved into R1 on 2026-11-09/10) | Phase gates; release plan re-check by Agent 00 |
-| R-10 | Inappropriate/illegal UGC in galleries | Upload-time scan, hide-on-report, takedown within IT Rules timelines, grievance officer |
+| R-10 | Inappropriate/illegal UGC in galleries | Upload-time scan, report button on every photo with hide-on-report and a staff queue on the on-call rota (L-28, C-6), takedown within IT Rules timelines ⚖, grievance officer |
 | R-12 | Single-VM outage in the near-free stage stops RSVP, payments and dashboard for 1-2 h | Accepted by the owner until M1-HA; cached guest pages stay up; 60 s backups; IaC rebuild; upgrade triggers (NFR-AV-07) |
 | R-13 | Dark-pattern enforcement on pricing (CCPA) | Guardrails enforced in code (BR-108) ⚖ |
 | R-14 | Fraud case missed while no admin is available (system never stops events itself) | Paging to on-call; accepted by the owner (ADR-019) |

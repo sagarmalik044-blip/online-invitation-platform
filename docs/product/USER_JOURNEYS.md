@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Owner | Agent 01 — Product Discovery & Business Analyst |
-| Status | DRAFT v0.2 (T-029: aligned with owner decisions, 2026-11-10) |
+| Status | DRAFT v0.2 (T-029: aligned with owner decisions, 2026-11-10). T-037 (2026-11-13): photo-gallery decisions L-24..L-30 propagated (UJ-06, UJ-07, UJ-15) |
 | Convention | `UJ-nn` journey, `.Fn` failure/edge path. FR references point to [FUNCTIONAL_REQUIREMENTS.md](FUNCTIONAL_REQUIREMENTS.md); BR references to [BUSINESS_RULES.md](BUSINESS_RULES.md). IDs are stable; new journeys are appended. |
 | Hosts | Host and visitor journeys run on `invitationhub.store`; guest journeys on `invite.invitationhub.store`; staff on `admin.invitationhub.site`; influencers on `partners.invitationhub.site`. |
 
@@ -114,30 +114,30 @@ Failure/edge paths
 - UJ-05.F9 Event published minutes ago: shagun is not shown yet (gifting cool-down, BR-49 b); RSVP and the invitation work normally.
 - UJ-05.F10 Turnstile unreachable: RSVP still accepted under tighter rate limits (BR-127).
 
-## UJ-06 Guest uploads photos → scan → host moderation → gallery (Uploader, Host)
+## UJ-06 Guest uploads photos → scan → gallery; host sees them locked (Uploader, Host)
 1. Guest opens the event gallery from the invitation (if the host enabled it), within the link lifetime.
 2. Picks photos (client-side resize; resumable upload; per-guest and per-event quotas). Photos only at launch (OD-13).
 3. Each photo is checked as a real image (no other files or APKs) and **scanned at upload** (FR-MED-09). A violating photo is rejected immediately with "This content violates the rules and cannot be shared"; an uncertain one waits for review, hidden.
-4. Accepted photos: location EXIF stripped, thumbnails generated (budgets NFR-PF-09).
-5. If host moderation is on (default), photos are PENDING and visible only to uploader + host; host approves, rejects or removes, and can hide uploader names.
-6. Approved photos appear in the gallery: protected previews, short-lived signed URLs on `media.invitationhub.store`, no download button for guests.
-7. Guests like photos; likes show the liker's display name (BR-91); comments if enabled, moderated. A **report button** sits on every photo.
+4. Accepted photos: compressed at upload, lightly, to about the level Instagram uses; only the compressed photo is stored, and its size and quality are admin settings (L-24, FR-MED-03); location EXIF stripped, thumbnails generated (budgets NFR-PF-09).
+5. **No host approval step** (L-28): a photo that passes the scan appears in the guest gallery at once. The host sees the event's guest photos **locked**, with the photo count, a price tag and a download (purchase) control; buying the download unlocks them (L-25, FR-SOC-05, UJ-07). The same locked view appears when the logged-in host opens a guest link of the event (L-27, FR-SOC-08). The host is notified that guests added photos, in-app, by email and by web push, with bursts coalesced and truthful wording (L-26, L-30, FR-NTF-05). The host keeps the other gallery controls (FR-SOC-05) and can hide uploader names.
+6. Accepted photos appear in the guest gallery: protected previews, short-lived signed URLs on `media.invitationhub.store`, no download button for guests.
+7. Guests like photos; likes show the liker's display name (BR-91). There are no comments on photos (L-29). A **report button** sits on every photo (L-28).
 8. The upload counts as an interaction, so the uploader gets a thank-you after the event (UJ-15).
 
 Failure/edge paths
 - UJ-06.F1 Upload interrupted: resume; duplicate detection by content hash.
-- UJ-06.F2 A photo is reported: hidden pending review by default (admin toggle), reviewed within IT Rules timelines; removal preserved for 180 days (BR-123).
+- UJ-06.F2 A photo is reported: hidden pending staff review by default (admin toggle); the staff queue is handled by the on-call rota within IT Rules timelines ⚖ (L-28, C-6); removal preserved for 180 days (BR-123).
 - UJ-06.F3 Quota exceeded: friendly limit message.
 - UJ-06.F4 Scraping attempt (many signed URL requests): rate limit + access log + alert.
 - UJ-06.F5 Uploader requests deletion of their own photo: honoured; removed from gallery and any future downloads (BR-63).
 - UJ-06.F6 Scanner unavailable: uploads queue as "processing" and appear only after the scan; nothing is published unscanned.
 
 ## UJ-07 Host buys photo downloads (Host)
-1. Host opens the gallery → "Download all / selected photos in full quality".
+1. Host opens the locked gallery on the dashboard (photo count, price tag, download control; L-25, FR-SOC-05), for example from the "guests added photos" notice (FR-NTF-05) or from the locked view on a guest link (FR-SOC-08), and taps the download (purchase) control. The purchase covers all of the event's photos; "selected photos" is not offered at launch (OD-08). The download is the compressed photo stored at upload, not a camera original (L-24).
 2. Server quote: the event's flat download price (OD-08: one price per event, whatever the photo count, admin-set per OD-08a), any offer or code from the pricing toolkit, tax, total. One purchase covers all of the event's photos, including any uploaded after the purchase (uploads close with the link, BR-72). The host buys from the dashboard, before or after the link ends; the download is not tied to the link lifetime (media retention R-MEDIA).
 3. Pays through the active gateway; verified webhook → purchase PAID → ledger entries: 100% platform revenue, minus an influencer commission only if the host was referred (BR-56, BR-111). There is no host, uploader or media-owner share.
 4. GST invoice generated automatically.
-5. Zip/export job runs async; host gets a time-limited download link; downloads logged.
+5. The host's gallery view unlocks (L-25). Zip/export job runs async; host gets a time-limited download link; downloads logged.
 
 Failure/edge paths
 - UJ-07.F1 Export job fails: retried; host notified; never charged twice.
@@ -227,7 +227,7 @@ Failure/edge paths
 Day-of check-in came from the out-of-scope pre-existing app (ADR-017) and is not a requirement. It can be re-proposed through [PROPOSED_ADDITIONS.md](PROPOSED_ADDITIONS.md).
 
 ## UJ-15 Event over: thank-you, then promo page (Guest, Host; platform-automated)
-1. The event day ends. The platform waits the admin-set delay, then builds a thank-you and memories view for each guest who **interacted** (declared shagun, uploaded a photo, liked or commented, left a blessing) (FR-NTF-07). The host can edit the thank-you text or switch it off per event.
+1. The event day ends. The platform waits the admin-set delay, then builds a thank-you and memories view for each guest who **interacted** (declared shagun, uploaded a photo, liked a photo, left a blessing) (FR-NTF-07). The host can edit the thank-you text or switch it off per event.
 2. Guests who interacted and ticked consent for that message type get an email with a link (WhatsApp only once a platform WhatsApp channel exists). Others get no message (BR-134).
 3. **24 h after the event day ends** (admin setting, read at request time, BR-72) the link lifetime ends: RSVP and shagun close; the CDN entry is purged.
 4. A guest opening the same URL now sees:

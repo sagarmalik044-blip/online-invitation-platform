@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Owner | Agent 01 — Product Discovery & Business Analyst |
-| Status | DRAFT v0.2 (T-029: aligned with owner decisions, 2026-11-10; input to the baseline v1.0 freeze) |
+| Status | DRAFT v0.2 (T-029: aligned with owner decisions, 2026-11-10; input to the baseline v1.0 freeze). T-037 (2026-11-13): photo-gallery decisions L-24..L-30 propagated (hosts table, gallery and photo-download rows) |
 | Source of truth | Master Build Prompt (sections 1-17) and owner decisions (`docs/orchestration/OWNER_DECISIONS.md`) |
 | Related | [BRD.md](BRD.md), [USER_JOURNEYS.md](USER_JOURNEYS.md), [FUNCTIONAL_REQUIREMENTS.md](FUNCTIONAL_REQUIREMENTS.md), [NON_FUNCTIONAL_REQUIREMENTS.md](NON_FUNCTIONAL_REQUIREMENTS.md), [BUSINESS_RULES.md](BUSINESS_RULES.md), [DISCOVERY_FINDINGS.md](DISCOVERY_FINDINGS.md), [PROPOSED_ADDITIONS.md](PROPOSED_ADDITIONS.md) |
 
@@ -26,7 +26,7 @@ Hosts:
 | Host | Serves |
 |---|---|
 | `invitationhub.store` | Website, marketplace, host login, dashboard, studio, checkout |
-| `invite.invitationhub.store` | Guest invitations (sets no cookies) |
+| `invite.invitationhub.store` | Guest invitations (sets no cookies; receives only the privilege-free host viewer hint, ADR-002 Amendment 6, L-27) |
 | `admin.invitationhub.site` | Staff portal |
 | `partners.invitationhub.site` | Influencer portal |
 | `api.invitationhub.store` | Webhooks only |
@@ -74,8 +74,8 @@ Audiences: P-HOST, P-COHOST, P-GUEST, P-UPLOADER, anonymous visitors.
 | Sending | Fast tap queue (WhatsApp, Instagram DM, Messenger) with personal links; email auto-send; RSVP reminders. Never sends from the host's personal accounts | OWNER (L-7, L-20) |
 | Personal invitation pages | Per-guest secure URL, name in the invitation's script, only the guest's functions, RSVP, design, music with mute button, report button; live until 24 h after the event day, then a promo page | PROMPT + OWNER (L-1, L-2, L-5) |
 | Shagun and blessings | Direct guest → host UPI (QR / copy UPI ID); verified payee name; presets/custom amount, message, sender name, anonymous; shagun ledger (guest-declared, host-confirmed); display controls; **no platform fee** | PROMPT + OWNER (OD-04) |
-| Event photo gallery | Upload (scanned at upload), view, like, comment; host moderation and privacy; report on every photo. **Photos only** | PROMPT + OWNER (OD-13, L-19) |
-| Photo downloads | Host purchases downloadable photos; platform revenue; influencer share only if referred | PROMPT + OWNER (OD-07) |
+| Event photo gallery | Guests: upload (scanned at upload, then lightly compressed; only the compressed photo is stored, size and quality admin-set), view, like; **no comments on photos** (L-29); report button on every photo, a reported photo hidden pending staff review ⚖. **No host approval step** (L-28). Host: privacy and upload controls; sees guest photos **locked** with a price tag and a download (purchase) control, also on a guest link when the logged-in host is detected (admin toggle, default on); notified of new photos in-app, by email and by web push. Reachable only within the guest link lifetime (BR-72); afterwards only the host's purchased downloads and the thank-you and memories view (FR-NTF-07) remain. **Photos only** | PROMPT + OWNER (OD-13, L-19, L-24..L-30) |
+| Photo downloads | Host purchases the event's photos at one flat, admin-set price per event; the download is the compressed photo stored at upload and is not tied to the link lifetime; platform revenue; influencer share only if referred | PROMPT + OWNER (OD-07, OD-08, L-24, C-10) |
 | Post-event | Thank-you and memories for guests who interacted; promo page with a short purchase funnel | OWNER (L-1, L-4) |
 
 ### Website B — Administrator & Influencer portal (CONFIRMED) on `admin.invitationhub.site` and `partners.invitationhub.site`

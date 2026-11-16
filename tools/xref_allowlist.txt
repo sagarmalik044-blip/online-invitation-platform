@@ -1,0 +1,32 @@
+# Allowlist for tools/xref_check.py (task T-038 e).
+#
+# One exception per line:   <check> <file-glob> <regex>  # reason
+#   check      paths | ids | api | schema | numbers | *  (which check the exception applies to)
+#   file-glob  the file the finding is reported in, repository-relative, '/' separators (fnmatch)
+#   regex      Python regex searched in the finding's subject: the cited path, ID or endpoint;
+#              "table.column" or "key:VALUES" for enum findings; "NFR-ID numbers" for number findings
+#   # reason   mandatory: why this is not a defect. An entry without a reason is ignored.
+#
+# Keep entries narrow. Do not add an entry to hide a real drift: fix the document instead.
+# Historical records (AGENT_COMMUNICATION_LOG, ARCHITECTURE_REVIEW, T-029_DECISION_DIGEST,
+# PROJECT_SCOPE_AUDIT, docs/discovery/*) are excluded inside the script, not here.
+# Entries that match nothing are listed at the end of the report, so stale ones can be removed.
+
+# --- 1. paths -------------------------------------------------------------------------
+paths docs/devops/HOSTING_COMPARISON.md ^db\.(m7g\.large|r7g\.xlarge)\.md$  # names of pages on an external pricing site (source S21), not repository files
+paths docs/deployment/RELEASE_PROCESS.md ^CHANGELOG\.md$  # generated per deployable by the release job, not a document of this repository
+
+# --- 3. api ---------------------------------------------------------------------------
+# (none)
+
+# --- 4. schema ------------------------------------------------------------------------
+schema docs/api/ENDPOINT_CATALOGUE_R1.md ^state:ACTIVE\|REVOKED\|SUPERSEDED\|ENDED\|SUSPENDED$  # resolver response state: ENDED is computed live from the link lifetime and SUSPENDED comes from the event, so the list is wider than the stored LinkStatus enum by design
+
+# --- 5. numbers (heuristic) -----------------------------------------------------------
+numbers docs/database/OPERATIONS.md ^NFR-LT-0[2-6] \d+ ms$  # database-time sub-budgets inside the end-to-end NFR targets, not restatements of them
+numbers docs/devops/HOSTING_COMPARISON.md ^NFR-RC-01 2 min, 5 min$  # worst-case provider PITR figures compared against the NFR, not the NFR target
+numbers docs/testing/ACCEPTANCE_MATRIX_R1.md ^NFR-PF-03 300 ms$  # the quote-API latency on that row is NFR-LT-04 (300 ms), not part of NFR-PF-03
+numbers docs/testing/ACCEPTANCE_MATRIX_R1.md ^NFR-LT-08 150 ms$  # guest-view p95 on that row is NFR-LT-02 (150 ms), not part of NFR-LT-08
+numbers docs/testing/PERFORMANCE_AND_LOAD_TESTS.md ^NFR-LT-08 150 ms$  # guest-view p95 on that row is NFR-LT-02 (150 ms), not part of NFR-LT-08
+numbers docs/testing/PERFORMANCE_AND_LOAD_TESTS.md ^NFR-LT-10 10 min$  # duration of the injected gateway fault in the test, not the failover target
+numbers docs/testing/TEST_STRATEGY.md ^NFR-MT-03 80%, 100%$  # stricter floors for other modules, stated as above the NFR-MT-03 floor of 70%

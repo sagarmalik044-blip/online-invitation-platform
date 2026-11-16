@@ -105,7 +105,7 @@ The `retention` worker queue runs nightly in Asia/Kolkata off-peak hours (02:00-
 |---|---|---|
 | RC-GUEST | `retention.guests` | For events with `retention_anchor_at + retention.guest_days_after_event` (or the host-extended date) in the past: <ul><li>minimise the guest row: keep `first_name`; null `last_name`, `phone_e164`, `email`, `notes` and `tags`; set `minimised_at`;</li><li>delete personal `link_events`, `share_messages`, RSVP messages, `name_transliterations`, `reminder_schedules` and `thank_you_dispatches`;</li><li>delete `shagun_ledger` rows (totals without names stay in rollups);</li><li>null `guest_links.token_ciphertext`; the hash row stays so the promo page still shows (BR-71).</li></ul>Aggregates in rollups stay. |
 | RC-IMPORT | `retention.imports` | Delete `import_rows` and the source object for batches past `expires_at` or 7 days after commit or reject; set `source_deleted_at`. |
-| RC-MEDIA | `retention.media` (R2) | Delete originals and derivatives past retention (30-day warning sent first, BR-61); CDN purge. Keep the moderation and report records under RC-UGC-HOLD. `moderation_scans` with verdict PASS go with the media item. |
+| RC-MEDIA | `retention.media` (R2) | Delete the stored photos (the compressed photo is the only stored copy, L-24; no camera original is kept) and their derivatives past retention (30-day warning sent first, BR-61); CDN purge. Keep the moderation and report records under RC-UGC-HOLD. `moderation_scans` with verdict PASS go with the media item. |
 | RC-UGC-HOLD | `retention.preservation` | Delete preserved takedown material after 180 days unless `legal_hold`. |
 | RC-ANALYTICS | `partitions.maintain` (analytics instance) | Drop partitions older than `retention.analytics_raw_months`. |
 | RC-LOG | `partitions.maintain` + `retention.logs` | Delete or drop after `retention.log_min_days` (≥ 1 year). This covers `risk_signals`, `risk_scores` and closed, non-actioned `risk_cases`. Consent records are kept ≥ 1 year after withdrawal. |
@@ -127,7 +127,7 @@ Every job supports `--dry-run`, logs counts (not values), alerts on failure, and
 | PITR window | `repo1-retention-full = 2` (≈ 14 days), `repo2-retention-full = 5` (≈ 35 days). |
 | Analytics instance | Daily full or differential to `repo2` only, with no 60 s archiving. Analytics data is rebuildable from rollups, and this keeps WAL traffic and OCI request counts low. |
 | Ledger journal | The outbox ships ledger postings to S3 `ap-south-1` with Object Lock every ≤ 30 s (`HOSTING_COMPARISON.md` §6.3). |
-| Object storage | Photos in R2 with versioning on `originals` and lifecycle rules (ADR-010). |
+| Object storage | Photos in R2 with versioning on `originals` and lifecycle rules (ADR-010). Under L-24 the `originals` bucket holds the stored compressed photo, not a camera original. |
 | Watch item | OCI's free tier allows 50k requests a month. WAL at 1 per minute is about 43k PUTs. Alert at 40k; overage is billed on the Pay-As-You-Go account. |
 
 **Nightly automated restore test** (04:00 IST, after retention):

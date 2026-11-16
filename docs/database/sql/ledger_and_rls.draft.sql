@@ -13,6 +13,8 @@
 -- triggers (section 2), TDS and commission-agreement exclusions (3), CHECKs (4), the R1
 -- payout indexes and constraints now enabled (5), RLS on the new tenant tables (6),
 -- media_access_log and referral_clicks partitions (7), credit-note numbering (8).
+-- T-037 (2026-11-13): media_comments guards removed (L-29, likes only); push_subscriptions
+-- guards and RLS added (L-30, host web push).
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
@@ -447,9 +449,7 @@ ALTER TABLE media_derivatives
 ALTER TABLE media_likes
   ADD CONSTRAINT media_likes_one_liker CHECK (num_nonnulls(liker_guest_id, liker_user_id) = 1);
 
-ALTER TABLE media_comments
-  ADD CONSTRAINT media_comments_one_author CHECK (num_nonnulls(author_guest_id, author_user_id) = 1),
-  ADD CONSTRAINT media_comments_body_len CHECK (char_length(body) BETWEEN 1 AND 500);
+-- (media_comments CHECKs removed by T-037: photo comments are not built, L-29.)
 
 ALTER TABLE media_download_purchases
   ADD CONSTRAINT media_download_purchases_counts CHECK (
@@ -517,6 +517,12 @@ ALTER TABLE payouts
 
 ALTER TABLE payout_items
   ADD CONSTRAINT payout_items_amount_positive CHECK (amount_paise > 0);
+
+-- notifications (T-037, L-30): web-push subscriptions. endpoint_hash is UNIQUE in the Prisma
+-- draft; the endpoint URL and browser keys are stored only as ciphertext.
+ALTER TABLE push_subscriptions
+  ADD CONSTRAINT push_subscriptions_failures_nonneg CHECK (failure_count >= 0),
+  ADD CONSTRAINT push_subscriptions_hash_len CHECK (octet_length(endpoint_hash) = 32);  -- SHA-256
 
 -- privacy: DPDP clocks derive from receipt (ADR-009 Amendment 1).
 ALTER TABLE rights_requests
@@ -673,8 +679,10 @@ CREATE UNIQUE INDEX media_likes_guest_once
   ON media_likes (media_item_id, liker_guest_id) WHERE liker_guest_id IS NOT NULL;
 CREATE UNIQUE INDEX media_likes_user_once
   ON media_likes (media_item_id, liker_user_id) WHERE liker_user_id IS NOT NULL;
+-- L-30 (found in the T-037 review): one "guests added photos" notice goes out on up to three
+-- channels (IN_APP, EMAIL, WEB_PUSH), one row per channel, so the burst key is per user AND channel.
 CREATE UNIQUE INDEX notifications_pending_dedupe
-  ON notifications (user_id, dedupe_key) WHERE dedupe_key IS NOT NULL AND status = 'PENDING';
+  ON notifications (user_id, channel, dedupe_key) WHERE dedupe_key IS NOT NULL AND status = 'PENDING';
 -- media_items (event_id, sha256) is a plain unique in the Prisma draft (dedupe, FR-MED-08).
 
 -- -----------------------------------------------------------------------------
@@ -711,12 +719,14 @@ BEGIN
     'influencer_social_profiles', 'influencer_verifications', 'verification_evidence',
     'collab_submissions',
     -- T-036 tenant-scoped tables (2026-11-11)
-    'media_items', 'media_derivatives', 'media_moderation_actions', 'media_likes', 'media_comments',
+    'media_items', 'media_derivatives', 'media_moderation_actions', 'media_likes',
     'media_access_log', 'media_download_purchases', 'media_download_purchase_items',
     'content_reports', 'takedown_actions',
     'influencers', 'referral_links', 'attributions', 'commission_agreements', 'commissions',
     'commission_adjustments', 'payee_tds_ledger', 'payees', 'payout_requests', 'payouts', 'payout_items',
-    'notifications', 'credit_notes', 'support_case_links'
+    'notifications', 'credit_notes', 'support_case_links',
+    -- T-037 (2026-11-13): host web-push subscriptions (L-30); media_comments removed (L-29)
+    'push_subscriptions'
   ] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);

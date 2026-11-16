@@ -1,10 +1,10 @@
 # Project State
 
-Owner: Agent 00. Last updated: 2026-11-11 (C-9 corrections).
+Owner: Agent 00. Last updated: 2026-11-16 (Phase 4 started; C-11).
 
 ## Current phase
 
-**Phase 4: Design is next** (T-030..T-034); it starts on the owner's go-ahead. Phases 1-3 are complete and baseline v1.0 was frozen on 2026-11-10. Still open: the Phase 4 go-ahead (OD-01 was decided on 2026-11-11 and OD-08 on 2026-11-12), B-04 (lawyer and CA review) and T-037 (propagation of L-24..L-30; unblocked on 2026-11-12 when L-25a closed with L-27, L-28 and L-30; L-29 removed photo comments). T-035 and T-036 (database draft) were completed on 2026-11-11.
+**Phase 4: Design started** on the owner's go-ahead of 2026-11-13 (T-030..T-034). Phases 1-3 are complete and baseline v1.0 was frozen on 2026-11-10. The first design output, a static look sheet, was rejected by the owner on 2026-11-13 as simple and generic: the owner has asked from the start for a world-best 3D animated, scroll-based website. T-030 therefore restarts with a running 3D scroll prototype of the homepage hero, after the owner names 2-3 reference sites. Documentation: T-037 wave 1 and T-038 b, c, e are done and reviewed (C-11, 2026-11-16); T-037 wave 2, T-038 a and the finance review of J-14 ⚖ are open and need no owner input. Still open for the owner: B-04 (lawyer and CA review), the BR-93 children's-gallery question, S-12 (group link) and the gift income model. T-035 and T-036 (database draft) were completed on 2026-11-11.
 
 No application code has been changed. All work so far is documentation and analysis.
 
@@ -34,7 +34,7 @@ On 2026-11-09 the owner ruled the pre-existing Katha app out of scope after the 
 | 1. Discovery | **Done** | Audits in `docs/discovery/T-004..T-007`; `docs/product/*` (8 files) |
 | 2. Architecture | **Done** | Bible v0.96, ADR-001..016 (with amendments), detail docs in every `docs/` folder |
 | 3. Review & freeze | **Done 2026-11-10** | Baseline v1.0 frozen; ADR-001..015 and 017..020 accepted (ADR-016 superseded by ADR-017); owner decisions in `OWNER_DECISIONS.md` |
-| 4. Design | **Next** | Design system v1 for InvitationHub; wireframes UJ-01..17; WebView prototypes |
+| 4. Design | **In progress** (started 2026-11-13) | Design system v1 for InvitationHub; wireframes UJ-01..17; WebView prototypes |
 | 5. Foundation | Not started | |
 | 6. Parallel modules | Not started | |
 | 7. Integration | Not started | |

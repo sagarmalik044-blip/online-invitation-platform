@@ -112,7 +112,7 @@ Limits are Redis sliding windows keyed by the **trusted client IP** (the CDN-pro
 | `otp` | Reserved. Unused while phone OTP is switched off (L-15). | 3 sends / 10 min per phone; 5 verifies per code |
 | `signup` | sign-up (customer and partner) | 5 / h per IP, plus Turnstile |
 | `guest-read` | guest view, link resolve, hooks, music, gallery, shagun sheet | 60 / min per token; 300 / min per IP; enumeration alert above 20 unknown tokens / min per IP |
-| `guest-write` | RSVP, blessing, shagun declare, gallery upload complete, like, comment, report | 10 / min per token; 60 / h per IP; Turnstile on RSVP and report |
+| `guest-write` | RSVP, blessing, shagun declare, gallery upload complete, like, report, delete own photo | 10 / min per token; 60 / h per IP; Turnstile on RSVP and report |
 | `public-read` | catalogue, template detail, languages, translations, promo pages | 600 / min per IP (CDN absorbs most) |
 | `user-write` | normal host mutations | 120 / min per user |
 | `host-send` | link generation, tap-queue share batches, email auto-send | Soft limit per user per hour (risk signal only); hard limit only at bot speed |
