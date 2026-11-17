@@ -1,0 +1,12 @@
+{
+  "_note": "Placeholder template data for the prototype. Real templates, names, categories and flags come from the marketplace database and admin. Preview motifs here are neutral placeholders; real templates carry their own culture-specific designs.",
+  "featured": [
+    { "id": "wedding", "motif": "rings", "palette": ["#2A0718", "#E7C98F", "#F6EFE4"], "tags": ["perGuestLink", "multiCeremony", "languages7", "shagun"] },
+    { "id": "engagement", "motif": "heart", "palette": ["#3A0F22", "#EBB2A0", "#F6EFE4"], "tags": ["perGuestLink", "whatsapp", "rsvp"] },
+    { "id": "birthday", "motif": "balloon", "palette": ["#0E1A3E", "#D9E0EC", "#F3F5FA"], "tags": ["animated", "whatsapp", "gallery"] },
+    { "id": "babyShower", "motif": "gift", "palette": ["#F1E6D2", "#B98A3E", "#2A1A10"], "tags": ["perGuestLink", "rsvp", "languages7"] },
+    { "id": "housewarming", "motif": "key", "palette": ["#08332A", "#E7C98F", "#F4EEE2"], "tags": ["whatsapp", "rsvp", "shagun"] },
+    { "id": "anniversary", "motif": "rose", "palette": ["#3E0F1D", "#F0B8A6", "#F6EFE4"], "tags": ["animated", "gallery", "languages7"] },
+    { "id": "festival", "motif": "sparkle", "palette": ["#22093A", "#F2D58E", "#F6EFE4"], "tags": ["animated", "whatsapp", "languages7"] }
+  ]
+}

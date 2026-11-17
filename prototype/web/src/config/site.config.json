@@ -1,0 +1,101 @@
+{
+  "_note": "Prototype stand-in for admin-managed configuration (owner rule R-1). Every switch here can be turned off; a switched-off feature renders nothing or falls back to a plain version. Colours live in themes.json, words in content/*.json.",
+  "features": {
+    "opening": true,
+    "journey": true,
+    "customCursor": true,
+    "cursorGlow": true,
+    "magneticButtons": true,
+    "smoothScroll": true,
+    "sectionWipes": true,
+    "routeWipes": true,
+    "bloom": true,
+    "grain": true,
+    "dust": true,
+    "pauseControl": true,
+    "themeSwitcher": true,
+    "introSection": true,
+    "featuredSection": true,
+    "keepScrolling": true,
+    "languageSwitcher": true,
+    "languageGlow": true,
+    "menu": true,
+    "headerCta": true,
+    "headerTuck": true,
+    "footer": true,
+    "debugHud": true
+  },
+  "home": {
+    "_sections_note": "Order of Home sections. Reserved for the next run: capabilities, stepInto, closingCta (unknown keys render nothing).",
+    "sections": ["journey", "intro", "featured", "capabilities", "stepInto", "closingCta"]
+  },
+  "journey": {
+    "_note": "Four pinned heroes on one canvas. Lengths are in viewport heights (vh) of scroll. Remove a hero id to drop it; the rest close up. flightWipe: the share of the flight that leaves a hero during which the colour wipe runs (default 0.1 to 0.9); the invitation story finishes its wipe before the camera passes through the doorway.",
+    "heroes": ["name", "invite", "rings", "occasions"],
+    "holdVh": { "name": 95, "invite": 460, "rings": 165, "occasions": 245 },
+    "flightVh": 75,
+    "flightWipe": { "invite": [0.02, 0.5] },
+    "exitVh": 95,
+    "frame": { "insetPx": 28, "insetMobilePx": 12, "radiusPx": 30 }
+  },
+  "story": {
+    "_note": "Hero two, the invitation story (run 4): phone and chat, the link arrives, the invitation opens, into the guest's hands, transport, into the function. Beat starts are shares of the hero's scroll length. 'transport' picks the replaceable transport module ('ribbon' = a ribbon of light; a vehicle module can be added and selected here). Counts are per tier.",
+    "beats": { "phone": 0, "arrives": 0.05, "opens": 0.25, "hands": 0.5, "transport": 0.64, "venue": 0.84 },
+    "transport": "ribbon",
+    "screen": { "width": 360, "height": 798 },
+    "flowers": { "3d-high": { "roses": 18, "leaves": 130 }, "3d-low": { "roses": 8, "leaves": 50 } },
+    "figure": true,
+    "venue": true
+  },
+  "occasions": ["wedding", "engagement", "birthday", "babyShower", "housewarming", "anniversary", "festival"],
+  "stage": {
+    "_note": "Run 3 (visual QA): bloom only on true specular highlights (threshold above diffuse whites, so paper and flat gold never bloom), no animated grain on the canvas (the background shader dithers), a light vignette, fewer and finer dust motes.",
+    "dust": { "3d-high": 420, "3d-low": 140 },
+    "pearls": { "3d-high": 96, "3d-low": 40 },
+    "dprMax": { "3d-high": 2, "3d-low": 1.5 },
+    "bloom": { "strength": 0.16, "threshold": 2.2, "knee": 0.6 },
+    "grain": 0,
+    "vignette": 0.14,
+    "msaaSamples": 4
+  },
+  "opening": {
+    "_note": "The name-in-light opening. beatMs is the full beat from the first letter to the hero; it never runs shorter even when everything is cached.",
+    "beatMs": 3900,
+    "staticHoldMs": 900
+  },
+  "languages": [
+    { "code": "en", "endonym": "English", "available": true },
+    { "code": "hi", "endonym": "हिन्दी", "available": true },
+    { "code": "mr", "endonym": "मराठी", "available": false },
+    { "code": "gu", "endonym": "ગુજરાતી", "available": false },
+    { "code": "bn", "endonym": "বাংলা", "available": false },
+    { "code": "ta", "endonym": "தமிழ்", "available": false },
+    { "code": "te", "endonym": "తెలుగు", "available": false }
+  ],
+  "defaultLanguage": "en",
+  "contact": {
+    "_note": "Placeholder: the real support address comes from admin.",
+    "supportEmail": "support@invitationhub.example"
+  },
+  "social": [
+    { "id": "instagram", "url": "" },
+    { "id": "youtube", "url": "" },
+    { "id": "facebook", "url": "" }
+  ],
+  "legal": [
+    { "id": "terms", "url": "" },
+    { "id": "privacy", "url": "" },
+    { "id": "refunds", "url": "" },
+    { "id": "grievance", "url": "" }
+  ],
+  "routes": {
+    "home": "/",
+    "templates": "/templates",
+    "about": "/about"
+  },
+  "continueChain": {
+    "/": "templates",
+    "/templates": "about",
+    "/about": "home"
+  }
+}

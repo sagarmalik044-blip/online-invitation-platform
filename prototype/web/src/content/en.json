@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "title": "InvitationHub: invitations that greet every guest by name",
+    "description": "Pick a design, make it yours and send every guest a personal link that greets them by name, in their own language."
+  },
+  "brand": {
+    "name": "InvitationHub",
+    "wordA": "Invitation",
+    "wordB": "Hub"
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "language": "Language: {name}. Change language",
+    "languageList": "Choose a language",
+    "notYet": "not in this prototype yet",
+    "homeLink": "InvitationHub home",
+    "progress": "Progress to the next page",
+    "pauseMotion": "Pause background motion",
+    "playMotion": "Play background motion",
+    "journey": "Four chapters",
+    "journeyStep": "Chapter {n} of {total}: {name}",
+    "occasionPrev": "Previous occasion",
+    "occasionNext": "Next occasion",
+    "occasionList": "Occasions",
+    "occasionCarousel": "Occasions carousel",
+    "occasionStatus": "{name}, {n} of {total}",
+    "theme": "Colour theme: {name}. Change theme",
+    "art": {
+      "name": "The InvitationHub name in polished gold and pearl, with fine gold dust gathering around it.",
+      "invite": "A phone shows a chat. A message with a personal invitation link arrives; one tap opens an animated invitation that greets the guest, Riya, by name, with the hosts' names, the date, the venue and an RSVP. The phone settles into the hands of an elegant guest in a silk gown, a ribbon of light carries her along a path to a doorway framed with roses and greenery, and she steps into the light of the celebration.",
+      "rings": "Two rings, one champagne gold and one rose gold, come together while pearls gather into a heart around them.",
+      "occasions": "A circle of keepsakes, one for each occasion: a ring box, a heart, a balloon, a gift, a key, a rose and a sparkle."
+    }
+  },
+  "header": {
+    "cta": "Browse templates",
+    "menu": "Menu",
+    "close": "Close"
+  },
+  "nav": {
+    "home": "Home",
+    "templates": "Templates",
+    "about": "Our approach"
+  },
+  "menu": {
+    "eyebrow": "Navigate",
+    "contactTitle": "Talk to us",
+    "languagesTitle": "Languages",
+    "themeTitle": "Look",
+    "tagline": "Invitations that greet every guest by name."
+  },
+  "opening": {
+    "label": "Opening InvitationHub",
+    "status": "Preparing your invitation",
+    "skip": "Press any key or click to skip"
+  },
+  "cursor": {
+    "open": "Open",
+    "explore": "Explore",
+    "view": "View",
+    "scroll": "Scroll"
+  },
+  "journey": {
+    "rail": ["The name", "The invitation", "Two become one", "Every occasion"],
+    "name": {
+      "eyebrow": "Online invitations for every celebration",
+      "titleA": "Invitations that greet",
+      "titleB": "every guest",
+      "titleAccent": "by name.",
+      "sub": "Pick a design, make it yours and send each guest a personal link, in the language they read at home.",
+      "cta": "Browse templates",
+      "scrollCue": "Scroll to open"
+    },
+    "invite": {
+      "eyebrow": "A personal link for every guest",
+      "titleA": "It arrives in their chat,",
+      "titleB": "and opens",
+      "titleAccent": "just for them.",
+      "sub": "Each guest gets a personal link on the apps they already use. One tap opens an animated invitation that greets them by name, shows the date and the venue and takes their RSVP."
+    },
+    "rings": {
+      "eyebrow": "One event, every function",
+      "titleA": "Two families,",
+      "titleB": "one",
+      "titleAccent": "invitation.",
+      "sub": "Add every function of the celebration to a single event. Each guest sees only the ones they are invited to."
+    },
+    "occasions": {
+      "eyebrow": "For every occasion",
+      "titleA": "Every celebration,",
+      "titleB": "every",
+      "titleAccent": "community.",
+      "sub": "Templates for weddings, birthdays, festivals and everything in between, in seven languages.",
+      "linkLabel": "See {name} templates"
+    }
+  },
+  "story": {
+    "_note": "Words inside the phone of hero two (the invitation story). Names, times, the date, the venue and the link are sample placeholders for the showcase, not real data. The messenger is generic: no app name or logo is shown.",
+    "guest": "Riya",
+    "hosts": "Kabir & Sara",
+    "hostsInitials": "KS",
+    "chat": {
+      "clock": "10:24",
+      "online": "online",
+      "typing": "typing…",
+      "today": "Today",
+      "out": "Hi Sara! How are the preparations going?",
+      "outTime": "10:18",
+      "in": "Almost done! We kept something special for you, Riya.",
+      "inTime": "10:21",
+      "linkTitle": "Kabir & Sara · You are invited",
+      "linkDesc": "Saturday, 12 December · The Garden Pavilion",
+      "linkHost": "invitationhub.example",
+      "linkUrl": "invitationhub.example/i/riya",
+      "linkText": "Your personal invitation is here. Tap to open.",
+      "linkTime": "10:24",
+      "input": "Message"
+    },
+    "card": {
+      "greeting": "Dear {name},",
+      "line": "With joy, our families invite you to the wedding of",
+      "nameA": "Kabir",
+      "amp": "&",
+      "nameB": "Sara",
+      "date": "Saturday, 12 December",
+      "time": "From 7 in the evening",
+      "venue": "The Garden Pavilion",
+      "rsvp": "Will you join us?",
+      "yes": "Joyfully accept",
+      "no": "Regretfully decline",
+      "foot": "A personal invitation for {name}"
+    },
+    "boards": ["It arrives in their chat", "One tap opens it, just for them", "In their hands", "And it brings them to your celebration"]
+  },
+  "intro": {
+    "eyebrow": "Why InvitationHub",
+    "statement": "We make invitations the way families plan a celebration: with care for every name on the list. One event, every function, and each guest welcomed personally, in their own language, on the phone they already use.",
+    "link": "Our approach"
+  },
+  "featured": {
+    "eyebrow": "Featured templates",
+    "title": "Start from a design made for the moment",
+    "note": "Template names and designs here are placeholders until the marketplace is connected.",
+    "seeAll": "See all templates",
+    "preview": "View",
+    "priceNote": "Price shown from admin",
+    "cardInvite": "You are invited"
+  },
+  "templates": {
+    "wedding": { "name": "Wedding", "line": "Every function, one invitation" },
+    "engagement": { "name": "Engagement", "line": "The first yes, shared well" },
+    "birthday": { "name": "Birthday", "line": "Balloons, cake and the whole gang" },
+    "babyShower": { "name": "Baby shower", "line": "Soft colours for a sweet wait" },
+    "housewarming": { "name": "Housewarming", "line": "Griha pravesh, doors wide open" },
+    "anniversary": { "name": "Anniversary", "line": "Years together, worth a party" },
+    "festival": { "name": "Festival", "line": "Diwali, Eid, Christmas and more" }
+  },
+  "tags": {
+    "perGuestLink": "Personal guest link",
+    "whatsapp": "WhatsApp ready",
+    "languages7": "7 languages",
+    "rsvp": "RSVP",
+    "shagun": "Shagun by UPI",
+    "gallery": "Photo gallery",
+    "multiCeremony": "Multi-function",
+    "animated": "Animated"
+  },
+  "footer": {
+    "bigA": "Let's send something",
+    "bigAccent": "your guests",
+    "bigB": "will remember.",
+    "supportTitle": "Support",
+    "supportNote": "Support address set from admin",
+    "legalTitle": "Legal",
+    "socialTitle": "Follow",
+    "placeholderLink": "link from admin",
+    "legal": {
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "refunds": "Refunds",
+      "grievance": "Grievance officer"
+    },
+    "social": {
+      "instagram": "Instagram",
+      "youtube": "YouTube",
+      "facebook": "Facebook"
+    },
+    "copyright": "© InvitationHub. Prototype build: all names and content are placeholders.",
+    "backTop": "Back to top"
+  },
+  "continue": {
+    "label": "Keep scrolling to continue",
+    "next": "Next page",
+    "go": "Go now"
+  },
+  "stub": {
+    "templates": {
+      "eyebrow": "Templates",
+      "title": "The template gallery is built next",
+      "body": "This page carries the same header, transitions and footer so you can judge how pages connect. The marketplace with search, filters and live previews arrives in a following prototype run.",
+      "occasion": "You came from: {name}"
+    },
+    "about": {
+      "eyebrow": "Our approach",
+      "title": "Our approach page is built next",
+      "body": "Here we will explain how an invitation reaches each guest by name, in their language, with RSVP, shagun and memories in one place.",
+      "occasion": ""
+    },
+    "back": "Back to home"
+  },
+  "transition": {
+    "to": "Opening"
+  },
+  "fallback": {
+    "staticNote": "Motion is reduced on this device."
+  }
+}

@@ -1,0 +1,146 @@
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import type { Stage } from '../stage/Stage';
+import { addTick } from '../engine/ticker';
+import { journey } from '../engine/journey';
+import { stepDownTier, type Tier } from '../engine/tier';
+import { debugInfo, registerBootTask } from '../app/boot';
+import { opening, setOpeningReady } from '../app/opening';
+import { config, useLang } from '../app/i18n';
+import { getThemeId, subscribeTheme } from '../theme/theme';
+import { setStageLost } from '../app/stageStatus';
+
+/**
+ * Mounts the one shared WebGL canvas for the whole site (3D tiers only; the chunk with three.js loads lazily
+ * while the opening counter runs). The canvas is fixed behind the content and is never torn down on route
+ * changes; it pauses when nothing of it is on screen and when the tab is hidden.
+ * The frame behaviour (rounded card at the end of the journey that travels up with the page) is applied here
+ * with a compositor transform plus a clip that only changes while the card contracts.
+ */
+export function StageHost({ tier }: { tier: Extract<Tier, '3d-high' | '3d-low'> }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const stage = useRef<Stage | null>(null);
+  const { c, lang } = useLang();
+  const theme = useSyncExternalStore(subscribeTheme, getThemeId, getThemeId);
+  const cardRef = useRef(c);
+  cardRef.current = c;
+
+  useEffect(() => {
+    const cv = canvas.current!;
+    let cancelled = false;
+    let unTick = () => {};
+    let lastClip = '';
+    let lastY = NaN;
+    let lastVis = '';
+    let statT = 0;
+    let cleanupExtra = () => {};
+    const cc = cardRef.current;
+    const fontsReady = Promise.all([
+      document.fonts.load('640 64px "Bricolage Grotesque Variable"'),
+      document.fonts.load('italic 400 64px "Instrument Serif"'),
+      lang === 'hi' ? document.fonts.load('600 32px "Noto Sans Devanagari Variable"', 'अ') : Promise.resolve([]),
+    ]).catch(() => []);
+    const task = Promise.all([import('../stage/Stage'), fontsReady]).then(async ([mod]) => {
+      if (cancelled) return;
+      const s = new mod.Stage({
+        canvas: cv,
+        tier,
+        word: cc.brand.name,
+        splitAt: cc.brand.wordA.length,
+        onGovernorStep: (st) => {
+          debugInfo.governor = `${st} @${Math.round(performance.now() / 1000)}s`;
+          console.info(`[governor] ${st}`);
+          if (st === 'tier-low') stepDownTier('3d-low', 'governor');
+          if (st === 'tier-2d') stepDownTier('2d', 'governor');
+        },
+        onLost: (lost) => {
+          setStageLost(lost);
+          if (lost && s.lossCount > 1) stepDownTier('2d', 'context lost twice');
+        },
+      });
+      stage.current = s;
+      await s.init();
+      if (cancelled) {
+        s.dispose();
+        return;
+      }
+      setOpeningReady();
+      const onResize = () => s.setSize(window.innerWidth, window.innerHeight);
+      window.addEventListener('resize', onResize);
+      const onVis = () => s.setActive(!document.hidden && visible());
+      document.addEventListener('visibilitychange', onVis);
+      const visible = () => {
+        if (opening.phase !== 'done') return true;
+        return journey.mounted && journey.coverage > 0.001;
+      };
+      unTick = addTick((dt, _time, frameMs) => {
+        const vis = visible();
+        s.setActive(vis && !document.hidden);
+        // frame: travels with the page once the journey unpins; clip only changes while it contracts
+        const y = journey.mounted && opening.phase === 'done' ? journey.offsetY : 0;
+        if (y !== lastY) {
+          cv.style.transform = y ? `translate3d(0, ${y.toFixed(1)}px, 0)` : '';
+          lastY = y;
+        }
+        const inset = journey.mounted ? journey.inset : 0;
+        const clip = inset > 0.2 ? `inset(${inset.toFixed(1)}px round ${journey.radius.toFixed(1)}px)` : '';
+        if (clip !== lastClip) {
+          cv.style.clipPath = clip;
+          lastClip = clip;
+        }
+        const v = vis ? 'visible' : 'hidden';
+        if (v !== lastVis) {
+          cv.style.visibility = v;
+          lastVis = v;
+        }
+        // the opening on another page: the scene fades away instead of continuing into hero one
+        if (opening.phase !== 'done' && !journey.mounted) cv.style.opacity = String(1 - Math.max(0, (opening.t - opening.pushAt) / (opening.endAt - opening.pushAt)));
+        else if (cv.style.opacity !== '') cv.style.opacity = '';
+        s.update(dt, frameMs);
+        statT += dt;
+        if (statT > 0.5) {
+          statT = 0;
+          const st = s.getStats();
+          debugInfo.tris = st.triangles;
+          debugInfo.maxTris = st.maxTriangles;
+          debugInfo.calls = st.calls;
+          debugInfo.dpr = st.dpr;
+          debugInfo.bloom = st.bloom ? 'on' : 'off';
+          debugInfo.frames = st.gov;
+        }
+      }, 10);
+      cleanupExtra = () => {
+        window.removeEventListener('resize', onResize);
+        document.removeEventListener('visibilitychange', onVis);
+      };
+    });
+    registerBootTask(task, 4);
+    task.catch((e: unknown) => {
+      console.warn('[stage] 3D scene failed, falling back to 2d', e);
+      setOpeningReady();
+      stepDownTier('2d', 'scene failed');
+    });
+    return () => {
+      cancelled = true;
+      unTick();
+      cleanupExtra();
+      stage.current?.dispose();
+      stage.current = null;
+      setStageLost(false);
+    };
+    // theme and tier rebuild the scene (rare); language only redraws the card
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tier, theme]);
+
+  // language change: the story phone's screen is DOM (it follows the language by itself); only its WebGL copy for
+  // the far beats is drawn again
+  useEffect(() => {
+    const s = stage.current;
+    if (!s) return;
+    const draw = () => s.refreshScreen();
+    if (lang === 'hi') document.fonts.load('600 32px "Noto Sans Devanagari Variable"', 'अ').then(draw, draw);
+    else draw();
+  }, [lang, c]);
+
+  if (!config.features.journey) return null;
+  return <canvas ref={canvas} className="stage-canvas" aria-hidden="true" />;
+}

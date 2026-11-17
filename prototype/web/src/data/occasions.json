@@ -1,0 +1,12 @@
+{
+  "_note": "Occasion tokens of the fourth hero. Each id has a world in themes.json and a name in content (templates.<id>.name). Tokens are faith-neutral keepsakes.",
+  "tokens": {
+    "wedding": "ringBox",
+    "engagement": "heart",
+    "birthday": "balloon",
+    "babyShower": "gift",
+    "housewarming": "key",
+    "anniversary": "rose",
+    "festival": "sparkle"
+  }
+}
