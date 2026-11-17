@@ -13,6 +13,7 @@ Owners: Agent 03 (choreography) and Agent 04 (implementation), with Agent 12 for
 3. One focal animation per viewport.
 4. Every 3D or animated moment has `2d` and `static` equivalents that carry the same content.
 5. Budgets are measured on devices, not assumed (§7).
+6. Gather, never scatter (L-31). On the marketing site, objects gather, orbit, bloom, unfold and open; nothing is pushed away, scattered, thrown or left in a heap, and the cursor attracts, tilts or lights objects but never knocks them away. The global brand (the marketing website itself) uses no single-religion symbol; templates are exempt and carry their own tradition's motifs.
 
 ## 2. Homepage scroll choreography
 
@@ -28,7 +29,7 @@ Progress `p ∈ [0,1]` per section comes from IntersectionObserver plus a scroll
 | 6 | Customization preview | Swatch click → theme variables tween over 240 ms | Same | Instant swap |
 | 7 | AI intro | Chat bubbles appear in sequence once (not looping) | Same | All visible |
 | 8 | Personalization | Three phones fan out (rotateY ±12°) at p 0.3-0.7 | Fan via 2D transforms | Side by side |
-| 9 | Gifts & blessings | Blessing cards float in; a diya flame (shader on 3D-high, sprite on 2D) | Sprite flame | Static image |
+| 9 | Gifts & blessings | Blessing cards float in and gather; a soft golden light bloom (shader on 3D-high, sprite on 2D); no single-religion symbol (L-31) | Sprite glow | Static image |
 | 10 | Gallery | Masonry fades in per row | Same | Visible |
 | 11-13 | Testimonials, FAQ, CTA | Simple reveals (opacity + 12 px translate) | Same | Visible |
 

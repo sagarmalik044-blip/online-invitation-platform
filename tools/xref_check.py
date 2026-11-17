@@ -31,6 +31,7 @@ import fnmatch
 import os
 import posixpath
 import re
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from urllib.parse import unquote
@@ -150,8 +151,43 @@ class Repo:
         return rel in self.files or rel in self.dirs or rel == ""
 
 
+def git_file_list(root: str) -> list[str] | None:
+    """Files git knows about: tracked plus untracked-but-not-ignored, as posix
+    relative paths. Returns None when `root` is not a git work tree or git is
+    not available (the caller then walks the disk).
+
+    Why git and not the disk: git-ignored folders in the repo root (the game
+    folders, see Bible assumption A-4) hold Markdown files that are not part of
+    this project and made the count differ between checkouts. A new file that is
+    not yet added still counts, so the check works before a commit."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            capture_output=True,
+            check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    names = [n for n in out.decode("utf-8", errors="replace").split("\0") if n]
+    # A tracked file deleted from disk but not yet staged is not a file any more.
+    return sorted({n for n in names if os.path.isfile(os.path.join(root, *n.split("/")))})
+
+
 def load_repo(root: str) -> Repo:
     repo = Repo(root=root)
+    listed = git_file_list(root)
+    if listed is not None:
+        for rel in listed:
+            parts = rel.split("/")
+            if any(p in SKIP_DIRS for p in parts[:-1]) or rel.startswith(".claude/worktrees/"):
+                continue
+            repo.files.add(rel)
+            for i in range(1, len(parts)):
+                repo.dirs.add("/".join(parts[:i]))
+            if parts[-1].lower().endswith(".md") and not rel.startswith(NO_SCAN_DIRS):
+                repo.md_files.append(rel)
+        repo.md_files.sort()
+        return repo
     for dirpath, dirnames, filenames in os.walk(root):
         rel_dir = os.path.relpath(dirpath, root).replace(os.sep, "/")
         rel_dir = "" if rel_dir == "." else rel_dir

@@ -12,6 +12,8 @@ From the repository root:
 python tools/xref_check.py
 ```
 
+The script scans the files git knows about (tracked, plus new files not yet added, minus git-ignored ones), so the result is the same in every checkout and worktree; the game folders in the repository root (git-ignored) are not scanned. Outside a git work tree it falls back to walking the disk.
+
 Options: `--no-paths`, `--no-ids`, `--no-api`, `--no-schema`, `--no-numbers` switch one check off; `--show-allowlisted` also prints the findings the allowlist suppressed; `--root` and `--allowlist` change the locations. Exit code `1` means at least one ERROR remains, `0` means none.
 
 ### What it checks

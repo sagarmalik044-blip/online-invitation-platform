@@ -12,7 +12,9 @@ The visual direction comes from the approved vision only: premium, modern, elega
 
 Principles:
 
-- **Depth.** Layered planes, soft real shadows, and 3D hero objects such as folded invitation cards, diyas, florals and fabric. These sit on the marketing site and in premium template tiers.
+- **Depth.** Layered planes, soft real shadows, and 3D hero objects. On the marketing site these are folded invitation cards, sealed envelopes, rings, pearls, roses, ribbons and silk. Premium template tiers carry their own objects and motifs for their tradition (diyas, florals, fabric and so on, as the template's faith and culture call for).
+- **Faith-neutral brand (L-31).** The global website carries no single-religion symbol (no diya, kalash, marigold, om, cross, crescent and so on); the platform serves every community. Religion-specific motifs, the diya included, live inside templates of that tradition and are not restricted by this rule: templates are made per religion and culture (owner, 2026-11-16: the rule is for the main website only).
+- **Gather, never scatter (L-31).** Nothing on the marketing site is pushed away, scattered, thrown or left in a heap. Objects gather, orbit, bloom, unfold and open; the cursor attracts, tilts or lights them and never knocks them away.
 - **Light and material.** Foil, gold leaf, paper grain and silk sheen appear as *assets*: textures in 3D, and images or masked gradients in 2D.
 - **Restraint.** Generous whitespace, one focal motion per viewport, and a quiet UI chrome. Ornament belongs to invitations, not to dashboards.
 - **Legibility for every relative.** The minimum text size is 12 px on mobile, and body text is 16 px.
