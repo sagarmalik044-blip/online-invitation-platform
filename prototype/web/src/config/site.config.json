@@ -3,9 +3,11 @@
   "features": {
     "opening": true,
     "journey": true,
-    "customCursor": true,
+    "heroCluster": true,
+    "_cursor_note": "Exact match with the reference (motion-audit.md rows 30 to 32): the system cursor and no magnetic pull; the cursor-reactive background glow and the cursor-origin colour wipes stay (owner rule L-31, requirement B05). Switch customCursor or magneticButtons back on to restore the earlier ring cursor or the pull.",
+    "customCursor": false,
     "cursorGlow": true,
-    "magneticButtons": true,
+    "magneticButtons": false,
     "smoothScroll": true,
     "sectionWipes": true,
     "routeWipes": true,
@@ -21,7 +23,8 @@
     "languageGlow": true,
     "menu": true,
     "headerCta": true,
-    "headerTuck": true,
+    "_headerTuck_note": "Reference B10 (motion-audit.md row 19): the header never tucks away while scrolling. Switch on to hide it on the way down and bring it back on the way up.",
+    "headerTuck": false,
     "footer": true,
     "debugHud": true
   },
@@ -32,11 +35,13 @@
   "journey": {
     "_note": "Four pinned heroes on one canvas. Lengths are in viewport heights (vh) of scroll. Remove a hero id to drop it; the rest close up. flightWipe: the share of the flight that leaves a hero during which the colour wipe runs (default 0.1 to 0.9); the invitation story finishes its wipe before the camera passes through the doorway.",
     "heroes": ["name", "invite", "rings", "occasions"],
-    "holdVh": { "name": 95, "invite": 460, "rings": 165, "occasions": 245 },
+    "holdVh": { "name": 35, "invite": 460, "rings": 165, "occasions": 245 },
     "flightVh": 75,
     "flightWipe": { "invite": [0.02, 0.5] },
     "exitVh": 95,
-    "frame": { "insetPx": 28, "insetMobilePx": 12, "radiusPx": 30 }
+    "frame": { "insetPx": 28, "insetMobilePx": 12, "radiusPx": 30 },
+    "_heroFrame_note": "Owner decision L-36 (reference B03): hero one's 3D scene sits in an inset frame under its title and scrolls away with the page (its block, one screen tall, moves 1:1 with the scroll until it has left, through hero one's short hold, holdVh.name, and on into the flight to hero two), while the full-width scene rises from below showing the flight's start. sidePx: the frame's inset from both sides (reference 64 at 1280 wide; sideMobilePx up to mobileMaxPx wide); bottomPx: the row under the frame (scroll hint); radiusPx: corner radius; settleSec: at the end of the opening the full-screen scene settles into the frame over this time. enabled false keeps the full-bleed pinned hero one.",
+    "heroFrame": { "enabled": true, "sidePx": 64, "sideMobilePx": 16, "mobileMaxPx": 640, "bottomPx": 50, "bottomMobilePx": 28, "radiusPx": 20, "radiusMobilePx": 16, "settleSec": 0.7 }
   },
   "story": {
     "_note": "Hero two, the invitation story (run 4): phone and chat, the link arrives, the invitation opens, into the guest's hands, transport, into the function. Beat starts are shares of the hero's scroll length. 'transport' picks the replaceable transport module ('ribbon' = a ribbon of light; a vehicle module can be added and selected here). Counts are per tier.",
@@ -47,6 +52,58 @@
     "figure": true,
     "venue": true
   },
+  "scroll": {
+    "_note": "Measured reference behaviour (motion-audit.md rows 13 to 17 and 48 to 51). lambda: exponential smoothing rate per second (Lenis lerp = lambda / 60). wheelCapPx caps one wheel event. Keyboard steps use the same smoothing; the reference ignores Space, which is kept here for keyboard users (owner decision L-37). Desktop smoothing on desktopTiers with a fine pointer (spec 1.2). Touch (owner decision L-33): on touch.tiers only, 1:1 follow, then a glide that starts at releaseFactor x the finger speed (over the last velocitySamples moves within velocityWindowMs before the last move; capped at maxStartSpeed px/s) and decays at glideLambda per second, none when the finger rested holdMs before lifting; the glide stops where it is once stopPx are left (the reference is still about 2.26 s after a medium release); the 2d tier and in-app browsers keep native scrolling. Reduced motion always keeps native scrolling.",
+    "lambda": 12,
+    "wheelMultiplier": 1,
+    "wheelCapPx": 200,
+    "desktopTiers": ["3d-high"],
+    "keyboard": { "enabled": true, "arrowPx": 100, "pageFraction": 1, "space": true },
+    "touch": { "enabled": true, "tiers": ["3d-high", "3d-low"], "releaseFactor": 0.6, "maxStartSpeed": 3460, "glideLambda": 2.15, "velocityWindowMs": 80, "velocitySamples": 3, "holdMs": 100, "stopPx": 3 }
+  },
+  "route": {
+    "_note": "Page change (reference B09): the address changes at once, as on the reference; from an open menu the menu folds first (afterMenuSec); the destination's colour covers the screen from the pointer (coverSec, s), the page swaps under it, renders and settles (at least settleFrames frames, then until frames are short again, at most settleMaxMs), holds (holdSec), then a hole opens from the same point (revealSec). mark: the wordmark with a light sweep on the cover (off: a plain cover, as on the reference).",
+    "afterMenuSec": 0.74,
+    "coverSec": 0.5,
+    "settleFrames": 3,
+    "settleMaxMs": 1200,
+    "holdSec": 0.08,
+    "revealSec": 0.32,
+    "_window_note": "The new page appears in an invitation-card window that grows from the centre of the screen and un-tilts until it fills it (the reference reveals through a growing shape from the centre too, small at first, then fast). aspect: width over height; radius: corner radius as a share of the window's shorter half side; tilt in degrees from start to end; ease: cubic-bezier of the growth over revealSec.",
+    "window": { "aspect": 0.72, "radius": 0.14, "tiltFrom": -14, "tiltTo": -4, "ease": [0.55, 0, 0.35, 1] },
+    "_coverTone_note": "Colour of the cover: 'accent' = the destination pair's bright colour (the deep page then opens inside the card window; the reference also covers in a colour that contrasts with the page), 'ground' = the destination page's own ground colour.",
+    "coverTone": "accent",
+    "mark": false
+  },
+  "keepScrolling": {
+    "_note": "Reference B11: at the end of the page, scrolling on fills the bar: fullPx of wheel travel fills it (one notch is 100 px), with no loss while input continues; after holdMs without input it drains at drainPerSec (share of the bar per second); when full, the next page opens. edgePx: how close to the end the page counts as at the end. Keys: an arrow is one notch, Page Down one screen.",
+    "fullPx": 3000,
+    "holdMs": 350,
+    "drainPerSec": 0.21,
+    "edgePx": 40
+  },
+  "scrollIndicator": {
+    "_note": "Reference B12: on the smooth-scroll tiers the native scroll bar is hidden and this thin bar shows the position. It fades in over fadeInMs when the page starts to move (reference: 90 percent visible about 430 ms after the first input) and fades out over fadeOutMs once the page has not moved for hideAfterMoveMs (reference: under 10 percent about 1.57 s after the last input). Movement under moveThresholdPx per frame does not count.",
+    "enabled": true,
+    "fadeInMs": 450,
+    "fadeOutMs": 400,
+    "hideAfterMoveMs": 900,
+    "moveThresholdPx": 0.5,
+    "minThumbPx": 40
+  },
+  "menuCards": {
+    "_note": "Owner decision L-35: the menu opens as stacked cards at the right, under the header, over the page dimmed by the wash (reference B08: three cards 310 px wide, 10 px apart, 64 px from the right edge, the first about 32 px below the header). widthPx: card width (on phones the cards span the width inside the page margins); gapPx: space between cards; radiusPx: corner radius; topPx: space under the header; narrowMaxPx: the widest screen treated as a phone (cards span the width, the wash covers the page). Card colours: themes.json sections menuCard (the light cards) and menuCardDark (the call to action).",
+    "widthPx": 320,
+    "gapPx": 10,
+    "radiusPx": 14,
+    "topPx": 30,
+    "narrowMaxPx": 640
+  },
+  "gpuWarm": {
+    "_note": "B15: the first time the browser paints an effect (the turned card with its blurred shadow on the other pages, the gradient-filled motifs) the GPU compiles a program for it; at a page change that cost one frame of 120 to 200 ms. While the opening is still loading (where the 3D stage compiles its programs too), each such specimen is painted once at 1 percent opacity for `frames` frames, so a later page change finds the programs ready.",
+    "enabled": true,
+    "frames": 3
+  },
   "occasions": ["wedding", "engagement", "birthday", "babyShower", "housewarming", "anniversary", "festival"],
   "stage": {
     "_note": "Run 3 (visual QA): bloom only on true specular highlights (threshold above diffuse whites, so paper and flat gold never bloom), no animated grain on the canvas (the background shader dithers), a light vignette, fewer and finer dust motes.",
@@ -56,12 +113,72 @@
     "bloom": { "strength": 0.16, "threshold": 2.2, "knee": 0.6 },
     "grain": 0,
     "vignette": 0.14,
-    "msaaSamples": 4
+    "msaaSamples": 4,
+    "cluster": {
+      "_note": "Hero one's keepsake cluster (real objects that move with the scroll, owner 2026-11-17): counts per tier; switch off with features.heroCluster. Faith-neutral objects only (L-31).",
+      "3d-high": { "ringGold": 7, "ringRose": 5, "pearls": 14, "hearts": 4, "sparkles": 6, "gifts": 3 },
+      "3d-low": { "ringGold": 4, "ringRose": 3, "pearls": 10, "hearts": 2, "sparkles": 4, "gifts": 2 }
+    },
+    "studio": {
+      "_note": "Photographed studio light (ASSET-MANIFEST.md asset 1, CC0). Loaded after the first frame on these tiers; the procedural studio stays for the first frame, the fallback and other tiers. Empty hdri = procedural only. yaw turns the studio (radians); intensity scales its light.",
+      "hdri": "/assets/hdri/monochrome_studio_02_1k.hdr",
+      "tiers": ["3d-high"],
+      "intensity": 1.0,
+      "yaw": 0
+    },
+    "pointer": {
+      "_note": "How fast the 3D scene follows the pointer (rates per second; lower is slower). Tuned to the reference's measured scene response (about 1.46 s to 63 percent, motion-audit.md row 33; 2026-11-18: 2.6 and 1.95 gave 0.82 s on the screenshot measure, 1.46 and 1.1 gave 0.98 s, 0.95 and 0.72 gave 1.15 to 1.33 s, 0.8 and 0.6 gave 1.37 to 1.44 s with the full-screen hero one and 1.18 to 1.38 s inside its frame, L-36; slower rates did not move that measure, which takes its end value from a 2.6 s window the slow response has not finished in); the pointer only tilts, attracts and lights (L-31).",
+      "tiltLambda": 0.8,
+      "glowLambda": 0.6
+    }
   },
   "opening": {
     "_note": "The name-in-light opening. beatMs is the full beat from the first letter to the hero; it never runs shorter even when everything is cached.",
     "beatMs": 3900,
-    "staticHoldMs": 900
+    "staticHoldMs": 900,
+    "counter": {
+      "_note": "Reference B02: while the page loads the counter stays low (at most loadingCap, never ahead of the real work); its whole run, from the first 1 to 100 at the lock, follows the reference's measured course (curve: [share of the run, counter share], joined by straight lines: a low plateau, a fast rise, then a slow last 3 percent, which always takes tailMs and ends at the lock; the digits' roll makes the visible last 3 percent about 70 ms shorter than tailMs). The run starts during loading, so when loading took longer than plateauEnd of the run the course up to 97 is fitted into the time left. rollMs: one digit's roll; stepMs: the counter moves in steps this far apart (the digits roll once per step, as on the reference), 0 = continuously.",
+      "loadingCap": 0.02,
+      "plateauEnd": 0.3,
+      "tailMs": 640,
+      "curve": [[0, 0.01], [0.05, 0.03], [0.1, 0.04], [0.2, 0.05], [0.3, 0.06], [0.35, 0.16], [0.4, 0.23], [0.45, 0.41], [0.5, 0.64], [0.55, 0.77], [0.65, 0.82], [0.7, 0.86], [0.8, 0.88], [0.855, 0.97], [0.9, 0.99], [1, 1]],
+      "rollMs": 520,
+      "stepMs": 360
+    }
+  },
+  "motion": {
+    "_note": "Text reveals matched to the measured reference (qa/compare-desk-1x.md, rows T1 to T3). Eases are cubic-bezier control points fitted to the reference's normalised curves (error under 0.01); durations in seconds give the reference's time to 90 percent. heroWords: every hero title rises word by word from its line mask (travelPct of the word's height) and un-tilts; delay is after the opening hands over. chars: the featured names, letter by letter (words in Devanagari, wordStagger). lines: the featured note, line by line.",
+    "heroWords": {
+      "travelPct": 100,
+      "_framedTravelPct_note": "Hero one's title in its frame (L-36) is set smaller; its words rise this share of their height so they travel the reference's 53 px (T1).",
+      "framedTravelPct": 135,
+      "rotateDeg": 14.87,
+      "stagger": 0.05,
+      "delay": 0.067,
+      "y": { "duration": 0.969, "ease": [0.25, 0.15, 0, 1] },
+      "rotate": { "duration": 0.657, "ease": [0.3, 0.15, 0, 0.95] }
+    },
+    "chars": { "travelPct": 118, "rotateDeg": 9.8, "stagger": 0.033, "wordStagger": 0.07, "duration": 0.618, "ease": [0.3, 0.1, 0, 0.95] },
+    "lines": { "travelPx": 16, "stagger": 0.05, "duration": 0.951, "ease": [0.25, 0.1, 0, 1] },
+    "_listHover_note": "Featured list hover (reference L1 to L3; times in ms, written to CSS variables at start). In: the arrow slides in after a short delay; the letters shift with the last letter leading by step ms per letter. Out: both return with an ease-in, the first letter leading.",
+    "listHover": {
+      "shiftPx": 57,
+      "arrowTravelPx": 38,
+      "arrowIn": { "duration": 264, "delay": 115, "ease": [0.3, 0.15, 0, 0.95] },
+      "arrowOut": { "duration": 223, "delay": 32, "ease": [0.9, 0.1, 0.65, 0.9] },
+      "lettersIn": { "duration": 385, "delay": 13, "step": 4.9, "ease": [0.3, 0.15, 0, 1] },
+      "lettersOut": { "duration": 298, "delay": 49, "step": 4.7, "ease": [0.9, 0.15, 0.55, 0.95] }
+    },
+    "_menu_note": "Menu links (reference B08): they rise and un-tilt with a fade, one after another, once the colour wipe has covered the screen (openAt, s); closing, they drop back with the tilt and fade, the last one first. The wash dims the page outside the growing wipe. Eases fitted to the reference's measured curves.",
+    "menu": {
+      "_note": "Menu cards (owner decision L-35, reference B08): the cards rise openAt s after the click, 122 px with a tilt, 67 ms apart; on close they drop back, the last one first, and the wash over the page fades out after them (wash.closeDelay s after the click). On narrow screens (menuCards.narrowMaxPx) the reference covers the page: the wash is then the menu's own colour at wash.narrowOpacity, and the cards rise rise.narrowTravelPx, rise.narrowStagger s apart (reference C02 M5).",
+      "openAt": 0.035,
+      "rise": { "travelPx": 122, "rotateDeg": -3.44, "duration": 0.445, "stagger": 0.067, "narrowTravelPx": 91, "narrowStagger": 0.0335, "ease": [0.35, 0.15, 0.1, 0.95] },
+      "drop": { "delay": 0.08, "duration": 0.451, "stagger": 0.033, "ease": [0.35, 0.2, 0.1, 0.95] },
+      "wash": { "opacity": 0.2, "narrowOpacity": 1, "duration": 0.334, "closeDelay": 0.43 },
+      "_button_note": "Tap feedback (reference M1): while the menu is open its button's background lightens (bgMixPct percent of the text colour over the surface, from the 4 percent of the ghost pill) over bgMs.",
+      "button": { "bgMixPct": 14, "bgMs": 333 }
+    }
   },
   "languages": [
     { "code": "en", "endonym": "English", "available": true },

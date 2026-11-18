@@ -8,6 +8,9 @@
  * Metals come from the neutral studio and the theme's metal reflectances; extrusions have smooth walls (the heart
  * read as chocolate with stair-stepped edges, QA-18); the balloon is a champagne foil balloon (it read as a grey
  * egg, QA-20); the velvet is deep with a visible sheen (QA-21); stones are faceted round brilliants (QA-19).
+ *
+ * L-34a: in a theme built in colour pairs each keepsake's non-metal surfaces take its own occasion's pair (the ring
+ * box's velvet, the balloon, the gift's ribbon, the porcelain rose); metals keep the theme's physical reflectances.
  */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -29,6 +32,13 @@ interface Colors {
   metalGold: THREE.Color;
   metalRose: THREE.Color;
   velvet: THREE.Color;
+}
+
+/** an occasion's own colour pair (themes.json world: centre, accent, light); null keeps the theme's shared colours */
+export interface Pair {
+  deep: THREE.Color;
+  bright: THREE.Color;
+  light: THREE.Color;
 }
 
 type Bag = { dispose(): void }[];
@@ -58,9 +68,11 @@ function starShape(r: number, inner: number): THREE.Shape {
   return s;
 }
 
-function ringBox(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
+function ringBox(lib: Lib, c: Colors, bag: Bag, high: boolean, p: Pair | null): THREE.Group {
   const g = new THREE.Group();
-  const vel = velvet(lib, c.velvet, c.rose.clone().lerp(new THREE.Color(1, 0.8, 0.86), 0.5));
+  // in a pair: velvet in the bright colour leaning into the deep one, its sheen in the pair's light tint
+  const velCol = p ? p.bright.clone().lerp(p.deep, 0.35) : c.velvet;
+  const vel = velvet(lib, velCol, p ? p.light.clone() : c.rose.clone().lerp(new THREE.Color(1, 0.8, 0.86), 0.5));
   const baseGeo = new RoundedBoxGeometry(1.15, 0.62, 1.0, high ? 3 : 1, 0.1);
   const lidGeo = new RoundedBoxGeometry(1.15, 0.3, 1.0, high ? 3 : 1, 0.1);
   const base = new THREE.Mesh(baseGeo, vel);
@@ -71,7 +83,7 @@ function ringBox(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
   lid.position.set(0, 0.15, 0.5);
   hinge.add(lid);
   hinge.rotation.x = -1.95;
-  const cushion = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.2, 0.75, 2, 0.08), velvet(lib, c.velvet.clone().multiplyScalar(0.75), c.rose));
+  const cushion = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.2, 0.75, 2, 0.08), velvet(lib, velCol.clone().multiplyScalar(0.75), p ? p.bright.clone() : c.rose));
   cushion.position.y = 0.02;
   const band = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.05, high ? 16 : 8, high ? 56 : 24), metal(lib, c.metalGold, 0.12));
   band.position.set(0, 0.3, 0);
@@ -82,7 +94,7 @@ function ringBox(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
   return g;
 }
 
-function heart(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
+function heart(lib: Lib, c: Colors, bag: Bag, high: boolean, _p: Pair | null): THREE.Group {
   const raw = new THREE.ExtrudeGeometry(heartShape(0.62), { depth: 0.28, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.12, bevelSegments: high ? 6 : 3, curveSegments: high ? 28 : 12 });
   const geo = smoothExtrude(raw, 60, 0.001);
   geo.center();
@@ -97,7 +109,7 @@ function heart(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
   return g;
 }
 
-function balloon(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
+function balloon(lib: Lib, c: Colors, bag: Bag, high: boolean, p: Pair | null): THREE.Group {
   const pts: THREE.Vector2[] = [];
   const n = high ? 24 : 12;
   for (let i = 0; i <= n; i++) {
@@ -110,8 +122,9 @@ function balloon(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
   }
   const geo = new THREE.LatheGeometry(pts, high ? 48 : 20);
   // a pearl-white glossy balloon: ivory latex under a clear coat (a metal skin reflected the black studio and read
-  // as a dark balloon; the old pearl material under warm light read as a grey-cream egg, QA-20)
-  const mat = lacquer(lib, c.pearl.clone());
+  // as a dark balloon; the old pearl material under warm light read as a grey-cream egg, QA-20); in a pair, the
+  // balloon is the pair's bright colour under the same clear coat
+  const mat = lacquer(lib, p ? p.bright.clone() : c.pearl.clone());
   const body = new THREE.Mesh(geo, mat);
   body.position.y = 0.3;
   const knot = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.12, 10), mat);
@@ -124,11 +137,12 @@ function balloon(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
   return g;
 }
 
-function gift(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
+function gift(lib: Lib, c: Colors, bag: Bag, high: boolean, p: Pair | null): THREE.Group {
   const g = new THREE.Group();
   const boxGeo = new RoundedBoxGeometry(1.0, 0.86, 1.0, high ? 3 : 1, 0.06);
-  const box = new THREE.Mesh(boxGeo, lacquer(lib, c.pearl));
-  const rib = satin(lib, c.metalGold, c.goldHi);
+  // in a pair: the box in the pair's light tint, the satin ribbon in its bright colour
+  const box = new THREE.Mesh(boxGeo, lacquer(lib, p ? p.light.clone() : c.pearl));
+  const rib = satin(lib, p ? p.bright.clone() : c.metalGold, p ? p.light.clone() : c.goldHi);
   const b1 = new THREE.Mesh(new THREE.BoxGeometry(1.03, 0.88, 0.18), rib);
   const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.88, 1.03), rib);
   const loopGeo = new THREE.TorusGeometry(0.2, 0.055, high ? 10 : 6, high ? 28 : 14);
@@ -147,7 +161,7 @@ function gift(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
   return g;
 }
 
-function key(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
+function key(lib: Lib, c: Colors, bag: Bag, high: boolean, _p: Pair | null): THREE.Group {
   const g = new THREE.Group();
   const m = metal(lib, c.metalGold, 0.16);
   const bow = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.07, high ? 16 : 8, high ? 48 : 20), m);
@@ -168,12 +182,12 @@ function key(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
   return g;
 }
 
-function rose(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
+function rose(lib: Lib, c: Colors, bag: Bag, high: boolean, p: Pair | null): THREE.Group {
   // a porcelain rose: three rings of cupped petals (sphere segments) around a closed bud, in a blush glaze, on a
   // gold stem (rose-gold petals reflected the black studio and read as a brown blob, QA-22; a sculpted rose still
-  // needs a modelled asset, see QA-DEFECT-REPORT section 4)
+  // needs a modelled asset, see QA-DEFECT-REPORT section 4); in a pair, the glaze leans to the pair's bright colour
   const g = new THREE.Group();
-  const m = lacquer(lib, c.pearl.clone().lerp(c.rose, 0.32));
+  const m = lacquer(lib, c.pearl.clone().lerp(p ? p.bright : c.rose, p ? 0.4 : 0.32));
   m.side = THREE.DoubleSide;
   // lower band of a sphere: a cupped petal whose hollow faces up and in
   const petalGeo = new THREE.SphereGeometry(0.34, high ? 14 : 8, high ? 10 : 6, 0, Math.PI * 0.62, Math.PI * 0.5, Math.PI * 0.38);
@@ -218,7 +232,7 @@ function rose(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
   return g;
 }
 
-function sparkle(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
+function sparkle(lib: Lib, c: Colors, bag: Bag, high: boolean, _p: Pair | null): THREE.Group {
   const geo = smoothExtrude(new THREE.ExtrudeGeometry(starShape(0.78, 0.26), { depth: 0.14, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: high ? 4 : 2, curveSegments: 1 }), 40, 0.001);
   geo.center();
   geo.computeBoundingBox();
@@ -234,7 +248,7 @@ function sparkle(lib: Lib, c: Colors, bag: Bag, high: boolean): THREE.Group {
   return g;
 }
 
-const BUILD: Record<TokenId, (lib: Lib, c: Colors, bag: Bag, high: boolean) => THREE.Group> = { ringBox, heart, balloon, gift, key, rose, sparkle };
+const BUILD: Record<TokenId, (lib: Lib, c: Colors, bag: Bag, high: boolean, p: Pair | null) => THREE.Group> = { ringBox, heart, balloon, gift, key, rose, sparkle };
 
 export class Occasions {
   readonly group = new THREE.Group();
@@ -245,11 +259,12 @@ export class Occasions {
   tiltX = 0;
   tiltY = 0;
 
-  constructor(lib: Lib, colors: Colors, ids: TokenId[]) {
+  /** `pairs[i]`: the colour pair of the occasion that token `i` stands for (null: the theme's shared colours) */
+  constructor(lib: Lib, colors: Colors, ids: TokenId[], pairs: (Pair | null)[] = []) {
     const high = lib.quality === 'high';
     ids.forEach((id, i) => {
       const holder = new THREE.Group();
-      const t = (BUILD[id] ?? sparkle)(lib, colors, this.bag, high);
+      const t = (BUILD[id] ?? sparkle)(lib, colors, this.bag, high, pairs[i] ?? null);
       holder.add(t);
       const a = (i / ids.length) * Math.PI * 2;
       holder.position.set(Math.sin(a) * this.radius, 0, Math.cos(a) * this.radius);

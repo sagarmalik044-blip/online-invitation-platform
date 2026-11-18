@@ -18,18 +18,20 @@ import { motion } from '../engine/motion';
 import { damp } from '../engine/ticker';
 import { clamp01, ease, range, smoothstep } from '../engine/spring';
 import { Governor, type GovernorStep } from '../engine/governor';
-import { buildStudioEnv } from './env';
+import { buildStudioEnv, loadStudioHdri, prefilterHdri } from './env';
+import { Cluster, type ClusterCounts } from './cluster';
+import { scrollState } from '../engine/scroll';
 import { Post } from './post';
 import { Background } from './background';
 import { Dust } from './dust';
 import { Wordmark, canBuild } from './wordmark';
 import { Story } from './story/Story';
 import { Rings } from './rings';
-import { Occasions, type TokenId } from './occasions';
+import { Occasions, type Pair, type TokenId } from './occasions';
 import { col, type Lib } from './materials';
 import occasionData from '../data/occasions.json';
 import { stageHover, type StageHover } from './hover';
-import { hideOverlay } from '../app/phoneScreen';
+import { hideOverlay, overlay } from '../app/phoneScreen';
 
 export type StageTier = '3d-high' | '3d-low';
 
@@ -46,6 +48,13 @@ export interface StageOptions {
 const STATION_GAP = 30;
 const stationZ = (i: number) => -12 - STATION_GAP * i;
 const WHITE = new THREE.Color(1, 1, 1);
+/** the story's figure, venue and transport exist while the journey is within STORY_NEAR heroes of it (released past STORY_FAR) */
+const STORY_NEAR = 1.3;
+const STORY_FAR = 2.2;
+/** behind the opening, the stage waits at most this long for the fonts before the screen's WebGL copy (it then follows later) */
+const SNAP_WAIT_MS = 1500;
+/** hero one in its inset frame (owner decision L-36) */
+const HF = config.journey.heroFrame;
 
 interface Pose {
   cam: THREE.Vector3;
@@ -187,6 +196,42 @@ export class Stage {
     this.env?.dispose();
     this.env = buildStudioEnv(this.renderer, { floor: col(t.brand.wine) });
     this.scene.environment = this.env.texture;
+    if (this.hdriTex) this.applyHdri();
+  }
+
+  // ---- hero one's keepsake cluster (real objects that move with the scroll; config.stage.cluster)
+  private cluster: Cluster | null = null;
+  private clusterCenter = new THREE.Vector3();
+  private clusterFront = new THREE.Vector3();
+
+  // ---- photographed studio light (config.stage.studio; ASSET-MANIFEST.md asset 1)
+  private hdriTex: THREE.DataTexture | null = null;
+  private envYaw = 0;
+  private async loadHdri() {
+    const s = config.stage.studio;
+    if (!s.hdri || !(s.tiers as string[]).includes(this.opts.tier)) return;
+    try {
+      const tex = await loadStudioHdri(s.hdri);
+      if (this.disposed) {
+        tex.dispose();
+        return;
+      }
+      this.hdriTex = tex;
+      if (!this.lost) this.applyHdri();
+    } catch {
+      /* keep the procedural studio */
+    }
+  }
+  private applyHdri() {
+    if (!this.hdriTex) return;
+    const s = config.stage.studio;
+    const rt = prefilterHdri(this.renderer, this.hdriTex);
+    const old = this.env;
+    this.env = rt;
+    this.scene.environment = rt.texture;
+    this.scene.environmentIntensity = s.intensity;
+    this.envYaw = s.yaw;
+    old?.dispose();
   }
 
   /** Builds lighting and all heroes, compiles shaders. Resolves when the scene can render its first frame. */
@@ -195,6 +240,7 @@ export class Stage {
     this.env = buildStudioEnv(this.renderer, { floor: col(t.brand.wine) });
     const lib: Lib = { env: this.env.texture, quality: this.high ? 'high' : 'low' };
     this.scene.environment = this.env.texture;
+    void this.loadHdri();
     this.dustColor.copy(col(t.brand.dust));
     this.bandColor.copy(col(t.brand.goldHi));
     const colors = {
@@ -218,6 +264,11 @@ export class Stage {
       if (id === 'name' && word) {
         this.word = new Wordmark(lib, { word, splitAt: this.opts.splitAt, width: 9.4, colors });
         obj = this.word.group;
+        const cc = (config.stage.cluster as unknown as Record<string, ClusterCounts>)[this.opts.tier];
+        if (config.features.heroCluster && cc) {
+          this.cluster = new Cluster(lib, { metalGold: colors.metalGold, metalRose: colors.metalRose, pearl: colors.pearl, rose: colors.rose }, cc);
+          this.scene.add(this.cluster.group);
+        }
       } else if (id === 'invite') {
         const b = t.brand;
         const flowers = (config.story.flowers as Record<StageTier, { roses: number; leaves: number }>)[this.opts.tier] ?? { roses: 9, leaves: 56 };
@@ -253,7 +304,13 @@ export class Stage {
         obj = this.rings.group;
       } else if (id === 'occasions') {
         const ids = OCCASIONS.map((o) => (occasionData.tokens as Record<string, string>)[o] as TokenId);
-        this.occ = new Occasions(lib, colors, ids);
+        // a theme built in colour pairs (its worlds carry `text` blocks) gives each keepsake its occasion's pair (L-34a)
+        const worlds = t.worlds as Record<string, { center: string; accent: string; light: string; text?: unknown }>;
+        const pairs = OCCASIONS.map((o): Pair | null => {
+          const w = worlds[o];
+          return w?.text ? { deep: col(w.center), bright: col(w.accent), light: col(w.light) } : null;
+        });
+        this.occ = new Occasions(lib, colors, ids, pairs);
         obj = this.occ.group;
       }
       this.heroes.push(obj);
@@ -268,9 +325,19 @@ export class Stage {
     }
     this.layout();
     this.setSize(window.innerWidth, window.innerHeight);
+    // the story's lazily built parts (figure, venue, transport) and its screen's WebGL copy are made now, behind the
+    // opening, when the journey starts within reach of the story: built after the reveal they cost hero one's first
+    // frames up to 150 ms (B15, 2026-11-18). The warm-up below then uploads their geometry and the copy's texture.
+    const prebuilt = !!this.story && journey.mounted && this.storyIdx >= 0 && this.storyIdx < STORY_NEAR;
+    if (prebuilt && this.story) {
+      while (this.story.buildNext()) await nextFrame();
+      await Promise.race([this.story.snapshotNow(), new Promise<void>((r) => window.setTimeout(r, SNAP_WAIT_MS))]);
+      this.story.showBuilt(true);
+    }
     // compile every program now, while the counter is still running
     for (const h of this.heroes) if (h) h.visible = true;
     if (this.word) this.word.group.visible = true;
+    if (this.cluster) this.cluster.group.visible = true;
     // compile for the target the scene really renders into (the post target on 3d-high: linear, no tone mapping),
     // otherwise three builds a second program variant on first view and the first flight hitches
     this.renderer.setRenderTarget(this.post ? this.post.sceneRT : null);
@@ -291,8 +358,11 @@ export class Stage {
     this.renderer.render(this.scene, this.camera);
     this.renderer.setRenderTarget(null);
     for (const [o, f] of culled) o.frustumCulled = f;
+    if (prebuilt) this.story?.showBuilt(false);
     // the story's warm-up meshes have done their job (its lazily built parts reuse these compiled programs)
     this.story?.afterWarmup();
+    // the DOM screen's paint scale at the start of its hold, so its GPU warm-up paints at that size (P2-01)
+    if (this.story && !overlay.holdK) overlay.holdK = this.story.holdScreenScale(this.camera, this.w);
     this.update(0, performance.now());
   }
 
@@ -421,6 +491,18 @@ export class Stage {
     const i = Math.min(Math.floor(c), n - 1);
     const f = c - i;
     const a = this.poses[i]!;
+    // hero one in its frame (L-36): the camera sinks as the frame rises with the page, so the scene inside the frame
+    // moves with it; the flight to hero two leaves from the lowest point
+    const framed = journey.framed && journey.heroes[0] === 'name';
+    if (framed) {
+      const p0 = this.poses[0]!;
+      const s0 = journey.segs[0];
+      const dMax = this.heroDescent(s0 ? s0.b - s0.a : 0);
+      p0.camEnd.copy(p0.cam);
+      p0.camEnd.y -= dMax;
+      p0.targetEnd.copy(p0.target);
+      p0.targetEnd.y -= dMax;
+    }
     if (f <= 0 || i >= n - 1) {
       if (i === this.storyIdx && this.story) {
         // the invitation story: one continuous camera move through its six beats
@@ -428,6 +510,11 @@ export class Stage {
       } else {
         this.camPos.copy(a.cam);
         this.camTarget.copy(a.target);
+        if (framed && i === 0) {
+          const d = this.heroDescent(journey.heroShift);
+          this.camPos.y -= d;
+          this.camTarget.y -= d;
+        }
       }
     } else if (i === this.storyIdx && this.story) {
       // out of the story: a glide that bends onto the venue door's axis and passes through the doorway (the usual
@@ -461,12 +548,23 @@ export class Stage {
     // gentle push-in while a hero holds (not in the story, which moves its own camera); at the end the view drifts
     // down so the composition rises faster than the page
     const hold = journey.u[journey.hero] ?? 0;
-    const pushK = journey.hero === this.storyIdx ? 0 : 1;
+    // no push-in for the story (it moves its own camera) or for hero one in its frame (its camera sinks instead)
+    const pushK = journey.hero === this.storyIdx || (framed && journey.hero === 0) ? 0 : 1;
     this.camPos.z -= 0.9 * pushK * ease.inOutSine(clamp01(hold)) * (journey.flight > 0 ? 1 - journey.flight : 1);
     const away = journey.exit + Math.max(0, -journey.offsetY / journey.vh) * 2.2;
     this.camPos.y -= away * 1.4;
     this.camTarget.y -= away * 1.1;
   }
+
+  /** world units the camera sinks for `px` of hero one's movement, so the name moves with its frame (L-36) */
+  private heroDescent(px: number): number {
+    const p0 = this.poses[0];
+    if (!p0 || px <= 0) return 0;
+    const dist = Math.max(1, p0.cam.z - p0.obj.z);
+    const perUnit = this.h / 2 / (dist * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)));
+    return px / perUnit;
+  }
+  private viewShifted = false;
 
   update(dt: number, now: number) {
     if (this.disposed) return;
@@ -474,13 +572,14 @@ export class Stage {
     if (!motion.paused) this.ambient += dt;
     const amb = this.ambient;
 
-    // damped pointer (attraction, tilt and light only)
-    const pk = damp(4, dt);
+    // damped pointer (attraction, tilt and light only); rates from config, tuned to the reference's slow,
+    // weighty response to the pointer (motion-audit.md row 33)
+    const pk = damp(config.stage.pointer.tiltLambda, dt);
     const tx = pointer.inside && pointer.fine ? pointer.nx : 0;
     const ty = pointer.inside && pointer.fine ? pointer.ny : 0;
     this.pnx += (tx - this.pnx) * pk;
     this.pny += (ty - this.pny) * pk;
-    const gk = damp(3, dt);
+    const gk = damp(config.stage.pointer.glowLambda, dt);
     this.glowX += ((pointer.inside ? pointer.x / this.w : 0.5) - this.glowX) * gk;
     this.glowY += ((pointer.inside ? 1 - pointer.y / this.h : 0.5) - this.glowY) * gk;
 
@@ -496,14 +595,31 @@ export class Stage {
     // a little roll through the flights (not through the venue door)
     if (!inOpening && journey.flight > 0 && journey.hero !== this.storyIdx) this.camera.rotateZ(Math.sin(Math.PI * journey.flight) * 0.05 * (journey.hero % 2 ? -1 : 1));
     this.camera.updateMatrixWorld();
+    // hero one in its frame (L-36): its scene is centred in the frame, which sits lower than the screen's middle; the
+    // offset grows in as the opening settles into the frame and goes while the flight to hero two leaves
+    let shift = 0;
+    if (journey.framed && journey.frame.h > 0) {
+      const rest = journey.frame.y + journey.frame.h / 2 - this.h / 2;
+      const settle = inOpening ? smoothstep(opening.endAt - HF.settleSec, opening.endAt, opening.t) : 1;
+      const out = journey.hero > 0 || journey.exit > 0 ? 0 : 1 - smoothstep(0, 0.6, journey.flight);
+      shift = rest * settle * out;
+    }
+    if (Math.abs(shift) > 0.25) {
+      this.camera.setViewOffset(this.w, this.h, 0, -shift, this.w, this.h);
+      this.viewShifted = true;
+    } else if (this.viewShifted) {
+      this.camera.clearViewOffset();
+      this.viewShifted = false;
+    }
 
     // heroes
     const cam = inOpening ? 0 : journey.cam;
     const n = this.heroes.length;
-    // the story's figure, venue and transport exist only while the journey is within one hero of it
-    if (this.story) {
+    // the story's figure, venue and transport exist only while the journey is within one hero of it; nothing is
+    // built or drawn for it during the opening's beat (the first load builds them before the beat, in init)
+    if (this.story && !inOpening) {
       const dist = Math.abs(cam - this.storyIdx);
-      this.story.near(!inOpening && journey.mounted && dist < 1.3, !journey.mounted || dist > 2.2);
+      this.story.near(journey.mounted && dist < STORY_NEAR, !journey.mounted || dist > STORY_FAR);
     }
     for (let i = 0; i < n; i++) {
       const obj = this.heroes[i];
@@ -557,6 +673,18 @@ export class Stage {
         if (inOpening) w.poseOpening(opening.t, opening.lockAt, push, amb, hp.obj.y, this.heroWordScale, hp.obj.z);
         else w.poseHero(journey.u[wi] ?? 0, clamp01(cam - wi), amb, hp.obj.y, this.heroWordScale, hp.obj.z);
       }
+      if (this.cluster) {
+        const cv = vis && !inOpening;
+        this.cluster.group.visible = cv;
+        if (cv) {
+          const hp = this.poses[Math.max(0, wi)]!;
+          this.clusterCenter.set(0, hp.obj.y, hp.obj.z);
+          // a point just ahead of the camera: through the flight the cluster swirls there, beside the camera path
+          this.camera.getWorldDirection(this.clusterFront);
+          this.clusterFront.multiplyScalar(9).add(this.camera.position);
+          this.cluster.pose(journey.u[wi] ?? 0, clamp01(cam - wi), amb, dt, this.clusterCenter, this.clusterFront, this.heroWordScale, this.pnx, this.pny, scrollState.velocity, this.time);
+        }
+      }
     }
 
     // colour worlds and the wipe
@@ -606,7 +734,7 @@ export class Stage {
     // also turns once through the light sweep, so a real highlight travels across the letters (not an emissive wash)
     const sweepTurn = inOpening && this.word ? this.word.sweepTurn : 0;
     this.envTurn += (sweepTurn - this.envTurn) * (inOpening ? 1 : damp(3, dt));
-    this.scene.environmentRotation.set(-this.pny * 0.16, this.pnx * 0.42 + this.envTurn, 0);
+    this.scene.environmentRotation.set(-this.pny * 0.16, this.pnx * 0.42 + this.envTurn + this.envYaw, 0);
     // the key follows the world only faintly (mostly neutral white), so paper stays ivory and metal keeps its colour
     this.c1.copy(wf.light).lerp(wt.light, wipe).lerp(WHITE, 0.8);
     this.key.color.copy(this.c1);
@@ -722,6 +850,7 @@ export class Stage {
     this.opts.canvas.removeEventListener('webglcontextlost', this.onLostEv);
     this.opts.canvas.removeEventListener('webglcontextrestored', this.onRestoredEv);
     this.word?.dispose();
+    this.cluster?.dispose();
     this.story?.dispose();
     this.rings?.dispose();
     this.occ?.dispose();
@@ -729,6 +858,7 @@ export class Stage {
     this.bg.dispose();
     this.post?.dispose();
     this.env?.dispose();
+    this.hdriTex?.dispose();
     this.renderer.dispose();
     stageHover.label = '';
   }

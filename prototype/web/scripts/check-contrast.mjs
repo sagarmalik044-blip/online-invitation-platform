@@ -50,6 +50,19 @@ for (const [id, t] of Object.entries(data.themes)) {
     check(id, `world ${wid}: fgSoft on centre`, s.fgSoft, w.center, 4.5);
     check(id, `world ${wid}: fg on edge`, s.fg, w.edge, 4.5);
     check(id, `world ${wid}: accent on centre (large)`, w.surface === 'light' ? s.accent : w.accent, w.center, 3);
+    // a theme built in pairs (L-34a): the hero's own words, lines and button on its world
+    const x = w.text;
+    if (x) {
+      for (const bg of ['center', 'edge']) {
+        check(id, `world ${wid}: pair fg on ${bg}`, x.fg, w[bg], 4.5);
+        check(id, `world ${wid}: pair fgSoft on ${bg}`, x.fgSoft, w[bg], 4.5);
+        check(id, `world ${wid}: pair fgMuted on ${bg}`, x.fgMuted, w[bg], 4.5);
+        check(id, `world ${wid}: pair accent (small text) on ${bg}`, w.accent, w[bg], 4.5);
+      }
+      check(id, `world ${wid}: pair button label`, x.buttonFg, x.buttonBg, 4.5);
+      check(id, `world ${wid}: pair focus ring on centre`, x.focus, w.center, 3);
+      check(id, `world ${wid}: pair lineStrong (control boundary)`, x.lineStrong, w.center, 3);
+    }
   }
 }
 console.log(rows.join('\n'));

@@ -65,6 +65,13 @@ export const journey = {
   coverage: 1,
   /** true while the opening owns the scene (journey outputs frozen at hero 0) */
   opening: true,
+  /**
+   * hero one in its inset frame (owner decision L-36, config `journey.heroFrame`): whether it is on, the frame's rect
+   * at rest in viewport px (measured by Journey.tsx), and how far hero one has moved up with the page (px)
+   */
+  framed: false,
+  frame: { x: 0, y: 0, w: 0, h: 0, r: 0 },
+  heroShift: 0,
   version: 0,
 };
 
@@ -134,6 +141,10 @@ export function updateJourney(dt: number) {
     if (y < s.b) break;
   }
   if (!seg) return;
+  // hero one in its frame moves up 1:1 with the page until its block (one screen tall) has left, through its short
+  // hold and on into the flight to hero two, whose start then shows in the scene rising below it (L-36)
+  const s0 = journey.segs[0];
+  journey.heroShift = journey.framed && s0 ? Math.min(journey.vh, Math.max(0, y - s0.a)) : 0;
   const p = range(seg.a, seg.b, y);
   journey.hero = seg.hero;
   for (let i = 0; i < seg.hero; i++) u[i] = 1;
@@ -214,6 +225,38 @@ export function updateJourney(dt: number) {
   const pinEnd = journey.top + journey.total;
   journey.offsetY = Math.min(0, pinEnd - scrollState.y);
   journey.coverage = Math.max(0, 1 + journey.offsetY / journey.vh);
+}
+
+const n1 = (v: number) => (Math.round(v * 10) / 10).toString();
+/** a rounded rectangle as path data (clockwise) */
+function rrect(x: number, y: number, w: number, h: number, r: number): string {
+  const q = Math.max(0, Math.min(r, w / 2, h / 2));
+  if (q < 0.05) return `M${n1(x)} ${n1(y)}H${n1(x + w)}V${n1(y + h)}H${n1(x)}Z`;
+  const a = `A${n1(q)} ${n1(q)} 0 0 1`;
+  return `M${n1(x + q)} ${n1(y)}H${n1(x + w - q)}${a} ${n1(x + w)} ${n1(y + q)}V${n1(y + h - q)}${a} ${n1(x + w - q)} ${n1(y + h)}H${n1(x + q)}${a} ${n1(x)} ${n1(y + h - q)}V${n1(y + q)}${a} ${n1(x + q)} ${n1(y)}Z`;
+}
+
+/**
+ * CSS clip of the layer that draws hero one's scene (the canvas, or the 2d layer) while hero one sits in its frame
+ * (L-36): the frame, raised by hero one's movement, plus the full-width scene rising below hero one's block (its
+ * bottom is the viewport's bottom at rest), so the flight to hero two starts on a full screen with no cut. `settle`
+ * (0..1) grows the clip from the full screen into the frame at the end of the opening. '' when nothing is clipped.
+ */
+export function heroFrameClip(W: number, H: number, settle = 1): string {
+  if (!journey.framed || !journey.mounted || journey.frame.w <= 0 || settle <= 0) return '';
+  if (journey.hero > 0 || journey.exit > 0) return '';
+  const F = journey.frame;
+  const s = journey.heroShift;
+  const below = H - s;
+  if (below <= 0) return '';
+  const k = Math.min(1, settle);
+  const x = F.x * k;
+  const y = (F.y - s) * k;
+  const w = W - (W - F.w) * k;
+  const h = H - (H - F.h) * k;
+  let d = rrect(x, y, w, h, F.r * k);
+  if (below < H - 0.5) d += rrect(0, below, W, H - below + 1, 0);
+  return `path('${d}')`;
 }
 
 /** Opening finished: the journey takes over from scroll position 0. */

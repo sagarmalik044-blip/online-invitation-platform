@@ -84,11 +84,48 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
-html.lenis-on,
-html.lenis-on body {
+html.ih-smooth,
+html.ih-smooth body {
   height: auto;
 }
-html.lenis-on.lenis-stopped,
+/* the page never shifts sideways when scrolling locks and unlocks (opening, menu, page change): on the
+   smooth-scroll tiers the native bar is hidden and the scroll indicator shows the position, as on the reference;
+   elsewhere the bar's gutter is always kept */
+html {
+  scrollbar-gutter: stable;
+}
+html.ih-smooth {
+  scrollbar-width: none;
+}
+html.ih-smooth::-webkit-scrollbar {
+  display: none;
+}
+.scroll-ind {
+  position: fixed;
+  top: calc(var(--header-h) + 12px);
+  bottom: 16px;
+  right: 4px;
+  width: 3px;
+  z-index: 52;
+  pointer-events: none;
+  color: var(--fg);
+  opacity: 0;
+  transition: opacity var(--si-out, 400ms) linear;
+}
+.scroll-ind.is-on {
+  opacity: 1;
+  transition-duration: var(--si-in, 450ms);
+}
+html:not(.ih-smooth) .scroll-ind {
+  display: none;
+}
+.scroll-ind-bar {
+  width: 100%;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.55;
+}
+html.ih-smooth.lenis-stopped,
 html.scroll-locked {
   overflow: hidden;
 }
@@ -308,7 +345,8 @@ main {
   aspect-ratio: 1;
   border-radius: 50%;
   transform: translate(-50%, -50%) scale(0);
-  transition: transform 520ms var(--ease-out-expo);
+  /* reference button fill: complete in about 367 ms (motion-audit row 32); quad-out reaches 99 % at 0.9 of 410 ms */
+  transition: transform 410ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
   pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -341,28 +379,48 @@ main {
   padding: 0 28px;
   font-size: 1rem;
 }
-/* hover: the arrow slides in from the left while the label shifts right (transform and opacity only) */
+/* hover, measured on the reference (motion-audit row 32): the arrow slides in 35 px from outside the pill's left
+   edge and the label shifts 21 px (both about 250 ms to 99 %, quad-out, starting about 30 ms after the pointer
+   arrives), the dots shrink away in about 100 ms; leave is the exact reverse. Transform only; the pill clips. */
 .pill-arrow {
   position: absolute;
   left: 16px;
   top: 50%;
   display: inline-grid;
-  opacity: 0;
-  transform: translate(-12px, -50%);
-  transition:
-    opacity 220ms var(--ease-ui),
-    transform 380ms var(--ease-out-expo);
+  transform: translate(-35px, -50%);
+  transition: transform 280ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 16ms;
 }
 .pill .roll {
-  transition: transform 380ms var(--ease-out-expo);
+  transition: transform 280ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 16ms;
+}
+.pill-dots {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 2px;
+  transition: transform 110ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.pill-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
 }
 @media (hover: hover) and (pointer: fine) {
   .pill:hover .pill-arrow {
-    opacity: 1;
     transform: translate(0, -50%);
   }
   .pill:hover .roll {
-    transform: translateX(16px);
+    transform: translateX(21px);
+  }
+  .pill:hover .pill-dots {
+    transform: scale(0);
+  }
+  /* inside a pill the label shifts sideways only; the vertical roll is for text links */
+  .pill:hover .roll-a {
+    transform: none;
+  }
+  .pill:hover .roll-b {
+    transform: translateY(110%);
   }
 }
 
@@ -493,6 +551,12 @@ main {
   opacity: 0;
   pointer-events: none;
 }
+/* on the 3D tiers the layer is already empty here (transparent ground; counter and line left at the lock), so it
+   leaves at the hand-over itself instead of fading for 700 ms: the hero words then rise 67 ms after the hand-over,
+   as in the reference (T0 entrance) */
+.opening--3d.is-done {
+  transition-duration: 0s;
+}
 .op-foot {
   position: absolute;
   left: var(--gutter);
@@ -532,7 +596,7 @@ main {
 .op-strip {
   display: flex;
   flex-direction: column;
-  transition: transform 620ms var(--ease-out-expo);
+  transition: transform var(--op-roll, 520ms) cubic-bezier(0.3, 0.1, 0.3, 1);
 }
 .op-strip > span {
   display: block;
@@ -680,12 +744,15 @@ html.static-tier .site-header [data-hd-in] {
 .hd-hide-open {
   transition: opacity 260ms var(--ease-ui);
 }
-.site-header.is-menu-open .hd-hide-open {
-  opacity: 0;
-  pointer-events: none;
-}
 .menu-btn {
   gap: 12px;
+  /* tap feedback (reference M1): the background lightens while the menu is open (config motion.menu.button) */
+  transition:
+    transform 160ms var(--ease-ui),
+    background-color var(--mb-bg-ms, 333ms) var(--ease-ui);
+}
+.menu-btn[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--fg) var(--mb-bg-mix, 14%), transparent);
 }
 .menu-icon {
   position: relative;
@@ -806,37 +873,50 @@ a.lang-item:focus-visible {
   color: var(--fg-muted);
 }
 
-/* ---------- menu ---------- */
+/* ---------- menu (owner decision L-35: stacked cards over the page, reference B08) ---------- */
 .menu {
   position: fixed;
   inset: 0;
   z-index: 55;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .menu[hidden] {
   display: none;
 }
-.menu-bg,
-.menu-ring {
-  position: fixed;
-  inset: 0;
-}
-.menu-ring {
-  opacity: 0;
+/* closed: kept in the layout, invisible and inert (Menu.tsx setShown) */
+.menu.is-closed {
+  visibility: hidden;
   pointer-events: none;
 }
-.menu-inner {
-  position: relative;
-  min-height: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.7fr);
-  gap: 48px;
-  align-items: center;
-  padding: calc(var(--header-h) + 32px) var(--gutter) 48px;
+/* the page dims a little behind the cards (reference B08 wash); a click on it closes the menu */
+.menu-wash {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
 }
-.menu-eyebrow {
-  color: var(--fg-muted);
-  margin: 0 0 14px;
+/* phones: the wash is the menu's own colour and covers the page, as on the reference (Menu.tsx) */
+.menu-wash.is-cover {
+  background: var(--bg);
+}
+/* the cards stack at the right under the header (config menuCards; on phones they span the page margins) */
+.menu-cards {
+  position: absolute;
+  top: calc(var(--header-h) + var(--mc-top, 30px));
+  right: var(--gutter);
+  width: min(var(--mc-w, 320px), calc(100% - 2 * var(--gutter)));
+  display: grid;
+  gap: var(--mc-gap, 10px);
+  padding-bottom: 32px;
+}
+.menu-card {
+  display: block;
+  border-radius: var(--mc-r, 14px);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 24px 28px;
+  box-shadow: 0 30px 60px -36px rgb(0 0 0 / 0.55);
 }
 .menu-links {
   list-style: none;
@@ -844,69 +924,69 @@ a.lang-item:focus-visible {
   padding: 0;
 }
 .menu-link {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
   font-family: var(--font-display);
-  font-weight: 500;
-  font-variation-settings: 'opsz' 96;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
-  font-size: clamp(3rem, 8vw, 7.2rem);
-  color: var(--fg);
-}
-.menu-link .idx {
-  font-size: 0.875rem;
-  letter-spacing: 0;
   font-weight: 600;
-  color: var(--accent);
-  transform: translateY(-2.2em);
+  font-variation-settings: 'opsz' 96;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  font-size: 1.75rem;
+  color: var(--fg);
 }
 .menu-link .txt {
   display: inline-block;
   transition: transform 600ms var(--ease-out-expo);
 }
-.menu-arrow {
-  display: inline-grid;
+/* the current page: a dot at the right end of its row, as on the reference */
+.menu-mark {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
   opacity: 0;
-  transform: translateX(-20px);
-  color: var(--accent);
+  transform: scale(0.4);
   transition:
     opacity 300ms var(--ease-ui),
-    transform 600ms var(--ease-out-expo);
+    transform 500ms var(--ease-out-expo);
+}
+.menu-link[aria-current='page'] .menu-mark {
+  opacity: 1;
+  transform: none;
 }
 @media (hover: hover) and (pointer: fine) {
   .menu-link:hover .txt {
-    transform: translateX(14px);
+    transform: translateX(8px);
   }
-  .menu-link:hover .menu-arrow {
+  .menu-link:hover .menu-mark {
     opacity: 1;
-    transform: translateX(10px);
+    transform: none;
   }
 }
-.menu-link[aria-current='page'] .txt {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--accent);
+.menu-eyebrow {
+  color: var(--fg-muted);
+  margin: 0 0 8px;
 }
-:lang(hi) .menu-link[aria-current='page'] .txt {
-  font-family: var(--font-display);
-  font-style: normal;
-  font-weight: 700;
-}
-.menu-side {
+.menu-card--info {
   display: grid;
-  gap: 30px;
-  align-content: center;
-  font-size: 0.9375rem;
+  gap: 20px;
+  font-size: 0.875rem;
   color: var(--fg-soft);
 }
 .menu-tagline {
-  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
-  line-height: 1.15;
   margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.12;
   color: var(--fg);
+}
+/* Devanagari sets the tagline in the display face, which runs wider: two lines keep the stack within an 800 px screen */
+:lang(hi) .menu-tagline {
+  font-size: 1.375rem;
+  line-height: 1.3;
 }
 .menu-note {
   display: block;
@@ -918,37 +998,74 @@ a.lang-item:focus-visible {
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 2px 12px;
 }
 .menu-langs .is-off {
   color: var(--fg-muted);
 }
+.menu-theme-name {
+  margin-left: 6px;
+  color: var(--fg-soft);
+  letter-spacing: 0.04em;
+}
 .theme-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 2px;
+  margin: -6px 0 -6px -9px;
 }
+/* each look is a colour dot with a 44 px target; the picked one has a ring */
 .theme-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 16px 0 8px;
-  border-radius: 999px;
-  color: var(--fg);
-  box-shadow: 0 0 0 1px var(--line-strong) inset;
-  font-weight: 600;
-  font-size: 0.875rem;
-}
-.theme-chip[aria-checked='true'] {
-  box-shadow: 0 0 0 1.5px var(--accent) inset;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
 }
 .theme-dot {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 30%, transparent);
+  transition: box-shadow 250ms var(--ease-ui);
+}
+.theme-chip[aria-checked='true'] .theme-dot {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--fg);
+}
+/* the call-to-action card (the reference's dark card) */
+.menu-card--cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 24px;
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+/* on phones the wash is the menu's own colour, which the call-to-action card shares: it is raised a step there */
+.menu-wash.is-cover + .menu-cards .menu-card--cta {
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.menu-cta-mark {
+  display: inline-grid;
+  color: var(--accent);
+}
+.menu-cta-label {
+  flex: 1;
+}
+.menu-cta-arrow {
+  display: inline-grid;
+  color: var(--accent);
+  transform: rotate(-45deg);
+  transition: transform 500ms var(--ease-out-expo);
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu-card--cta:hover .menu-cta-arrow {
+    transform: rotate(-45deg) translateX(4px);
+  }
 }
 
 /* ---------- cursor ---------- */
@@ -1099,6 +1216,10 @@ a.lang-item:focus-visible {
 .jr-title .ln-i {
   white-space: nowrap;
 }
+/* the words of a hero title (SplitText spans): transforms apply only to boxes, so each word is an inline block */
+.jr-title .jw {
+  display: inline-block;
+}
 :lang(hi) .jr-title .ln-i {
   white-space: normal;
 }
@@ -1135,6 +1256,91 @@ a.lang-item:focus-visible {
 }
 .jr-copy--name .jr-side {
   width: min(340px, 30vw);
+}
+/* hero one in its inset frame (owner decision L-36, reference B03): the words above, the frame (the scene shows
+   through it: the canvas or the 2d layer is clipped to it), the scroll hint under it; the whole block moves up with
+   the page through hero one's hold (Journey.tsx) */
+/* (two classes: the tablet and phone rules for .jr-copy--name align its grid to the end, which must not apply here) */
+.jr-copy.jr-copy--framed {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  align-content: stretch;
+  padding: calc(var(--header-h) + 14px) var(--hf-side, 64px) 0;
+}
+.jr-copy--framed .jr-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px 48px;
+  padding-bottom: 18px;
+}
+.jr-copy--framed .jr-title {
+  font-size: clamp(1.9rem, 3.2vw, 3rem);
+  max-width: 17em;
+}
+:lang(hi) .jr-copy--framed .jr-title {
+  font-size: clamp(1.6rem, 2.6vw, 2.5rem);
+}
+.jr-copy--framed .jr-side {
+  width: min(430px, 36vw);
+  gap: 14px;
+}
+/* a smaller call to action, so the frame keeps most of the screen */
+.jr-copy--framed .pill-lg {
+  min-height: 46px;
+  padding: 0 22px;
+  font-size: 0.9375rem;
+}
+.jr-copy--framed .jr-sub {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.hero-frame {
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--hf-r, 20px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 14%, transparent);
+}
+.hero-foot {
+  flex: none;
+  height: var(--hf-bottom, 50px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hero-foot .cue-line {
+  height: 16px;
+}
+/* 2d tier: hero one's scene sits at the frame's middle (--hf-cy, measured in Journey.tsx) */
+.journey--framed .j2-name .j2-word {
+  top: var(--hf-cy, 38%);
+}
+/* plus marks at the frame's lower corners, as on the reference */
+.hf-cross {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  margin: 0 -5px;
+  color: var(--fg-muted);
+}
+.hf-cross::before,
+.hf-cross::after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+}
+.hf-cross::before {
+  left: 5px;
+  top: 0;
+  width: 1px;
+  height: 11px;
+}
+.hf-cross::after {
+  left: 0;
+  top: 5px;
+  width: 11px;
+  height: 1px;
 }
 .jr-actions {
   display: flex;
@@ -1198,6 +1404,14 @@ a.lang-item:focus-visible {
 }
 .jr-copy--invite .jr-side {
   margin-top: 26px;
+}
+/* the longest headline sits beside the phone: sized so each masked line fits its column (P1-01; at 1440 px the
+   second line measured 725 px in a 604 px column at the shared size) */
+.jr-copy--invite .jr-title {
+  font-size: clamp(2.1rem, 4.2vw, 5rem);
+}
+:lang(hi) .jr-copy--invite .jr-title {
+  font-size: clamp(2rem, 4.2vw, 4.4rem);
 }
 /* hero three: the rings on the left, words on the right */
 .jr-copy--rings {
@@ -1350,12 +1564,16 @@ html:not(.is-revealed) .jr-rail {
   text-transform: none;
   font-size: 0.8125rem;
 }
-.jr-rail button[aria-current='step'] .rail-label,
+/* labels show on hover and keyboard focus only: a label kept on for the current step sat on the fourth hero's
+   carousel column on shorter screens (P2-04); the current step reads from its brighter, filling track */
 .jr-rail button:hover .rail-label,
 .jr-rail button:focus-visible .rail-label {
   opacity: 1;
   transform: none;
   color: var(--fg);
+}
+.jr-rail button[aria-current='step'] .rail-track {
+  background: color-mix(in srgb, var(--fg) 34%, transparent);
 }
 .rail-track {
   position: relative;
@@ -1777,9 +1995,10 @@ html:not(.is-revealed) .jr-rail {
   top: clamp(0.4rem, 1.6vw, 1.6rem);
   color: var(--accent);
   opacity: 0;
-  transform: translateX(-38px);
+  transform: translateX(calc(-1 * var(--lh-arrow-travel, 38px)));
+  /* hover timings measured on the reference (config motion.listHover; reference L1 to L3) */
   transition:
-    transform 260ms var(--ease-out-expo),
+    transform var(--lh-arrow-out-dur, 223ms) var(--lh-arrow-out-ease, ease-in) var(--lh-arrow-out-delay, 32ms),
     opacity 200ms var(--ease-ui);
 }
 .feat-name {
@@ -1795,12 +2014,18 @@ html:not(.is-revealed) .jr-rail {
   letter-spacing: -0.005em;
   line-height: 1.3;
 }
-/* hover shifts use the separate `translate` property, so they never fight the GSAP entrance on `transform` */
+/* hover shifts use the separate `translate` property, so they never fight the GSAP entrance on `transform`; on leave
+   the letters return with an ease-in, the first letter leading */
 .feat-name .ch,
 .feat-name .wd,
 .feat-line {
   display: inline-block;
   transition: translate 280ms var(--ease-out-expo);
+}
+.feat-name .ch,
+.feat-name .wd {
+  transition: translate var(--lh-letters-out-dur, 298ms) var(--lh-letters-out-ease, ease-in)
+    calc(var(--lh-letters-out-delay, 49ms) + var(--char, var(--word, 1)) * var(--lh-letters-out-step, 4.7ms));
 }
 .feat-line {
   display: block;
@@ -1816,17 +2041,18 @@ html:not(.is-revealed) .jr-rail {
     opacity: 1;
     transform: translateX(0);
     transition:
-      transform 350ms var(--ease-out-expo) 100ms,
-      opacity 250ms var(--ease-ui) 100ms;
+      transform var(--lh-arrow-in-dur, 264ms) var(--lh-arrow-in-ease, ease-out) var(--lh-arrow-in-delay, 115ms),
+      opacity 250ms var(--ease-ui) var(--lh-arrow-in-delay, 115ms);
   }
   .feat-row:hover .feat-name .ch,
   .feat-row:hover .feat-name .wd {
-    translate: 52px 0 !important;
-    transition: translate 420ms var(--ease-out-expo) calc(60ms + (var(--n, 10) - var(--char, var(--word, 1))) * 7ms);
+    translate: var(--lh-shift, 57px) 0 !important;
+    transition: translate var(--lh-letters-in-dur, 385ms) var(--lh-letters-in-ease, ease-out)
+      calc(var(--lh-letters-in-delay, 13ms) + (var(--n, 10) - var(--char, var(--word, 1))) * var(--lh-letters-in-step, 4.9ms));
   }
   .feat-row:hover .feat-line {
-    translate: 52px 0;
-    transition: translate 420ms var(--ease-out-expo) 120ms;
+    translate: var(--lh-shift, 57px) 0;
+    transition: translate var(--lh-letters-in-dur, 385ms) var(--lh-letters-in-ease, ease-out) 120ms;
   }
 }
 .feat-tags {
@@ -1999,9 +2225,11 @@ html:not(.is-revealed) .jr-rail {
 }
 
 /* keep scrolling */
+/* the last screen of the page: at the end, scrolling on fills the bar (KeepScrolling.tsx, reference B11) */
 .continue-zone {
   position: relative;
-  height: 110vh;
+  height: 100vh;
+  height: 100svh;
 }
 .continue-sticky {
   position: sticky;
@@ -2045,7 +2273,7 @@ html:not(.is-revealed) .jr-rail {
 }
 .continue-fill {
   height: 1px;
-  background: var(--brand-gold);
+  background: var(--accent);
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
@@ -2099,6 +2327,26 @@ html:not(.is-revealed) .jr-rail {
     inset 0 0 0 9px color-mix(in srgb, var(--brand-gold) 70%, transparent),
     0 60px 100px -50px rgb(0 0 0 / 0.8);
   transform: rotate(-4deg);
+}
+/* GPU warm-up specimens (GpuWarm, B15): painted at 1 % opacity for a few frames at the first load, above the
+   opening so the compositor does not skip them as covered */
+.gpu-warm {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 135;
+  display: flex;
+  gap: 24px;
+  opacity: 0.01;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+/* the preview card's own layer and size (.preview-card), without its fixed position */
+.gpu-warm-preview {
+  flex: none;
+  width: 300px;
+  height: 392px;
+  will-change: transform, opacity;
 }
 
 /* ---------- route wipe ---------- */
@@ -2253,10 +2501,6 @@ html:not(.is-revealed) .jr-rail {
   .o2-token {
     top: 30%;
   }
-  .menu-inner {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
   .stub-grid,
   .journey.is-static .jr-static {
     grid-template-columns: minmax(0, 1fr);
@@ -2270,6 +2514,31 @@ html:not(.is-revealed) .jr-rail {
   }
 }
 @media (max-width: 640px) {
+  /* hero one's frame on phones: the page margins, the words stacked above it (journey.heroFrame.mobileMaxPx) */
+  .jr-copy.jr-copy--framed {
+    padding: calc(var(--header-h) + 6px) var(--hf-side-m, 16px) 0;
+  }
+  .jr-copy--framed .jr-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding-bottom: 14px;
+  }
+  .jr-copy--framed .jr-side {
+    width: auto;
+  }
+  .hero-frame {
+    border-radius: var(--hf-r-m, 16px);
+  }
+  .hero-foot {
+    height: var(--hf-bottom-m, 28px);
+  }
+  .menu-cards {
+    left: var(--gutter);
+    width: auto;
+  }
+  .menu-card {
+    padding: 20px 22px;
+  }
   :root {
     --header-h: 64px;
   }

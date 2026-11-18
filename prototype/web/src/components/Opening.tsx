@@ -10,6 +10,35 @@ import { useTier } from '../app/useTier';
 import { is3D } from '../engine/tier';
 
 /**
+ * The counter's course (config `opening.counter`): the reference's measured course over the counter's whole run, from
+ * the first 1 to 100 at the lock (`curve`: [share of that run, counter share]). The last 3 percent always take
+ * `tailMs`, ending at the lock. The run starts while the page still loads, so its share already spent when the gather
+ * begins depends on the loading time: the low plateau then continues while that share is below `plateauEnd`, and when
+ * the loading took longer the rest of the course up to 97 is fitted into the time left (it never jumps ahead).
+ */
+const COUNTER = config.opening.counter;
+/** the share of the run at which the reference's course reaches 97 */
+const C97 = (COUNTER.curve as [number, number][]).find((p) => p[1] >= 0.97)?.[0] ?? 0.86;
+/**
+ * The odometer always rolls forward, like a real one (9 to 0 is one step, never nine steps back): each digit strip
+ * holds the ten digits REPEAT times, enough for the counter's whole run from 0 to 100 without resetting.
+ */
+const REPEAT = 11;
+const STRIP = '0123456789'.repeat(REPEAT);
+function counterCurve(g: number): number {
+  const P = COUNTER.curve as [number, number][];
+  if (g <= P[0]![0]) return P[0]![1];
+  for (let i = 1; i < P.length; i++) {
+    const [b, vb] = P[i]!;
+    if (g <= b) {
+      const [a, va] = P[i - 1]!;
+      return va + ((vb - va) * (g - a)) / Math.max(1e-6, b - a);
+    }
+  }
+  return P[P.length - 1]![1];
+}
+
+/**
  * The opening ("name in light", brief Part C), DOM side: an obsidian screen with a hairline gold progress line
  * and a rolling three-digit counter at the bottom left. On the 3D tiers the wordmark itself is drawn by the
  * shared canvas behind this layer; on the 2d tier the same choreography runs on DOM letters; under reduced
@@ -44,8 +73,11 @@ export function Opening() {
       el.classList.add('is-fonts');
     });
     let shown = 0;
-    let c0 = 0;
     let lastN = -1;
+    // the counter's run: when it first showed 1, and how long it had run when the gather began (s)
+    let tFirst = 0;
+    let loadSec = 0;
+    let uStart = 0;
     let finished = false;
     let tStatic = 0;
     const freezeParam = new URLSearchParams(window.location.search).get('freeze');
@@ -65,14 +97,22 @@ export function Opening() {
       window.setTimeout(() => setGone(true), 900);
     };
 
+    // each strip's position in slots (forward only)
+    const pos = [0, 0, 0];
+    let lastStep = -1e9;
     const setCounter = (v: number) => {
       const n = Math.min(100, Math.floor(v * 100 + 1e-4));
       if (n === lastN) return;
       lastN = n;
+      if (n >= 1 && !tFirst) tFirst = performance.now();
       const s = String(n).padStart(3, '0');
       for (let i = 0; i < 3; i++) {
+        const want = Number(s[i]);
+        const cur = pos[i]! % 10;
+        if (want === cur) continue;
+        pos[i] = Math.min(STRIP.length - 1, pos[i]! - cur + (want > cur ? want : 10 + want));
         const d = digits.current[i];
-        if (d) d.style.transform = `translate3d(0, ${-Number(s[i]) * 10}%, 0)`;
+        if (d) d.style.transform = `translate3d(0, ${((-pos[i]! / STRIP.length) * 100).toFixed(4)}%, 0)`;
       }
       el.setAttribute('aria-valuenow', String(n));
       if (line.current) line.current.style.transform = `scaleX(${(n / 100).toFixed(3)})`;
@@ -92,15 +132,16 @@ export function Opening() {
       const real = bootProgress().ratio;
       const ready = mode === '3d' ? opening.ready : fontsDone;
       if (opening.phase === 'loading') {
-        // the counter follows real work and never runs ahead of it
-        const target = Math.min(real, 0.86);
+        // the counter follows real work and never runs ahead of it; it stays low until the gather (reference B02)
+        const target = Math.min(real, COUNTER.loadingCap);
         shown += (target - shown) * damp(5, dt);
         if (ready) {
           timing.ready = Math.round(performance.now());
           opening.phase = 'gather';
           opening.t = 0;
           opening.target = journey.mounted ? 'journey' : 'reveal';
-          c0 = shown;
+          loadSec = tFirst ? (performance.now() - tFirst) / 1000 : 0;
+          uStart = loadSec / (loadSec + opening.lockAt);
           el.classList.add('is-gathering');
           if (status.current) status.current.textContent = '';
         }
@@ -108,8 +149,24 @@ export function Opening() {
         opening.t += dt * opening.speed;
         // review aid: ?freeze=2.4 holds the beat at 2.4 s so a frame can be inspected
         if (freezeAt >= 0 && opening.t > freezeAt) opening.t = freezeAt;
-        const g = clamp01(opening.t / opening.lockAt);
-        shown = Math.max(shown, c0 + (1 - c0) * ease.outCubic(g));
+        // share of the counter's run (from its first 1 to 100 at the lock); the last 3 percent take tailMs before the
+        // lock, and the course up to 97 fills the time before that (its plateau shortened by the loading time)
+        const run = loadSec + opening.lockAt;
+        const u = clamp01((loadSec + opening.t) / run);
+        const u97 = Math.max(uStart, 1 - COUNTER.tailMs / 1000 / run);
+        const pe = COUNTER.plateauEnd;
+        let uc: number;
+        if (u >= u97) uc = C97 + ((u - u97) * (1 - C97)) / Math.max(1e-6, 1 - u97);
+        else if (uStart <= pe) uc = (u * C97) / u97;
+        else uc = pe + ((u - uStart) * (C97 - pe)) / Math.max(1e-6, u97 - uStart);
+        // in steps of stepMs (the digits then roll once per step, as on the reference), or continuously when 0; a step
+        // always falls where the last 3 percent begin and at 100
+        const now = performance.now();
+        const tailNow = u >= u97 && shown < 0.97;
+        if (!COUNTER.stepMs || u >= 1 || tailNow || now - lastStep >= COUNTER.stepMs) {
+          shown = Math.max(shown, counterCurve(uc));
+          lastStep = now;
+        }
         if (opening.t >= opening.lockAt) el.classList.add('is-locked');
         if (opening.t >= opening.pushAt && opening.phase === 'gather') {
           opening.phase = 'push';
@@ -168,8 +225,8 @@ export function Opening() {
           {[0, 1, 2].map((i) => (
             <span key={i} className="op-digit">
               <span ref={(r) => void (digits.current[i] = r)} className="op-strip">
-                {'0123456789'.split('').map((d) => (
-                  <span key={d}>{d}</span>
+                {STRIP.split('').map((d, k) => (
+                  <span key={k}>{d}</span>
                 ))}
               </span>
             </span>

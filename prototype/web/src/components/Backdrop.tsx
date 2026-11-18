@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
+import { useTransition } from './RouteTransition';
 import { addTick, damp } from '../engine/ticker';
 import { scrollState } from '../engine/scroll';
 import { pointer, wipeOrigin } from '../engine/pointer';
@@ -26,7 +27,10 @@ interface Stop {
  * Sections declare `data-surface` (and optionally `data-wipe-lead` in viewport heights to start earlier).
  */
 export function Backdrop() {
-  const { pathname } = useLocation();
+  // the page on screen, not the address: during a page change the address moves first (RouteTransition)
+  const address = useLocation();
+  const shown = useTransition().location;
+  const pathname = (shown ?? address).pathname;
   const { tier } = useTier();
   const base = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
@@ -52,7 +56,11 @@ export function Backdrop() {
     const ro = new ResizeObserver(() => measure());
     ro.observe(document.body);
     const wipe = new Wipe({ base: base.current!, top: top.current!, ring: ring.current! });
-    const unTheme = subscribeTheme(() => wipe.reset());
+    const unTheme = subscribeTheme(() => {
+      wipe.reset();
+      // sections change their surface with the look (L-34a): read them again once React has re-rendered
+      requestAnimationFrame(measure);
+    });
 
     let lastSurface = '';
     let latched = false;

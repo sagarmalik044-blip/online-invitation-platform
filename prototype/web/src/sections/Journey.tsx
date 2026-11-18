@@ -17,14 +17,26 @@ import { overlay, registerOverlay } from '../app/phoneScreen';
 import { Journey2D } from './Journey2D';
 import { StoryBoards } from './StoryBoards';
 import { MotifSvg, type Motif } from '../art/Motifs';
-import { backdropCss } from '../theme/theme';
+import { applyVars, backdropCss, getThemeId, heroPairVars } from '../theme/theme';
+import { useThemeId } from '../theme/useSurface';
+import { cubicBezier } from '../engine/ease';
+import { endAnimations } from '../app/pageLeave';
 import occasionData from '../data/occasions.json';
 import './story.css';
 
 gsap.registerPlugin(SplitText);
 
+/** hero title reveal, matched to the measured reference (config `motion.heroWords`) */
+const HW = config.motion.heroWords;
+const hwY = cubicBezier(HW.y.ease);
+const hwR = cubicBezier(HW.rotate.ease);
+const hideWords = (words: HTMLElement[], pct: number = HW.travelPct) => gsap.set(words, { yPercent: pct, rotate: HW.rotateDeg, transformOrigin: '0% 100%' });
+
 /** beat starts of the story hero, for the ticks on its rail mark */
 const STORY_BEATS = Object.values(config.story.beats).filter((b) => b > 0);
+
+/** hero one in an inset frame that scrolls away with the page (owner decision L-36, config `journey.heroFrame`) */
+const HF = config.journey.heroFrame;
 
 type Copy = { eyebrow: string; titleA: string; titleB: string; titleAccent: string; sub: string };
 const TOKEN_MOTIF: Record<string, Motif> = { ringBox: 'ringBox', heart: 'heart', balloon: 'balloon', gift: 'gift', key: 'key', rose: 'rose', sparkle: 'sparkle' };
@@ -40,6 +52,8 @@ export function Journey() {
   const { c, to, lang } = useLang();
   const { tier } = useTier();
   const lost = useStageLost();
+  // a new look re-renders the heroes, so each one takes its own pair in that look (L-34a)
+  useThemeId();
   const section = useRef<HTMLElement>(null);
   const sticky = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLElement>(null);
@@ -49,6 +63,8 @@ export function Journey() {
   const heroes = journey.heroes;
   const cta = useMagnetic<HTMLAnchorElement>(0.3);
   const storyIdx = heroes.indexOf('invite');
+  // hero one sits in its frame when it is the journey's first hero (L-36); the static tier keeps its stacked layout
+  const framed = HF.enabled && heroes[0] === 'name' && !staticTier;
   // the story phone's screen over the canvas (3D tiers): DOM text aligned to the 3D screen by the stage
   const showOverlay = !staticTier && is3D(tier) && !lost && storyIdx >= 0;
   const quadRef = useRef<HTMLDivElement>(null);
@@ -58,8 +74,11 @@ export function Journey() {
     if (!showOverlay) return;
     registerOverlay(quadRef.current, screenRef.current);
     let alive = true;
-    // bubble heights change with the fonts and the language
-    document.fonts.ready.then(() => alive && overlay.anim?.measure());
+    // bubble heights change with the fonts and the language (the stage host paints the screen's states once behind
+    // the loader, so the GPU compiles their shaders there, not when the scroll reaches hero two: P2-01, P2-13)
+    document.fonts.ready.then(() => {
+      if (alive) overlay.anim?.measure();
+    });
     return () => {
       alive = false;
       registerOverlay(null, null);
@@ -85,24 +104,48 @@ export function Journey() {
       return;
     }
     const el = section.current!;
+    journey.framed = framed;
+    // hero one's frame at rest, in viewport px (its block is moved by a transform, which the measure undoes)
+    const measureFrame = () => {
+      const fr = sticky.current?.querySelector<HTMLElement>('.hero-frame');
+      if (!framed || !fr || !sticky.current) return;
+      const r = fr.getBoundingClientRect();
+      const s = sticky.current.getBoundingClientRect();
+      const phone = window.innerWidth <= HF.mobileMaxPx;
+      journey.frame.x = r.left;
+      journey.frame.y = r.top - s.top + journey.heroShift;
+      journey.frame.w = r.width;
+      journey.frame.h = r.height;
+      journey.frame.r = phone ? HF.radiusMobilePx : HF.radiusPx;
+      // the 2d tier centres hero one's scene in the frame (index.css .journey--framed .j2-name)
+      sticky.current.style.setProperty('--hf-cy', `${Math.round(journey.frame.y + journey.frame.h / 2)}px`);
+    };
     const measure = () => {
       const vh = window.innerHeight;
       const top = el.getBoundingClientRect().top + window.scrollY;
       layoutJourney(top, vh);
       el.style.height = `${Math.round(journey.total + vh)}px`;
+      measureFrame();
     };
     measure();
     journey.mounted = true;
+    let alive = true;
+    // the title's height (fonts, language) sets where the frame starts
+    document.fonts.ready.then(() => {
+      if (alive) measureFrame();
+    });
     const ro = new ResizeObserver(measure);
     ro.observe(document.body);
     window.addEventListener('resize', measure);
     return () => {
+      alive = false;
       journey.mounted = false;
+      journey.framed = false;
       ro.disconnect();
       window.removeEventListener('resize', measure);
       el.style.height = '';
     };
-  }, [staticTier]);
+  }, [staticTier, framed, lang]);
 
   // per-frame: journey model, copy activation, parallax, rail
   useEffect(() => {
@@ -119,12 +162,24 @@ export function Journey() {
     let lastOcc = -1;
     let lastSurface = '';
     let lastRailOpacity = '';
+    let pairKey = '';
+    let pairSet: string[] = [];
     const splits: SplitText[] = [];
     const tls: (gsap.core.Timeline | null)[] = blocks.map(() => null);
 
-    // prepare masks: headline lines and paragraph lines start below their masks
+    // hero one's smaller title in its frame rises further, so its words travel as far as the reference's (T1)
+    const travelFor = (i: number) => (i === 0 && framed ? HW.framedTravelPct : HW.travelPct);
+    // prepare masks: headline words and paragraph lines start below their masks
     const q = (b: HTMLElement, sel: string) => Array.from(b.querySelectorAll<HTMLElement>(sel));
     blocks.forEach((b, i) => {
+      // each headline line splits into words that rise one by one inside the line's mask (reference T1); the
+      // words stay plain text inside the heading, so assistive technology reads the heading as before
+      b.querySelectorAll<HTMLElement>('.jr-title .ln-i').forEach((ln) => {
+        splits.push(SplitText.create(ln, { type: 'words', wordsClass: 'jw', tag: 'span', aria: 'none' }));
+      });
+      const words = q(b, '.jw');
+      if (i === activeRef.value) gsap.set(words, { yPercent: 0, rotate: 0, transformOrigin: '0% 100%' });
+      else hideWords(words, travelFor(i));
       const sub = b.querySelector<HTMLElement>('[data-sub]');
       if (sub)
         splits.push(
@@ -140,7 +195,6 @@ export function Journey() {
             },
           }),
         );
-      gsap.set(q(b, '.ln-i'), { yPercent: 112, rotate: 4 });
       gsap.set(q(b, '[data-fade]'), { opacity: 0, y: 16 });
       b.dataset.active = 'false';
     });
@@ -155,7 +209,9 @@ export function Journey() {
       const eb = q(b, '[data-fade="eyebrow"]');
       const rest = q(b, '[data-fade]:not([data-fade="eyebrow"])');
       if (eb.length) t.to(eb, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 0);
-      t.to(q(b, '.ln-i'), { yPercent: 0, rotate: 0, duration: 1.05, ease: 'expo.out', stagger: 0.07 }, 0.06);
+      const words = q(b, '.jw');
+      t.to(words, { yPercent: 0, duration: HW.y.duration, ease: hwY, stagger: HW.stagger }, HW.delay);
+      t.to(words, { rotate: 0, duration: HW.rotate.duration, ease: hwR, stagger: HW.stagger }, HW.delay);
       const sl = q(b, '.sl');
       if (sl.length) t.to(sl, { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.05 }, 0.24);
       if (rest.length) t.to(rest, { opacity: 1, y: 0, duration: 0.75, ease: 'expo.out', stagger: 0.06 }, 0.36);
@@ -171,10 +227,11 @@ export function Journey() {
       const fades = q(b, '[data-fade]');
       const sl = q(b, '.sl');
       if (fades.length) t.to(fades, { opacity: 0, y: -10, duration: 0.28, ease: 'power2.inOut' }, 0);
-      t.to(q(b, '.ln-i').reverse(), { yPercent: -108, rotate: -2, duration: 0.42, ease: 'power3.inOut', stagger: 0.03 }, 0);
+      const words = q(b, '.jw');
+      t.to(words.slice().reverse(), { yPercent: -105, rotate: -3, duration: 0.42, ease: 'power3.inOut', stagger: 0.015 }, 0);
       if (sl.length) t.to(sl, { yPercent: -108, duration: 0.34, ease: 'power3.inOut', stagger: 0.02 }, 0);
       // park below the mask again, ready for the next entrance from below
-      t.set(q(b, '.ln-i'), { yPercent: 112, rotate: 4 });
+      t.add(() => hideWords(words, travelFor(i)));
       if (sl.length) t.set(sl, { yPercent: 110 });
       tls[i] = t;
     };
@@ -188,7 +245,7 @@ export function Journey() {
       updateJourney(dt);
       // the life inside the story phone's screen follows the story's scroll (the stage places the screen later in
       // this same frame)
-      if (storyAt >= 0 && overlay.anim && Math.abs(journey.cam - storyAt) < 1.05) overlay.anim.update(journey.u[storyAt] ?? 0);
+      if (storyAt >= 0 && overlay.anim && !overlay.warming && Math.abs(journey.cam - storyAt) < 1.05) overlay.anim.update(journey.u[storyAt] ?? 0);
       if (!revealed) return;
       // which hero's words are on screen (they leave before a flight's midpoint and arrive after it)
       let a = journey.hero;
@@ -205,10 +262,17 @@ export function Journey() {
       // words are never resampled between pixels (soft text, run 3 QA-04)
       const dpr = window.devicePixelRatio || 1;
       const snap = (v: number) => Math.round(v * dpr) / dpr;
+      // hero one in its frame: the whole block (title, frame, hint) moves up 1:1 with the page through its hold, as
+      // the reference's hero does (L-36); it has no parallax of its own
+      const b0 = blocks[0];
+      if (journey.framed && b0) {
+        const t0 = journey.heroShift > 0 ? `translate3d(0, ${-snap(journey.heroShift)}px, 0)` : '';
+        if (b0.style.transform !== t0) b0.style.transform = t0;
+      }
       for (let i = 0; i < blocks.length; i++) {
         const u = journey.u[i] ?? 0;
         const near = i === journey.hero || i === journey.hero + 1;
-        if (!near) continue;
+        if (!near || (i === 0 && journey.framed)) continue;
         let off = (0.5 - u) * 46;
         if (i === journey.hero && journey.flight > 0) off -= journey.flight * 120;
         if (i === journey.hero + 1 && journey.flight > 0) off += (1 - journey.flight) * 90;
@@ -233,6 +297,13 @@ export function Journey() {
         st.dataset.surface = journey.surface;
         lastSurface = journey.surface;
       }
+      // the rail takes the pair of the world on screen (each hero's words carry their own pair, L-34a)
+      const wk = journey.wipe < 0.5 ? journey.worldFrom : journey.worldTo;
+      const pk = `${getThemeId()}|${wk}`;
+      if (pk !== pairKey) {
+        pairKey = pk;
+        pairSet = applyVars(st, heroPairVars(wk), pairSet);
+      }
       const k = Math.round(journey.occ);
       if (k !== lastOcc) {
         lastOcc = k;
@@ -243,7 +314,8 @@ export function Journey() {
       un();
       unReveal();
       tls.forEach((t) => t?.kill());
-      splits.forEach((s) => s.revert());
+      endAnimations(null, splits);
+      applyVars(st, {}, pairSet);
     };
   }, [staticTier, lang]);
 
@@ -280,8 +352,10 @@ export function Journey() {
   const H = (i: number, id: HeroId) => {
     const cp = copyFor(id);
     const Tag = i === 0 ? 'h1' : 'h2';
-    return (
-      <div key={id} className={`jr-copy jr-copy--${id}`} data-hero-copy="" data-hero={i} onFocusCapture={() => focusHero(i)}>
+    // hero one in its frame (L-36): the words above the frame, the frame, and the scroll hint under it
+    const inFrame = framed && i === 0;
+    const words = (
+      <>
         <div className="jr-par" data-par="a">
           <p className="t-eyebrow jr-eyebrow" data-fade="eyebrow">
             <span className="jr-idx tabular">{String(i + 1).padStart(2, '0')}</span>
@@ -311,10 +385,12 @@ export function Journey() {
                 </span>
                 <RollText>{c.journey.name.cta}</RollText>
               </TLink>
-              <span className="scroll-cue" aria-hidden="true">
-                <span className="cue-line" />
-                {c.journey.name.scrollCue}
-              </span>
+              {!inFrame && (
+                <span className="scroll-cue" aria-hidden="true">
+                  <span className="cue-line" />
+                  {c.journey.name.scrollCue}
+                </span>
+              )}
             </div>
           )}
           {id === 'occasions' && (
@@ -367,6 +443,35 @@ export function Journey() {
             </div>
           )}
         </div>
+      </>
+    );
+    return (
+      <div
+        key={id}
+        className={`jr-copy jr-copy--${id}${inFrame ? ' jr-copy--framed' : ''}`}
+        data-hero-copy=""
+        data-hero={i}
+        onFocusCapture={() => focusHero(i)}
+        // the hero's own pair (the occasions hero follows the occasion on screen), L-34a
+        style={heroPairVars(id === 'occasions' ? occId : id) as CSSProperties}
+      >
+        {inFrame ? (
+          <>
+            <div className="jr-head">{words}</div>
+            {/* the window the scene shows through (the canvas or the 2d layer is clipped to it) */}
+            <div className="hero-frame" aria-hidden="true" />
+            <div className="hero-foot" aria-hidden="true">
+              <span className="hf-cross" />
+              <span className="scroll-cue" data-fade="">
+                <span className="cue-line" />
+                {c.journey.name.scrollCue}
+              </span>
+              <span className="hf-cross" />
+            </div>
+          </>
+        ) : (
+          words
+        )}
       </div>
     );
   };
@@ -386,7 +491,7 @@ export function Journey() {
               className={`jr-static jr-static--${id}`}
               data-surface-local=""
               data-surface={id === 'occasions' && world === 'babyShower' ? 'light' : 'dark'}
-              style={{ background: backdropCss(`w:${world}`) } as CSSProperties}
+              style={{ background: backdropCss(`w:${world}`), ...heroPairVars(world) } as CSSProperties}
             >
               <div className="jr-static-art" role="img" aria-label={c.a11y.art[id]}>
                 {id === 'invite' ? <StoryBoards /> : <Journey2D.Static id={id} occ={occ} />}
@@ -427,7 +532,7 @@ export function Journey() {
   }
 
   return (
-    <section ref={section} className="journey" data-surface="dark" aria-label={c.a11y.journey}>
+    <section ref={section} className={`journey${framed ? ' journey--framed' : ''}`} data-surface="dark" aria-label={c.a11y.journey}>
       <div ref={sticky} className="jr-sticky" data-surface="dark" data-surface-local="" data-cursor="scroll">
         <Journey2D visible={show2d} />
         {showOverlay && (

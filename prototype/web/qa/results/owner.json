@@ -1,0 +1,15 @@
+{
+  "note": "The owner's own answers and checks only (source: owner). Each entry quotes the owner and points to the recorded decision.",
+  "results": [
+    {
+      "id": "C06",
+      "check": "Touch smooth-scroll conflict with the baseline, decided by the owner",
+      "status": "PASS",
+      "source": "owner",
+      "value": "3D-tier phones scroll like the reference; 2d tier and in-app browsers keep native scrolling",
+      "evidence": "docs/orchestration/OWNER_DECISIONS.md L-33",
+      "note": "Owner, 2026-11-17: \"3D phones par reference jaisa (meri recommendation): mera dession ye hai ab\" (an earlier answer, \"Har phone par reference jaisa\", was changed before anything was recorded)",
+      "at": "2026-11-17"
+    }
+  ]
+}

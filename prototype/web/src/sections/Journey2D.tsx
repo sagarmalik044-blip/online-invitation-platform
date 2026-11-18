@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { addTick } from '../engine/ticker';
-import { journey, OCCASIONS, wipeAnchor } from '../engine/journey';
+import { heroFrameClip, journey, OCCASIONS, wipeAnchor } from '../engine/journey';
 import { Wipe } from '../engine/wipe';
 import { subscribeTheme } from '../theme/theme';
 import { clamp01, ease, range, smoothstep } from '../engine/spring';
@@ -71,10 +71,15 @@ export function Journey2D({ visible }: { visible: boolean }) {
     let amb = 0;
     const un = addTick((dt) => {
       if (!motion.paused) amb += dt;
+      // hero one in its inset frame (L-36): the 2d scene shows through the frame, as the 3D canvas does; hero one's
+      // scene sits at the frame's middle and rises with it (the 3D camera sinks for the same effect)
+      if (journey.framed && scenes[0]) put(scenes[0], 'heroLift', 'translate', journey.heroShift > 0 ? `0 ${(-journey.heroShift).toFixed(1)}px` : '');
       const w = journey.opening ? 0 : journey.wipe;
       wipe.update(`w:${journey.opening ? 'opening' : journey.worldFrom}`, `w:${journey.opening ? 'opening' : journey.worldTo}`, w, journey.originX, journey.originY, window.innerWidth, window.innerHeight);
-      // frame (same contraction as the canvas)
-      el.style.clipPath = journey.inset > 0.2 ? `inset(${journey.inset.toFixed(1)}px round ${journey.radius.toFixed(1)}px)` : '';
+      // frame: hero one's inset frame (L-36), else the journey's end card (the same clips as the canvas); measured
+      // against the layer's own box, which leaves out the scroll bar's gutter on this tier
+      const hc = heroFrameClip(el.clientWidth || window.innerWidth, window.innerHeight);
+      put(el, 'clip', 'clipPath', hc || (journey.inset > 0.2 ? `inset(${journey.inset.toFixed(1)}px round ${journey.radius.toFixed(1)}px)` : ''));
       const cam = journey.cam;
       scenes.forEach((s, i) => {
         const d = cam - i;

@@ -1,13 +1,20 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { Stage } from '../stage/Stage';
 import { addTick } from '../engine/ticker';
-import { journey } from '../engine/journey';
+import { heroFrameClip, journey } from '../engine/journey';
+import { smoothstep } from '../engine/spring';
 import { stepDownTier, type Tier } from '../engine/tier';
-import { debugInfo, registerBootTask } from '../app/boot';
+import { debugInfo, isRevealed, registerBootTask } from '../app/boot';
 import { opening, setOpeningReady } from '../app/opening';
 import { config, useLang } from '../app/i18n';
 import { getThemeId, subscribeTheme } from '../theme/theme';
 import { setStageLost } from '../app/stageStatus';
+import { warmOverlay } from '../app/phoneScreen';
+
+/** the screen warm-up may hold the loader at most this long; it then finishes during the beat */
+const SCREEN_WARM_MAX_MS = 3000;
+/** at the end of the opening the full-screen scene settles into hero one's frame over this time (L-36) */
+const HERO_SETTLE = config.journey.heroFrame.settleSec;
 
 /**
  * Mounts the one shared WebGL canvas for the whole site (3D tiers only; the chunk with three.js loads lazily
@@ -33,6 +40,7 @@ export function StageHost({ tier }: { tier: Extract<Tier, '3d-high' | '3d-low'> 
     let lastVis = '';
     let statT = 0;
     let cleanupExtra = () => {};
+    let cancelWarm = () => {};
     const cc = cardRef.current;
     const fontsReady = Promise.all([
       document.fonts.load('640 64px "Bricolage Grotesque Variable"'),
@@ -63,6 +71,20 @@ export function StageHost({ tier }: { tier: Extract<Tier, '3d-high' | '3d-low'> 
         s.dispose();
         return;
       }
+      // the story phone's screen is painted once in each of its states while the loader still covers the page and
+      // before the opening's visible beat starts (run during the beat, its GPU compiles stalled the gather with frames
+      // of 100 to 267 ms, P2-13, 2026-11-18); the stage has measured the size the screen holds at
+      if (!isRevealed()) {
+        await document.fonts.ready;
+        await new Promise<void>((resolve) => {
+          const t = window.setTimeout(resolve, SCREEN_WARM_MAX_MS);
+          cancelWarm = warmOverlay(() => {
+            window.clearTimeout(t);
+            resolve();
+          });
+        });
+        if (cancelled) return;
+      }
       setOpeningReady();
       const onResize = () => s.setSize(window.innerWidth, window.innerHeight);
       window.addEventListener('resize', onResize);
@@ -82,7 +104,11 @@ export function StageHost({ tier }: { tier: Extract<Tier, '3d-high' | '3d-low'> 
           lastY = y;
         }
         const inset = journey.mounted ? journey.inset : 0;
-        const clip = inset > 0.2 ? `inset(${inset.toFixed(1)}px round ${journey.radius.toFixed(1)}px)` : '';
+        // hero one in its frame (L-36): the scene shows through the frame (it settles in at the end of the opening)
+        // and the full width rises below hero one; otherwise the card of the journey's end
+        const settle = opening.phase === 'done' ? 1 : smoothstep(opening.endAt - HERO_SETTLE, opening.endAt, opening.t);
+        const heroClip = heroFrameClip(window.innerWidth, window.innerHeight, settle);
+        const clip = heroClip || (inset > 0.2 ? `inset(${inset.toFixed(1)}px round ${journey.radius.toFixed(1)}px)` : '');
         if (clip !== lastClip) {
           cv.style.clipPath = clip;
           lastClip = clip;
@@ -121,6 +147,7 @@ export function StageHost({ tier }: { tier: Extract<Tier, '3d-high' | '3d-low'> 
     });
     return () => {
       cancelled = true;
+      cancelWarm();
       unTick();
       cleanupExtra();
       stage.current?.dispose();

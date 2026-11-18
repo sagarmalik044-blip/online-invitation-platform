@@ -1,24 +1,31 @@
 import { useEffect, useRef } from 'react';
+import { pageLeave } from './app/pageLeave';
 import { Route, Routes } from 'react-router';
-import { TransitionProvider } from './components/RouteTransition';
+import { TransitionProvider, useTransition } from './components/RouteTransition';
 import { Header } from './components/Header';
 import { Cursor } from './components/Cursor';
 import { Opening } from './components/Opening';
 import { DebugHud } from './components/DebugHud';
 import { Backdrop } from './components/Backdrop';
 import { StageHost } from './components/StageHost';
+import { ScrollIndicator } from './components/ScrollIndicator';
+import { GpuWarm } from './components/GpuWarm';
 import { ArtDefs } from './art/Motifs';
 import { Home } from './pages/Home';
 import { Stub } from './pages/Stub';
 import { AVAILABLE, config, useLang } from './app/i18n';
 import { useTier } from './app/useTier';
-import { setSmoothScroll } from './engine/scroll';
+import { scrollModeFor, setSmoothScroll } from './engine/scroll';
 import { markRevealed } from './app/boot';
 import { opening } from './app/opening';
 import { releaseJourney } from './engine/journey';
 import { getTierState, is3D } from './engine/tier';
+import { applyMotionVars } from './engine/motionVars';
 
 const prefixes = AVAILABLE.map((l) => (l === config.defaultLanguage ? '' : `/${l}`));
+
+// CSS-driven timings from the config (list hover)
+applyMotionVars();
 
 // decided once per page load: the opening plays on the first load only
 const useOpening = config.features.opening;
@@ -51,14 +58,37 @@ function Grain() {
   return <div ref={el} className="grain" aria-hidden="true" />;
 }
 
+/** The pages, rendered for the location on screen: it follows the address only under the page-change cover. */
+function PageRoutes() {
+  const { location, blank } = useTransition();
+  // after the commit that removed the old page (the blank one, or the swap itself when React merged the two updates)
+  // its cleanups have all run, layout ones while it was removed and passive ones just before this effect
+  useEffect(() => {
+    pageLeave.active = false;
+  }, [blank, location]);
+  // one frame without a page, under the page-change cover (the old page leaves before the new one mounts)
+  if (blank) return null;
+  return (
+    <Routes location={location ?? undefined}>
+      {prefixes.flatMap((p) => [
+        <Route key={`${p}/`} path={`${p}/`} element={<Home />} />,
+        <Route key={`${p}/templates`} path={`${p}${config.routes.templates}`} element={<Stub page="templates" />} />,
+        <Route key={`${p}/about`} path={`${p}${config.routes.about}`} element={<Stub page="about" />} />,
+      ])}
+      <Route path="*" element={<Home />} />
+    </Routes>
+  );
+}
+
 export function App() {
   const { c } = useLang();
   const { tier, touch, reducedMotion } = useTier();
   const initialTier = useRef(getTierState().tier);
 
-  // Lenis only on 3d-high, fine pointer, no reduced motion (spec §1.2); re-evaluated on tier change
+  // smoothing per the measured reference: wheel on the configured desktop tiers (spec §1.2), touch on 3D-tier
+  // phones (owner decision L-33), native everywhere else; re-evaluated on tier change
   useEffect(() => {
-    setSmoothScroll(config.features.smoothScroll && tier === '3d-high' && !touch && !reducedMotion);
+    setSmoothScroll(scrollModeFor(tier, touch, reducedMotion));
   }, [tier, touch, reducedMotion]);
 
   useEffect(() => {
@@ -79,16 +109,11 @@ export function App() {
       {is3D(tier) && config.features.journey && <StageHost key={tier} tier={tier as '3d-high' | '3d-low'} />}
       <Header />
       <main id="main" tabIndex={-1}>
-        <Routes>
-          {prefixes.flatMap((p) => [
-            <Route key={`${p}/`} path={`${p}/`} element={<Home />} />,
-            <Route key={`${p}/templates`} path={`${p}${config.routes.templates}`} element={<Stub page="templates" />} />,
-            <Route key={`${p}/about`} path={`${p}${config.routes.about}`} element={<Stub page="about" />} />,
-          ])}
-          <Route path="*" element={<Home />} />
-        </Routes>
+        <PageRoutes />
       </main>
       <Grain />
+      <GpuWarm />
+      <ScrollIndicator />
       <Cursor />
       {useOpening && <Opening />}
       <DebugHud />

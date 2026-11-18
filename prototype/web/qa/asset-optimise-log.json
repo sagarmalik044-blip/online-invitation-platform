@@ -1,0 +1,78 @@
+{
+ "generated": "2026-11-17T16:15:38.269Z",
+ "tool": "Chrome canvas drawImage (high quality smoothing) and toBlob image/webp",
+ "results": [
+  {
+   "from": "velvet/velour_velvet_diff_1k.jpg",
+   "to": "public/assets/textures/velvet/color.webp",
+   "original": "1024x985",
+   "size": "512x493",
+   "quality": 0.86,
+   "bytes": 29440
+  },
+  {
+   "from": "velvet/velour_velvet_nor_gl_1k.jpg",
+   "to": "public/assets/textures/velvet/normal.webp",
+   "original": "1024x985",
+   "size": "512x493",
+   "quality": 0.92,
+   "bytes": 56334
+  },
+  {
+   "from": "velvet/velour_velvet_rough_1k.jpg",
+   "to": "public/assets/textures/velvet/roughness.webp",
+   "original": "1024x985",
+   "size": "512x493",
+   "quality": 0.86,
+   "bytes": 92338
+  },
+  {
+   "from": "satin/crepe_satin_diff_1k.jpg",
+   "to": "public/assets/textures/satin/color.webp",
+   "original": "1024x1042",
+   "size": "512x521",
+   "quality": 0.86,
+   "bytes": 2234
+  },
+  {
+   "from": "satin/crepe_satin_nor_gl_1k.jpg",
+   "to": "public/assets/textures/satin/normal.webp",
+   "original": "1024x1042",
+   "size": "512x521",
+   "quality": 0.92,
+   "bytes": 15566
+  },
+  {
+   "from": "satin/crepe_satin_rough_1k.jpg",
+   "to": "public/assets/textures/satin/roughness.webp",
+   "original": "1024x1042",
+   "size": "512x521",
+   "quality": 0.86,
+   "bytes": 47622
+  },
+  {
+   "from": "paper/Paper001_1K-JPG_Color.jpg",
+   "to": "public/assets/textures/paper/color.webp",
+   "original": "1024x600",
+   "size": "512x300",
+   "quality": 0.86,
+   "bytes": 4102
+  },
+  {
+   "from": "paper/Paper001_1K-JPG_NormalGL.jpg",
+   "to": "public/assets/textures/paper/normal.webp",
+   "original": "1024x600",
+   "size": "512x300",
+   "quality": 0.92,
+   "bytes": 49700
+  },
+  {
+   "from": "paper/Paper001_1K-JPG_Roughness.jpg",
+   "to": "public/assets/textures/paper/roughness.webp",
+   "original": "1024x600",
+   "size": "512x300",
+   "quality": 0.86,
+   "bytes": 44934
+  }
+ ]
+}

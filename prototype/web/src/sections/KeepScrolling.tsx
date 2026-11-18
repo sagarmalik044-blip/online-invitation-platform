@@ -1,19 +1,23 @@
-import { useLayoutEffect, useRef } from 'react';
-import { ScrollTrigger } from '../engine/scroll';
+import { useEffect, useRef } from 'react';
+import { scrollState } from '../engine/scroll';
+import { addTick } from '../engine/ticker';
 import { config, useLang } from '../app/i18n';
 import { useTier } from '../app/useTier';
 import { TLink } from '../components/TLink';
 import { useTransition } from '../components/RouteTransition';
 import { Arrow } from '../components/Arrow';
+import { useSurface } from '../theme/useSurface';
 
 type RouteKey = keyof typeof config.routes;
 
 /**
- * "Keep scrolling to continue" (reference row 22): a dark band at the very end. Scrolling on through it fills a
- * gold hairline labelled "next page"; when it is full, the route wipe opens the next page. It is armed only after
- * the reader has been in the upper half of the zone since this page mounted (a page that mounts at a stale scroll
- * position, or a short page, never navigates on its own). A plain "Go now" link is always there for keyboard
- * and assistive-technology users. Static tier: the link only.
+ * "Keep scrolling to continue" (reference B11): the last screen of every page. Once the page is at its end,
+ * scrolling on fills a hairline labelled "next page": every bit of wheel, finger or key travel adds to it (config
+ * `keepScrolling`: fullPx of travel fills it, as on the reference, about 30 wheel notches); while input continues it
+ * never loses ground; after a short hold without input it drains slowly. When it is full the route wipe opens the
+ * next page. It only fills from real input at the end of the page, so a page that mounts at a stale scroll position
+ * never navigates on its own. A plain "Go now" link is always there for keyboard and assistive-technology users.
+ * Static tier: the link only.
  */
 export function KeepScrolling() {
   const { c, to, bare } = useLang();
@@ -21,46 +25,74 @@ export function KeepScrolling() {
   const { go } = useTransition();
   const zone = useRef<HTMLDivElement>(null);
   const fillEl = useRef<HTMLDivElement>(null);
-  const name = useRef<HTMLParagraphElement>(null);
   const nextKey = ((config.continueChain as Record<string, string>)[bare] ?? 'home') as RouteKey;
   const nextPath = to(config.routes[nextKey]);
   const nextName = c.nav[nextKey];
   const auto = tier !== 'static';
+  const surface = useSurface('continue');
 
-  useLayoutEffect(() => {
-    if (!auto || !zone.current) return;
-    let armed = false;
+  useEffect(() => {
+    if (!auto || !zone.current || !config.features.keepScrolling) return;
+    const K = config.keepScrolling;
+    let p = 0;
+    let shown = -1;
+    let lastInput = -1e9;
     let fired = false;
-    const st = ScrollTrigger.create({
-      trigger: zone.current,
-      start: 'top bottom',
-      end: 'bottom bottom',
-      onUpdate: (self) => {
-        const p = self.progress;
-        const f = Math.max(0, Math.min(1, (p - 0.35) / 0.6));
-        if (fillEl.current) {
-          fillEl.current.style.transform = `scaleX(${f.toFixed(4)})`;
-          fillEl.current.parentElement?.setAttribute('aria-valuenow', String(Math.round(f * 100)));
-        }
-        if (name.current) name.current.style.transform = `translate3d(0, ${((1 - p) * 60).toFixed(1)}px, 0)`;
-        if (p < 0.5) {
-          armed = true;
-          fired = false;
-        }
-        if (p >= 0.985 && armed && !fired) {
-          fired = true;
-          console.info('[continue] opening the next page:', nextPath);
-          go(nextPath);
-        }
-      },
-    });
-    return () => st.kill();
+    let touchY: number | null = null;
+    const atEnd = () => scrollState.y >= document.documentElement.scrollHeight - window.innerHeight - K.edgePx;
+    const add = (d: number) => {
+      if (fired || !(d > 0) || scrollState.locked || !atEnd()) return;
+      p = Math.min(1, p + d / K.fullPx);
+      lastInput = performance.now();
+      if (p >= 1 - 1e-6) {
+        fired = true;
+        console.info('[continue] opening the next page:', nextPath);
+        go(nextPath);
+      }
+    };
+    const onWheel = (e: WheelEvent) => add(Math.min(e.deltaY * (e.deltaMode === 1 ? 40 : 1), config.scroll.wheelCapPx));
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowDown') add(config.scroll.keyboard.arrowPx);
+      else if (e.key === 'PageDown') add(window.innerHeight * config.scroll.keyboard.pageFraction);
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = e.touches[0]?.clientY ?? null;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const y = e.touches[0]?.clientY;
+      if (y == null || touchY == null) return;
+      // the finger moving up asks for more page
+      add(touchY - y);
+      touchY = y;
+    };
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    const un = addTick((dt) => {
+      if (!fired && p > 0 && performance.now() - lastInput > K.holdMs) p = Math.max(0, p - K.drainPerSec * dt);
+      if (p === shown) return;
+      shown = p;
+      const el = fillEl.current;
+      if (el) {
+        el.style.transform = `scaleX(${p.toFixed(4)})`;
+        el.parentElement?.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+      }
+    }, 25);
+    return () => {
+      un();
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+    };
   }, [auto, go, nextPath]);
 
   if (!config.features.keepScrolling) return null;
   if (!auto) {
     return (
-      <div className="continue-static" data-surface="dark">
+      <div className="continue-static" data-surface={surface}>
         <TLink to={nextPath} className="arrow-link">
           <span className="arrow">
             <Arrow />
@@ -71,11 +103,11 @@ export function KeepScrolling() {
     );
   }
   return (
-    <div ref={zone} className="continue-zone" data-surface="dark">
+    <div ref={zone} className="continue-zone" data-surface={surface}>
       <div className="continue-sticky">
         <div className="continue-inner">
           <p className="t-eyebrow continue-label">{c.continue.label}</p>
-          <p ref={name} className="continue-name t-display" aria-hidden="true">
+          <p className="continue-name t-display" aria-hidden="true">
             {nextName}
           </p>
           <div className="continue-row">

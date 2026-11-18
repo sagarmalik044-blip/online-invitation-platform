@@ -1,0 +1,104 @@
+{
+ "generated": "2026-11-18T06:17:44.247Z",
+ "results": [
+  {
+   "id": "C02",
+   "check": "M2 finger follow ratio during a flick [M.flick.followRatio]",
+   "ref": "1.01",
+   "value": "1.03",
+   "tolerance": "≤ 10 %",
+   "status": "PASS",
+   "source": "harness",
+   "evidence": "qa/compare-touch.md",
+   "note": ""
+  },
+  {
+   "id": "C02",
+   "check": "M2 finger follow ratio during a slow drag [M.slow.followRatio]",
+   "ref": "1.01",
+   "value": "1.01",
+   "tolerance": "≤ 10 %",
+   "status": "PASS",
+   "source": "harness",
+   "evidence": "qa/compare-touch.md",
+   "note": ""
+  },
+  {
+   "id": "C02",
+   "check": "M3 momentum glide at a slow release (distance / release speed; release speeds match on both sites) [M.slow.glide]",
+   "ref": "0.27",
+   "value": "0.27",
+   "tolerance": "≤ 15 %",
+   "status": "PASS",
+   "source": "harness",
+   "evidence": "qa/compare-touch.md",
+   "note": ""
+  },
+  {
+   "id": "C02",
+   "check": "M3 momentum glide at a medium release [M.flickUp.glide]",
+   "ref": "0.28",
+   "value": "0.27",
+   "tolerance": "≤ 15 %",
+   "status": "PASS",
+   "source": "harness",
+   "evidence": "qa/compare-touch.md",
+   "note": ""
+  },
+  {
+   "id": "C02",
+   "check": "M3 maximum glide distance (very fast flick, above any cap) [M.fast.momentum]",
+   "ref": "1609.02",
+   "value": "1588.29",
+   "tolerance": "≤ 15 %",
+   "status": "PASS",
+   "source": "harness",
+   "evidence": "qa/compare-touch.md",
+   "note": ""
+  },
+  {
+   "id": "C02",
+   "check": "M3 momentum decay rate [M.flick.lambda]",
+   "ref": "2.14",
+   "value": "2.21",
+   "tolerance": "≤ 15 %",
+   "status": "PASS",
+   "source": "harness",
+   "evidence": "qa/compare-touch.md",
+   "note": ""
+  },
+  {
+   "id": "C02",
+   "check": "M3 release to still [M.flick.settle]",
+   "ref": "2256.1",
+   "value": "2220.1",
+   "tolerance": "≤ 15 %",
+   "status": "PASS",
+   "source": "harness",
+   "evidence": "qa/compare-touch.md",
+   "note": ""
+  },
+  {
+   "id": "C02",
+   "check": "M5 menu under touch: card time [M.menu.open.cards.ty.dur]",
+   "ref": "400",
+   "value": "383",
+   "tolerance": "≤ 10 %",
+   "status": "PASS",
+   "source": "harness",
+   "evidence": "qa/compare-touch.md",
+   "note": ""
+  },
+  {
+   "id": "C02",
+   "check": "M1 tap feedback on the menu button [M.tap.feedback]",
+   "ref": "bg 697->765 333ms+27",
+   "value": "none",
+   "tolerance": "same",
+   "status": "FAIL",
+   "source": "harness",
+   "evidence": "qa/compare-touch.md",
+   "note": "M1 tap feedback on the menu button: reference bg 697->765 333ms+27, ours none"
+  }
+ ]
+}

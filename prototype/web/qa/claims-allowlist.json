@@ -1,0 +1,6 @@
+{
+  "note": "Each allowed hit of the F04 content scan, with its source. Reviewed entries only; anything new fails the check until it is reviewed.",
+  "allow": [
+    { "match": "priceNote: Price shown from admin", "reason": "R-1 wording: prices come from the admin; no number, no offer", "source": "OWNER_DECISIONS R-1; MASTER_PROMPT section 2 rule 3" }
+  ]
+}

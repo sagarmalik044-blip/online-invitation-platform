@@ -4,6 +4,8 @@ import { config, useLang } from '../app/i18n';
 import { scrollToTop } from '../engine/scroll';
 import { useTier } from '../app/useTier';
 import { Monogram, Wordmark } from '../components/Logo';
+import { useSurface } from '../theme/useSurface';
+import { endAnimations } from '../app/pageLeave';
 
 type LegalId = keyof ReturnType<typeof useLang>['c']['footer']['legal'];
 type SocialId = keyof ReturnType<typeof useLang>['c']['footer']['social'];
@@ -13,6 +15,7 @@ export function Footer() {
   const { c, lang } = useLang();
   const { tier } = useTier();
   const root = useRef<HTMLElement>(null);
+  const surface = useSurface('footer');
 
   useLayoutEffect(() => {
     if (tier === 'static' || !root.current) return;
@@ -34,7 +37,7 @@ export function Footer() {
         scrollTrigger: { trigger: root.current, start: 'top 60%', once: true },
       });
     }, root);
-    return () => ctx.revert();
+    return () => endAnimations(ctx);
   }, [tier, lang]);
 
   if (!config.features.footer) return null;
@@ -49,7 +52,7 @@ export function Footer() {
       </span>
     );
   return (
-    <footer ref={root} className="site-footer section" data-surface="wine">
+    <footer ref={root} className="site-footer section" data-surface={surface}>
       <div className="container">
         <p className="ft-big t-display">
           <span className="mask ln">

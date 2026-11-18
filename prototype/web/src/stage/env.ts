@@ -122,3 +122,23 @@ export function buildStudioEnv(renderer: THREE.WebGLRenderer, tint: EnvTint): TH
   disposables.forEach((d) => d.dispose());
   return rt;
 }
+
+/**
+ * Photographed studio light (Phase 1 asset 1, ASSET-MANIFEST.md): the CC0 HDRI "Monochrome Studio 02" from
+ * Poly Haven, an octabox and two tall softboxes under a dark ceiling, loaded after the first frame and turned into
+ * a prefiltered environment. The procedural studio above stays as the first frame, the fallback and the low tier.
+ */
+export async function loadStudioHdri(url: string): Promise<THREE.DataTexture> {
+  const { HDRLoader } = await import('three/addons/loaders/HDRLoader.js');
+  const tex = await new HDRLoader().loadAsync(url);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  return tex;
+}
+
+export function prefilterHdri(renderer: THREE.WebGLRenderer, tex: THREE.DataTexture): THREE.WebGLRenderTarget {
+  const pm = new THREE.PMREMGenerator(renderer);
+  tex.needsUpdate = true;
+  const rt = pm.fromEquirectangular(tex);
+  pm.dispose();
+  return rt;
+}

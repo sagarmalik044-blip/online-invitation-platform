@@ -11,8 +11,17 @@ import { Monogram } from '../components/Logo';
 import { addTick, damp } from '../engine/ticker';
 import { pointer } from '../engine/pointer';
 import data from '../data/templates.json';
+import { useSurface } from '../theme/useSurface';
+import { cubicBezier } from '../engine/ease';
+import { endAnimations } from '../app/pageLeave';
 
 gsap.registerPlugin(SplitText);
+
+/** letter and line reveals, matched to the measured reference (config `motion.chars`, `motion.lines`) */
+const MC = config.motion.chars;
+const ML = config.motion.lines;
+const charEase = cubicBezier(MC.ease);
+const lineEase = cubicBezier(ML.ease);
 
 /**
  * Card-stock texture for the preview card (run 3, QA-27): mid-grey with soft fibres and fine grain, drawn once and
@@ -25,7 +34,8 @@ function paperTex(): string {
     const n = 220;
     const c = document.createElement('canvas');
     c.width = c.height = n;
-    const ctx = c.getContext('2d');
+    // read back below (getImageData): a CPU canvas, so the read is not a wait on the GPU (60 ms at the reveal, B15)
+    const ctx = c.getContext('2d', { willReadFrequently: true });
     if (!ctx) return '';
     ctx.fillStyle = 'rgb(128,128,128)';
     ctx.fillRect(0, 0, n, n);
@@ -64,6 +74,30 @@ function paperTex(): string {
 
 type TemplateId = keyof ReturnType<typeof useLang>['c']['templates'];
 type TagId = keyof ReturnType<typeof useLang>['c']['tags'];
+type FeaturedItem = (typeof data.featured)[number];
+
+/** the cursor-following preview is shown on a fine pointer outside the static tier */
+export function previewShown(tier: string): boolean {
+  return tier !== 'static' && window.matchMedia('(pointer: fine)').matches;
+}
+
+/** the printed preview card of a template (the GPU warm-up, GpuWarm, paints the first one behind the opening) */
+export function PreviewCardBody({ it }: { it: FeaturedItem }) {
+  const { c } = useLang();
+  return (
+    <div className="pc" style={{ '--pc-bg': it.palette[0], '--pc-foil': it.palette[1], '--pc-ink': it.palette[2], '--pc-tex': paperTex() } as CSSProperties}>
+      <div className="pc-paper">
+        <span className="pc-mono">
+          <Monogram size={22} />
+        </span>
+        <MotifSvg motif={it.motif as Motif} className="pc-motif" size={150} />
+        <span className="pc-invite">{c.featured.cardInvite}</span>
+        <span className="pc-name">{c.templates[it.id as TemplateId].name}</span>
+      </div>
+      <span className="pc-price">{c.featured.priceNote}</span>
+    </div>
+  );
+}
 
 /**
  * Featured templates on obsidian: titles rise letter by letter from their line masks as rows enter (words for
@@ -79,7 +113,11 @@ export function Featured() {
   const [hover, setHover] = useState<number | null>(null);
   const hoverRef = useRef<number | null>(null);
   const items = data.featured;
-  const showPreview = tier !== 'static' && window.matchMedia('(pointer: fine)').matches;
+  // the section sits on its own pair of the theme (themes.json `sections.featured`, L-34a)
+  const surface = useSurface('featured');
+  // the first hover without a stall (P0-02): the card's soft-light paper and its motif are painted once behind the
+  // opening by the GPU warm-up (GpuWarm), so the first hover has nothing new to prepare
+  const showPreview = previewShown(tier);
 
   useLayoutEffect(() => {
     if (tier === 'static') return;
@@ -99,17 +137,37 @@ export function Featured() {
             const parts = byChars ? self.chars : self.words;
             (el.closest('.feat-row') as HTMLElement | null)?.style.setProperty('--n', String(parts.length));
             return gsap.from(parts, {
-              yPercent: 118,
-              rotate: 6,
-              duration: 0.95,
-              ease: 'expo.out',
-              stagger: byChars ? 0.026 : 0.07,
+              yPercent: MC.travelPct,
+              rotate: MC.rotateDeg,
+              duration: MC.duration,
+              ease: charEase,
+              stagger: byChars ? MC.stagger : MC.wordStagger,
               scrollTrigger: { trigger: el, start: 'top 90%', once: true },
             });
           },
         });
         splits.push(s);
       });
+      // the note rises line by line (reference T3)
+      const note = root.current!.querySelector<HTMLElement>('.feat-note');
+      if (note)
+        splits.push(
+          SplitText.create(note, {
+            type: 'lines',
+            linesClass: 'fl',
+            autoSplit: true,
+            aria: 'auto',
+            onSplit: (self) =>
+              gsap.from(self.lines, {
+                y: ML.travelPx,
+                opacity: 0,
+                duration: ML.duration,
+                ease: lineEase,
+                stagger: ML.stagger,
+                scrollTrigger: { trigger: root.current, start: 'top 70%', once: true },
+              }),
+          }),
+        );
       gsap.from(root.current!.querySelectorAll('[data-feat-fade]'), {
         opacity: 0,
         y: 18,
@@ -127,10 +185,7 @@ export function Featured() {
         scrollTrigger: { trigger: root.current!.querySelector('.feat-list'), start: 'top 85%', once: true },
       });
     }, root);
-    return () => {
-      splits.forEach((s) => s.revert());
-      ctx.revert();
-    };
+    return () => endAnimations(ctx, splits);
   }, [tier, lang]);
 
   // preview card follows the cursor
@@ -173,7 +228,7 @@ export function Featured() {
   const hName = h ? c.templates[h.id as TemplateId] : null;
 
   return (
-    <section ref={root} id="featured" className="section featured" data-surface="dark" aria-labelledby="feat-title">
+    <section ref={root} id="featured" className="section featured" data-surface={surface} aria-labelledby="feat-title">
       <div className="container">
         <div className="feat-head">
           <div>
@@ -185,9 +240,7 @@ export function Featured() {
               {c.featured.title}
             </h2>
           </div>
-          <p className="feat-note" data-feat-fade="">
-            {c.featured.note}
-          </p>
+          <p className="feat-note">{c.featured.note}</p>
         </div>
         <ul className="feat-list" onPointerLeave={() => setH(null)}>
           {items.map((t, i) => {
@@ -236,19 +289,7 @@ export function Featured() {
       </div>
       {showPreview && (
         <div ref={card} className="preview-card" aria-hidden="true">
-          {h && hName && (
-            <div className="pc" style={{ '--pc-bg': h.palette[0], '--pc-foil': h.palette[1], '--pc-ink': h.palette[2], '--pc-tex': paperTex() } as CSSProperties}>
-              <div className="pc-paper">
-                <span className="pc-mono">
-                  <Monogram size={22} />
-                </span>
-                <MotifSvg motif={h.motif as Motif} className="pc-motif" size={150} />
-                <span className="pc-invite">{c.featured.cardInvite}</span>
-                <span className="pc-name">{hName.name}</span>
-              </div>
-              <span className="pc-price">{c.featured.priceNote}</span>
-            </div>
-          )}
+          {h && hName && <PreviewCardBody it={h} />}
         </div>
       )}
     </section>

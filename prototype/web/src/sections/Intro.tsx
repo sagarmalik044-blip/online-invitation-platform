@@ -4,6 +4,8 @@ import { config, useLang } from '../app/i18n';
 import { useTier } from '../app/useTier';
 import { TLink } from '../components/TLink';
 import { Arrow } from '../components/Arrow';
+import { useSurface } from '../theme/useSurface';
+import { endAnimations } from '../app/pageLeave';
 
 /**
  * Intro on pearl ivory: the statement lights up word by word as you scroll (scrubbed, reversible); the eyebrow
@@ -14,6 +16,7 @@ export function Intro() {
   const { c, to, lang } = useLang();
   const { tier } = useTier();
   const root = useRef<HTMLElement>(null);
+  const surface = useSurface('intro');
   const words = c.intro.statement.split(' ');
 
   useLayoutEffect(() => {
@@ -40,12 +43,12 @@ export function Intro() {
         scrollTrigger: { trigger: root.current, start: 'top 72%', once: true },
       });
     }, root);
-    return () => ctx.revert();
+    return () => endAnimations(ctx);
   }, [tier, lang]);
 
   if (!config.features.introSection) return null;
   return (
-    <section ref={root} id="approach" className="section intro" data-surface="light" data-wipe-lead="1" aria-labelledby="intro-eyebrow">
+    <section ref={root} id="approach" className="section intro" data-surface={surface} data-wipe-lead="1" aria-labelledby="intro-eyebrow">
       <div className="container">
         <p id="intro-eyebrow" className="t-eyebrow sec-eyebrow" data-intro-fade="">
           <span className="sec-rule" aria-hidden="true" />

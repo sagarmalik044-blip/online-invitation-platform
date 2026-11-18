@@ -1,0 +1,1328 @@
+{
+ "site": "ref",
+ "profile": "touch",
+ "recorded": "2026-11-17T15:55:06.947Z",
+ "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "metrics": {
+  "B02.cold.coverGone": {
+   "v": 8944.6,
+   "unit": "ms",
+   "note": "navigation start to the loader cover gone"
+  },
+  "B02.cold.coverSeen": {
+   "v": 778.6,
+   "unit": "ms",
+   "note": "navigation start to the loader cover first visible"
+  },
+  "B02.cold.count1": {
+   "v": 2478.3,
+   "unit": "ms"
+  },
+  "B02.cold.count50": {
+   "v": 3928.4,
+   "unit": "ms"
+  },
+  "B02.cold.count70": {
+   "v": 5461.4,
+   "unit": "ms"
+  },
+  "B02.cold.count97": {
+   "v": 6944.8,
+   "unit": "ms"
+  },
+  "B02.cold.count100": {
+   "v": 7594.7,
+   "unit": "ms"
+  },
+  "B02.cold.last3pct": {
+   "v": 649.9,
+   "unit": "ms",
+   "note": "time spent on the last 3 percent"
+  },
+  "B02.cold.countSpan": {
+   "v": 5116.4,
+   "unit": "ms"
+  },
+  "B02.cold.after100ToGone": {
+   "v": 1349.9,
+   "unit": "ms",
+   "note": "counter at 100 until the cover is gone (assembly and hold)"
+  },
+  "B02.cold.rollDur": {
+   "v": 366.7,
+   "unit": "ms",
+   "note": "odometer roll of one digit (median of 30)"
+  },
+  "B02.cold.loaderParts": {
+   "v": "div#preloader-percent-digits.: w 73.13->91.41 in 17ms at -7816ms (linear) | div.preloader-percent-digit: ty -38.61->34.13 in 966ms at -1366ms (linear); w 24.38->30.47 in 17ms at -7816ms (linear) | div.preloader-percent-digit-num: w 24.38->30.47 in 17ms at -7816ms (linear) | div.preloader-percent-digit-num: w 24.38->30.47 in 17ms at -7816ms (linear) | div.preloader-percent-digit: ty -38.61->34.13 in 1050ms at -1366ms (linear); w 24.38->30.47 in 17ms at -7816ms (linear) | div.preloader-percent-digit-num: w 24.38->30.47 in 17ms at -7816ms (linear) | div.preloader-percent-digit-num: w 24.38->30.47 in 17ms at -7816ms (linear) | div.preloader-percent-digit: ty -38.63->34.08 in 966ms at -1200ms (linear); w 24.38->30.47 in 17ms at -7816ms (linear) | div.preloader-percent-digit-num: w 24.38->30.47 in 17ms at -7816ms (linear) | div.preloader-percent-digit-num: w 24.38->30.47 in 17ms at -7816ms (linear)",
+   "unit": "",
+   "note": "delays relative to the cover gone"
+  },
+  "B02.cold.htmlClass": {
+   "v": "is-mobile is-ready is-white-bg",
+   "unit": ""
+  },
+  "B02.warm.coverGone": {
+   "v": 6821.3,
+   "unit": "ms",
+   "note": "navigation start to the loader cover gone"
+  },
+  "B02.warm.coverSeen": {
+   "v": 272.6,
+   "unit": "ms",
+   "note": "navigation start to the loader cover first visible"
+  },
+  "B02.warm.count1": {
+   "v": 621.7,
+   "unit": "ms"
+  },
+  "B02.warm.count50": {
+   "v": 1738.4,
+   "unit": "ms"
+  },
+  "B02.warm.count70": {
+   "v": 2755,
+   "unit": "ms"
+  },
+  "B02.warm.count97": {
+   "v": 4588.3,
+   "unit": "ms"
+  },
+  "B02.warm.count100": {
+   "v": 5204.8,
+   "unit": "ms"
+  },
+  "B02.warm.last3pct": {
+   "v": 616.5,
+   "unit": "ms",
+   "note": "time spent on the last 3 percent"
+  },
+  "B02.warm.countSpan": {
+   "v": 4583.1,
+   "unit": "ms"
+  },
+  "B02.warm.after100ToGone": {
+   "v": 1616.5,
+   "unit": "ms",
+   "note": "counter at 100 until the cover is gone (assembly and hold)"
+  },
+  "B02.warm.rollDur": {
+   "v": 383.2,
+   "unit": "ms",
+   "note": "odometer roll of one digit (median of 20)"
+  },
+  "B02.warm.loaderParts": {
+   "v": "div#preloader-percent-digits.: w 73.13->91.41 in 17ms at -6399ms (linear) | div.preloader-percent-digit: ty -38.61->34.13 in 983ms at -1633ms (linear); w 24.38->30.47 in 17ms at -6399ms (linear) | div.preloader-percent-digit-num: w 24.38->30.47 in 17ms at -6399ms (linear) | div.preloader-percent-digit-num: w 24.38->30.47 in 17ms at -6399ms (linear) | div.preloader-percent-digit: ty -38.61->34.13 in 1067ms at -1633ms (linear); w 24.38->30.47 in 17ms at -6399ms (linear) | div.preloader-percent-digit-num: w 24.38->30.47 in 17ms at -6399ms (linear) | div.preloader-percent-digit-num: w 24.38->30.47 in 17ms at -6399ms (linear) | div.preloader-percent-digit: ty -38.61->34.07 in 983ms at -1466ms (linear); w 24.38->30.47 in 17ms at -6399ms (linear) | div.preloader-percent-digit-num: w 24.38->30.47 in 17ms at -6399ms (linear) | div.preloader-percent-digit-num: w 24.38->30.47 in 17ms at -6399ms (linear)",
+   "unit": "",
+   "note": "delays relative to the cover gone"
+  },
+  "T0.heroWords.n": {
+   "v": 14,
+   "unit": "count"
+  },
+  "T0.heroWords.ty.dur": {
+   "v": 783,
+   "unit": "ms",
+   "note": "hero title piece ty: time to 99 percent (median)"
+  },
+  "T0.heroWords.ty.t90": {
+   "v": 500,
+   "unit": "ms",
+   "note": "hero title piece ty: time to 90 percent (median)"
+  },
+  "T0.heroWords.ty.lambda": {
+   "v": 5.572,
+   "unit": "1/s",
+   "note": "exponential-follow rate fitted to the median curve"
+  },
+  "T0.heroWords.ty.delay": {
+   "v": 33,
+   "unit": "ms",
+   "note": "first start after the trigger"
+  },
+  "T0.heroWords.ty.stagger": {
+   "v": 50,
+   "unit": "ms"
+  },
+  "T0.heroWords.ty.from": {
+   "v": 43.96,
+   "unit": "px"
+  },
+  "T0.heroWords.ty.to": {
+   "v": 0,
+   "unit": ""
+  },
+  "T0.heroWords.ty.travel": {
+   "v": -43.96,
+   "unit": "",
+   "note": "end minus start (median)"
+  },
+  "T0.heroWords.ty.stagger50": {
+   "v": 50,
+   "unit": "ms",
+   "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
+  },
+  "T0.heroWords.ty.spread50": {
+   "v": 651,
+   "unit": "ms",
+   "note": "last piece half way minus first piece half way"
+  },
+  "T0.heroWords.ty.over": {
+   "v": 0,
+   "unit": "ratio",
+   "note": "overshoot past the end value"
+  },
+  "T0.heroWords.ty.ease": {
+   "v": "quad-out (rmse 0.061)",
+   "unit": ""
+  },
+  "T0.heroWords.rz.dur": {
+   "v": 550,
+   "unit": "ms",
+   "note": "hero title piece rz: time to 99 percent (median)"
+  },
+  "T0.heroWords.rz.t90": {
+   "v": 350,
+   "unit": "ms",
+   "note": "hero title piece rz: time to 90 percent (median)"
+  },
+  "T0.heroWords.rz.lambda": {
+   "v": 7.91,
+   "unit": "1/s",
+   "note": "exponential-follow rate fitted to the median curve"
+  },
+  "T0.heroWords.rz.delay": {
+   "v": 17,
+   "unit": "ms",
+   "note": "first start after the trigger"
+  },
+  "T0.heroWords.rz.stagger": {
+   "v": 50,
+   "unit": "ms"
+  },
+  "T0.heroWords.rz.from": {
+   "v": 14.74,
+   "unit": "deg"
+  },
+  "T0.heroWords.rz.to": {
+   "v": 0,
+   "unit": ""
+  },
+  "T0.heroWords.rz.travel": {
+   "v": -14.74,
+   "unit": "",
+   "note": "end minus start (median)"
+  },
+  "T0.heroWords.rz.stagger50": {
+   "v": 50,
+   "unit": "ms",
+   "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
+  },
+  "T0.heroWords.rz.spread50": {
+   "v": 649,
+   "unit": "ms",
+   "note": "last piece half way minus first piece half way"
+  },
+  "T0.heroWords.rz.over": {
+   "v": 0,
+   "unit": "ratio",
+   "note": "overshoot past the end value"
+  },
+  "T0.heroWords.rz.ease": {
+   "v": "quad-out (rmse 0.063)",
+   "unit": ""
+  },
+  "B02.header.n": {
+   "v": 4,
+   "unit": "count"
+  },
+  "B02.header.ty.dur": {
+   "v": 633,
+   "unit": "ms",
+   "note": "header item ty: time to 99 percent (median)"
+  },
+  "B02.header.ty.t90": {
+   "v": 400,
+   "unit": "ms",
+   "note": "header item ty: time to 90 percent (median)"
+  },
+  "B02.header.ty.lambda": {
+   "v": 6.828,
+   "unit": "1/s",
+   "note": "exponential-follow rate fitted to the median curve"
+  },
+  "B02.header.ty.delay": {
+   "v": 100,
+   "unit": "ms",
+   "note": "first start after the trigger"
+  },
+  "B02.header.ty.stagger": {
+   "v": 0,
+   "unit": "ms"
+  },
+  "B02.header.ty.from": {
+   "v": 41.44,
+   "unit": "px"
+  },
+  "B02.header.ty.to": {
+   "v": 0,
+   "unit": ""
+  },
+  "B02.header.ty.travel": {
+   "v": -41.44,
+   "unit": "",
+   "note": "end minus start (median)"
+  },
+  "B02.header.ty.stagger50": {
+   "v": 0,
+   "unit": "ms",
+   "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
+  },
+  "B02.header.ty.spread50": {
+   "v": 0,
+   "unit": "ms",
+   "note": "last piece half way minus first piece half way"
+  },
+  "B02.header.ty.over": {
+   "v": 0,
+   "unit": "ratio",
+   "note": "overshoot past the end value"
+  },
+  "B02.header.ty.ease": {
+   "v": "quad-out (rmse 0.06)",
+   "unit": ""
+  },
+  "B02.hint.n": {
+   "v": 3,
+   "unit": "count"
+  },
+  "B02.hint.op.dur": {
+   "v": 500,
+   "unit": "ms",
+   "note": "scroll hint piece op: time to 99 percent (median)"
+  },
+  "B02.hint.op.t90": {
+   "v": 317,
+   "unit": "ms",
+   "note": "scroll hint piece op: time to 90 percent (median)"
+  },
+  "B02.hint.op.lambda": {
+   "v": 9.083,
+   "unit": "1/s",
+   "note": "exponential-follow rate fitted to the median curve"
+  },
+  "B02.hint.op.delay": {
+   "v": 234,
+   "unit": "ms",
+   "note": "first start after the trigger"
+  },
+  "B02.hint.op.stagger": {
+   "v": 100,
+   "unit": "ms"
+  },
+  "B02.hint.op.from": {
+   "v": 0.01,
+   "unit": ""
+  },
+  "B02.hint.op.to": {
+   "v": 1,
+   "unit": ""
+  },
+  "B02.hint.op.travel": {
+   "v": 0.99,
+   "unit": "",
+   "note": "end minus start (median)"
+  },
+  "B02.hint.op.stagger50": {
+   "v": 99.5,
+   "unit": "ms",
+   "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
+  },
+  "B02.hint.op.spread50": {
+   "v": 199,
+   "unit": "ms",
+   "note": "last piece half way minus first piece half way"
+  },
+  "B02.hint.op.over": {
+   "v": 0,
+   "unit": "ratio",
+   "note": "overshoot past the end value"
+  },
+  "B02.hint.op.ease": {
+   "v": "cubic-out (rmse 0.066)",
+   "unit": ""
+  },
+  "B02.hint.sx.dur": {
+   "v": 417,
+   "unit": "ms",
+   "note": "scroll hint piece sx: time to 99 percent (median)"
+  },
+  "B02.hint.sx.t90": {
+   "v": 333,
+   "unit": "ms",
+   "note": "scroll hint piece sx: time to 90 percent (median)"
+  },
+  "B02.hint.sx.lambda": {
+   "v": 9.052,
+   "unit": "1/s",
+   "note": "exponential-follow rate fitted to the median curve"
+  },
+  "B02.hint.sx.delay": {
+   "v": 234,
+   "unit": "ms",
+   "note": "first start after the trigger"
+  },
+  "B02.hint.sx.stagger": {
+   "v": 100,
+   "unit": "ms"
+  },
+  "B02.hint.sx.from": {
+   "v": 0.8,
+   "unit": ""
+  },
+  "B02.hint.sx.to": {
+   "v": 1,
+   "unit": ""
+  },
+  "B02.hint.sx.travel": {
+   "v": 0.2,
+   "unit": "",
+   "note": "end minus start (median)"
+  },
+  "B02.hint.sx.stagger50": {
+   "v": 100,
+   "unit": "ms",
+   "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
+  },
+  "B02.hint.sx.spread50": {
+   "v": 200,
+   "unit": "ms",
+   "note": "last piece half way minus first piece half way"
+  },
+  "B02.hint.sx.over": {
+   "v": 0,
+   "unit": "ratio",
+   "note": "overshoot past the end value"
+  },
+  "B02.hint.sx.ease": {
+   "v": "quad-out (rmse 0.047)",
+   "unit": ""
+  },
+  "B02.hint.sy.dur": {
+   "v": 417,
+   "unit": "ms",
+   "note": "scroll hint piece sy: time to 99 percent (median)"
+  },
+  "B02.hint.sy.t90": {
+   "v": 333,
+   "unit": "ms",
+   "note": "scroll hint piece sy: time to 90 percent (median)"
+  },
+  "B02.hint.sy.lambda": {
+   "v": 9.052,
+   "unit": "1/s",
+   "note": "exponential-follow rate fitted to the median curve"
+  },
+  "B02.hint.sy.delay": {
+   "v": 234,
+   "unit": "ms",
+   "note": "first start after the trigger"
+  },
+  "B02.hint.sy.stagger": {
+   "v": 100,
+   "unit": "ms"
+  },
+  "B02.hint.sy.from": {
+   "v": 0.8,
+   "unit": ""
+  },
+  "B02.hint.sy.to": {
+   "v": 1,
+   "unit": ""
+  },
+  "B02.hint.sy.travel": {
+   "v": 0.2,
+   "unit": "",
+   "note": "end minus start (median)"
+  },
+  "B02.hint.sy.stagger50": {
+   "v": 100,
+   "unit": "ms",
+   "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
+  },
+  "B02.hint.sy.spread50": {
+   "v": 200,
+   "unit": "ms",
+   "note": "last piece half way minus first piece half way"
+  },
+  "B02.hint.sy.over": {
+   "v": 0,
+   "unit": "ratio",
+   "note": "overshoot past the end value"
+  },
+  "B02.hint.sy.ease": {
+   "v": "quad-out (rmse 0.047)",
+   "unit": ""
+  },
+  "B02.cross.n": {
+   "v": 4,
+   "unit": "count"
+  },
+  "B02.cross.rz.dur": {
+   "v": 483,
+   "unit": "ms",
+   "note": "corner cross rz: time to 99 percent (median)"
+  },
+  "B02.cross.rz.t90": {
+   "v": 317,
+   "unit": "ms",
+   "note": "corner cross rz: time to 90 percent (median)"
+  },
+  "B02.cross.rz.lambda": {
+   "v": 9.284,
+   "unit": "1/s",
+   "note": "exponential-follow rate fitted to the median curve"
+  },
+  "B02.cross.rz.delay": {
+   "v": 200,
+   "unit": "ms",
+   "note": "first start after the trigger"
+  },
+  "B02.cross.rz.stagger": {
+   "v": 300,
+   "unit": "ms"
+  },
+  "B02.cross.rz.from": {
+   "v": 1.715,
+   "unit": "deg"
+  },
+  "B02.cross.rz.to": {
+   "v": 180,
+   "unit": ""
+  },
+  "B02.cross.rz.travel": {
+   "v": 178.285,
+   "unit": "",
+   "note": "end minus start (median)"
+  },
+  "B02.cross.rz.stagger50": {
+   "v": 299,
+   "unit": "ms",
+   "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
+  },
+  "B02.cross.rz.spread50": {
+   "v": 299,
+   "unit": "ms",
+   "note": "last piece half way minus first piece half way"
+  },
+  "B02.cross.rz.over": {
+   "v": 0,
+   "unit": "ratio",
+   "note": "overshoot past the end value"
+  },
+  "B02.cross.rz.ease": {
+   "v": "quad-out (rmse 0.061)",
+   "unit": ""
+  },
+  "B02.warm.htmlClass": {
+   "v": "is-mobile is-ready is-white-bg",
+   "unit": ""
+  },
+  "meta.gpu": {
+   "v": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "unit": ""
+  },
+  "M.info": {
+   "v": "{\"bodyOverflow\":\"hidden\",\"scrollH\":812,\"vh\":812,\"pointerCoarse\":true,\"hoverNone\":true,\"htmlClass\":\"is-mobile is-ready is-white-bg\",\"off\":0}",
+   "unit": ""
+  },
+  "M.slow.native": {
+   "v": false,
+   "unit": "bool",
+   "note": "the document scrolls natively"
+  },
+  "M.slow.finger": {
+   "v": 300,
+   "unit": "px"
+  },
+  "M.slow.followRatio": {
+   "v": 1.008,
+   "unit": "ratio",
+   "note": "content movement / finger movement at release"
+  },
+  "M.slow.momentum": {
+   "v": 156.085,
+   "unit": "px",
+   "note": "travel after release"
+  },
+  "M.slow.releaseV": {
+   "v": 570.571,
+   "unit": "px/s",
+   "note": "finger speed over the last moves"
+  },
+  "M.slow.glide": {
+   "v": 0.274,
+   "unit": "s",
+   "note": "momentum distance / release speed (1/lambda for an exponential glide)"
+  },
+  "M.slow.lambda": {
+   "v": 2.174,
+   "unit": "1/s",
+   "note": "momentum decay"
+  },
+  "M.slow.settle": {
+   "v": 1953.8,
+   "unit": "ms",
+   "note": "release to still"
+  },
+  "M.flick.native": {
+   "v": false,
+   "unit": "bool",
+   "note": "the document scrolls natively"
+  },
+  "M.flick.finger": {
+   "v": 300,
+   "unit": "px"
+  },
+  "M.flick.followRatio": {
+   "v": 1.013,
+   "unit": "ratio",
+   "note": "content movement / finger movement at release"
+  },
+  "M.flick.momentum": {
+   "v": 261.859,
+   "unit": "px",
+   "note": "travel after release"
+  },
+  "M.flick.releaseV": {
+   "v": 839.866,
+   "unit": "px/s",
+   "note": "finger speed over the last moves"
+  },
+  "M.flick.glide": {
+   "v": 0.312,
+   "unit": "s",
+   "note": "momentum distance / release speed (1/lambda for an exponential glide)"
+  },
+  "M.flick.lambda": {
+   "v": 2.137,
+   "unit": "1/s",
+   "note": "momentum decay"
+  },
+  "M.flick.settle": {
+   "v": 2256.1,
+   "unit": "ms",
+   "note": "release to still"
+  },
+  "M.flickUp.native": {
+   "v": false,
+   "unit": "bool",
+   "note": "the document scrolls natively"
+  },
+  "M.flickUp.finger": {
+   "v": -300,
+   "unit": "px"
+  },
+  "M.flickUp.followRatio": {
+   "v": 1.029,
+   "unit": "ratio",
+   "note": "content movement / finger movement at release"
+  },
+  "M.flickUp.momentum": {
+   "v": -618.891,
+   "unit": "px",
+   "note": "travel after release"
+  },
+  "M.flickUp.releaseV": {
+   "v": -2252.252,
+   "unit": "px/s",
+   "note": "finger speed over the last moves"
+  },
+  "M.flickUp.glide": {
+   "v": 0.275,
+   "unit": "s",
+   "note": "momentum distance / release speed (1/lambda for an exponential glide)"
+  },
+  "M.flickUp.lambda": {
+   "v": 2.135,
+   "unit": "1/s",
+   "note": "momentum decay"
+  },
+  "M.flickUp.settle": {
+   "v": 2639,
+   "unit": "ms",
+   "note": "release to still"
+  },
+  "M.fast.native": {
+   "v": false,
+   "unit": "bool",
+   "note": "the document scrolls natively"
+  },
+  "M.fast.finger": {
+   "v": 400,
+   "unit": "px"
+  },
+  "M.fast.followRatio": {
+   "v": 1.05,
+   "unit": "ratio",
+   "note": "content movement / finger movement at release"
+  },
+  "M.fast.momentum": {
+   "v": 1609.021,
+   "unit": "px",
+   "note": "travel after release"
+  },
+  "M.fast.releaseV": {
+   "v": 7922.849,
+   "unit": "px/s",
+   "note": "finger speed over the last moves"
+  },
+  "M.fast.glide": {
+   "v": 0.203,
+   "unit": "s",
+   "note": "momentum distance / release speed (1/lambda for an exponential glide)"
+  },
+  "M.fast.lambda": {
+   "v": 2.118,
+   "unit": "1/s",
+   "note": "momentum decay"
+  },
+  "M.fast.settle": {
+   "v": 3106.9,
+   "unit": "ms",
+   "note": "release to still"
+  },
+  "M.tap.feedback": {
+   "v": "bg 697->765 333ms+27",
+   "unit": ""
+  },
+  "M.menu.open.cards.n": {
+   "v": 3,
+   "unit": "count"
+  },
+  "M.menu.open.cards.ty.dur": {
+   "v": 400,
+   "unit": "ms",
+   "note": "menu card ty: time to 99 percent (median)"
+  },
+  "M.menu.open.cards.ty.t90": {
+   "v": 267,
+   "unit": "ms",
+   "note": "menu card ty: time to 90 percent (median)"
+  },
+  "M.menu.open.cards.ty.lambda": {
+   "v": 11.124,
+   "unit": "1/s",
+   "note": "exponential-follow rate fitted to the median curve"
+  },
+  "M.menu.open.cards.ty.delay": {
+   "v": 58,
+   "unit": "ms",
+   "note": "first start after the trigger"
+  },
+  "M.menu.open.cards.ty.stagger": {
+   "v": 33.5,
+   "unit": "ms"
+  },
+  "M.menu.open.cards.ty.from": {
+   "v": 91.41,
+   "unit": "px"
+  },
+  "M.menu.open.cards.ty.to": {
+   "v": 0,
+   "unit": ""
+  },
+  "M.menu.open.cards.ty.travel": {
+   "v": -91.41,
+   "unit": "",
+   "note": "end minus start (median)"
+  },
+  "M.menu.open.cards.ty.stagger50": {
+   "v": 33.5,
+   "unit": "ms",
+   "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
+  },
+  "M.menu.open.cards.ty.spread50": {
+   "v": 67,
+   "unit": "ms",
+   "note": "last piece half way minus first piece half way"
+  },
+  "M.menu.open.cards.ty.over": {
+   "v": 0,
+   "unit": "ratio",
+   "note": "overshoot past the end value"
+  },
+  "M.menu.open.cards.ty.ease": {
+   "v": "quad-out (rmse 0.062)",
+   "unit": ""
+  },
+  "M.menu.open.cards.rz.dur": {
+   "v": 400,
+   "unit": "ms",
+   "note": "menu card rz: time to 99 percent (median)"
+  },
+  "M.menu.open.cards.rz.t90": {
+   "v": 267,
+   "unit": "ms",
+   "note": "menu card rz: time to 90 percent (median)"
+  },
+  "M.menu.open.cards.rz.lambda": {
+   "v": 11.102,
+   "unit": "1/s",
+   "note": "exponential-follow rate fitted to the median curve"
+  },
+  "M.menu.open.cards.rz.delay": {
+   "v": 58,
+   "unit": "ms",
+   "note": "first start after the trigger"
+  },
+  "M.menu.open.cards.rz.stagger": {
+   "v": 33.5,
+   "unit": "ms"
+  },
+  "M.menu.open.cards.rz.from": {
+   "v": -3.44,
+   "unit": "deg"
+  },
+  "M.menu.open.cards.rz.to": {
+   "v": 0,
+   "unit": ""
+  },
+  "M.menu.open.cards.rz.travel": {
+   "v": 3.44,
+   "unit": "",
+   "note": "end minus start (median)"
+  },
+  "M.menu.open.cards.rz.stagger50": {
+   "v": 33.5,
+   "unit": "ms",
+   "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
+  },
+  "M.menu.open.cards.rz.spread50": {
+   "v": 67,
+   "unit": "ms",
+   "note": "last piece half way minus first piece half way"
+  },
+  "M.menu.open.cards.rz.over": {
+   "v": 0,
+   "unit": "ratio",
+   "note": "overshoot past the end value"
+  },
+  "M.menu.open.cards.rz.ease": {
+   "v": "quad-out (rmse 0.062)",
+   "unit": ""
+  },
+  "M.menu.open.cards.op.dur": {
+   "v": 417,
+   "unit": "ms",
+   "note": "menu card op: time to 99 percent (median)"
+  },
+  "M.menu.open.cards.op.t90": {
+   "v": 267,
+   "unit": "ms",
+   "note": "menu card op: time to 90 percent (median)"
+  },
+  "M.menu.open.cards.op.lambda": {
+   "v": 11.223,
+   "unit": "1/s",
+   "note": "exponential-follow rate fitted to the median curve"
+  },
+  "M.menu.open.cards.op.delay": {
+   "v": 58,
+   "unit": "ms",
+   "note": "first start after the trigger"
+  },
+  "M.menu.open.cards.op.stagger": {
+   "v": 33.5,
+   "unit": "ms"
+  },
+  "M.menu.open.cards.op.from": {
+   "v": 0.02,
+   "unit": ""
+  },
+  "M.menu.open.cards.op.to": {
+   "v": 1,
+   "unit": ""
+  },
+  "M.menu.open.cards.op.travel": {
+   "v": 0.98,
+   "unit": "",
+   "note": "end minus start (median)"
+  },
+  "M.menu.open.cards.op.stagger50": {
+   "v": 33.5,
+   "unit": "ms",
+   "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
+  },
+  "M.menu.open.cards.op.spread50": {
+   "v": 67,
+   "unit": "ms",
+   "note": "last piece half way minus first piece half way"
+  },
+  "M.menu.open.cards.op.over": {
+   "v": 0,
+   "unit": "ratio",
+   "note": "overshoot past the end value"
+  },
+  "M.menu.open.cards.op.ease": {
+   "v": "quad-out (rmse 0.056)",
+   "unit": ""
+  },
+  "M.menu.open.links.n": {
+   "v": 4,
+   "unit": "count"
+  },
+  "M.menu.open.btn.n": {
+   "v": 3,
+   "unit": "count"
+  },
+  "M.menu.open.btn.ty.dur": {
+   "v": 334,
+   "unit": "ms",
+   "note": "button part ty: time to 99 percent (median)"
+  },
+  "M.menu.open.btn.ty.t90": {
+   "v": 234,
+   "unit": "ms",
+   "note": "button part ty: time to 90 percent (median)"
+  },
+  "M.menu.open.btn.ty.lambda": {
+   "v": 14.146,
+   "unit": "1/s",
+   "note": "exponential-follow rate fitted to the median curve"
+  },
+  "M.menu.open.btn.ty.delay": {
+   "v": 41,
+   "unit": "ms",
+   "note": "first start after the trigger"
+  },
+  "M.menu.open.btn.ty.stagger": {
+   "v": 0,
+   "unit": "ms"
+  },
+  "M.menu.open.btn.ty.from": {
+   "v": -0.01,
+   "unit": "px"
+  },
+  "M.menu.open.btn.ty.to": {
+   "v": -1.47,
+   "unit": ""
+  },
+  "M.menu.open.btn.ty.travel": {
+   "v": -1.46,
+   "unit": "",
+   "note": "end minus start (median)"
+  },
+  "M.menu.open.btn.ty.stagger50": {
+   "v": 0,
+   "unit": "ms",
+   "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
+  },
+  "M.menu.open.btn.ty.spread50": {
+   "v": 0,
+   "unit": "ms",
+   "note": "last piece half way minus first piece half way"
+  },
+  "M.menu.open.btn.ty.over": {
+   "v": 0,
+   "unit": "ratio",
+   "note": "overshoot past the end value"
+  },
+  "M.menu.open.btn.ty.ease": {
+   "v": "quad-out (rmse 0.079)",
+   "unit": ""
+  },
+  "M.menu.open.btn.rz.dur": {
+   "v": 17,
+   "unit": "ms",
+   "note": "button part rz: time to 99 percent (median)"
+  },
+  "M.menu.open.btn.rz.t90": {
+   "v": 17,
+   "unit": "ms",
+   "note": "button part rz: time to 90 percent (median)"
+  },
+  "M.menu.open.btn.rz.lambda": {
+   "v": 217.146,
+   "unit": "1/s",
+   "note": "exponential-follow rate fitted to the median curve"
+  },
+  "M.menu.open.btn.rz.delay": {
+   "v": 25,
+   "unit": "ms",
+   "note": "first start after the trigger"
+  },
+  "M.menu.open.btn.rz.stagger": {
+   "v": 0,
+   "unit": "ms"
+  },
+  "M.menu.open.btn.rz.from": {
+   "v": 180,
+   "unit": "deg"
+  },
+  "M.menu.open.btn.rz.to": {
+   "v": -90,
+   "unit": ""
+  },
+  "M.menu.open.btn.rz.travel": {
+   "v": -270,
+   "unit": "",
+   "note": "end minus start (median)"
+  },
+  "M.menu.open.btn.rz.stagger50": {
+   "v": 0,
+   "unit": "ms",
+   "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
+  },
+  "M.menu.open.btn.rz.spread50": {
+   "v": 0,
+   "unit": "ms",
+   "note": "last piece half way minus first piece half way"
+  },
+  "M.menu.open.btn.rz.over": {
+   "v": 0.332,
+   "unit": "ratio",
+   "note": "overshoot past the end value"
+  },
+  "M.menu.open.btn.rz.ease": {
+   "v": "quad-out (rmse 0.13)",
+   "unit": ""
+  },
+  "M.menu.open.wash.op.dur": {
+   "v": 350,
+   "unit": "ms"
+  },
+  "M.menu.open.wash.op.delay": {
+   "v": 25,
+   "unit": "ms"
+  },
+  "M.menu.open.wash.op.to": {
+   "v": 1,
+   "unit": ""
+  }
+ },
+ "curves": {
+  "B02.cold.counter": [
+   0.01,
+   0.023,
+   0.227,
+   0.335,
+   0.404,
+   0.44,
+   0.58,
+   0.51,
+   0.53,
+   0.65,
+   0.68,
+   0.63,
+   0.776,
+   0.72,
+   0.76,
+   0.89,
+   0.816,
+   0.85,
+   0.983,
+   0.99,
+   1.09
+  ],
+  "B02.warm.counter": [
+   0.01,
+   0.003,
+   0.167,
+   0.205,
+   0.31,
+   0.565,
+   0.56,
+   0.6,
+   0.62,
+   0.66,
+   0.79,
+   0.71,
+   0.74,
+   0.86,
+   0.88,
+   0.81,
+   0.83,
+   0.96,
+   0.99,
+   0.99,
+   1.09
+  ],
+  "T0.heroWords.ty": [
+   0,
+   0.032,
+   0.095,
+   0.212,
+   0.371,
+   0.508,
+   0.609,
+   0.684,
+   0.744,
+   0.791,
+   0.829,
+   0.861,
+   0.888,
+   0.911,
+   0.93,
+   0.946,
+   0.959,
+   0.97,
+   0.979,
+   0.986,
+   0.991
+  ],
+  "T0.heroWords.rz": [
+   0,
+   0.036,
+   0.104,
+   0.228,
+   0.387,
+   0.521,
+   0.619,
+   0.692,
+   0.75,
+   0.796,
+   0.834,
+   0.865,
+   0.892,
+   0.913,
+   0.932,
+   0.948,
+   0.961,
+   0.971,
+   0.98,
+   0.987,
+   0.992
+  ],
+  "B02.header.ty": [
+   0,
+   0.028,
+   0.113,
+   0.201,
+   0.385,
+   0.499,
+   0.612,
+   0.681,
+   0.742,
+   0.79,
+   0.829,
+   0.861,
+   0.889,
+   0.911,
+   0.93,
+   0.946,
+   0.96,
+   0.97,
+   0.979,
+   0.986,
+   0.992
+  ],
+  "B02.hint.op": [
+   0,
+   0.035,
+   0.101,
+   0.222,
+   0.387,
+   0.525,
+   0.626,
+   0.702,
+   0.757,
+   0.808,
+   0.848,
+   0.879,
+   0.899,
+   0.924,
+   0.939,
+   0.955,
+   0.97,
+   0.98,
+   0.99,
+   0.99,
+   1
+  ],
+  "B02.hint.sx": [
+   0,
+   0.05,
+   0.075,
+   0.175,
+   0.3,
+   0.425,
+   0.525,
+   0.625,
+   0.7,
+   0.75,
+   0.775,
+   0.8,
+   0.85,
+   0.863,
+   0.9,
+   0.9,
+   0.95,
+   0.95,
+   0.95,
+   0.95,
+   1
+  ],
+  "B02.hint.sy": [
+   0,
+   0.05,
+   0.075,
+   0.175,
+   0.3,
+   0.425,
+   0.525,
+   0.625,
+   0.7,
+   0.75,
+   0.775,
+   0.8,
+   0.85,
+   0.863,
+   0.9,
+   0.9,
+   0.95,
+   0.95,
+   0.95,
+   0.95,
+   1
+  ],
+  "B02.cross.rz": [
+   0,
+   0.032,
+   0.08,
+   0.191,
+   0.353,
+   0.49,
+   0.599,
+   0.678,
+   0.74,
+   0.79,
+   0.829,
+   0.863,
+   0.89,
+   0.913,
+   0.932,
+   0.948,
+   0.961,
+   0.972,
+   0.98,
+   0.987,
+   0.993
+  ],
+  "M.menu.open.cards.ty": [
+   0,
+   0.022,
+   0.061,
+   0.125,
+   0.221,
+   0.348,
+   0.476,
+   0.582,
+   0.666,
+   0.733,
+   0.786,
+   0.829,
+   0.864,
+   0.893,
+   0.917,
+   0.937,
+   0.953,
+   0.967,
+   0.977,
+   0.985,
+   0.992
+  ],
+  "M.menu.open.cards.rz": [
+   0,
+   0.022,
+   0.061,
+   0.125,
+   0.222,
+   0.347,
+   0.475,
+   0.581,
+   0.665,
+   0.732,
+   0.786,
+   0.829,
+   0.863,
+   0.892,
+   0.918,
+   0.936,
+   0.953,
+   0.966,
+   0.976,
+   0.984,
+   0.991
+  ],
+  "M.menu.open.cards.op": [
+   0,
+   0.029,
+   0.078,
+   0.158,
+   0.279,
+   0.416,
+   0.538,
+   0.637,
+   0.715,
+   0.766,
+   0.817,
+   0.86,
+   0.888,
+   0.914,
+   0.934,
+   0.954,
+   0.969,
+   0.98,
+   0.985,
+   0.99,
+   1
+  ],
+  "M.menu.open.btn.ty": [
+   0,
+   0.014,
+   0.041,
+   0.089,
+   0.171,
+   0.296,
+   0.432,
+   0.554,
+   0.644,
+   0.719,
+   0.774,
+   0.822,
+   0.863,
+   0.89,
+   0.918,
+   0.938,
+   0.952,
+   0.966,
+   0.979,
+   0.986,
+   0.993
+  ],
+  "M.menu.open.btn.rz": [
+   0,
+   0.067,
+   0.133,
+   0.2,
+   0.266,
+   0.333,
+   0.4,
+   0.466,
+   0.533,
+   0.599,
+   0.666,
+   0.733,
+   0.799,
+   0.866,
+   0.932,
+   0.999,
+   1.066,
+   1.132,
+   1.199,
+   1.265,
+   1.332
+  ]
+ }
+}

@@ -4,7 +4,7 @@
  * Usage in the console: await __ihMeasure.scroll(0, 6000, 1500)  // from, to (px), speed (px/s)
  */
 import { FrameSampler, type FrameReport } from '../engine/frameSampler';
-import { scrollToY } from '../engine/scroll';
+import { ScrollTrigger, scrollToY } from '../engine/scroll';
 import { journey, journeySegments, scrollForHero, scrollForHold } from '../engine/journey';
 import { opening, timing } from './opening';
 
@@ -39,7 +39,7 @@ export function installMeasure() {
     scroll,
     idle,
     hero: (i: number, k = -1) => scrollForHero(i, k),
-    journey: () => ({ top: journey.top, total: journey.total, vh: journey.vh, heroes: journey.heroes, cam: journey.cam, u: [...journey.u], occ: journey.occ, wipe: journey.wipe }),
+    journey: () => ({ top: journey.top, total: journey.total, vh: journey.vh, heroes: journey.heroes, cam: journey.cam, u: [...journey.u], occ: journey.occ, wipe: journey.wipe, framed: journey.framed, mounted: journey.mounted, frame: { ...journey.frame }, heroShift: journey.heroShift, hero: journey.hero, exit: journey.exit }),
     goto: (y: number) => scrollToY(y, { immediate: true }),
     segs: journeySegments,
     /** scroll offset of hero `i` at hold progress `u` (the story hero: i = 1) */
@@ -47,5 +47,7 @@ export function installMeasure() {
     /** jump to the invitation story at hold progress `u` */
     story: (u: number) => scrollToY(scrollForHold(journey.heroes.indexOf('invite'), u), { immediate: true }),
     opening: () => ({ phase: opening.phase, beat: opening.endAt, readyAt: timing.ready, doneAt: timing.done, skipped: opening.skipped }),
+    /** live scroll triggers (a page change must not leave the old page's behind) */
+    triggers: () => ScrollTrigger.getAll().length,
   };
 }

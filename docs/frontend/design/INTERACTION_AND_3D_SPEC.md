@@ -9,7 +9,7 @@ Owners: Agent 03 (choreography) and Agent 04 (implementation), with Agent 12 for
 ## 1. Principles
 
 1. Motion explains, guides or delights at moments of meaning (open, reveal, confirm). It never stands between the user and content or actions.
-2. Native scroll stays native. Scroll position drives animation progress; it is never replaced by a scroll-jacking library by default. Lenis-style smoothing is opt-in for the homepage on the `3d-high` tier only, and off under reduced motion and touch.
+2. Native scroll stays native. Scroll position drives animation progress; it is never replaced by a scroll-jacking library by default. Lenis-style smoothing is opt-in for the homepage on the `3d-high` tier only, and off under reduced motion. Touch (L-33, marketing website only): phones on the `3d-high` or `3d-low` tier scroll like the measured reference (1:1 follow, then an exponential glide of about 2.15 per second, `prototype/web/motion-audit.md` rows 48 to 51); phones on the `2d` tier and in-app browsers keep native scrolling; a configuration switch turns it off, with native scrolling as the fallback.
 3. One focal animation per viewport.
 4. Every 3D or animated moment has `2d` and `static` equivalents that carry the same content.
 5. Budgets are measured on devices, not assumed (§7).

@@ -11,15 +11,18 @@ import { opening } from '../app/opening';
 import { onReveal } from '../app/boot';
 import { motion, setMotionPaused, subscribeMotion } from '../engine/motion';
 import { Monogram, Wordmark } from './Logo';
-import { Menu } from './Menu';
+import { MENU_COVER_ATTR, Menu } from './Menu';
 import { RollText, setFillOrigin, useMagnetic } from './Micro';
 import { Arrow } from './Arrow';
+import { applyVars, getThemeId, heroPairVars, surfaceFor } from '../theme/theme';
 
 /**
  * Header: the lockup on the left; pause-motion, language, call to action and menu on the right.
- * It tucks away while reading down and returns on the way up (a deliberate difference from the reference,
- * which keeps its header fixed), adapts to the surface beneath it, and enters after the opening with the
- * reference's interface timing (rise 48 px, expo-out, 0.1 s offsets).
+ * It stays in place while scrolling, as on the reference (B10; config `features.headerTuck` makes it tuck away on
+ * the way down and return on the way up), adapts to the surface beneath it, and enters after the opening with the
+ * reference's interface timing (rise 48 px, expo-out, 0.1 s offsets). While the menu's cards are open the page stays
+ * visible, so the header keeps the page's surface (on phones the menu covers the page in its own colour, and the
+ * header takes that surface); its other controls stay in view but inert (L-35).
  */
 export function Header() {
   const { c, to } = useLang();
@@ -54,6 +57,8 @@ export function Header() {
     const el = header.current!;
     let hidden = false;
     let lastSurface = '';
+    let lastPair = '';
+    let pairSet: string[] = [];
     let acc = 0;
     let lastY = scrollState.y;
     const un = addTick(() => {
@@ -76,13 +81,26 @@ export function Header() {
       // what actually lies under the header: during a section wipe the backdrop reports the colour covering the
       // header strip (it changes when the wipe's disc reaches the header, not at the wipe's halfway point, QA-35)
       const ds = document.documentElement.dataset;
-      const s = openRef.current ? 'dark' : overJourney ? journey.surface : (ds.headSurface ?? ds.surface ?? 'dark');
+      // the menu's cards leave the page in view, so the header keeps the page's surface while it is open; on phones
+      // the menu covers the page with its own colour, and the header then takes that surface (L-35)
+      const covered = document.documentElement.hasAttribute(MENU_COVER_ATTR);
+      const s = covered ? surfaceFor('menu') : overJourney ? journey.surface : (ds.headSurface ?? ds.surface ?? 'dark');
       if (s !== lastSurface) {
         el.dataset.surface = s;
         lastSurface = s;
       }
+      // over the journey the header takes the pair of the world beneath it
+      const wk = overJourney && !covered ? (journey.wipe < 0.5 ? journey.worldFrom : journey.worldTo) : '';
+      const pk = wk ? `${getThemeId()}|${wk}` : '';
+      if (pk !== lastPair) {
+        lastPair = pk;
+        pairSet = applyVars(el, wk ? heroPairVars(wk) : {}, pairSet);
+      }
     }, 30);
-    return un;
+    return () => {
+      un();
+      applyVars(el, {}, pairSet);
+    };
   }, [tier]);
 
   return (
@@ -126,6 +144,10 @@ export function Header() {
                 <Arrow size={14} />
               </span>
               <RollText>{c.header.cta}</RollText>
+              <span className="pill-dots" aria-hidden="true">
+                <i />
+                <i />
+              </span>
             </TLink>
           )}
           {config.features.menu && (

@@ -40,7 +40,8 @@ export function edgeTint(key: string): string {
     const w = t.worlds[key.slice(2) as keyof typeof t.worlds];
     return w ? mix(w.center, w.light, 0.16) : t.surfaces.dark.raised;
   }
-  const s = t.surfaces[surfaceOf(key)];
+  const all = t.surfaces as Record<string, typeof t.surfaces.dark>;
+  const s = all[surfaceOf(key)] ?? t.surfaces.dark;
   return surfaceOf(key) === 'light' ? s.raised : mix(s.raised, s.fg, 0.07);
 }
 

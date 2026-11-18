@@ -7,8 +7,9 @@ import { TLink } from '../components/TLink';
 import { Arrow } from '../components/Arrow';
 import { Footer } from '../sections/Footer';
 import { KeepScrolling } from '../sections/KeepScrolling';
-import { onReveal } from '../app/boot';
+import { isRevealed, onReveal } from '../app/boot';
 import { MotifSvg } from '../art/Motifs';
+import { useSurface } from '../theme/useSurface';
 
 /** Placeholder page (built in a later run) that carries the shared header, transitions, surfaces and footer. */
 export function Stub({ page }: { page: 'templates' | 'about' }) {
@@ -17,11 +18,14 @@ export function Stub({ page }: { page: 'templates' | 'about' }) {
   const { tier } = useTier();
   const s = c.stub[page];
   const root = useRef<HTMLElement>(null);
+  const surface = useSurface(page === 'templates' ? 'templatesPage' : 'aboutPage');
   const occ = new URLSearchParams(search).get('occasion');
   const occName = occ && occ in c.templates ? c.templates[occ as keyof typeof c.templates].name : '';
 
   useLayoutEffect(() => {
-    if (tier === 'static') return;
+    // reached by a page change: the page is already composed under the cover and the opening hole is the
+    // entrance, as on the reference (B09); the rise below plays on a first visit, after the opening
+    if (tier === 'static' || isRevealed()) return;
     const el = root.current!;
     const lines = el.querySelectorAll('.ln-i');
     const fades = el.querySelectorAll('[data-stub-fade]');
@@ -42,7 +46,7 @@ export function Stub({ page }: { page: 'templates' | 'about' }) {
 
   return (
     <>
-      <section ref={root} className="stub" data-surface="dark" aria-labelledby="stub-title">
+      <section ref={root} className="stub" data-surface={surface} aria-labelledby="stub-title">
         <div className="container stub-grid">
           <div>
             <p className="t-eyebrow sec-eyebrow" data-stub-fade="">

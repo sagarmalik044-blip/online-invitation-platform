@@ -1,0 +1,44 @@
+{
+ "generated": "2026-11-17T16:19:51.425Z",
+ "results": [
+  {
+   "id": "A05",
+   "check": "no CSS blur or backdrop blur in the stylesheets",
+   "value": "0 blur filters",
+   "tolerance": "0",
+   "status": "PASS",
+   "source": "script",
+   "evidence": "scripts/qa/sharpness.mjs",
+   "note": ""
+  },
+  {
+   "id": "A05",
+   "check": "DOM text on integer device pixels (hero 1, DPR 1 and 2)",
+   "value": "8 and 5 text elements at fractional offsets",
+   "tolerance": "0",
+   "status": "FAIL",
+   "source": "script",
+   "evidence": "scripts/qa/sharpness.mjs"
+  },
+  {
+   "id": "A05",
+   "check": "edge sharpness (variance of the Laplacian) against the sharpest earlier build",
+   "value": "name 903 / 339, text 2962 / 1294 (DPR 1 / 2)",
+   "tolerance": "not below the recorded baseline",
+   "status": "BLOCKED",
+   "source": "script",
+   "evidence": "qa/metrics/sharpness.json",
+   "note": "no capture of an earlier build is available to compare; these numbers become the baseline"
+  },
+  {
+   "id": "A06",
+   "check": "black point of the dark ground (1st percentile luminance, hero 1)",
+   "value": "16 / 16 (median 20.7)",
+   "tolerance": "1st percentile at most 24 of 255 on dark worlds (no grey haze)",
+   "status": "PASS",
+   "source": "script",
+   "evidence": "scripts/qa/sharpness.mjs",
+   "partial": true
+  }
+ ]
+}

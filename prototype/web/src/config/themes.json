@@ -1,7 +1,13 @@
 {
-  "_note": "Single source of truth for colour (owner rule R-1: data, not code). CSS variables and the 3D uniforms are both generated from this file. Text pairs are checked against WCAG AA by scripts/check-contrast.mjs. Run 3 (visual QA): a disciplined hierarchy of one dominant ground (obsidian in Maison), ivory for words and paper, real metal for gold (metalGold and metalRose are reflectances for the 3D metals, not text colours), and one jewel world per hero and per occasion, each with its own hue so no two neighbours look alike. Gold is never a UI fill. Surfaces: dark = obsidian chapters, light = ivory chapters, wine = footer. Worlds: centre (the pool of light), edge (near black), accent and light of each hero and occasion. Run 4: brand tokens for the invitation story (skin = porcelain of the sculptural guest, silk and silkSheen = her gown, hair = sculpted hair, stone = the venue arch, leaf and bloom = greenery and roses, phoneFrame and phoneBack = the phone, doorLight = the light inside the venue door, ribbon = the ribbon of light, goldInk = gold for words on paper). 'phone' (shared by all themes) colours the messenger screen inside the phone; it is a generic messenger, not any real app's colours.",
-  "default": "maison",
-  "order": ["maison", "emerald", "ruby"],
+  "_note": "Single source of truth for colour (owner rule R-1: data, not code). CSS variables and the 3D uniforms are both generated from this file; text pairs are checked against WCAG AA by scripts/check-contrast.mjs. Phase 1 (2026-11-17, L-32): the Maison, Emerald and Ruby themes the owner rejected are replaced by four research-based directions (PHASE-0-REPORT.md section 5, qa/palette/research.json): interfaces carry almost no colour, grounds are very dark (warm or green) or very light, one disciplined accent at most, metals as light and never as a flat fill; each theme's hero worlds stay in one colour family and change by light, not by hue. Surfaces: dark = main chapters, light = ivory chapters, wine = footer (name kept for the code). Worlds: centre (pool of light), edge, accent and light per hero and occasion. Brand tokens also colour the 3D studio floor (wine), dust, pearl, velvet and the invitation story (skin, silk, hair, stone, leaf, bloom, phone, door light, ribbon). 'phone' (shared by all themes) colours the generic messenger screen inside the story phone, not any real app's colours. L-34 (2026-11-17): the owner chose none of the four options and gave a reference set of saturated colour pairs; the 'fan' theme (default) gives each hero and occasion one pair, deep ground and bright glow, with deep navy and honey gold carrying the site, honey dawn ivory for light chapters and royal maroon for the footer. The four earlier options stay for comparison. L-34a: the pairs cover the whole site; 'sections' maps each section and page to a surface (fan: intro honey dawn, featured emerald and bright leaf, keep-scrolling royal blue and neon lime, menu midnight plum and honey dawn, footer royal maroon and electric coral).",
+  "default": "fan",
+  "order": [
+    "fan",
+    "noir",
+    "atelier",
+    "midnight",
+    "ivory"
+  ],
   "phone": {
     "headerBg": "#103A35",
     "headerFg": "#FFFFFF",
@@ -29,70 +35,559 @@
     "barSoft": "#5C6461"
   },
   "themes": {
-    "maison": {
-      "label": "Maison",
+    "fan": {
+      "label": "Colour Fan",
       "brand": {
-        "gold": "#E4C98E",
-        "goldDeep": "#A47C38",
-        "goldHi": "#FFF1CF",
-        "goldInk": "#7A5A1E",
-        "rose": "#E3A995",
-        "pearl": "#F5F0E7",
-        "wine": "#5E0E20",
-        "secondary": "#0A3A41",
-        "dust": "#F0DDB2",
-        "metalGold": "#F5D58E",
-        "metalRose": "#F1C1AB",
-        "ink": "#1B1620",
-        "velvet": "#17101A",
+        "gold": "#F3BF07",
+        "goldDeep": "#B8860B",
+        "goldHi": "#FFE9A8",
+        "goldInk": "#7A5200",
+        "rose": "#F08A6A",
+        "pearl": "#FFF6EA",
+        "wine": "#3F0D37",
+        "secondary": "#02194E",
+        "dust": "#FFE3A0",
+        "metalGold": "#F7CF62",
+        "metalRose": "#F4A98E",
+        "ink": "#170412",
+        "velvet": "#3F0D37",
         "skin": "#EFE7DC",
-        "silk": "#6A1029",
-        "silkSheen": "#F6C3CB",
-        "hair": "#2A1B15",
-        "stone": "#EEE7DB",
-        "leaf": "#2C5A45",
-        "bloom": "#F1CBC3",
-        "bloomDeep": "#C9727A",
-        "phoneFrame": "#DCC49A",
-        "phoneBack": "#E9E1D4",
-        "doorLight": "#FFE2B4",
-        "ribbon": "#FFE6B5"
+        "silk": "#660204",
+        "silkSheen": "#FFB59C",
+        "hair": "#24150F",
+        "stone": "#F1E6D6",
+        "leaf": "#2E6B3A",
+        "bloom": "#FFC2A8",
+        "bloomDeep": "#EC501C",
+        "phoneFrame": "#E7C77E",
+        "phoneBack": "#EFE4D4",
+        "doorLight": "#FFE7A8",
+        "ribbon": "#F3BF07"
       },
       "surfaces": {
-        "dark": { "bg": "#09080B", "raised": "#131116", "fg": "#F4EFE6", "fgSoft": "#D3CBC0", "fgMuted": "#A39A90", "accent": "#E4C98E", "line": "#2A2630", "lineStrong": "#77707D", "glow": "#1A1720", "glowHover": "#24202B", "buttonBg": "#F4EFE6", "buttonFg": "#0B0A0E", "focus": "#E4C98E" },
-        "light": { "bg": "#F4EFE6", "raised": "#FAF7F1", "fg": "#15121A", "fgSoft": "#3F3A45", "fgMuted": "#625B66", "accent": "#7A5A1E", "line": "#E1D9CC", "lineStrong": "#8B8179", "glow": "#FBF8F2", "glowHover": "#EFE6D6", "buttonBg": "#15121A", "buttonFg": "#F4EFE6", "focus": "#5E0E20" },
-        "wine": { "bg": "#1E0711", "raised": "#2B0B19", "fg": "#F4EFE6", "fgSoft": "#E0D2CC", "fgMuted": "#B9A3A3", "accent": "#E4C98E", "line": "#3E1726", "lineStrong": "#957780", "glow": "#2C0C1A", "glowHover": "#391224", "buttonBg": "#F4EFE6", "buttonFg": "#1E0711", "focus": "#E4C98E" }
+        "dark": {
+          "bg": "#021440",
+          "raised": "#0A2257",
+          "fg": "#FFF6EA",
+          "fgSoft": "#EADBD0",
+          "fgMuted": "#B9A9B3",
+          "accent": "#F3BF07",
+          "line": "#1A2C5E",
+          "lineStrong": "#7383B3",
+          "glow": "#0A1E52",
+          "glowHover": "#11286A",
+          "buttonBg": "#F3BF07",
+          "buttonFg": "#02143F",
+          "focus": "#F3BF07"
+        },
+        "light": {
+          "bg": "#FFF4E6",
+          "raised": "#FFFAF2",
+          "fg": "#2A0A24",
+          "fgSoft": "#4F2A47",
+          "fgMuted": "#6E4A65",
+          "accent": "#8A3A00",
+          "line": "#EED9C2",
+          "lineStrong": "#8C7660",
+          "glow": "#FFFAF3",
+          "glowHover": "#FBE8CF",
+          "buttonBg": "#3F0D37",
+          "buttonFg": "#FFF4E6",
+          "focus": "#3F0D37"
+        },
+        "wine": {
+          "bg": "#2A0103",
+          "raised": "#3B0306",
+          "fg": "#FFF1E6",
+          "fgSoft": "#F0CFC2",
+          "fgMuted": "#C99A90",
+          "accent": "#FF8A5C",
+          "line": "#4A0B10",
+          "lineStrong": "#A06A66",
+          "glow": "#3A0207",
+          "glowHover": "#4A0409",
+          "buttonBg": "#FF8A5C",
+          "buttonFg": "#2A0103",
+          "focus": "#FF8A5C"
+        },
+        "plum": {
+          "bg": "#3F0D37",
+          "raised": "#4D1544",
+          "fg": "#FFF2E2",
+          "fgSoft": "#F0D9C8",
+          "fgMuted": "#CDB0B8",
+          "accent": "#ECBD77",
+          "line": "#5A2050",
+          "lineStrong": "#A27C98",
+          "glow": "#4A1242",
+          "glowHover": "#5A1A50",
+          "buttonBg": "#ECBD77",
+          "buttonFg": "#3F0D37",
+          "focus": "#ECBD77"
+        },
+        "emerald": {
+          "bg": "#0F3236",
+          "raised": "#164249",
+          "fg": "#F4FFEA",
+          "fgSoft": "#D3E6D5",
+          "fgMuted": "#A8C3B2",
+          "accent": "#BEF188",
+          "line": "#22545A",
+          "lineStrong": "#6FA39A",
+          "glow": "#123A3F",
+          "glowHover": "#184A50",
+          "buttonBg": "#BEF188",
+          "buttonFg": "#0F3236",
+          "focus": "#BEF188"
+        },
+        "blue": {
+          "bg": "#0A3BB8",
+          "raised": "#1146C8",
+          "fg": "#F6FFE6",
+          "fgSoft": "#DDE6FF",
+          "fgMuted": "#C2CEF4",
+          "accent": "#CBF01A",
+          "line": "#2A5AD6",
+          "lineStrong": "#A9BCF2",
+          "glow": "#0D40C4",
+          "glowHover": "#164CD6",
+          "buttonBg": "#CBF01A",
+          "buttonFg": "#0A2A85",
+          "focus": "#CBF01A"
+        },
+        "honey": {
+          "bg": "#ECBD77",
+          "raised": "#F3CC90",
+          "fg": "#3F0D37",
+          "fgSoft": "#55204B",
+          "fgMuted": "#653058",
+          "accent": "#3F0D37",
+          "line": "#D9A866",
+          "lineStrong": "#7E4F3E",
+          "glow": "#F0C684",
+          "glowHover": "#F4D39E",
+          "buttonBg": "#3F0D37",
+          "buttonFg": "#ECBD77",
+          "focus": "#3F0D37"
+        }
       },
       "worlds": {
-        "opening": { "center": "#0B0A0D", "edge": "#000000", "accent": "#E4C98E", "light": "#FFF4E2", "surface": "dark" },
-        "name": { "center": "#18151E", "edge": "#020203", "accent": "#E4C98E", "light": "#FFF4E2", "surface": "dark" },
-        "invite": { "center": "#0A3A41", "edge": "#01090B", "accent": "#E4C98E", "light": "#FFF4E2", "surface": "dark" },
-        "rings": { "center": "#152752", "edge": "#02050F", "accent": "#EBB9A6", "light": "#FFF4E2", "surface": "dark" },
-        "wedding": { "center": "#5A1020", "edge": "#110206", "accent": "#E4C98E", "light": "#FFF4E2", "surface": "dark" },
-        "engagement": { "center": "#4E1A3D", "edge": "#0E040C", "accent": "#EDBBA8", "light": "#FFF0EA", "surface": "dark" },
-        "birthday": { "center": "#23215F", "edge": "#05040F", "accent": "#D8DEF0", "light": "#F2F4FF", "surface": "dark" },
-        "babyShower": { "center": "#F4EDE1", "edge": "#E2D5BF", "accent": "#7A5A1E", "light": "#FFF8EC", "surface": "light" },
-        "housewarming": { "center": "#0C4535", "edge": "#010E0A", "accent": "#E4C98E", "light": "#FFF4E2", "surface": "dark" },
-        "anniversary": { "center": "#6A0E2C", "edge": "#140308", "accent": "#EFBBA9", "light": "#FFF0EA", "surface": "dark" },
-        "festival": { "center": "#34155B", "edge": "#09040F", "accent": "#EED38E", "light": "#FFF4E2", "surface": "dark" }
+        "opening": {
+          "center": "#0D0418",
+          "edge": "#000000",
+          "accent": "#ECBD77",
+          "light": "#FFF0D8",
+          "surface": "dark",
+          "text": {
+            "fg": "#FFF0D8",
+            "fgSoft": "#D3C6B5",
+            "fgMuted": "#A3968F",
+            "line": "#342A37",
+            "lineStrong": "#695E61",
+            "raised": "#1E1525",
+            "glow": "#191022",
+            "glowHover": "#251C2B",
+            "buttonBg": "#ECBD77",
+            "buttonFg": "#0D0418",
+            "focus": "#ECBD77"
+          }
+        },
+        "name": {
+          "center": "#3F0D37",
+          "edge": "#0E020C",
+          "accent": "#ECBD77",
+          "light": "#FFF0D8",
+          "surface": "dark",
+          "text": {
+            "fg": "#FFF0D8",
+            "fgSoft": "#DCC7BB",
+            "fgMuted": "#B69A9B",
+            "line": "#5E3151",
+            "lineStrong": "#8A6676",
+            "raised": "#4C1D42",
+            "glow": "#49183F",
+            "glowHover": "#522447",
+            "buttonBg": "#ECBD77",
+            "buttonFg": "#3F0D37",
+            "focus": "#ECBD77"
+          }
+        },
+        "invite": {
+          "center": "#0B2A6B",
+          "edge": "#010616",
+          "accent": "#F3BF07",
+          "light": "#FFF3CF",
+          "surface": "dark",
+          "text": {
+            "fg": "#FFF3CF",
+            "fgSoft": "#D3CFBD",
+            "fgMuted": "#A2A7A9",
+            "line": "#324A7B",
+            "lineStrong": "#6F7C94",
+            "raised": "#1C3872",
+            "glow": "#173470",
+            "glowHover": "#233E75",
+            "buttonBg": "#F3BF07",
+            "buttonFg": "#0B2A6B",
+            "focus": "#F3BF07"
+          }
+        },
+        "rings": {
+          "center": "#1C5056",
+          "edge": "#031012",
+          "accent": "#BEF188",
+          "light": "#F2FFE6",
+          "surface": "dark",
+          "text": {
+            "fg": "#F2FFE6",
+            "fgSoft": "#D6E8D3",
+            "fgMuted": "#AEC7B8",
+            "line": "#3E6C6D",
+            "lineStrong": "#81A29A",
+            "raised": "#2B5C60",
+            "glow": "#27595D",
+            "glowHover": "#316264",
+            "buttonBg": "#BEF188",
+            "buttonFg": "#1C5056",
+            "focus": "#BEF188"
+          }
+        },
+        "wedding": {
+          "center": "#7A0A10",
+          "edge": "#160103",
+          "accent": "#FF8A5C",
+          "light": "#FFE6DC",
+          "surface": "dark",
+          "text": {
+            "fg": "#FFE6DC",
+            "fgSoft": "#EBC5BD",
+            "fgMuted": "#D6A29D",
+            "line": "#8F2D31",
+            "lineStrong": "#BD7876",
+            "raised": "#83191E",
+            "glow": "#81151A",
+            "glowHover": "#872024",
+            "buttonBg": "#FF8A5C",
+            "buttonFg": "#7A0A10",
+            "focus": "#FF8A5C"
+          }
+        },
+        "engagement": {
+          "center": "#4A1242",
+          "edge": "#10030E",
+          "accent": "#ECBD77",
+          "light": "#FFF0D8",
+          "surface": "dark",
+          "text": {
+            "fg": "#FFF0D8",
+            "fgSoft": "#DEC8BD",
+            "fgMuted": "#BA9C9F",
+            "line": "#67365A",
+            "lineStrong": "#946D80",
+            "raised": "#57224D",
+            "glow": "#531D4A",
+            "glowHover": "#5C2851",
+            "buttonBg": "#ECBD77",
+            "buttonFg": "#4A1242",
+            "focus": "#ECBD77"
+          }
+        },
+        "birthday": {
+          "center": "#0A3FC2",
+          "edge": "#020C33",
+          "accent": "#CBF01A",
+          "light": "#F4FFD6",
+          "surface": "dark",
+          "text": {
+            "fg": "#F4FFD6",
+            "fgSoft": "#E1F0D4",
+            "fgMuted": "#B7CDD1",
+            "line": "#2F5EC5",
+            "lineStrong": "#84A3CC",
+            "raised": "#1A4CC3",
+            "glow": "#1649C3",
+            "glowHover": "#2152C4",
+            "buttonBg": "#CBF01A",
+            "buttonFg": "#0A3FC2",
+            "focus": "#CBF01A"
+          }
+        },
+        "babyShower": {
+          "center": "#F6D9A8",
+          "edge": "#E6BF84",
+          "accent": "#8A3A00",
+          "light": "#FFF6E6",
+          "surface": "light",
+          "text": {
+            "fg": "#451D00",
+            "fgSoft": "#532C0D",
+            "fgMuted": "#684322",
+            "line": "#DABB8D",
+            "lineStrong": "#95724C",
+            "raised": "#F9E6C6",
+            "glow": "#FAEACF",
+            "glowHover": "#EDCC9B",
+            "buttonBg": "#8A3A00",
+            "buttonFg": "#FFF6E6",
+            "focus": "#8A3A00"
+          }
+        },
+        "housewarming": {
+          "center": "#1F5A47",
+          "edge": "#04140F",
+          "accent": "#BEF188",
+          "light": "#F2FFE6",
+          "surface": "dark",
+          "text": {
+            "fg": "#F2FFE6",
+            "fgSoft": "#E5F5DC",
+            "fgMuted": "#BBD4BD",
+            "line": "#417460",
+            "lineStrong": "#89AD97",
+            "raised": "#2E6652",
+            "glow": "#2A624F",
+            "glowHover": "#346B57",
+            "buttonBg": "#BEF188",
+            "buttonFg": "#1F5A47",
+            "focus": "#BEF188"
+          }
+        },
+        "anniversary": {
+          "center": "#6A0A16",
+          "edge": "#140104",
+          "accent": "#ECBD77",
+          "light": "#FFF0D8",
+          "surface": "dark",
+          "text": {
+            "fg": "#FFF0D8",
+            "fgSoft": "#E4C7B5",
+            "fgMuted": "#C6998E",
+            "line": "#822F35",
+            "lineStrong": "#AD726D",
+            "raised": "#741A24",
+            "glow": "#711620",
+            "glowHover": "#792129",
+            "buttonBg": "#ECBD77",
+            "buttonFg": "#6A0A16",
+            "focus": "#ECBD77"
+          }
+        },
+        "festival": {
+          "center": "#B0060F",
+          "edge": "#2A0103",
+          "accent": "#F3DE0F",
+          "light": "#FFF6CC",
+          "surface": "dark",
+          "text": {
+            "fg": "#FFF6CC",
+            "fgSoft": "#FFF6CC",
+            "fgMuted": "#F2D0AE",
+            "line": "#BD2C2D",
+            "lineStrong": "#E19B84",
+            "raised": "#B6171C",
+            "glow": "#B41218",
+            "glowHover": "#B81E22",
+            "buttonBg": "#F3DE0F",
+            "buttonFg": "#B0060F",
+            "focus": "#F3DE0F"
+          }
+        }
+      },
+      "sections": {
+        "intro": "light",
+        "featured": "emerald",
+        "continue": "blue",
+        "footer": "wine",
+        "menu": "plum",
+        "menuCard": "honey",
+        "menuCardDark": "plum",
+        "templatesPage": "dark",
+        "aboutPage": "plum"
       }
     },
-    "emerald": {
-      "label": "Emerald",
+    "noir": {
+      "label": "Noir Champagne",
       "brand": {
-        "gold": "#DCC388",
-        "goldDeep": "#9E7E3A",
-        "goldHi": "#F8EBC6",
-        "goldInk": "#6E5216",
-        "rose": "#DDA893",
-        "pearl": "#F3EFE5",
-        "wine": "#5A0F21",
-        "secondary": "#4A0E2E",
-        "dust": "#E6D3A6",
-        "metalGold": "#F2D38E",
-        "metalRose": "#EFC1AB",
-        "ink": "#121B17",
-        "velvet": "#0E1714",
+        "gold": "#E3CB9A",
+        "goldDeep": "#A3823F",
+        "goldHi": "#FFF2D6",
+        "goldInk": "#7B5B26",
+        "rose": "#E4B09C",
+        "pearl": "#F4EFE6",
+        "wine": "#1A120C",
+        "secondary": "#2A2017",
+        "dust": "#EAD9B6",
+        "metalGold": "#F1D29A",
+        "metalRose": "#EFC2AE",
+        "ink": "#15110D",
+        "velvet": "#161009",
+        "skin": "#EFE7DC",
+        "silk": "#2A1E17",
+        "silkSheen": "#E8CDB0",
+        "hair": "#24180F",
+        "stone": "#EEE7DB",
+        "leaf": "#3A4A35",
+        "bloom": "#F0D0C2",
+        "bloomDeep": "#C08A70",
+        "phoneFrame": "#DCC69C",
+        "phoneBack": "#E9E1D4",
+        "doorLight": "#FFE6BE",
+        "ribbon": "#FFE9C4"
+      },
+      "surfaces": {
+        "dark": {
+          "bg": "#0C0907",
+          "raised": "#16110D",
+          "fg": "#F2ECE2",
+          "fgSoft": "#D2C7B8",
+          "fgMuted": "#A3998B",
+          "accent": "#E3CB9A",
+          "line": "#2A231C",
+          "lineStrong": "#7E7365",
+          "glow": "#17110C",
+          "glowHover": "#211912",
+          "buttonBg": "#F2ECE2",
+          "buttonFg": "#0C0907",
+          "focus": "#E3CB9A"
+        },
+        "light": {
+          "bg": "#F3EDE3",
+          "raised": "#FAF6EF",
+          "fg": "#17120D",
+          "fgSoft": "#4A4035",
+          "fgMuted": "#66594B",
+          "accent": "#7B5B26",
+          "line": "#E2D8C8",
+          "lineStrong": "#8A7D6C",
+          "glow": "#FBF8F2",
+          "glowHover": "#EEE5D6",
+          "buttonBg": "#17120D",
+          "buttonFg": "#F3EDE3",
+          "focus": "#7B5B26"
+        },
+        "wine": {
+          "bg": "#120D09",
+          "raised": "#1C150F",
+          "fg": "#F2ECE2",
+          "fgSoft": "#D8CDBE",
+          "fgMuted": "#ABA090",
+          "accent": "#E3CB9A",
+          "line": "#2E251C",
+          "lineStrong": "#857A6B",
+          "glow": "#1D150F",
+          "glowHover": "#261C14",
+          "buttonBg": "#F2ECE2",
+          "buttonFg": "#120D09",
+          "focus": "#E3CB9A"
+        }
+      },
+      "worlds": {
+        "opening": {
+          "center": "#0B0806",
+          "edge": "#000000",
+          "accent": "#E3CB9A",
+          "light": "#FFF4E4",
+          "surface": "dark"
+        },
+        "name": {
+          "center": "#1D1610",
+          "edge": "#030201",
+          "accent": "#E3CB9A",
+          "light": "#FFF4E4",
+          "surface": "dark"
+        },
+        "invite": {
+          "center": "#261B13",
+          "edge": "#040302",
+          "accent": "#E3CB9A",
+          "light": "#FFF2E0",
+          "surface": "dark"
+        },
+        "rings": {
+          "center": "#2B2017",
+          "edge": "#050403",
+          "accent": "#EFC2AE",
+          "light": "#FFF2E6",
+          "surface": "dark"
+        },
+        "wedding": {
+          "center": "#2C1C15",
+          "edge": "#060403",
+          "accent": "#E3CB9A",
+          "light": "#FFF2E0",
+          "surface": "dark"
+        },
+        "engagement": {
+          "center": "#2B1B1D",
+          "edge": "#060304",
+          "accent": "#EFC2AE",
+          "light": "#FFF0EA",
+          "surface": "dark"
+        },
+        "birthday": {
+          "center": "#201B17",
+          "edge": "#050403",
+          "accent": "#E8DCC6",
+          "light": "#FFF6EC",
+          "surface": "dark"
+        },
+        "babyShower": {
+          "center": "#F3EDE3",
+          "edge": "#E3D8C7",
+          "accent": "#7B5B26",
+          "light": "#FFF8EE",
+          "surface": "light"
+        },
+        "housewarming": {
+          "center": "#211E14",
+          "edge": "#050403",
+          "accent": "#E3CB9A",
+          "light": "#FFF4E2",
+          "surface": "dark"
+        },
+        "anniversary": {
+          "center": "#2E1919",
+          "edge": "#070303",
+          "accent": "#EFC2AE",
+          "light": "#FFF0EA",
+          "surface": "dark"
+        },
+        "festival": {
+          "center": "#2B2210",
+          "edge": "#060402",
+          "accent": "#EBD29A",
+          "light": "#FFF4E0",
+          "surface": "dark"
+        }
+      },
+      "sections": {
+        "intro": "light",
+        "featured": "dark",
+        "continue": "dark",
+        "footer": "wine",
+        "menu": "wine",
+        "menuCard": "light",
+        "menuCardDark": "wine",
+        "templatesPage": "dark",
+        "aboutPage": "dark"
+      }
+    },
+    "atelier": {
+      "label": "Emerald Atelier",
+      "brand": {
+        "gold": "#D9BC7E",
+        "goldDeep": "#9C7B38",
+        "goldHi": "#F7E8C4",
+        "goldInk": "#6B5119",
+        "rose": "#DDAA94",
+        "pearl": "#F2EEE4",
+        "wine": "#08160F",
+        "secondary": "#0F3A2C",
+        "dust": "#E2CF9E",
+        "metalGold": "#E9CF91",
+        "metalRose": "#EBC3AE",
+        "ink": "#0E1813",
+        "velvet": "#0A1712",
         "skin": "#EDE7DB",
         "silk": "#0F4A3A",
         "silkSheen": "#BFE6D6",
@@ -107,70 +602,475 @@
         "ribbon": "#FFE8BC"
       },
       "surfaces": {
-        "dark": { "bg": "#040F0C", "raised": "#0A1A15", "fg": "#F2EEE4", "fgSoft": "#CFD3C8", "fgMuted": "#98A49C", "accent": "#DCC388", "line": "#1B2E28", "lineStrong": "#66807A", "glow": "#0B1D17", "glowHover": "#12281F", "buttonBg": "#F2EEE4", "buttonFg": "#04100C", "focus": "#DCC388" },
-        "light": { "bg": "#F3EFE5", "raised": "#FAF8F1", "fg": "#0F1A16", "fgSoft": "#33443E", "fgMuted": "#55665F", "accent": "#6E5216", "line": "#DED8C6", "lineStrong": "#7F8A7E", "glow": "#FAF8F2", "glowHover": "#E8E4D2", "buttonBg": "#0F1A16", "buttonFg": "#F3EFE5", "focus": "#0D5443" },
-        "wine": { "bg": "#05201A", "raised": "#0A2C23", "fg": "#F2EEE4", "fgSoft": "#D3DACE", "fgMuted": "#A3B3A9", "accent": "#DCC388", "line": "#1C4A3E", "lineStrong": "#6E8C80", "glow": "#0B2F25", "glowHover": "#123A2E", "buttonBg": "#F2EEE4", "buttonFg": "#04170F", "focus": "#DCC388" }
+        "dark": {
+          "bg": "#07140F",
+          "raised": "#0C1F18",
+          "fg": "#EFE7D6",
+          "fgSoft": "#CFCBBB",
+          "fgMuted": "#9DA396",
+          "accent": "#D9BC7E",
+          "line": "#183229",
+          "lineStrong": "#6B857A",
+          "glow": "#0B1D16",
+          "glowHover": "#12281F",
+          "buttonBg": "#EFE7D6",
+          "buttonFg": "#06120D",
+          "focus": "#D9BC7E"
+        },
+        "light": {
+          "bg": "#F1EDE2",
+          "raised": "#F9F7F0",
+          "fg": "#0E1A15",
+          "fgSoft": "#33443D",
+          "fgMuted": "#52635B",
+          "accent": "#6B5119",
+          "line": "#DDD7C5",
+          "lineStrong": "#7C887C",
+          "glow": "#F9F7F1",
+          "glowHover": "#E7E2D0",
+          "buttonBg": "#0E1A15",
+          "buttonFg": "#F1EDE2",
+          "focus": "#0F5A45"
+        },
+        "wine": {
+          "bg": "#04100C",
+          "raised": "#091A14",
+          "fg": "#EFE7D6",
+          "fgSoft": "#D2D2C2",
+          "fgMuted": "#A0A99B",
+          "accent": "#D9BC7E",
+          "line": "#163027",
+          "lineStrong": "#6C887D",
+          "glow": "#0A1B15",
+          "glowHover": "#10251D",
+          "buttonBg": "#EFE7D6",
+          "buttonFg": "#04100C",
+          "focus": "#D9BC7E"
+        }
       },
       "worlds": {
-        "opening": { "center": "#06100D", "edge": "#000000", "accent": "#DCC388", "light": "#FFF4E2", "surface": "dark" },
-        "name": { "center": "#0B2C23", "edge": "#010806", "accent": "#DCC388", "light": "#FFF4E2", "surface": "dark" },
-        "invite": { "center": "#3B1339", "edge": "#0B030B", "accent": "#E6CD92", "light": "#FFF4E2", "surface": "dark" },
-        "rings": { "center": "#142650", "edge": "#02050F", "accent": "#E8B8A5", "light": "#FFF4E2", "surface": "dark" },
-        "wedding": { "center": "#5A1020", "edge": "#110206", "accent": "#DCC388", "light": "#FFF4E2", "surface": "dark" },
-        "engagement": { "center": "#4E1A3D", "edge": "#0E040C", "accent": "#EDBBA8", "light": "#FFF0EA", "surface": "dark" },
-        "birthday": { "center": "#23215F", "edge": "#05040F", "accent": "#D8DEF0", "light": "#F2F4FF", "surface": "dark" },
-        "babyShower": { "center": "#F3EEE2", "edge": "#E0D6BE", "accent": "#6E5216", "light": "#FFF8EC", "surface": "light" },
-        "housewarming": { "center": "#0E4A39", "edge": "#010E0A", "accent": "#E6CD92", "light": "#FFF4E2", "surface": "dark" },
-        "anniversary": { "center": "#6A0E2C", "edge": "#140308", "accent": "#EFBBA9", "light": "#FFF0EA", "surface": "dark" },
-        "festival": { "center": "#34155B", "edge": "#09040F", "accent": "#E9D08E", "light": "#FFF4E2", "surface": "dark" }
+        "opening": {
+          "center": "#06100C",
+          "edge": "#000000",
+          "accent": "#D9BC7E",
+          "light": "#FFF4E2",
+          "surface": "dark"
+        },
+        "name": {
+          "center": "#0C2A20",
+          "edge": "#010705",
+          "accent": "#D9BC7E",
+          "light": "#FFF4E2",
+          "surface": "dark"
+        },
+        "invite": {
+          "center": "#0F3327",
+          "edge": "#020A07",
+          "accent": "#E2C78A",
+          "light": "#FFF4E2",
+          "surface": "dark"
+        },
+        "rings": {
+          "center": "#123A2D",
+          "edge": "#020B08",
+          "accent": "#EBC3AE",
+          "light": "#FFF2E6",
+          "surface": "dark"
+        },
+        "wedding": {
+          "center": "#10372B",
+          "edge": "#020A07",
+          "accent": "#D9BC7E",
+          "light": "#FFF4E2",
+          "surface": "dark"
+        },
+        "engagement": {
+          "center": "#1B3325",
+          "edge": "#030A06",
+          "accent": "#EBC3AE",
+          "light": "#FFF0EA",
+          "surface": "dark"
+        },
+        "birthday": {
+          "center": "#0E2E2A",
+          "edge": "#020908",
+          "accent": "#DCE6DD",
+          "light": "#F4FFF8",
+          "surface": "dark"
+        },
+        "babyShower": {
+          "center": "#F1EDE2",
+          "edge": "#DFD8C5",
+          "accent": "#6B5119",
+          "light": "#FFF8EC",
+          "surface": "light"
+        },
+        "housewarming": {
+          "center": "#173B25",
+          "edge": "#030B06",
+          "accent": "#E2C78A",
+          "light": "#FFF4E2",
+          "surface": "dark"
+        },
+        "anniversary": {
+          "center": "#1E322B",
+          "edge": "#040A08",
+          "accent": "#EBC3AE",
+          "light": "#FFF0EA",
+          "surface": "dark"
+        },
+        "festival": {
+          "center": "#2A3317",
+          "edge": "#060904",
+          "accent": "#E9CF91",
+          "light": "#FFF4E0",
+          "surface": "dark"
+        }
+      },
+      "sections": {
+        "intro": "light",
+        "featured": "dark",
+        "continue": "dark",
+        "footer": "wine",
+        "menu": "wine",
+        "menuCard": "light",
+        "menuCardDark": "wine",
+        "templatesPage": "dark",
+        "aboutPage": "dark"
       }
     },
-    "ruby": {
-      "label": "Ruby",
+    "midnight": {
+      "label": "Midnight Sapphire",
       "brand": {
-        "gold": "#E2C383",
-        "goldDeep": "#A57E35",
-        "goldHi": "#FFF0C8",
-        "goldInk": "#7A5418",
-        "rose": "#E6A795",
-        "pearl": "#F6F0E8",
-        "wine": "#6A0C22",
-        "secondary": "#0A3A41",
-        "dust": "#EFD6A2",
-        "metalGold": "#F5D48C",
-        "metalRose": "#F2C0AA",
-        "ink": "#1C0E12",
-        "velvet": "#1A0D11",
-        "skin": "#F0E6DB",
-        "silk": "#7A0E27",
-        "silkSheen": "#F7BFC6",
-        "hair": "#2B1914",
-        "stone": "#EFE6DA",
-        "leaf": "#2D5944",
-        "bloom": "#F3C8C0",
-        "bloomDeep": "#C8606C",
-        "phoneFrame": "#DEC397",
-        "phoneBack": "#EBE1D3",
-        "doorLight": "#FFE0B0",
-        "ribbon": "#FFE4B2"
+        "gold": "#E0CFA6",
+        "goldDeep": "#9E8650",
+        "goldHi": "#FBF1DA",
+        "goldInk": "#6E5A24",
+        "rose": "#E6B8A6",
+        "pearl": "#F1F0EC",
+        "wine": "#0A0F22",
+        "secondary": "#16245A",
+        "dust": "#DCE2F2",
+        "metalGold": "#E9E4D8",
+        "metalRose": "#ECC6B4",
+        "ink": "#0B1022",
+        "velvet": "#0B1024",
+        "skin": "#EEE8DE",
+        "silk": "#1B2C6E",
+        "silkSheen": "#C3CEF5",
+        "hair": "#1E1712",
+        "stone": "#ECEAE4",
+        "leaf": "#2B4A4A",
+        "bloom": "#EDD3CF",
+        "bloomDeep": "#B97A86",
+        "phoneFrame": "#D8D6CF",
+        "phoneBack": "#E6E5E0",
+        "doorLight": "#FFF1D8",
+        "ribbon": "#F1EEFF"
       },
       "surfaces": {
-        "dark": { "bg": "#0D0306", "raised": "#1A070D", "fg": "#F5EEE7", "fgSoft": "#DDCBC6", "fgMuted": "#AE9893", "accent": "#E2C383", "line": "#341820", "lineStrong": "#86666C", "glow": "#1C0710", "glowHover": "#280A16", "buttonBg": "#F5EEE7", "buttonFg": "#0D0306", "focus": "#E2C383" },
-        "light": { "bg": "#F6F0E8", "raised": "#FBF8F3", "fg": "#1C0A0E", "fgSoft": "#4A3236", "fgMuted": "#6E5357", "accent": "#7A5418", "line": "#E5D7CB", "lineStrong": "#917973", "glow": "#FCF9F4", "glowHover": "#F0E4D8", "buttonBg": "#1C0A0E", "buttonFg": "#F6F0E8", "focus": "#8A1028" },
-        "wine": { "bg": "#2A040C", "raised": "#3A0812", "fg": "#F5EEE7", "fgSoft": "#E6CEC8", "fgMuted": "#C7A3A0", "accent": "#E2C383", "line": "#4E1622", "lineStrong": "#A3727A", "glow": "#3A0712", "glowHover": "#4A0C19", "buttonBg": "#F5EEE7", "buttonFg": "#2A040C", "focus": "#E2C383" }
+        "dark": {
+          "bg": "#070A16",
+          "raised": "#0E1428",
+          "fg": "#F1F0EC",
+          "fgSoft": "#CDD0DA",
+          "fgMuted": "#9AA0B2",
+          "accent": "#E0CFA6",
+          "line": "#1B2238",
+          "lineStrong": "#6F7894",
+          "glow": "#0D1328",
+          "glowHover": "#141B33",
+          "buttonBg": "#3555E0",
+          "buttonFg": "#FFFFFF",
+          "focus": "#8FA8FF"
+        },
+        "light": {
+          "bg": "#F2F2EE",
+          "raised": "#FAFAF7",
+          "fg": "#0B1022",
+          "fgSoft": "#343A4F",
+          "fgMuted": "#535A70",
+          "accent": "#2D46B5",
+          "line": "#DEDFE6",
+          "lineStrong": "#7B8296",
+          "glow": "#FAFAF8",
+          "glowHover": "#E6E8F0",
+          "buttonBg": "#2D46B5",
+          "buttonFg": "#FFFFFF",
+          "focus": "#2D46B5"
+        },
+        "wine": {
+          "bg": "#050813",
+          "raised": "#0B1020",
+          "fg": "#F1F0EC",
+          "fgSoft": "#D0D3DD",
+          "fgMuted": "#A0A6B8",
+          "accent": "#E0CFA6",
+          "line": "#182036",
+          "lineStrong": "#737C98",
+          "glow": "#0B1021",
+          "glowHover": "#11182E",
+          "buttonBg": "#F1F0EC",
+          "buttonFg": "#050813",
+          "focus": "#8FA8FF"
+        }
       },
       "worlds": {
-        "opening": { "center": "#0C0204", "edge": "#000000", "accent": "#E2C383", "light": "#FFF4E2", "surface": "dark" },
-        "name": { "center": "#2E0712", "edge": "#060102", "accent": "#E2C383", "light": "#FFF4E2", "surface": "dark" },
-        "invite": { "center": "#0A3A41", "edge": "#01090B", "accent": "#F0D195", "light": "#FFF4E2", "surface": "dark" },
-        "rings": { "center": "#152752", "edge": "#02050F", "accent": "#EBB9A6", "light": "#FFF4E2", "surface": "dark" },
-        "wedding": { "center": "#6E0E22", "edge": "#140206", "accent": "#E2C383", "light": "#FFF4E2", "surface": "dark" },
-        "engagement": { "center": "#4E1A3D", "edge": "#0E040C", "accent": "#EDBBA8", "light": "#FFF0EA", "surface": "dark" },
-        "birthday": { "center": "#23215F", "edge": "#05040F", "accent": "#D8DEF0", "light": "#F2F4FF", "surface": "dark" },
-        "babyShower": { "center": "#F5EDE2", "edge": "#E3D3BF", "accent": "#7A5418", "light": "#FFF8EC", "surface": "light" },
-        "housewarming": { "center": "#0C4535", "edge": "#010E0A", "accent": "#E2C383", "light": "#FFF4E2", "surface": "dark" },
-        "anniversary": { "center": "#0E3048", "edge": "#02080D", "accent": "#EFBBA9", "light": "#FFF0EA", "surface": "dark" },
-        "festival": { "center": "#34155B", "edge": "#09040F", "accent": "#F0D38C", "light": "#FFF4E2", "surface": "dark" }
+        "opening": {
+          "center": "#070912",
+          "edge": "#000000",
+          "accent": "#E0CFA6",
+          "light": "#F4F2FF",
+          "surface": "dark"
+        },
+        "name": {
+          "center": "#101935",
+          "edge": "#02030A",
+          "accent": "#E0CFA6",
+          "light": "#F4F2FF",
+          "surface": "dark"
+        },
+        "invite": {
+          "center": "#142046",
+          "edge": "#03050D",
+          "accent": "#E0CFA6",
+          "light": "#F4F2FF",
+          "surface": "dark"
+        },
+        "rings": {
+          "center": "#18285A",
+          "edge": "#03060F",
+          "accent": "#ECC6B4",
+          "light": "#F6F2FF",
+          "surface": "dark"
+        },
+        "wedding": {
+          "center": "#1A2450",
+          "edge": "#03050E",
+          "accent": "#E0CFA6",
+          "light": "#F4F2FF",
+          "surface": "dark"
+        },
+        "engagement": {
+          "center": "#241F4A",
+          "edge": "#05040D",
+          "accent": "#ECC6B4",
+          "light": "#FFF0F4",
+          "surface": "dark"
+        },
+        "birthday": {
+          "center": "#0F2A4A",
+          "edge": "#02060D",
+          "accent": "#DCE2F2",
+          "light": "#F2F6FF",
+          "surface": "dark"
+        },
+        "babyShower": {
+          "center": "#F2F2EE",
+          "edge": "#DEE0E8",
+          "accent": "#2D46B5",
+          "light": "#F8F9FF",
+          "surface": "light"
+        },
+        "housewarming": {
+          "center": "#12304A",
+          "edge": "#02070D",
+          "accent": "#E0CFA6",
+          "light": "#F4F2FF",
+          "surface": "dark"
+        },
+        "anniversary": {
+          "center": "#2A1F48",
+          "edge": "#06040D",
+          "accent": "#ECC6B4",
+          "light": "#FFF0F4",
+          "surface": "dark"
+        },
+        "festival": {
+          "center": "#262A55",
+          "edge": "#05060F",
+          "accent": "#E9DDB4",
+          "light": "#F8F4FF",
+          "surface": "dark"
+        }
+      },
+      "sections": {
+        "intro": "light",
+        "featured": "dark",
+        "continue": "dark",
+        "footer": "wine",
+        "menu": "wine",
+        "menuCard": "light",
+        "menuCardDark": "wine",
+        "templatesPage": "dark",
+        "aboutPage": "dark"
+      }
+    },
+    "ivory": {
+      "label": "Ivory Atelier",
+      "brand": {
+        "gold": "#C9A869",
+        "goldDeep": "#8E6F33",
+        "goldHi": "#F6E7C4",
+        "goldInk": "#6E5220",
+        "rose": "#D2956F",
+        "pearl": "#F7F3EC",
+        "wine": "#E6DDCF",
+        "secondary": "#3A3530",
+        "dust": "#E8D9B8",
+        "metalGold": "#EED29A",
+        "metalRose": "#EDC0A8",
+        "ink": "#1A1714",
+        "velvet": "#2A2420",
+        "skin": "#EFE7DC",
+        "silk": "#E7D3C6",
+        "silkSheen": "#FFF0E8",
+        "hair": "#2A1B15",
+        "stone": "#EEE7DB",
+        "leaf": "#4F6A52",
+        "bloom": "#F1CBC3",
+        "bloomDeep": "#C9727A",
+        "phoneFrame": "#D6C3A0",
+        "phoneBack": "#ECE5D9",
+        "doorLight": "#FFE9C8",
+        "ribbon": "#FFF0D6"
+      },
+      "surfaces": {
+        "dark": {
+          "bg": "#151311",
+          "raised": "#1F1C19",
+          "fg": "#F4EFE7",
+          "fgSoft": "#D6CEC3",
+          "fgMuted": "#A79E93",
+          "accent": "#D9BE86",
+          "line": "#2C2824",
+          "lineStrong": "#807669",
+          "glow": "#1C1916",
+          "glowHover": "#25211D",
+          "buttonBg": "#F4EFE7",
+          "buttonFg": "#151311",
+          "focus": "#D9BE86"
+        },
+        "light": {
+          "bg": "#F4EFE7",
+          "raised": "#FBF8F3",
+          "fg": "#1A1714",
+          "fgSoft": "#4D463F",
+          "fgMuted": "#685F55",
+          "accent": "#7A5A22",
+          "line": "#E3DACC",
+          "lineStrong": "#8B8072",
+          "glow": "#FCF9F4",
+          "glowHover": "#EFE6D8",
+          "buttonBg": "#1A1714",
+          "buttonFg": "#F4EFE7",
+          "focus": "#7A5A22"
+        },
+        "wine": {
+          "bg": "#1A1714",
+          "raised": "#24201C",
+          "fg": "#F4EFE7",
+          "fgSoft": "#D8D0C5",
+          "fgMuted": "#ABA296",
+          "accent": "#D9BE86",
+          "line": "#302B26",
+          "lineStrong": "#84796C",
+          "glow": "#221E1A",
+          "glowHover": "#2B2621",
+          "buttonBg": "#F4EFE7",
+          "buttonFg": "#1A1714",
+          "focus": "#D9BE86"
+        }
+      },
+      "worlds": {
+        "opening": {
+          "center": "#151311",
+          "edge": "#000000",
+          "accent": "#D9BE86",
+          "light": "#FFF4E4",
+          "surface": "dark"
+        },
+        "name": {
+          "center": "#F4EFE7",
+          "edge": "#E2D8C9",
+          "accent": "#7A5A22",
+          "light": "#FFF8EE",
+          "surface": "light"
+        },
+        "invite": {
+          "center": "#F1EADF",
+          "edge": "#DDD1BF",
+          "accent": "#7A5A22",
+          "light": "#FFF8EE",
+          "surface": "light"
+        },
+        "rings": {
+          "center": "#EFE7DC",
+          "edge": "#D9CCB9",
+          "accent": "#7A5A22",
+          "light": "#FFF8EE",
+          "surface": "light"
+        },
+        "wedding": {
+          "center": "#F3E9E3",
+          "edge": "#E0D0C6",
+          "accent": "#7A5A22",
+          "light": "#FFF6F0",
+          "surface": "light"
+        },
+        "engagement": {
+          "center": "#F2E8E8",
+          "edge": "#DECECD",
+          "accent": "#7A5A22",
+          "light": "#FFF4F2",
+          "surface": "light"
+        },
+        "birthday": {
+          "center": "#EEEDE8",
+          "edge": "#D8D6CC",
+          "accent": "#7A5A22",
+          "light": "#FAFAF6",
+          "surface": "light"
+        },
+        "babyShower": {
+          "center": "#F4EFE7",
+          "edge": "#E3D8C7",
+          "accent": "#7A5A22",
+          "light": "#FFF8EE",
+          "surface": "light"
+        },
+        "housewarming": {
+          "center": "#ECEDE3",
+          "edge": "#D6D9C8",
+          "accent": "#7A5A22",
+          "light": "#F8FAF2",
+          "surface": "light"
+        },
+        "anniversary": {
+          "center": "#F3E6E1",
+          "edge": "#DFCDC5",
+          "accent": "#7A5A22",
+          "light": "#FFF4F0",
+          "surface": "light"
+        },
+        "festival": {
+          "center": "#F3ECDC",
+          "edge": "#E0D3B8",
+          "accent": "#7A5A22",
+          "light": "#FFF8EA",
+          "surface": "light"
+        }
+      },
+      "sections": {
+        "intro": "light",
+        "featured": "dark",
+        "continue": "dark",
+        "footer": "wine",
+        "menu": "wine",
+        "menuCard": "light",
+        "menuCardDark": "wine",
+        "templatesPage": "dark",
+        "aboutPage": "dark"
       }
     }
   }

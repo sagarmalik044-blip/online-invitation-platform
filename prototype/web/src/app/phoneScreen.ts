@@ -10,8 +10,12 @@
  *       rectangle: the screen is placed with a plain translate snapped to whole device pixels and scaled in paint,
  *       so text is rasterised at its final size on the pixel grid (no resampling at all);
  *     - while it moves, a matrix3d homography maps it onto the quad; the screen is pre-scaled in paint to the next
- *       2 % step above its projected size, so the compositor never magnifies the layer (no blur) and minifies it by
- *       at most 2 %;
+ *       2 % step above its projected size, so the compositor never magnifies the layer (no blur). Never below the
+ *       size it has when it holds square to the camera (1 before the first hold): while it flies in from afar the
+ *       compositor only minifies that one raster, instead of re-painting the screen at every step (each re-paint of
+ *       the screen cost 50 to 230 ms per frame on the reference laptop, P2-01, 2026-11-18);
+ *     - inside the screen every moving part uses 2D transforms, so they paint into the screen's own layer (3D
+ *       transforms made each part a separate layer that was re-rastered at every scale step);
  *     - the part behind the venue's light curtain is cut away with a clip-path (crisp occlusion, no fade).
  * No allocations per frame beyond the style strings that change.
  */
@@ -129,7 +133,7 @@ export class ScreenAnim {
     const full = this.hLink + this.gap;
     const typ = this.hTyping + this.gap;
     const off = full - typ * ty - (full - typ) * lk;
-    this.set(this.stack, 'stack', 'transform', `translate3d(0, ${off.toFixed(2)}px, 0)`);
+    this.set(this.stack, 'stack', 'transform', `translate(0, ${off.toFixed(2)}px)`);
     // typing bubble: grows from its tail, then gathers into the link message (scales into it, never scattered)
     const tv = ty > 0.001 && lk < 0.999;
     this.set(this.typing, 'typV', 'visibility', tv ? 'visible' : 'hidden');
@@ -163,15 +167,15 @@ export class ScreenAnim {
     const v = range(T.view[0], T.view[1], u);
     const ve = inOut(v);
     this.set(this.view, 'viewV', 'visibility', v > 0.0005 ? 'visible' : 'hidden');
-    this.set(this.view, 'viewT', 'transform', `translate3d(0, ${((1 - ve) * 100).toFixed(3)}%, 0)`);
+    this.set(this.view, 'viewT', 'transform', `translate(0, ${((1 - ve) * 100).toFixed(3)}%)`);
     // the gate glides open from the seam
     const g = inOut(range(T.gate[0], T.gate[1], u));
-    this.set(this.doorL, 'dl', 'transform', `translate3d(${(-g * 101).toFixed(3)}%, 0, 0)`);
-    this.set(this.doorR, 'dr', 'transform', `translate3d(${(g * 101).toFixed(3)}%, 0, 0)`);
+    this.set(this.doorL, 'dl', 'transform', `translate(${(-g * 101).toFixed(3)}%, 0)`);
+    this.set(this.doorR, 'dr', 'transform', `translate(${(g * 101).toFixed(3)}%, 0)`);
     // lines rise from their masks
     for (const r of this.rises) {
       const k = out4(range(r.a, r.b, u));
-      const t = k >= 0.9995 ? 'none' : `translate3d(0, ${((1 - k) * 105).toFixed(2)}%, 0)`;
+      const t = k >= 0.9995 ? 'none' : `translate(0, ${((1 - k) * 105).toFixed(2)}%)`;
       if (t !== r.last) {
         r.last = t;
         r.el.style.transform = t;
@@ -199,6 +203,10 @@ export const overlay = {
   lastSize: '',
   /** debug: projected scale, mode */
   scale: 0,
+  /** the paint scale the screen had when it last held square to the camera (0 until the first hold) */
+  holdK: 0,
+  /** true while warmOverlay() paints the screen's states (the journey then leaves the screen's state alone) */
+  warming: false,
 };
 
 export function registerOverlay(quad: HTMLElement | null, screen: HTMLElement | null) {
@@ -218,7 +226,94 @@ export function hideOverlay() {
   overlay.quad.style.visibility = 'hidden';
 }
 
+/**
+ * GPU warm-up of the screen (P2-01, 2026-11-18). The first time the browser paints the screen's parts (rounded
+ * clips, the unfolding link, the sliding view, the gate, a perspective transform) its GPU rasteriser compiles new
+ * shaders, which cost 35 to 230 ms per frame on the reference laptop and showed as stalls when the scroll reached
+ * hero two. This paints those states once, one per frame, at 1 % opacity while the loader still covers the page (the
+ * stage host runs it before the opening's visible beat: run during the beat, the compiles stalled the gather, P2-13),
+ * so the compiles happen there. Calls `onDone` when finished; returns a function that cancels a warm-up still running.
+ */
+export function warmOverlay(onDone: () => void = () => {}): () => void {
+  const q = overlay.quad;
+  const s = overlay.screen;
+  const anim = overlay.anim;
+  if (!q || !s || !anim) {
+    onDone();
+    return () => {};
+  }
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    onDone();
+  };
+  // painted at the size the screen has when it holds (the stage measures it), so the glyphs are the same
+  const k = overlay.holdK || 1;
+  const cx = Math.round((window.innerWidth - SCREEN_W * k) / 2);
+  const cy = Math.round((window.innerHeight - SCREEN_H * k) / 2);
+  // hold progress of the screen's states, each painted flat and under a perspective transform (a pointer tilt
+  // turns the screen a little off square, and the browser then rasters it with perspective shaders)
+  const states = [0.02, B.arrives + 0.03, B.arrives + 0.075, B.opens, B.opens + 0.04, B.opens + 0.09, B.opens + 0.15, B.opens + 0.25];
+  const steps: [number, boolean][] = states.flatMap((u): [number, boolean][] => [
+    [u, false],
+    [u, true],
+  ]);
+  let i = 0;
+  let raf = 0;
+  // each state is held for a few frames: raster runs asynchronously, and a state replaced too soon is never rastered
+  const HOLD_FRAMES = 3;
+  let held = 0;
+  const restore = () => {
+    overlay.warming = false;
+    q.style.opacity = '';
+    q.style.visibility = 'hidden';
+    q.style.transform = '';
+    s.style.transform = '';
+    overlay.shown = false;
+    overlay.lastT = overlay.lastS = overlay.lastSize = '';
+    anim.update(0);
+  };
+  const step = () => {
+    if (overlay.shown) {
+      // the real placement took over
+      overlay.warming = false;
+      finish();
+      return;
+    }
+    overlay.warming = true;
+    if (held > 0 && held < HOLD_FRAMES) {
+      held++;
+      raf = requestAnimationFrame(step);
+      return;
+    }
+    held = 1;
+    const st = steps[i++];
+    if (!st) {
+      restore();
+      finish();
+      return;
+    }
+    anim.update(st[0]);
+    q.style.width = `${(SCREEN_W * k).toFixed(2)}px`;
+    q.style.height = `${(SCREEN_H * k).toFixed(2)}px`;
+    s.style.transform = `scale(${k.toFixed(5)})`;
+    q.style.transform = st[1] ? `translate(${cx}px, ${cy}px) perspective(900px) rotateY(18deg) rotateX(6deg)` : `translate(${cx}px, ${cy}px)`;
+    q.style.opacity = '0.01';
+    q.style.visibility = 'visible';
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  return () => {
+    cancelAnimationFrame(raf);
+    if (!overlay.shown && i > 0) restore();
+    finish();
+  };
+}
+
 const STEP = Math.log(1.02);
+/** the screen's wake fade (ms) */
+const WAKE_MS = 240;
 const clipPts = new Float64Array(24);
 const clipTmp = new Float64Array(24);
 const RECT = [0, 0, SCREEN_W, 0, SCREEN_W, SCREEN_H, 0, SCREEN_H];
@@ -235,7 +330,10 @@ export function placeOverlay(p: Float64Array, d: Float64Array | null, sheen: num
   if (!q || !s) return;
   if (!overlay.shown) {
     overlay.shown = true;
+    q.style.opacity = '';
     q.style.visibility = 'visible';
+    // the screen wakes with a short fade when it comes on (the phone arrives with its screen off)
+    q.animate([{ opacity: 0 }, { opacity: 1 }], { duration: WAKE_MS, easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' });
   }
   const dpr = window.devicePixelRatio || 1;
   const x0 = p[0]!, y0 = p[1]!, x1 = p[2]!, y1 = p[3]!, x2 = p[4]!, y2 = p[5]!, x3 = p[6]!, y3 = p[7]!;
@@ -251,6 +349,7 @@ export function placeOverlay(p: Float64Array, d: Float64Array | null, sheen: num
   if (rect) {
     // squarely facing: translate on the device pixel grid, exact scale in paint (no resampling)
     k = topW / SCREEN_W;
+    overlay.holdK = k;
     const X = Math.round(x0 * dpr) / dpr;
     const Y = Math.round(y0 * dpr) / dpr;
     t = `translate(${X}px, ${Y}px)`;
@@ -258,7 +357,8 @@ export function placeOverlay(p: Float64Array, d: Float64Array | null, sheen: num
   } else {
     // homography from the pre-scaled screen box (0,0)-(w,h) to the quad
     const sc = Math.max(topW, botW) / SCREEN_W;
-    k = Math.exp(Math.ceil(Math.log(Math.max(1e-3, sc)) / STEP - 1e-6) * STEP);
+    const step = Math.exp(Math.ceil(Math.log(Math.max(1e-3, sc)) / STEP - 1e-6) * STEP);
+    k = Math.max(step, overlay.holdK || 1);
     const w = SCREEN_W * k;
     const h = SCREEN_H * k;
     const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
@@ -326,7 +426,7 @@ export function placeOverlay(p: Float64Array, d: Float64Array | null, sheen: num
     s.style.clipPath = clip;
   }
   if (overlay.sheen) {
-    const sh = `translate3d(${(sheen * 46).toFixed(1)}%, 0, 0)`;
+    const sh = `translate(${(sheen * 46).toFixed(1)}%, 0)`;
     if (sh !== overlay.lastSheen) {
       overlay.lastSheen = sh;
       overlay.sheen.style.transform = sh;

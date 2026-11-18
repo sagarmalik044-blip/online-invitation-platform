@@ -30,8 +30,15 @@ export const opening = {
 /** measured moments (ms since navigation start), for the report and the ?debug HUD */
 export const timing = { ready: 0, done: 0 };
 
+let resolveReady: () => void = () => {};
+/** resolves when the 3D stage has built and compiled everything (the opening can gather) */
+export const openingReady = new Promise<void>((r) => {
+  resolveReady = r;
+});
+
 export function setOpeningReady() {
   opening.ready = true;
+  resolveReady();
 }
 
 export function skipOpening() {

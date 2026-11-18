@@ -13,7 +13,9 @@
  * Sharpness: the screen is DOM text while it is large (snapped to the pixel grid when square to the camera); when it is
  * small and her body can pass in front of it, a mipmapped copy of the same DOM is drawn in WebGL instead.
  * Budgets: the phone is built at start (compiled behind the opening); the figure, venue and transport are built
- * lazily when the journey is within one hero of the story and disposed when it is far (materials stay compiled).
+ * lazily when the journey is within one hero of the story and disposed when it is far (materials stay compiled). At
+ * the first load the journey starts within reach, so the stage builds them (and the screen's WebGL copy) behind the
+ * opening instead: built after the reveal they cost hero one's first frames up to 150 ms (B15, 2026-11-18).
  */
 import * as THREE from 'three';
 import config from '../../config/site.config.json';
@@ -29,6 +31,8 @@ import { roundedRect, smoothstep } from './shapes';
 import { snapshotOpened } from './snapshot';
 
 const B = config.story.beats;
+/** the DOM screen's width in CSS px (config story.screen) */
+const SCREEN_W_PX = config.story.screen.width;
 const range = (a: number, b: number, x: number) => Math.min(1, Math.max(0, (x - a) / (b - a)));
 const io = ease.inOutCubic;
 const sine = ease.inOutSine;
@@ -250,6 +254,27 @@ export class Story {
     C.exit.copy(DOOR).add(this.v1.set(-0.6, 3.6, 4));
   }
 
+  /**
+   * The screen's paint scale at the start of the hold (projected width over the DOM screen's width), for the GPU
+   * warm-up of the DOM screen (P2-01). Poses the phone as at the hold start; the next update() poses it again.
+   */
+  holdScreenScale(camera: THREE.PerspectiveCamera, w: number): number {
+    const cam = (this.scratchCam ??= new THREE.PerspectiveCamera());
+    cam.copy(camera, false);
+    this.startPose(cam.position, this.v2);
+    cam.lookAt(this.v2);
+    cam.updateMatrixWorld();
+    cam.updateProjectionMatrix();
+    this.carry(0);
+    this.phonePose(0, 1);
+    const g = this.phone.group;
+    g.updateWorldMatrix(true, false);
+    const a = Phone.screenCorner(0, this.corners[0]!).applyMatrix4(g.matrixWorld).project(cam);
+    const b = Phone.screenCorner(1, this.corners[1]!).applyMatrix4(g.matrixWorld).project(cam);
+    return (Math.abs(b.x - a.x) * 0.5 * w) / SCREEN_W_PX;
+  }
+  private scratchCam: THREE.PerspectiveCamera | null = null;
+
   /** the point the flight out of the story bends through (world) */
   exitControl(out: THREE.Vector3) {
     return this.world(this.C.exit, out);
@@ -384,7 +409,29 @@ export class Story {
     else if (isFar) this.wantBuilt = false;
     if (this.wantBuilt) this.buildStep();
     else if (this.figure || this.venue || this.transport) this.release();
-    if (this.wantBuilt && !this.snapBusy && overlay.screen && this.snapLang !== (overlay.screen.dataset.lang ?? '-')) this.snapshot();
+    if (this.wantBuilt && !this.snapBusy && overlay.screen && this.snapLang !== (overlay.screen.dataset.lang ?? '-')) void this.snapshot();
+  }
+
+  /**
+   * Build the next lazily built part now (the stage calls it behind the opening, one part per frame); false once
+   * every part is built. near() then finds nothing left to build.
+   */
+  buildNext(): boolean {
+    if (this.disposed || this.building > 2) return false;
+    this.wantBuilt = true;
+    this.buildStep();
+    return this.building <= 2;
+  }
+
+  /** draw the screen's WebGL copy now (behind the opening); resolves once the texture is in place */
+  snapshotNow(): Promise<void> {
+    if (this.disposed || this.snapBusy || !overlay.screen) return Promise.resolve();
+    return this.snapshot();
+  }
+
+  /** show the built parts for the stage's warm-up render (their geometry uploads there); update() decides again */
+  showBuilt(on: boolean) {
+    for (const g of [this.figure?.group, this.venue?.group, this.transport?.group]) if (g) g.visible = on;
   }
 
   /** re-draw the WebGL copy of the screen (language changed) */
@@ -392,12 +439,12 @@ export class Story {
     this.snapLang = '';
   }
 
-  private snapshot() {
+  private snapshot(): Promise<void> {
     const src = document.querySelector<HTMLElement>('[data-ps-snap] .ps');
-    if (!src) return;
+    if (!src) return Promise.resolve();
     this.snapBusy = true;
     const key = overlay.screen?.dataset.lang ?? '-';
-    document.fonts.ready
+    return document.fonts.ready
       .then(() => snapshotOpened(src, 2))
       .then((canvas) => {
         if (this.disposed) return;
@@ -532,8 +579,10 @@ export class Story {
       this.transport.group.visible = inView && inHold;
       this.transport.pose(draw, t, io(range(TL.drain[0], TL.drain[1], u)), amb);
     }
-    // the screen: DOM over the glass while it is large and clear; the WebGL copy once she carries it
-    const useDom = inView && this.phone.group.visible && (fIn < 1 || u < SWAP);
+    // the screen: DOM over the glass while it is large and clear; the WebGL copy once she carries it. The phone flies
+    // in with its screen off and the screen wakes when it arrives (a DOM screen under a changing perspective made
+    // the GPU rasteriser compile new shaders mid-flight, P2-01, 2026-11-18)
+    const useDom = inView && this.phone.group.visible && fIn >= 1 && u < SWAP;
     this.screen.visible = this.phone.group.visible && !useDom && u >= SWAP && !!this.screenMat.map && this.snapLang !== '';
     if (useDom) this.placeScreen(camera, w, h);
     else hideOverlay();

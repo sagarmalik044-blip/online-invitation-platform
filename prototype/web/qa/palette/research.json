@@ -1,0 +1,923 @@
+{
+ "generated": "2026-11-17T15:27:13.572Z",
+ "viewport": "1280x800",
+ "method": "k-means (k=8) in CIELAB on every 6th pixel of the first screen; captures kept outside the repository",
+ "sites": [
+  {
+   "cat": "jewellery",
+   "name": "Cartier",
+   "url": "https://www.cartier.com/",
+   "status": 403,
+   "skipped": "blocked or error (HTTP 403)"
+  },
+  {
+   "cat": "jewellery",
+   "name": "Tiffany",
+   "url": "https://www.tiffany.com/",
+   "status": 403,
+   "skipped": "blocked or error (HTTP 403)"
+  },
+  {
+   "cat": "jewellery",
+   "name": "Van Cleef & Arpels",
+   "url": "https://www.vancleefarpels.com/",
+   "status": 200,
+   "capture": "Van_Cleef_Arpels.png",
+   "dark": 0.01091505091365602,
+   "mid": 0.9432975310364068,
+   "light": 0.04578741804993723,
+   "chromatic": 0.004638024829125401,
+   "ground": {
+    "hex": "#695C55",
+    "L": 40.2,
+    "share": 0.223
+   },
+   "clusters": [
+    {
+     "hex": "#695C55",
+     "share": 0.223,
+     "L": 40.2,
+     "C": 7.2
+    },
+    {
+     "hex": "#736761",
+     "share": 0.196,
+     "L": 44.6,
+     "C": 6.2
+    },
+    {
+     "hex": "#78777D",
+     "share": 0.178,
+     "L": 50.3,
+     "C": 3.8
+    },
+    {
+     "hex": "#B8B8B8",
+     "share": 0.152,
+     "L": 74.3,
+     "C": 0.2
+    },
+    {
+     "hex": "#746D6D",
+     "share": 0.107,
+     "L": 46.6,
+     "C": 2.8
+    },
+    {
+     "hex": "#5C4A40",
+     "share": 0.071,
+     "L": 32.9,
+     "C": 10.6
+    },
+    {
+     "hex": "#515258",
+     "share": 0.05,
+     "L": 35.1,
+     "C": 4.1
+    },
+    {
+     "hex": "#452A1C",
+     "share": 0.024,
+     "L": 20.1,
+     "C": 17.6
+    }
+   ],
+   "accent": null
+  },
+  {
+   "cat": "jewellery",
+   "name": "Bulgari",
+   "url": "https://www.bulgari.com/",
+   "status": 403,
+   "skipped": "blocked or error (HTTP 403)"
+  },
+  {
+   "cat": "jewellery",
+   "name": "Graff",
+   "url": "https://www.graff.com/",
+   "status": 200,
+   "capture": "Graff.png",
+   "dark": 0.04282326684335332,
+   "mid": 0.2994490165992468,
+   "light": 0.6577277165573999,
+   "chromatic": 0.19444831915190403,
+   "ground": {
+    "hex": "#F6F8FA",
+    "L": 97.4,
+    "share": 0.521
+   },
+   "clusters": [
+    {
+     "hex": "#F6F8FA",
+     "share": 0.521,
+     "L": 97.4,
+     "C": 1.2
+    },
+    {
+     "hex": "#F3C9AB",
+     "share": 0.117,
+     "L": 83.9,
+     "C": 23.3
+    },
+    {
+     "hex": "#8D674A",
+     "share": 0.1,
+     "L": 47,
+     "C": 25.4
+    },
+    {
+     "hex": "#492516",
+     "share": 0.086,
+     "L": 19.4,
+     "C": 22.1
+    },
+    {
+     "hex": "#D2956F",
+     "share": 0.075,
+     "L": 66.8,
+     "C": 34.6
+    },
+    {
+     "hex": "#FFFFFF",
+     "share": 0.073,
+     "L": 100,
+     "C": 0
+    },
+    {
+     "hex": "#E8D6CA",
+     "share": 0.02,
+     "L": 86.7,
+     "C": 9
+    },
+    {
+     "hex": "#8D817E",
+     "share": 0.009,
+     "L": 54.9,
+     "C": 5.2
+    }
+   ],
+   "accent": {
+    "hex": "#D2956F",
+    "C": 34.6,
+    "share": 0.075
+   }
+  },
+  {
+   "cat": "watches",
+   "name": "Patek Philippe",
+   "url": "https://www.patek.com/",
+   "status": 200,
+   "capture": "Patek_Philippe.png",
+   "dark": 0.644964430185521,
+   "mid": 0.3470497977402706,
+   "light": 0.007985772074208397,
+   "chromatic": 0.0002789789370902497,
+   "ground": {
+    "hex": "#0D0805",
+    "L": 2.5,
+    "share": 0.247
+   },
+   "clusters": [
+    {
+     "hex": "#0D0805",
+     "share": 0.247,
+     "L": 2.5,
+     "C": 1.9
+    },
+    {
+     "hex": "#160F09",
+     "share": 0.161,
+     "L": 4.9,
+     "C": 4.1
+    },
+    {
+     "hex": "#7D7E84",
+     "share": 0.118,
+     "L": 52.7,
+     "C": 3.5
+    },
+    {
+     "hex": "#544835",
+     "share": 0.111,
+     "L": 31.3,
+     "C": 13.4
+    },
+    {
+     "hex": "#372818",
+     "share": 0.105,
+     "L": 17.5,
+     "C": 14.3
+    },
+    {
+     "hex": "#241911",
+     "share": 0.098,
+     "L": 10,
+     "C": 8.2
+    },
+    {
+     "hex": "#6A655C",
+     "share": 0.084,
+     "L": 42.9,
+     "C": 5.7
+    },
+    {
+     "hex": "#302A24",
+     "share": 0.076,
+     "L": 17.6,
+     "C": 5.1
+    }
+   ],
+   "accent": null
+  },
+  {
+   "cat": "watches",
+   "name": "Rolex",
+   "url": "https://www.rolex.com/",
+   "status": 403,
+   "skipped": "blocked or error (HTTP 403)"
+  },
+  {
+   "cat": "couture",
+   "name": "Dior",
+   "url": "https://www.dior.com/",
+   "status": 403,
+   "skipped": "blocked or error (HTTP 403)"
+  },
+  {
+   "cat": "couture",
+   "name": "Chanel",
+   "url": "https://www.chanel.com/",
+   "status": 403,
+   "skipped": "blocked or error (HTTP 403)"
+  },
+  {
+   "cat": "couture",
+   "name": "Valentino",
+   "url": "https://www.valentino.com/",
+   "status": 200,
+   "capture": "Valentino.png",
+   "dark": 0.5352559631747803,
+   "mid": 0.45912958571627843,
+   "light": 0.005614451108941275,
+   "chromatic": 0.018865950620728135,
+   "ground": {
+    "hex": "#141E21",
+    "L": 10.3,
+    "share": 0.249
+   },
+   "clusters": [
+    {
+     "hex": "#141E21",
+     "share": 0.249,
+     "L": 10.3,
+     "C": 4.8
+    },
+    {
+     "hex": "#070B09",
+     "share": 0.204,
+     "L": 3,
+     "C": 1.4
+    },
+    {
+     "hex": "#AFAD9D",
+     "share": 0.133,
+     "L": 70.5,
+     "C": 8.8
+    },
+    {
+     "hex": "#2A2E2A",
+     "share": 0.118,
+     "L": 18.6,
+     "C": 3
+    },
+    {
+     "hex": "#3A454D",
+     "share": 0.118,
+     "L": 28.7,
+     "C": 6.7
+    },
+    {
+     "hex": "#736552",
+     "share": 0.108,
+     "L": 43.7,
+     "C": 13.5
+    },
+    {
+     "hex": "#5C6774",
+     "share": 0.053,
+     "L": 43.1,
+     "C": 8.8
+    },
+    {
+     "hex": "#1F6B4C",
+     "share": 0.017,
+     "L": 39.8,
+     "C": 31.8
+    }
+   ],
+   "accent": {
+    "hex": "#1F6B4C",
+    "C": 31.8,
+    "share": 0.017
+   }
+  },
+  {
+   "cat": "couture",
+   "name": "Elie Saab",
+   "url": "https://www.eliesaab.com/",
+   "status": 200,
+   "capture": "Elie_Saab.png",
+   "dark": 0.02193471892872088,
+   "mid": 0.703375645138792,
+   "light": 0.2746896359324871,
+   "chromatic": 0.00017436183568140607,
+   "ground": {
+    "hex": "#E0E0DF",
+    "L": 89.2,
+    "share": 0.26
+   },
+   "clusters": [
+    {
+     "hex": "#E0E0DF",
+     "share": 0.26,
+     "L": 89.2,
+     "C": 0.5
+    },
+    {
+     "hex": "#9D9F9C",
+     "share": 0.218,
+     "L": 65.2,
+     "C": 1.7
+    },
+    {
+     "hex": "#ADB1A8",
+     "share": 0.188,
+     "L": 71.5,
+     "C": 4.8
+    },
+    {
+     "hex": "#A3A5A0",
+     "share": 0.15,
+     "L": 67.5,
+     "C": 3.3
+    },
+    {
+     "hex": "#A7ABA4",
+     "share": 0.124,
+     "L": 69.6,
+     "C": 4.5
+    },
+    {
+     "hex": "#C1B4B0",
+     "share": 0.022,
+     "L": 74.4,
+     "C": 5.3
+    },
+    {
+     "hex": "#11100F",
+     "share": 0.022,
+     "L": 4.9,
+     "C": 0.8
+    },
+    {
+     "hex": "#FAFAFA",
+     "share": 0.016,
+     "L": 98.2,
+     "C": 0
+    }
+   ],
+   "accent": null
+  },
+  {
+   "cat": "bridal",
+   "name": "Sabyasachi",
+   "url": "https://sabyasachi.com/",
+   "status": 200,
+   "capture": "Sabyasachi.png",
+   "dark": 0.002441065699539685,
+   "mid": 0.5948877109778212,
+   "light": 0.40267122332263916,
+   "chromatic": 0.0008718091784070302,
+   "ground": {
+    "hex": "#F1F3F5",
+    "L": 95.8,
+    "share": 0.222
+   },
+   "clusters": [
+    {
+     "hex": "#F1F3F5",
+     "share": 0.222,
+     "L": 95.8,
+     "C": 1.2
+    },
+    {
+     "hex": "#CFDCE7",
+     "share": 0.156,
+     "L": 87.2,
+     "C": 7.1
+    },
+    {
+     "hex": "#94999F",
+     "share": 0.143,
+     "L": 63,
+     "C": 3.7
+    },
+    {
+     "hex": "#404A57",
+     "share": 0.114,
+     "L": 31.1,
+     "C": 8.7
+    },
+    {
+     "hex": "#74797E",
+     "share": 0.113,
+     "L": 50.4,
+     "C": 3.8
+    },
+    {
+     "hex": "#AABBCB",
+     "share": 0.106,
+     "L": 75,
+     "C": 10.3
+    },
+    {
+     "hex": "#DBDBD5",
+     "share": 0.089,
+     "L": 87.2,
+     "C": 3.1
+    },
+    {
+     "hex": "#C0BEB4",
+     "share": 0.057,
+     "L": 76.8,
+     "C": 5.5
+    }
+   ],
+   "accent": null
+  },
+  {
+   "cat": "bridal",
+   "name": "Manish Malhotra",
+   "url": "https://www.manishmalhotra.in/",
+   "status": 200,
+   "capture": "Manish_Malhotra.png",
+   "dark": 0.14154693820616543,
+   "mid": 0.7749337425024411,
+   "light": 0.0835193192913935,
+   "chromatic": 0.010880178546519738,
+   "ground": {
+    "hex": "#A4A5A7",
+    "L": 67.9,
+    "share": 0.189
+   },
+   "clusters": [
+    {
+     "hex": "#A4A5A7",
+     "share": 0.189,
+     "L": 67.9,
+     "C": 0.8
+    },
+    {
+     "hex": "#737780",
+     "share": 0.166,
+     "L": 50.1,
+     "C": 5.1
+    },
+    {
+     "hex": "#555A61",
+     "share": 0.157,
+     "L": 37.9,
+     "C": 4.5
+    },
+    {
+     "hex": "#8D9095",
+     "share": 0.151,
+     "L": 59.6,
+     "C": 3
+    },
+    {
+     "hex": "#292C2F",
+     "share": 0.108,
+     "L": 17.6,
+     "C": 2.7
+    },
+    {
+     "hex": "#1D1D35",
+     "share": 0.088,
+     "L": 11.7,
+     "C": 17.3
+    },
+    {
+     "hex": "#FDFCFC",
+     "share": 0.084,
+     "L": 99.1,
+     "C": 0.2
+    },
+    {
+     "hex": "#4A4C67",
+     "share": 0.058,
+     "L": 33.1,
+     "C": 17.1
+    }
+   ],
+   "accent": null
+  },
+  {
+   "cat": "bridal",
+   "name": "Vera Wang",
+   "url": "https://www.verawang.com/",
+   "status": 200,
+   "capture": "Vera_Wang.png",
+   "dark": 0,
+   "mid": 0,
+   "light": 1,
+   "chromatic": 0,
+   "ground": {
+    "hex": "#FFFFFF",
+    "L": 100,
+    "share": 1
+   },
+   "clusters": [
+    {
+     "hex": "#FFFFFF",
+     "share": 1,
+     "L": 100,
+     "C": 0
+    }
+   ],
+   "accent": null
+  },
+  {
+   "cat": "perfume",
+   "name": "Byredo",
+   "url": "https://www.byredo.com/",
+   "status": 200,
+   "capture": "Byredo.png",
+   "dark": 0.013739712651694796,
+   "mid": 0.9306039893988004,
+   "light": 0.055656297949504815,
+   "chromatic": 0.08637885339656856,
+   "ground": {
+    "hex": "#BDB3AB",
+    "L": 73.4,
+    "share": 0.254
+   },
+   "clusters": [
+    {
+     "hex": "#BDB3AB",
+     "share": 0.254,
+     "L": 73.4,
+     "C": 5.4
+    },
+    {
+     "hex": "#596070",
+     "share": 0.181,
+     "L": 40.6,
+     "C": 10.3
+    },
+    {
+     "hex": "#837D7C",
+     "share": 0.152,
+     "L": 52.8,
+     "C": 2.9
+    },
+    {
+     "hex": "#454447",
+     "share": 0.137,
+     "L": 29,
+     "C": 2
+    },
+    {
+     "hex": "#93A3B1",
+     "share": 0.097,
+     "L": 66.1,
+     "C": 9.6
+    },
+    {
+     "hex": "#E7E3DF",
+     "share": 0.078,
+     "L": 90.3,
+     "C": 2.7
+    },
+    {
+     "hex": "#D5B16B",
+     "share": 0.055,
+     "L": 74,
+     "C": 40.6
+    },
+    {
+     "hex": "#926645",
+     "share": 0.046,
+     "L": 47.1,
+     "C": 29.2
+    }
+   ],
+   "accent": {
+    "hex": "#D5B16B",
+    "C": 40.6,
+    "share": 0.055
+   }
+  },
+  {
+   "cat": "perfume",
+   "name": "Diptyque",
+   "url": "https://www.diptyqueparis.com/",
+   "status": 200,
+   "capture": "Diptyque.png",
+   "dark": 0.05202957176733156,
+   "mid": 0.8374598967777933,
+   "light": 0.11051053145487516,
+   "chromatic": 0.6400474264193053,
+   "ground": {
+    "hex": "#B79472",
+    "L": 63.8,
+    "share": 0.186
+   },
+   "clusters": [
+    {
+     "hex": "#B79472",
+     "share": 0.186,
+     "L": 63.8,
+     "C": 24.2
+    },
+    {
+     "hex": "#704A2B",
+     "share": 0.176,
+     "L": 35,
+     "C": 28
+    },
+    {
+     "hex": "#906641",
+     "share": 0.165,
+     "L": 46.7,
+     "C": 30.3
+    },
+    {
+     "hex": "#7E532D",
+     "share": 0.123,
+     "L": 39.2,
+     "C": 32.4
+    },
+    {
+     "hex": "#FDFDFD",
+     "share": 0.112,
+     "L": 99.4,
+     "C": 0.2
+    },
+    {
+     "hex": "#A47C59",
+     "share": 0.11,
+     "L": 55.1,
+     "C": 27.5
+    },
+    {
+     "hex": "#573218",
+     "share": 0.079,
+     "L": 24.9,
+     "C": 26.9
+    },
+    {
+     "hex": "#331C0F",
+     "share": 0.049,
+     "L": 13.3,
+     "C": 16.4
+    }
+   ],
+   "accent": {
+    "hex": "#7E532D",
+    "C": 32.4,
+    "share": 0.123
+   }
+  },
+  {
+   "cat": "perfume",
+   "name": "Maison Francis Kurkdjian",
+   "url": "https://www.franciskurkdjian.com/",
+   "status": 403,
+   "skipped": "blocked or error (HTTP 403)"
+  },
+  {
+   "cat": "hospitality",
+   "name": "Aman",
+   "url": "https://www.aman.com/",
+   "status": 200,
+   "capture": "Aman.png",
+   "dark": 0.11874041009903752,
+   "mid": 0.6601687822569396,
+   "light": 0.22109080764402286,
+   "chromatic": 0.00488213139907937,
+   "ground": {
+    "hex": "#545253",
+    "L": 35.1,
+    "share": 0.223
+   },
+   "clusters": [
+    {
+     "hex": "#545253",
+     "share": 0.223,
+     "L": 35.1,
+     "C": 1
+    },
+    {
+     "hex": "#F3EEE7",
+     "share": 0.221,
+     "L": 94.3,
+     "C": 4
+    },
+    {
+     "hex": "#AFA88D",
+     "share": 0.188,
+     "L": 68.9,
+     "C": 15.3
+    },
+    {
+     "hex": "#48494E",
+     "share": 0.167,
+     "L": 31.1,
+     "C": 3.1
+    },
+    {
+     "hex": "#16141D",
+     "share": 0.111,
+     "L": 7.1,
+     "C": 6.8
+    },
+    {
+     "hex": "#908878",
+     "share": 0.036,
+     "L": 57.1,
+     "C": 9.7
+    },
+    {
+     "hex": "#36343A",
+     "share": 0.034,
+     "L": 22.2,
+     "C": 4
+    },
+    {
+     "hex": "#765C47",
+     "share": 0.02,
+     "L": 41.1,
+     "C": 17.9
+    }
+   ],
+   "accent": null
+  },
+  {
+   "cat": "hospitality",
+   "name": "The Leela",
+   "url": "https://www.theleela.com/",
+   "status": 200,
+   "capture": "The_Leela.png",
+   "dark": 0.182661459059841,
+   "mid": 0.7485004882131399,
+   "light": 0.06883805272701911,
+   "chromatic": 0.47708885479146323,
+   "ground": {
+    "hex": "#404D1B",
+    "L": 30.7,
+    "share": 0.173
+   },
+   "clusters": [
+    {
+     "hex": "#404D1B",
+     "share": 0.173,
+     "L": 30.7,
+     "C": 30.3
+    },
+    {
+     "hex": "#E2CCB3",
+     "share": 0.165,
+     "L": 83.2,
+     "C": 15.7
+    },
+    {
+     "hex": "#283214",
+     "share": 0.157,
+     "L": 19.1,
+     "C": 19.8
+    },
+    {
+     "hex": "#A08466",
+     "share": 0.157,
+     "L": 57.1,
+     "C": 21.5
+    },
+    {
+     "hex": "#77532F",
+     "share": 0.11,
+     "L": 38.3,
+     "C": 29
+    },
+    {
+     "hex": "#5E6E1A",
+     "share": 0.106,
+     "L": 43.7,
+     "C": 44.7
+    },
+    {
+     "hex": "#1D1B09",
+     "share": 0.092,
+     "L": 9.8,
+     "C": 10.5
+    },
+    {
+     "hex": "#D8793D",
+     "share": 0.04,
+     "L": 60.9,
+     "C": 57.6
+    }
+   ],
+   "accent": {
+    "hex": "#D8793D",
+    "C": 57.6,
+    "share": 0.04
+   }
+  },
+  {
+   "cat": "hospitality",
+   "name": "Oberoi",
+   "url": "https://www.oberoihotels.com/",
+   "status": 200,
+   "capture": "Oberoi.png",
+   "dark": 0.2717254847259032,
+   "mid": 0.013112010043241735,
+   "light": 0.7151625052308551,
+   "chromatic": 0.060573301715720465,
+   "ground": {
+    "hex": "#FFFFFF",
+    "L": 100,
+    "share": 0.714
+   },
+   "clusters": [
+    {
+     "hex": "#FFFFFF",
+     "share": 0.714,
+     "L": 100,
+     "C": 0
+    },
+    {
+     "hex": "#010101",
+     "share": 0.22,
+     "L": 0.2,
+     "C": 0
+    },
+    {
+     "hex": "#242158",
+     "share": 0.054,
+     "L": 16.5,
+     "C": 37.5
+    },
+    {
+     "hex": "#DA781F",
+     "share": 0.005,
+     "L": 60.3,
+     "C": 68.5
+    }
+   ],
+   "accent": {
+    "hex": "#242158",
+    "C": 37.5,
+    "share": 0.054
+   }
+  },
+  {
+   "cat": "hospitality",
+   "name": "Four Seasons",
+   "url": "https://www.fourseasons.com/",
+   "status": 403,
+   "skipped": "blocked or error (HTTP 403)"
+  },
+  {
+   "cat": "reference",
+   "name": "Reference site",
+   "url": "https://lusion.co/",
+   "status": 200,
+   "capture": "Reference_site.png",
+   "dark": 0.9862951597154415,
+   "mid": 0.0008718091784070302,
+   "light": 0.012833031106151485,
+   "chromatic": 0,
+   "ground": {
+    "hex": "#000000",
+    "L": 0,
+    "share": 0.986
+   },
+   "clusters": [
+    {
+     "hex": "#000000",
+     "share": 0.986,
+     "L": 0,
+     "C": 0
+    },
+    {
+     "hex": "#FEFEFE",
+     "share": 0.013,
+     "L": 99.6,
+     "C": 0
+    }
+   ],
+   "accent": null
+  }
+ ]
+}

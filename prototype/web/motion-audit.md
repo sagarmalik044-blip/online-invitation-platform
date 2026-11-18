@@ -1,93 +1,103 @@
-# Motion audit: the reference site, observed behaviour only
+# Motion audit: the reference site, measured behaviour only
 
-Observed on 2026-11-16 in the browser pane at an emulated 1280 x 800 viewport (60 Hz, integrated Intel Iris Xe). Method: screenshots at fixed moments, zoomed crops, and in-page sampling of element transforms, opacity and colour with `requestAnimationFrame` and `performance.now()`. Nothing of the reference was read, copied or downloaded beyond what a visitor sees: no script, shader, model, texture, image, font, copy or logo. Its words are paraphrased here, never quoted.
+Refreshed on 2026-11-17 (Phase 0) with the measurement harness in `scripts/harness/` (MASTER_PROMPT section 4). This replaces the estimates of 2026-11-16; section 3 lists what changed.
 
-Scope of the brand rules in this note: the faith-neutral rule applies to the main website only (its opening, heroes, logo, icons and global copy). Templates are a separate matter and keep their own culture-specific design.
+Method: the installed Chrome 157 in headless mode on the real GPU (ANGLE, Intel Iris Xe, Direct3D 11, 60 Hz), driven through the DevTools protocol with real input (wheel events, mouse moves and clicks, keys, touch events). Profiles: desktop 1280 x 800 at DPR 1, touch 375 x 812 at DPR 3 with touch events, a coarse pointer and an Android Chrome user agent. An in-page sampler recorded element boxes, computed transforms, opacity, colours, scroll position and input events on every animation frame; canvas-drawn behaviour was measured from DevTools screencast frames (60 fps). Durations are reported as t90 and t99: the time from the first movement to 90 and 99 percent of the travel, the same definition on both sites. Easing labels are the nearest standard curve; the curves themselves are in `qa/metrics/ref-*.json`.
 
-Screenshots of every state below are in the session scratchpad, in the folder named home2, subfolder ref (file names start with "ref-").
+Boundary: only what a visitor's browser shows was read (pixels, visitor-visible DOM state, timings). No script, shader, model, texture, image, font, copy or logo of the reference was read, copied or stored in this repository; its words are paraphrased. Raw recordings and frames are kept outside the repository (session scratchpad, folder `harness`) and can be regenerated with the commands in `scripts/harness/README.md`.
 
-## 1. Behaviours
+Faith-neutral and gather rules (L-31) apply to InvitationHub's main website only; templates keep their own symbols.
 
-Timings are measured unless marked "estimated". "Ease-out" means fast start and long soft settle; the reference almost never uses a linear or an abrupt curve.
+## 1. Desktop (1280 x 800)
 
-| # | Behaviour | What moves | Trigger | Duration and easing | Colours | How it feels |
-|---|---|---|---|---|---|---|
-| 1 | Loading counter | Three-digit counter at the bottom left, very large (about 15 % of the viewport height, cropped by the bottom edge). Each digit is a column of two stacked numerals that rolls up like an odometer. | Page load; driven by real loading. | Cold load 15 to 20 s, warm load about 4 s. Progress is eased: on a warm load it reaches about 70 % within 0.7 s and spends about 1.2 s on the last 3 %. | White numerals on pure black. | Technical, honest, unhurried. The roll makes every number change feel physical. |
-| 2 | Loader bar | A short horizontal bar in the centre: dark grey track, white fill growing left to right with the counter. | Same as 1. | Same as 1. | White on grey on black. | Minimal. |
-| 3 | Bar becomes the brand mark | At 100 the bar splits at a seam in the middle; the left half hinges up about 80 degrees and stands upright, the right half stays as its foot, together forming the brand's letter mark; both drift to the centre. | Counter reaches 100. | About 0.9 s, spring-like ease-out with a small overshoot, then a hold of about 1 s. | White on black. | The loader assembles itself into the identity. It gathers, nothing breaks. |
-| 4 | Reveal | The black loader gives way to the fully composed light page in one or two frames (about 0.1 to 0.3 s, estimated). The 3D scene is already running when it appears. | End of the hold. | Near-instant cut. | Black to very light lavender grey. | Crisp. All drama is in what follows. |
-| 5 | Interface entrance after the reveal | Header buttons rise from 56 px below into place; the title words rise about 54 px from under a line mask while un-rotating from 15 degrees to 0; the scroll hint appears word by word; the four corner crosses turn from x to +. | Reveal. | Buttons about 0.8 s, expo-like ease-out, the second button 0.1 s after the first. Words about 0.8 to 1.0 s each, 35 ms stagger, start about 0.1 s after the buttons. | Near-black type on #F0F1FA. | Lively but controlled: overlap between layers, nothing waits for anything else to finish. |
-| 6 | Hero frame | An inset rounded rectangle (64 px side margins, about 185 px from the top, radius about 20 px) holds a WebGL scene of glossy tube-crosses in blue, black and white on a dark studio background. While scrolling away the frame moves with the page; it does not scale or round further; the objects inside rise and tumble faster than the page. | Scroll. | Follows the smoothed scroll (see 8). | Dark frame on light page. | Window into a world. Depth comes from the parallax inside the frame. |
-| 7 | Hero objects and the pointer | The objects are a physics cluster. Moving the pointer through it pushes objects aside; they collide and slowly re-gather to the centre. They tumble gently with no input at all. | Pointer move; idle. | Push is immediate; the return takes 1 to 2 s with soft damping. | As 6. | Tactile and playful. (For InvitationHub the force is inverted: the pointer attracts, tilts and lights; nothing is pushed away.) |
-| 8 | Smooth scroll | The document never scrolls natively; a fixed page container is translated. Wheel input moves a target and the view follows it with exponential smoothing. | Wheel. | Settles in 0.6 to 0.75 s (decay rate about 8 per second). Each wheel event is clamped to about 200 px. Page Down does nothing. | n/a | Heavy, silky, inertial; makes every scroll-linked motion feel expensive. |
-| 9 | Scroll indicator | A slim vertical bar at the right edge (about 6 x 160 px) fades in while scrolling and out when idle. | Scroll start and stop. | Fade about 0.3 s (estimated). | Dark thumb, 10 % track. | Quiet orientation. |
-| 10 | Statement with a drawing ribbon | After the hero, a large two-line statement on the light page; a thick glossy blue 3D tube draws itself along a curve around the text and continues between sections like a thread. | Scroll (scrubbed, reversible). | Follows scroll. | Saturated blue on lavender white. | A single line leads the eye down the page. |
-| 11 | Reel card that grows and bends | A small rounded video card grows into a near full-width rounded frame. While scrolling fast its top and bottom edges curve (bending with scroll speed) and flatten again when scrolling stops; the play title splits around a pill button. | Scroll position and scroll velocity. | Bend settles in about 0.5 s after the scroll stops. | Video colour inside a light page. | Elastic, alive, physical. |
-| 12 | Featured list hover | An arrow slides in from the left of the project name and each letter of the name shifts right with a tiny per-letter stagger (later letters lead slightly). | Pointer enters a card. | Arrow about 38 px in about 350 ms after a 100 ms delay; letters about 57 px in about 400 ms; both ease-out; reverse on leave in about 250 ms. | Black type; the image is drawn in WebGL. | Precise and typographic. The system cursor is kept; there is no custom cursor on this page. |
-| 13 | Title and text reveals | Section titles split into characters that rise from a mask; small paragraphs split into lines that rise in sequence; hero title split into words that rise and un-rotate. | Entering the viewport. | About 0.8 s per element, 30 to 40 ms stagger, ease-out. | n/a | Editorial rhythm; three different split styles by text size. |
-| 14 | Light to dark through a screen | A tablet tilts in perspective and grows with scroll until its screen fills the viewport; the page turns from light to deep black because the camera enters the screen, not because of a wipe. | Scroll (scrubbed). | Follows scroll over about 3,000 px. | Lavender white to black. | A spatial transition; the colour change has a reason. |
-| 15 | Long pinned 3D journey | About 35,000 px of scroll pinned to one 3D scene: a figure floating in space under an iridescent halo, a centred uppercase statement, giant letters the camera flies through, a dark glass grid tunnel, the same tunnel lit neon green and yellow, a crystalline geodesic tunnel in magenta and cyan, a saturated blue tunnel with white ring cut-outs. | Scroll (scrubbed, fully reversible). | Camera moves are continuous; colour worlds change inside the scene. | Black, neon green, magenta, cyan, cobalt. | A ride. Each colour world is a chapter. |
-| 16 | Closing statement | A large two-line invitation to work together over the standing figure, a pill button with arrows asking the reader to continue scrolling. | Scroll. | Text rises in lines (estimated 0.8 s). | White on black. | Calm landing after the ride. |
-| 17 | Header on scroll | Logo left, round sound button and two pills right. Always visible (it never tucks away); the logo turns white over dark sections and black over light ones. | Section under the header. | Colour switch at the section edge. | Black or white. | Stable anchor. (The InvitationHub brief asks for a tuck-away header; that is a deliberate difference.) |
-| 18 | Header button hover | On the talk pill an arrow slides in from the left, the label shifts right about 21 px, the two dots shrink to nothing and the pill turns vivid blue. | Pointer enter and leave. | Arrow 35 px in about 300 ms ease-out, dots in about 100 ms; leave about 200 ms. | Dark pill to vivid blue. | Crafted micro-interaction; every button has its own small story. |
-| 19 | Menu open and close | Three stacked cards in the top right (links, newsletter, labs). Open: each card rises from 88 to 124 px below with a 4 degree tilt to rest while fading in; the button label rolls (old word up 16 px, new word in from below) and its dots icon turns 90 degrees; a 20 % light wash fades in behind. Close: reverse order, bottom card first. | Menu button. | Open about 450 ms per card, ease-out, about 50 ms stagger, starting 80 ms after the click; wash about 300 ms. Close about 400 ms with a gentler start; the wash fades last. | White cards, near-black text, lavender hover pill. | Playful paper cards; not a full-screen takeover. |
-| 20 | Menu link hover | A pale lavender pill grows behind the hovered link (scale 0.85 to 1 with a fade) and an arrow appears at its right. | Pointer enter. | About 200 ms (estimated). | Lavender on white. | Soft and clear. |
-| 21 | Page transition | If the menu is open it folds away first. Then the current page is masked into the shape of the brand mark (two tilted bars), which shrinks toward the centre while the rest of the screen turns black; inside the mask the page washes toward white; the mark becomes the small loader mark from the preloader; it holds while the next page loads (a small pixel-style loading word appears when the wait is long); then the mark opens outward and reveals the new page. A separate full-screen overlay canvas draws this; the main 3D canvas keeps running and the new page's scene is live when revealed. | Click on a menu link, the logo, or the end-of-page mechanic. | Warm cache about 1.5 to 2.5 s in total; cold about 4 s (overlay on for 4.2 s, the new title set 3.2 s after the click, reveal about 1 s). Ease-in-out on the iris. | Black cover, white mark. | The identity carries you between pages; the wait is branded, never blank. |
-| 22 | Keep scrolling to continue | At the very end, a dark band with small "keep scrolling" text, the next page name in large type and a hairline labelled "next page". Once the page cannot scroll further, more wheel input fills the hairline with a vivid lime colour; when it is full, the page transition (21) opens the next page. | Wheel input after the bottom is reached. | Fills in proportion to input; it went from empty to full in about 1.5 s of steady scrolling. Decay when the reader stops was not verified. | Lime on near-black (#121416). | Rewards the reader who keeps going; no dead zone of empty scroll. |
-| 23 | Ambient idle motion | The hero cluster keeps tumbling and drifting with no input; the next page's particle sculpture keeps breathing and sparkling. | Always. | Continuous, slow. | n/a | The site is always alive. (InvitationHub adds a pause control for WCAG 2.2.2.) |
-| 24 | Colour rhythm | Light lavender page for hero, statement and featured work; a long black 3D journey; a dark closing section; a light footer; a near-black next-page band. The light to dark changes are spatial (zoom through a screen) rather than wipes. | Scroll. | Follows scroll. | #F0F1FA, black, #121416, accent blue and lime. | Strong contrast chapters. |
+| # | Behaviour | Measured | Notes |
+|---|---|---|---|
+| 1 | Cold load to page reveal | 10.6 s | Network and asset size; first visible loader at 1.1 s |
+| 2 | Warm load to page reveal | 6.2 s | Loader visible from 0.3 s |
+| 3 | Counter | Three-digit odometer at the bottom left, numerals about 112 px tall; warm: 1 at 0.64 s, 50 at 2.57 s, 70 at 2.79 s, 97 at 4.19 s, 100 at 4.79 s | Driven by loading; progress curve stored as `B02.warm.counter` |
+| 4 | Last 3 percent of the counter | 0.60 s warm, 0.72 s cold | About 15 percent of the counting time |
+| 5 | Odometer roll of one digit | 517 ms warm, 467 ms cold | Two stacked numerals per column roll up by one slot |
+| 6 | Loader bar to brand mark | At 100 the loader bar (drawn on a canvas) has folded into the letter mark; 1.38 s from 100 to the end of the reveal | Frames `opening/f-004404` |
+| 7 | Reveal of the page | 283 ms: the mark grows and turns into a window onto the page, which shows through it | Pixel method; not a cut (see section 3) |
+| 8 | Counter exit | The digits roll down out of view during the reveal | Frame `opening/f-005154` |
+| 9 | Header entrance | Four items rise 55 px, t99 633 ms, 100 ms stagger | After the reveal |
+| 10 | Hero title entrance | 14 words rise 54 px and turn from 15 degrees to 0; rise t90 500 ms, t99 783 ms (exponential-like, rate 5.5 per s); turn t90 367 ms; 50 ms stagger; first word 67 ms after the cover is gone | Easing nearest quad-out (RMSE 0.063) |
+| 11 | Corner crosses under the hero | Each turns 180 degrees in 475 ms, 100 ms stagger | |
+| 12 | Scrolling model | The document never scrolls: a fixed layer 45,944 px tall holds a page container that is translated | Body overflow hidden |
+| 13 | One wheel notch (deltaY 100) | 100 px; t50 32 ms, t90 175 ms, t99 366 ms; still within 2 px at 309 ms | Up notch is symmetric (-100 px, t90 182 ms) |
+| 14 | Smoothing curve | One exponential: rate 11.95 per s (11.7 early, 12.0 late) | No second stage |
+| 15 | Wheel delta mapping | deltaY 40 gives 40 px, 240 gives 200 px, 600 gives 200 px | 1:1 with a cap of 200 px per wheel event |
+| 16 | Sustained wheel run | 16 notches 100 ms apart: 1,606 px, peak 1,615 px/s, 96 px still to travel at the last input, rate 12.0 per s after it, still 349 ms later | |
+| 17 | Keyboard | Arrow Down and Up: 100 px, t90 179 and 191 ms (smoothed); Page Down: 800 px (one viewport), t90 196 ms; Space: nothing | |
+| 18 | Scroll indicator | A 6 x 160 px bar at the right edge fades in within 432 ms of the first input and out 1,566 ms after the last | |
+| 19 | Header while scrolling | Does not move (0 px); the logo stays black over the light sections measured | Never tucks away |
+| 20 | Hero title, frame and scroll hint | Scroll away with the page (travel ratio 1.00) | The hero is not pinned |
+| 21 | Hero frame | Inset 64 px at both sides, 1,152 x 564 px, top at 186 px; corners are drawn in WebGL (no CSS radius) | |
+| 22 | Reel title lines | Move slightly faster than the page (1.05) | Mild parallax |
+| 23 | Reel description | Faster than the page (1.15) | |
+| 24 | Reel video card | Slower than the page (0.95; its own offset grows from 0 to 46 px); its title slower still (0.89) | |
+| 25 | Card bending (B13) | The reel video card, drawn in WebGL, bends into a curved, tapered shape during and just after fast scrolling and flattens again | Frame `fast/f-001721`; confirmed |
+| 26 | Ribbon across sections (B13) | A glossy blue 3D tube enters from the left edge and continues between sections like a thread | Frames `fast/f-000521`, `f-001721`; confirmed |
+| 27 | Featured title letters | Rise 102 px and turn from 9.8 degrees to 0; t90 350 ms, t99 533 ms (rate 8.3 per s); 33 ms stagger; first letter 166 ms after the scroll input | Time-based once triggered |
+| 28 | Featured note lines | Rise 16 px; t90 500 ms; 50 ms stagger; first line 316 ms after the input | |
+| 29 | Journey title words | No movement in the measured window | Re-measure in Phase 2 |
+| 30 | Cursor | System cursor (auto, pointer over buttons); no custom cursor element; nothing follows the pointer | |
+| 31 | Magnetic buttons | None (0 px of pull) | |
+| 32 | Header button hover | Arrow slides in 35 px (t99 250 ms, starts after 30 ms), label shifts 21 px (250 ms), dots shrink to nothing (100 ms), fill colour changes (367 ms) | Leave is the exact reverse with the same timings |
+| 33 | 3D scene and the pointer | Pixel change reaches 63 percent of its final value about 1.46 s after a pointer move | Screenshot method, about 100 ms resolution; the scene also moves by itself |
+| 34 | Featured list hover: arrow | Slides in 38 px, t99 233 ms after a 113 ms delay, quad-out | Leave: 217 ms, quad-in |
+| 35 | Featured list hover: name letters | Shift 57 px in 317 to 325 ms; later letters lead (the last letter is half way 34 ms before the first) | Leave: 283 ms, quad-in |
+| 36 | Menu open | Three stacked cards at the top right rise 88 to 124 px, turn from -3.4 degrees to 0 and fade in; t99 400 to 417 ms; about 33 ms stagger | Starts 18 to 60 ms after the click |
+| 37 | Menu wash | A light wash behind the cards fades to 20 percent in 334 ms | |
+| 38 | Menu button | Label rolls from Menu to Close in 250 ms; the dots icon turns | |
+| 39 | Menu close | Cards drop back together, t99 400 ms after an 80 ms delay; the wash fades after 429 ms over 333 ms | |
+| 40 | First menu open | A main-thread stall of about 0.43 s before the cards move (on this machine) | Not something to copy |
+| 41 | Page transition: start | An open menu folds first; the cover starts about 1.04 s after the click | URL changes at the click |
+| 42 | Page transition: cover | Black, with the brand mark; closes in about 0.45 s (0.25 s by the dark-pixel method) | Canvas overlay |
+| 43 | Page transition: wait | Covered while the next page loads: 3.7 to 3.8 s here | Network dependent |
+| 44 | Page transition: reveal | Opens in 0.20 to 0.27 s; the main 3D canvas stays mounted | |
+| 45 | Keep scrolling to the next page | At the end, each wheel notch fills the next-page bar by about 3.4 percent (54 percent after 16 notches); without input it drains (54 to 22 percent in 1.8 s); full after 39 notches, then the page transition opens the next page | |
+| 46 | Frame timing on this machine | p50 16.7 ms, p90 16.8 ms, p99 33.4 ms; 2.3 percent of frames late; 7 stalls over 100 ms, longest 417 ms | The sampler adds work per frame |
 
-### 1.1 Spot-check and gap fill (run 2, 2026-11-16, same viewport and method)
+## 2. Touch (375 x 812, DPR 3)
 
-Re-observed live; nine rows checked. Confirmed as written: 1 (odometer counter at the bottom left), 2 (centre bar, grey track, white fill), 3 (at 100 the bar folds into the letter mark), 4 (near-instant cut to the composed light page), 6 (frame inset measured at 64 px left and about 188 px from the top; it travels with the page and does not scale), 15 (the pinned journey section measured 35,433 px tall), 17 (the header stays visible while scrolling), 19 (three stacked cards; the button label becomes "close"), 21 (black cover with the mark within 0.2 s of the click, then a pixel-style loading word, then the reveal).
+| # | Behaviour | Measured | Notes |
+|---|---|---|---|
+| 47 | Loading | Cold 8.9 s, warm 6.8 s; last 3 percent 0.62 to 0.65 s | Same counter and mark |
+| 48 | Scrolling model | Virtual scroll on touch too: body overflow hidden, the document does not scroll natively | Conflict with our baseline: section 4 |
+| 49 | Finger follow | 1:1 while the finger is down (ratio 1.01 to 1.04) | |
+| 50 | Momentum | After release the page glides with an exponential decay of 2.13 to 2.18 per s (time constant about 0.47 s); still 2.0 to 2.7 s after release | Same rate for slow drags and flicks |
+| 51 | Momentum distance | 0.13 to 0.28 s of the release speed (shorter for very fast flicks) | Release speed is smoothed or capped |
+| 52 | Tap feedback | The menu button's fill colour changes in 333 ms, 28 ms after the touch | |
+| 53 | Menu under touch | Same cards: t99 400 ms, about 33 ms stagger, 60 ms after the tap; wash 350 ms | |
+| 54 | Pointer media | Coarse pointer and no hover reported | Hover effects do not fire on touch |
 
-Corrections and refinements:
+## 3. Corrections to the audit of 2026-11-16
 
-- Row 8: one wheel notch moves the page exactly 200 px. The decay is faster at the start than the earlier note said: about 10 to 12 per second over the first 300 ms, then a long soft tail; the view is within 2 px of the target after about 0.6 s and fully still at about 0.8 s. "About 8 per second" understated the initial speed.
-- Row 17: over the dark hero frame the logo stays dark, because its colour follows the section under the header (a light page), not the frame.
-- Row 21: on this warmer load the loading word appeared about 0.7 s after the click and the new page was revealed about 2.5 s after it; at the reveal the mark grows outward from the centre past the screen edges (its corner is still visible at the bottom left on the first revealed frame), so the reveal is the mark opening, not a fade.
+- Wheel (old row 8): one notch moves 100 px, not 200 px; 200 px is the cap per wheel event. The decay is one exponential at about 12 per second. Page Down does move (one viewport); Space does nothing.
+- Reveal (old row 4): not a cut; the brand mark grows into a window onto the page in about 0.28 s.
+- Featured hover (old row 12): arrow 233 ms after 113 ms (not 350 ms after 100 ms); letters 317 to 325 ms (not 400 ms).
+- Menu (old row 19): cards about 400 to 417 ms with about 33 ms stagger (not 450 ms and 50 ms).
+- Card bending and the ribbon (old rows 10 and 11) exist and are now confirmed with frames; the earlier QA note listed them as missing in our build, which is correct: they are still to be built (B13).
+- Cursor: the reference home page has no custom cursor (old row 12 noted the system cursor on the list only; it is the same everywhere measured).
 
-Gap fill for the brief's priorities (observed character, then what InvitationHub takes from it):
+## 4. Conflicts and decisions this audit raises
 
-- Opening: real progress drives everything; the counter never jumps, it rolls; the identity is assembled from the loading device itself; there is one beat of stillness (about 1 s hold) before the reveal. InvitationHub keeps all four ideas but replaces the cut with a continuous camera move in the same canvas (brief Part C).
-- Scroll-down hero: the frame and the text travel with the page while the 3D content inside moves faster (depth parallax); the statement on the light page is right-aligned on its first line and left-aligned on its second, which gives the scroll a diagonal reading line; a coloured ribbon enters from the left edge and leads the eye into the statement.
-- Section colour changes: light and dark chapters are long and few; every change has a spatial reason (the camera enters a screen) and is scrubbed by scroll, so it can be reversed at any point. InvitationHub uses the cursor-origin wipe (brief Part E) with the same rules: few, long, scrubbed, reversible.
-- Page transition: the identity is the transition device and the wait is branded; the outgoing page is covered within 0.2 s, so the click feels answered at once.
+1. Touch scrolling (C06): the reference uses its own virtual scroll with momentum on touch; our baseline (INTERACTION_AND_3D_SPEC section 1.2) keeps native scrolling on touch. Matching exactly needs the owner's decision before Phase 1 changes the baseline.
+2. Cursor (B04): the requirement says "custom cursor ... match"; the reference has none. Exact match means the system cursor with the same hover micro-interactions and a pointer-reactive scene (attract, never push, L-31).
+3. Hero structure (B03): the reference hero scrolls away with the page inside an inset frame, and the long pinned 3D journey comes later; our four heroes are pinned from the top. Resolved 2026-11-18: the owner chose the reference's frame (L-36); hero one now sits in a frame 64 px in from both sides and its block moves up 1:1 with the page, while the pinned journey continues to hero two (B03 rows C1 to C3 pass).
+4. Header (B10) and menu (B08): the reference header never tucks away and its menu is three stacked cards, not a full-screen layer. Resolved 2026-11-18: the header no longer tucks away (DEFECT-REGISTER P2-12), and the owner chose the reference's stacked cards (L-35); on phones the reference's wash covers the page in its own colour (touch recording: wash opacity 1), which the prototype follows in the menu's colour.
 
-## 2. What this means for the InvitationHub timing character
+## 5. Not measured yet (to do in the phase that builds them)
 
-- Entrances: ease-out with a long settle (expo or quart out), 0.6 to 1.0 s for large type, 0.3 to 0.45 s for interface pieces, 30 to 60 ms stagger.
-- Exits: shorter than entrances, gentler start, reverse order.
-- Layers overlap: the next layer starts while the previous one is still settling (0.1 s offsets).
-- Scroll: exponential smoothing that settles in about 0.7 s on the high tier.
-- Everything scroll-linked is scrubbed and reversible; everything time-based is interruptible.
-- The identity is used as the transition device (brand mark iris), and the wait is never a blank screen.
+About, Projects, a project page, Labs and Contact pages and their own entrances; the 35,433 px pinned journey (camera path, tunnel colour changes, giant letters); the closing statement and its rolling title letters; idle ambient motion timings; the scrollbar drag; keyboard focus behaviour; the touch overscroll at the page end; landscape phone; 120 Hz behaviour.
 
-## 3. Mapping: reference behaviour to the InvitationHub implementation
+## 6. What this means for InvitationHub (targets for Phase 1)
 
-Status after this run is recorded in the final report; "gap" rows are listed there.
-
-| Reference behaviour | InvitationHub implementation | How it is verified |
-|---|---|---|
-| 1, 2 Loading counter and bar | Obsidian screen, a hairline champagne-gold progress line and a tabular three-digit counter at the bottom left whose digits roll like an odometer; driven by real work (fonts, 3D chunk, glyph data, studio lighting) and capped by the opening timeline so it reaches 100 exactly when the letters lock. | Screenshots of the opening at fixed times; counter values sampled per frame. |
-| 3 Bar becomes the mark | The wordmark itself assembles: real extruded, bevelled letters arrive from depth on curved paths and lock into place one after another (gather, never scatter), a light sweep rakes across them and the edge glow breathes. | Opening frame sequence; letter positions sampled. |
-| 4 Reveal | No cut: the camera pushes through the word, the letters part like doors and re-gather as the hero, all in the same canvas; total 3.2 to 4.5 s, skippable by key or click. | Frame sequence; timing from `performance.now()`. |
-| 5 Interface entrance | Header pieces rise 40 to 56 px with expo-out (0.8 s, 0.1 s offsets); hero headline lines rise from masks and un-rotate a few degrees; word stagger 35 ms. | Sampled transforms; screenshots. |
-| 6 Hero frame | The canvas is drawn inside a rounded inset frame at rest (composited in the shader), expands to full bleed as the journey starts and contracts back into a rounded card at the end before the pearl section takes over. | Screenshots at journey start, middle and end. |
-| 7 Objects and pointer | Pointer attracts, tilts and lights (a damped light follows the pointer and rakes across the metal; nearby dust and pearls lean toward it). Nothing is ever pushed. Spring-damper motion toward formation targets, frame-rate independent. | Screenshots before and after a pointer pass; code review of forces (attraction only). |
-| 8 Smooth scroll | Lenis on the 3d-high tier with a fine pointer (smoothing tuned to settle in about 0.7 s); native scroll elsewhere; keyboard scrolling works everywhere (unlike the reference). | Scroll sampling; keyboard test. |
-| 9 Scroll indicator | A slim journey rail on the right with four marks shows which hero is active. | Screenshots per hero. |
-| 10 Drawing ribbon | Gold dust motes drift upward and converge toward each composition; a silk ribbon of light runs through the envelope hero. | Screenshots. |
-| 11 Grow and bend with velocity | Hero objects lean with scroll velocity (damped) and settle when scrolling stops; the frame expands with scroll. | Fast-scroll screenshot. |
-| 12 Featured hover | Arrow slides in, letters shift with a per-letter stagger, a preview card follows the cursor with damped lag; premium previews drawn from the new palette and materials. | Hover screenshot; sampled transforms. |
-| 13 Text reveals | Line masks for headlines, word-by-word statement on pearl ivory, character stagger for list titles (words for Devanagari). | Screenshots in English and Hindi. |
-| 14 Spatial colour change | Cursor-origin circular colour wipes (brief requirement) for section and route changes, with a feathered edge and a staggered gold leading ring; inside the 3D journey the wipe reveals the next world's objects as well as its colour. | Wipe screenshots at 25, 50 and 75 %. |
-| 15 Pinned 3D journey | Four pinned, scroll-scrubbed heroes on one shared canvas: the name, the invitation opens, two become one, every occasion; camera flights and wipes between them; fully reversible. | Screenshots at start, middle and end of each hero; frame times. |
-| 16 Closing statement | Out of scope for this run (closing call to action is reserved). | n/a |
-| 17 Header | Tucks away when scrolling down, returns when scrolling up; adapts its colours to the dark or pearl surface beneath. | Scroll screenshots. |
-| 18 Button hover | Primary pill: arrow slides in, label shifts, dots shrink, gold fill wipes in; magnetic pull on the pill. | Hover screenshot. |
-| 19, 20 Menu | Full-screen menu (brief requirement) opened by a circular colour wipe from the menu button, links rise from masks with a slight tilt and 50 ms stagger, secondary column fades; label roll and icon turn on the button; close in reverse, faster. | Menu screenshots; focus trap and Escape test. |
-| 21 Page transition | Cursor-origin wipe in the destination colour, the wordmark glowing in the middle while the route swaps, then the new page revealed from the same point; the shared canvas is not torn down; interruptible. | Route transition screenshots; Stage instance survives the route change. |
-| 22 Keep scrolling | Overscroll at the page end fills a gold hairline; armed only after the reader has reached the end by scrolling, with an inertia guard; decays when the reader stops; a plain link is always there. | Footer progress screenshot; keyboard link. |
-| 23 Ambient motion | Slow dust and orbits continue, with a pause control in the header (WCAG 2.2.2) and the static tier for reduced motion. | Toggle test. |
-| 24 Colour rhythm | Maison palette: obsidian and wine heroes, pearl ivory intro, obsidian featured list, wine footer; alternates dark and light like the reference. | Full-page screenshots; contrast table. |
+- Smooth scroll: wheel delta 1:1 with a 200 px cap per event, one exponential at 12 per second (t90 about 175 ms, still at about 310 ms), keyboard 100 px arrows and one-viewport Page Down with the same smoothing; Space kept by the owner for keyboard users (L-37, 2026-11-18; the reference ignores it).
+- Text: words rise about 54 px and turn from 15 degrees with 50 ms stagger (t90 500 ms); letters rise and turn from about 10 degrees with 33 ms stagger (t90 350 ms); lines rise about 16 px with 50 ms stagger.
+- Hover: arrow 233 ms after about 110 ms; letters 320 ms with the last letters leading; buttons 250 ms parts and a 367 ms fill, reversed on leave.
+- Menu: three stacked cards, 400 ms, 33 ms stagger, -3.4 degree tilt, 20 percent wash.
+- Transitions: cover about 0.45 s, reveal about 0.25 s, canvas kept; the cursor-origin colour wipe stays as the owner's chosen difference (L-31).
+- Keep scrolling: about 3.4 percent per notch, drains when idle, opens the next page when full.
+- Touch: 1:1 follow and an exponential glide at about 2.15 per second, if the owner chooses to match it (section 4).
