@@ -164,6 +164,8 @@ export function Journey() {
     let lastRailOpacity = '';
     let pairKey = '';
     let pairSet: string[] = [];
+    const heroFrameEl = st.querySelector<HTMLElement>('.hero-frame');
+    let lastStraight = '';
     const splits: SplitText[] = [];
     const tls: (gsap.core.Timeline | null)[] = blocks.map(() => null);
 
@@ -268,6 +270,12 @@ export function Journey() {
       if (journey.framed && b0) {
         const t0 = journey.heroShift > 0 ? `translate3d(0, ${-snap(journey.heroShift)}px, 0)` : '';
         if (b0.style.transform !== t0) b0.style.transform = t0;
+        // the frame's straight hairline fades while the clipped scene bends with the scroll speed (B13)
+        const straight = (1 - Math.min(1, Math.abs(journey.bend) * 5)).toFixed(2);
+        if (heroFrameEl && straight !== lastStraight) {
+          heroFrameEl.style.setProperty('--hf-straight', straight);
+          lastStraight = straight;
+        }
       }
       for (let i = 0; i < blocks.length; i++) {
         const u = journey.u[i] ?? 0;

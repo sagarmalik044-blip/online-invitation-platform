@@ -39,7 +39,7 @@ export function installMeasure() {
     scroll,
     idle,
     hero: (i: number, k = -1) => scrollForHero(i, k),
-    journey: () => ({ top: journey.top, total: journey.total, vh: journey.vh, heroes: journey.heroes, cam: journey.cam, u: [...journey.u], occ: journey.occ, wipe: journey.wipe, framed: journey.framed, mounted: journey.mounted, frame: { ...journey.frame }, heroShift: journey.heroShift, hero: journey.hero, exit: journey.exit }),
+    journey: () => ({ top: journey.top, total: journey.total, vh: journey.vh, heroes: journey.heroes, cam: journey.cam, u: [...journey.u], occ: journey.occ, wipe: journey.wipe, framed: journey.framed, mounted: journey.mounted, frame: { ...journey.frame }, heroShift: journey.heroShift, hero: journey.hero, exit: journey.exit, bend: journey.bend, coverage: journey.coverage, offsetY: journey.offsetY }),
     goto: (y: number) => scrollToY(y, { immediate: true }),
     segs: journeySegments,
     /** scroll offset of hero `i` at hold progress `u` (the story hero: i = 1) */

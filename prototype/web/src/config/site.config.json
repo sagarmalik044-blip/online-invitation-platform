@@ -29,8 +29,23 @@
     "debugHud": true
   },
   "home": {
-    "_sections_note": "Order of Home sections. Reserved for the next run: capabilities, stepInto, closingCta (unknown keys render nothing).",
-    "sections": ["journey", "intro", "featured", "capabilities", "stepInto", "closingCta"]
+    "_sections_note": "Order of Home sections (E01, the spec's homepage table); remove a key to remove its section, unknown keys render nothing. Not built yet: customise, gifts, gallery, stepInto. Testimonials are not listed: they appear only when real, consented ones exist (WIREFRAMES §1, FR-EXP-04).",
+    "sections": ["journey", "intro", "featured", "capabilities", "how", "collections", "customise", "gifts", "gallery", "stepInto", "faq", "closingCta"],
+    "capabilities": {
+      "_note": "The guest-name phone (spec homepage row 2): the phone tilts towards the pointer up to tiltDeg on a critically damped spring of angular frequency tiltOmega (rad/s); nameMax: longest name the field takes; the card shows the content's sample guest until a name is typed.",
+      "tiltDeg": 6,
+      "tiltOmega": 9,
+      "nameMax": 24
+    },
+    "how": {
+      "_note": "How it works (spec homepage row 5): pinned while its five steps pass, one step lit at a time, tied to the scroll (stepVh of scroll per step); no pin below pinMinPx wide, where the steps stack.",
+      "stepVh": 55,
+      "pinMinPx": 768
+    },
+    "faq": {
+      "_note": "FAQ accordion; jsonLd adds FAQPage structured data built from the same questions and answers (WIREFRAMES §1).",
+      "jsonLd": true
+    }
   },
   "journey": {
     "_note": "Four pinned heroes on one canvas. Lengths are in viewport heights (vh) of scroll. Remove a hero id to drop it; the rest close up. flightWipe: the share of the flight that leaves a hero during which the colour wipe runs (default 0.1 to 0.9); the invitation story finishes its wipe before the camera passes through the doorway.",
@@ -41,6 +56,8 @@
     "exitVh": 95,
     "frame": { "insetPx": 28, "insetMobilePx": 12, "radiusPx": 30 },
     "_heroFrame_note": "Owner decision L-36 (reference B03): hero one's 3D scene sits in an inset frame under its title and scrolls away with the page (its block, one screen tall, moves 1:1 with the scroll until it has left, through hero one's short hold, holdVh.name, and on into the flight to hero two), while the full-width scene rises from below showing the flight's start. sidePx: the frame's inset from both sides (reference 64 at 1280 wide; sideMobilePx up to mobileMaxPx wide); bottomPx: the row under the frame (scroll hint); radiusPx: corner radius; settleSec: at the end of the opening the full-screen scene settles into the frame over this time. enabled false keeps the full-bleed pinned hero one.",
+    "_cardBend_note": "Reference B13 (motion-audit.md row 25): a card bends with the scroll speed into a curved, tapered shape and flattens again. Here hero one's frame and the card at the journey's end bend: their top and bottom edges bow up to maxBowPx in the direction the page moves and the trailing side narrows up to maxTaperPx, in proportion to the scroll speed up to speedPx per second, following it at lambda per second.",
+    "cardBend": { "enabled": true, "maxBowPx": 34, "maxTaperPx": 24, "speedPx": 2200, "lambda": 7 },
     "heroFrame": { "enabled": true, "sidePx": 64, "sideMobilePx": 16, "mobileMaxPx": 640, "bottomPx": 50, "bottomMobilePx": 28, "radiusPx": 20, "radiusMobilePx": 16, "settleSec": 0.7 }
   },
   "story": {
@@ -98,6 +115,45 @@
     "radiusPx": 14,
     "topPx": 30,
     "narrowMaxPx": 640
+  },
+  "ribbon": {
+    "_note": "Reference B13 (motion-audit.md row 26): a glossy 3D tube enters from the left edge and runs between sections like a thread. Here a glossy thread in the theme's brand colour `colorKey`, drawn by the shared canvas once the journey's card has left (3D tiers only), anchored to the page by its points (see _pointsNote); a page without every anchor shows no thread. radiusPx: the radius on a screen designWidthPx wide (the reference's tube is about 34 px thick at 1280 px), scaled with the width and never below radiusMinPx; segmentPx and radialSegments: smoothness along it (px per segment) and around it; marginPx: how far beyond its points it may reach (on-screen test).",
+    "enabled": true,
+    "colorKey": "metalGold",
+    "radiusPx": 17,
+    "designWidthPx": 1280,
+    "radiusMinPx": 9,
+    "segmentPx": 8,
+    "radialSegments": 24,
+    "marginPx": 200,
+    "drawLine": 0.55,
+    "drawLambda": 3.2,
+    "drawMinSpeed": 700,
+    "_drawNote": "Drawn on like the reference (frames f-000504 to f-001004: the tube's rounded head enters at the left edge and the tube pulls itself along its path as the page moves): the path shows up to its first place still below drawLine (share of the screen height from the top); the head eases there at drawLambda per second, never slower than drawMinSpeed px/s, and retracts when the page goes back up.",
+    "material": { "metalness": 1, "roughness": 0.24, "clearcoat": 1, "clearcoatRoughness": 0.1, "envMapIntensity": 1.15, "keyLight": 1.4 },
+    "narrowMaxPx": 640,
+    "_pointsNote": "Each point: inside the element `at`, fy of its height + fp of its top padding + dy px down; x (xn on screens up to narrowMaxPx wide) a share of the screen width; z px towards the viewer. The sections' top padding grows with the screen and the section above ends in the same padding, so fp -1..1 keeps the thread in the space between two sections' words. Here: in from the left edge between the intro and the featured templates, a loop that crosses itself, out at the right edge; back in from the right between the templates and the footer, out at the left edge above the footer's words.",
+    "points": [
+      { "at": "#featured", "fp": 0.29, "x": -0.06, "xn": -0.1, "z": 0 },
+      { "at": "#featured", "fp": 0.15, "x": 0.1, "xn": 0.12, "z": 30 },
+      { "at": "#featured", "fp": 0.59, "x": 0.24, "xn": 0.24, "z": 0 },
+      { "at": "#featured", "fp": 0.73, "x": 0.4, "xn": 0.4, "z": 60 },
+      { "at": "#featured", "fp": 0.44, "x": 0.56, "xn": 0.6, "z": 120 },
+      { "at": "#featured", "fp": -0.2, "x": 0.64, "xn": 0.78, "z": 200 },
+      { "at": "#featured", "fp": -0.59, "x": 0.56, "xn": 0.62, "z": 260 },
+      { "at": "#featured", "fp": -0.29, "x": 0.47, "xn": 0.42, "z": 220 },
+      { "at": "#featured", "fp": 0.29, "x": 0.52, "xn": 0.52, "z": 160 },
+      { "at": "#featured", "fp": 0.68, "x": 0.72, "xn": 0.86, "z": 120 },
+      { "at": "#featured", "fp": 0.39, "x": 0.88, "xn": 1.0, "z": 60 },
+      { "at": "#featured", "fp": 0.2, "x": 1.08, "xn": 1.2, "z": 0 },
+      { "at": "#featured", "fy": 0.5, "x": 1.16, "xn": 1.3, "z": -40 },
+      { "at": ".site-footer", "fp": -0.98, "x": 1.08, "xn": 1.2, "z": 0 },
+      { "at": ".site-footer", "fp": -0.54, "x": 0.86, "xn": 0.84, "z": 60 },
+      { "at": ".site-footer", "fp": -0.2, "x": 0.62, "xn": 0.58, "z": 140 },
+      { "at": ".site-footer", "fp": 0.2, "x": 0.4, "xn": 0.34, "z": 40 },
+      { "at": ".site-footer", "fp": 0.34, "x": 0.18, "xn": 0.12, "z": 80 },
+      { "at": ".site-footer", "fp": 0.5, "x": -0.08, "xn": -0.14, "z": 0 }
+    ]
   },
   "gpuWarm": {
     "_note": "B15: the first time the browser paints an effect (the turned card with its blurred shadow on the other pages, the gradient-filled motifs) the GPU compiles a program for it; at a page change that cost one frame of 120 to 200 ms. While the opening is still loading (where the 3D stage compiles its programs too), each such specimen is painted once at 1 percent opacity for `frames` frames, so a later page change finds the programs ready.",
@@ -160,6 +216,8 @@
     },
     "chars": { "travelPct": 118, "rotateDeg": 9.8, "stagger": 0.033, "wordStagger": 0.07, "duration": 0.618, "ease": [0.3, 0.1, 0, 0.95] },
     "lines": { "travelPx": 16, "stagger": 0.05, "duration": 0.951, "ease": [0.25, 0.1, 0, 1] },
+    "_reveal_note": "Standard section reveals shared by every Home section (src/app/reveals.ts, data-rv attributes): fade = eyebrows, titles and links rise fadeY px and fade in, fadeStagger s apart, once the section's top reaches `start`; items = cards and rows rise itemY px one after another once their list reaches `itemStart`; rule = hairlines draw from the left. Same values as the featured section's (measured reference rows T2 and T3 cover the letters and lines).",
+    "reveal": { "fadeY": 18, "fadeSec": 0.95, "fadeStagger": 0.07, "start": "top 70%", "itemStart": "top 85%", "itemY": 40, "itemSec": 1.1, "itemStagger": 0.08, "ruleSec": 1.2, "ease": "expo.out" },
     "_listHover_note": "Featured list hover (reference L1 to L3; times in ms, written to CSS variables at start). In: the arrow slides in after a short delay; the letters shift with the last letter leading by step ms per letter. Out: both return with an ease-in, the first letter leading.",
     "listHover": {
       "shiftPx": 57,

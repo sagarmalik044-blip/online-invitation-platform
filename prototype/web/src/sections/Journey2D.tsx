@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { addTick } from '../engine/ticker';
-import { heroFrameClip, journey, OCCASIONS, wipeAnchor } from '../engine/journey';
+import { endCardClip, heroFrameClip, journey, OCCASIONS, wipeAnchor } from '../engine/journey';
 import { Wipe } from '../engine/wipe';
 import { subscribeTheme } from '../theme/theme';
 import { clamp01, ease, range, smoothstep } from '../engine/spring';
@@ -78,8 +78,8 @@ export function Journey2D({ visible }: { visible: boolean }) {
       wipe.update(`w:${journey.opening ? 'opening' : journey.worldFrom}`, `w:${journey.opening ? 'opening' : journey.worldTo}`, w, journey.originX, journey.originY, window.innerWidth, window.innerHeight);
       // frame: hero one's inset frame (L-36), else the journey's end card (the same clips as the canvas); measured
       // against the layer's own box, which leaves out the scroll bar's gutter on this tier
-      const hc = heroFrameClip(el.clientWidth || window.innerWidth, window.innerHeight);
-      put(el, 'clip', 'clipPath', hc || (journey.inset > 0.2 ? `inset(${journey.inset.toFixed(1)}px round ${journey.radius.toFixed(1)}px)` : ''));
+      const cw = el.clientWidth || window.innerWidth;
+      put(el, 'clip', 'clipPath', heroFrameClip(cw, window.innerHeight) || endCardClip(cw, window.innerHeight));
       const cam = journey.cam;
       scenes.forEach((s, i) => {
         const d = cam - i;

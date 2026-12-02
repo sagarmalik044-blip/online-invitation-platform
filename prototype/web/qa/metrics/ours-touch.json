@@ -1,65 +1,65 @@
 {
  "site": "ours",
  "profile": "touch",
- "recorded": "2026-11-18T06:16:45.070Z",
+ "recorded": "2026-11-18T09:13:24.119Z",
  "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
  "metrics": {
   "B02.cold.coverGone": {
-   "v": 6601.8,
+   "v": 6651.2,
    "unit": "ms",
    "note": "navigation start to the loader cover gone"
   },
   "B02.cold.coverSeen": {
-   "v": 152.2,
+   "v": 168,
    "unit": "ms",
    "note": "navigation start to the loader cover first visible"
   },
   "B02.cold.count1": {
-   "v": 1452,
+   "v": 1501.4,
    "unit": "ms"
   },
   "B02.cold.count50": {
-   "v": 3535.4,
+   "v": 3567.8,
    "unit": "ms"
   },
   "B02.cold.count70": {
-   "v": 3735.3,
+   "v": 3767.7,
    "unit": "ms"
   },
   "B02.cold.count97": {
-   "v": 4351.8,
+   "v": 4384.6,
    "unit": "ms"
   },
   "B02.cold.count100": {
-   "v": 4885.3,
+   "v": 4934.4,
    "unit": "ms"
   },
   "B02.cold.last3pct": {
-   "v": 533.5,
+   "v": 549.8,
    "unit": "ms",
    "note": "time spent on the last 3 percent"
   },
   "B02.cold.countSpan": {
-   "v": 3433.3,
+   "v": 3433,
    "unit": "ms"
   },
   "B02.cold.after100ToGone": {
-   "v": 1716.5,
+   "v": 1716.8,
    "unit": "ms",
    "note": "counter at 100 until the cover is gone (assembly and hold)"
   },
   "B02.cold.rollDur": {
-   "v": 416.65,
+   "v": 400.1,
    "unit": "ms",
-   "note": "odometer roll of one digit (median of 8)"
+   "note": "odometer roll of one digit (median of 7)"
   },
   "B02.cold.loaderParts": {
-   "v": "div.op-count.tabular: w 102.09->107.16 in 83ms at -5950ms (linear) | p.op-status.t-eyebrow: w 211.84->0 in 17ms at -3933ms (linear) | div.op-line-fill: sx 0.01->1 in 2050ms at -3916ms (quad-out); w 3.75->375 in 2033ms at -3916ms (quad-out)",
+   "v": "div.op-count.tabular: w 102.09->107.16 in 83ms at -6000ms (linear) | p.op-status.t-eyebrow: w 211.84->0 in 17ms at -3950ms (linear) | div.op-line-fill: sx 0.01->1 in 2033ms at -3916ms (quad-out); w 3.75->375 in 2016ms at -3916ms (quad-out)",
    "unit": "",
    "note": "delays relative to the cover gone"
   },
   "B02.cold.coverFade": {
-   "v": 17,
+   "v": 50,
    "unit": "ms",
    "note": "cover opacity change before it is gone"
   },
@@ -68,61 +68,61 @@
    "unit": ""
   },
   "B02.warm.coverGone": {
-   "v": 5902.7,
+   "v": 5979.6,
    "unit": "ms",
    "note": "navigation start to the loader cover gone"
   },
   "B02.warm.coverSeen": {
-   "v": 136.6,
+   "v": 179.7,
    "unit": "ms",
    "note": "navigation start to the loader cover first visible"
   },
   "B02.warm.count1": {
-   "v": 852.9,
+   "v": 913.1,
    "unit": "ms"
   },
   "B02.warm.count50": {
-   "v": 2836,
+   "v": 2929.6,
    "unit": "ms"
   },
   "B02.warm.count70": {
-   "v": 3036.2,
+   "v": 3129.7,
    "unit": "ms"
   },
   "B02.warm.count97": {
-   "v": 3652.9,
+   "v": 3662.9,
    "unit": "ms"
   },
   "B02.warm.count100": {
-   "v": 4186.1,
+   "v": 4279.6,
    "unit": "ms"
   },
   "B02.warm.last3pct": {
-   "v": 533.2,
+   "v": 616.7,
    "unit": "ms",
    "note": "time spent on the last 3 percent"
   },
   "B02.warm.countSpan": {
-   "v": 3333.2,
+   "v": 3366.5,
    "unit": "ms"
   },
   "B02.warm.after100ToGone": {
-   "v": 1716.6,
+   "v": 1700,
    "unit": "ms",
    "note": "counter at 100 until the cover is gone (assembly and hold)"
   },
   "B02.warm.rollDur": {
-   "v": 416.65,
+   "v": 466.65,
    "unit": "ms",
    "note": "odometer roll of one digit (median of 8)"
   },
   "B02.warm.loaderParts": {
-   "v": "p.op-status.t-eyebrow: w 211.84->0 in 17ms at -3933ms (linear) | div.op-line-fill: sx 0.01->1 in 2050ms at -3916ms (quad-out); w 3.75->375 in 2033ms at -3916ms (quad-out)",
+   "v": "p.op-status.t-eyebrow: w 211.84->0 in 33ms at -3933ms (linear) | div.op-line-fill: sx 0.01->1 in 2016ms at -3883ms (quad-out); w 3.75->375 in 2000ms at -3883ms (quad-out)",
    "unit": "",
    "note": "delays relative to the cover gone"
   },
   "B02.warm.coverFade": {
-   "v": 33,
+   "v": 17,
    "unit": "ms",
    "note": "cover opacity change before it is gone"
   },
@@ -131,7 +131,7 @@
    "unit": "count"
   },
   "T0.heroWords.ty.dur": {
-   "v": 783,
+   "v": 800,
    "unit": "ms",
    "note": "hero title piece ty: time to 99 percent (median)"
   },
@@ -141,12 +141,12 @@
    "note": "hero title piece ty: time to 90 percent (median)"
   },
   "T0.heroWords.ty.lambda": {
-   "v": 5.374,
+   "v": 5.365,
    "unit": "1/s",
    "note": "exponential-follow rate fitted to the median curve"
   },
   "T0.heroWords.ty.delay": {
-   "v": 67,
+   "v": 84,
    "unit": "ms",
    "note": "first start after the trigger"
   },
@@ -173,7 +173,7 @@
    "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
   },
   "T0.heroWords.ty.spread50": {
-   "v": 300,
+   "v": 299,
    "unit": "ms",
    "note": "last piece half way minus first piece half way"
   },
@@ -183,7 +183,7 @@
    "note": "overshoot past the end value"
   },
   "T0.heroWords.ty.ease": {
-   "v": "cubic-out (rmse 0.054)",
+   "v": "cubic-out (rmse 0.05)",
    "unit": ""
   },
   "T0.heroWords.rz.dur": {
@@ -197,12 +197,12 @@
    "note": "hero title piece rz: time to 90 percent (median)"
   },
   "T0.heroWords.rz.lambda": {
-   "v": 7.46,
+   "v": 7.464,
    "unit": "1/s",
    "note": "exponential-follow rate fitted to the median curve"
   },
   "T0.heroWords.rz.delay": {
-   "v": 67,
+   "v": 84,
    "unit": "ms",
    "note": "first start after the trigger"
   },
@@ -229,7 +229,7 @@
    "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
   },
   "T0.heroWords.rz.spread50": {
-   "v": 300,
+   "v": 282,
    "unit": "ms",
    "note": "last piece half way minus first piece half way"
   },
@@ -239,7 +239,7 @@
    "note": "overshoot past the end value"
   },
   "T0.heroWords.rz.ease": {
-   "v": "cubic-out (rmse 0.063)",
+   "v": "cubic-out (rmse 0.062)",
    "unit": ""
   },
   "B02.header.n": {
@@ -257,7 +257,7 @@
    "note": "header item ty: time to 90 percent (median)"
   },
   "B02.header.ty.lambda": {
-   "v": 8.94,
+   "v": 8.822,
    "unit": "1/s",
    "note": "exponential-follow rate fitted to the median curve"
   },
@@ -267,7 +267,7 @@
    "note": "first start after the trigger"
   },
   "B02.header.ty.stagger": {
-   "v": 100,
+   "v": 117,
    "unit": "ms"
   },
   "B02.header.ty.from": {
@@ -284,7 +284,7 @@
    "note": "end minus start (median)"
   },
   "B02.header.ty.stagger50": {
-   "v": 100,
+   "v": 101,
    "unit": "ms",
    "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
   },
@@ -299,21 +299,21 @@
    "note": "overshoot past the end value"
   },
   "B02.header.ty.ease": {
-   "v": "cubic-out (rmse 0.036)",
+   "v": "cubic-out (rmse 0.034)",
    "unit": ""
   },
   "B02.header.op.dur": {
-   "v": 450,
+   "v": 500,
    "unit": "ms",
    "note": "header item op: time to 99 percent (median)"
   },
   "B02.header.op.t90": {
-   "v": 267,
+   "v": 283,
    "unit": "ms",
    "note": "header item op: time to 90 percent (median)"
   },
   "B02.header.op.lambda": {
-   "v": 8.912,
+   "v": 8.214,
    "unit": "1/s",
    "note": "exponential-follow rate fitted to the median curve"
   },
@@ -355,7 +355,7 @@
    "note": "overshoot past the end value"
   },
   "B02.header.op.ease": {
-   "v": "cubic-out (rmse 0.028)",
+   "v": "cubic-out (rmse 0.024)",
    "unit": ""
   },
   "B02.hint.n": {
@@ -368,12 +368,12 @@
    "note": "scroll hint piece ty: time to 99 percent (median)"
   },
   "B02.hint.ty.t90": {
-   "v": 267,
+   "v": 250,
    "unit": "ms",
    "note": "scroll hint piece ty: time to 90 percent (median)"
   },
   "B02.hint.ty.lambda": {
-   "v": 9.599,
+   "v": 9.495,
    "unit": "1/s",
    "note": "exponential-follow rate fitted to the median curve"
   },
@@ -383,7 +383,7 @@
    "note": "first start after the trigger"
   },
   "B02.hint.ty.stagger": {
-   "v": 200,
+   "v": 208.5,
    "unit": "ms"
   },
   "B02.hint.ty.from": {
@@ -400,12 +400,12 @@
    "note": "end minus start (median)"
   },
   "B02.hint.ty.stagger50": {
-   "v": 208.5,
+   "v": 217,
    "unit": "ms",
    "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
   },
   "B02.hint.ty.spread50": {
-   "v": 417,
+   "v": 434,
    "unit": "ms",
    "note": "last piece half way minus first piece half way"
   },
@@ -415,7 +415,7 @@
    "note": "overshoot past the end value"
   },
   "B02.hint.ty.ease": {
-   "v": "cubic-out (rmse 0.027)",
+   "v": "cubic-out (rmse 0.029)",
    "unit": ""
   },
   "B02.hint.op.dur": {
@@ -429,7 +429,7 @@
    "note": "scroll hint piece op: time to 90 percent (median)"
   },
   "B02.hint.op.lambda": {
-   "v": 9.669,
+   "v": 9.768,
    "unit": "1/s",
    "note": "exponential-follow rate fitted to the median curve"
   },
@@ -439,7 +439,7 @@
    "note": "first start after the trigger"
   },
   "B02.hint.op.stagger": {
-   "v": 200,
+   "v": 208.5,
    "unit": "ms"
   },
   "B02.hint.op.from": {
@@ -456,12 +456,12 @@
    "note": "end minus start (median)"
   },
   "B02.hint.op.stagger50": {
-   "v": 208.5,
+   "v": 217,
    "unit": "ms",
    "note": "signed stagger at half way, DOM order (negative: later pieces lead)"
   },
   "B02.hint.op.spread50": {
-   "v": 417,
+   "v": 434,
    "unit": "ms",
    "note": "last piece half way minus first piece half way"
   },
@@ -471,7 +471,7 @@
    "note": "overshoot past the end value"
   },
   "B02.hint.op.ease": {
-   "v": "cubic-out (rmse 0.022)",
+   "v": "cubic-out (rmse 0.023)",
    "unit": ""
   },
   "B02.cross.n": {
@@ -505,7 +505,7 @@
    "note": "content movement / finger movement at release"
   },
   "M.slow.momentum": {
-   "v": 153.164,
+   "v": 153.102,
    "unit": "px",
    "note": "travel after release"
   },
@@ -520,12 +520,12 @@
    "note": "momentum distance / release speed (1/lambda for an exponential glide)"
   },
   "M.slow.lambda": {
-   "v": 2.392,
+   "v": 2.389,
    "unit": "1/s",
    "note": "momentum decay"
   },
   "M.slow.settle": {
-   "v": 1538.1,
+   "v": 1537.7,
    "unit": "ms",
    "note": "release to still"
   },
@@ -539,32 +539,32 @@
    "unit": "px"
   },
   "M.flick.followRatio": {
-   "v": 1.032,
+   "v": 1.03,
    "unit": "ratio",
    "note": "content movement / finger movement at release"
   },
   "M.flick.momentum": {
-   "v": 664.373,
+   "v": 653.018,
    "unit": "px",
    "note": "travel after release"
   },
   "M.flick.releaseV": {
-   "v": 2435.065,
+   "v": 2380.952,
    "unit": "px/s",
    "note": "finger speed over the last moves"
   },
   "M.flick.glide": {
-   "v": 0.273,
+   "v": 0.274,
    "unit": "s",
    "note": "momentum distance / release speed (1/lambda for an exponential glide)"
   },
   "M.flick.lambda": {
-   "v": 2.211,
+   "v": 2.195,
    "unit": "1/s",
    "note": "momentum decay"
   },
   "M.flick.settle": {
-   "v": 2220.1,
+   "v": 2288.1,
    "unit": "ms",
    "note": "release to still"
   },
@@ -578,32 +578,32 @@
    "unit": "px"
   },
   "M.flickUp.followRatio": {
-   "v": 1.007,
+   "v": 1.035,
    "unit": "ratio",
    "note": "content movement / finger movement at release"
   },
   "M.flickUp.momentum": {
-   "v": -304.909,
+   "v": -969.488,
    "unit": "px",
    "note": "travel after release"
   },
   "M.flickUp.releaseV": {
-   "v": -1112.76,
+   "v": -3522.013,
    "unit": "px/s",
    "note": "finger speed over the last moves"
   },
   "M.flickUp.glide": {
-   "v": 0.274,
+   "v": 0.275,
    "unit": "s",
    "note": "momentum distance / release speed (1/lambda for an exponential glide)"
   },
   "M.flickUp.lambda": {
-   "v": 2.265,
+   "v": 2.187,
    "unit": "1/s",
    "note": "momentum decay"
   },
   "M.flickUp.settle": {
-   "v": 1871,
+   "v": 2422.7,
    "unit": "ms",
    "note": "release to still"
   },
@@ -617,32 +617,32 @@
    "unit": "px"
   },
   "M.fast.followRatio": {
-   "v": 1.044,
+   "v": 1.041,
    "unit": "ratio",
    "note": "content movement / finger movement at release"
   },
   "M.fast.momentum": {
-   "v": 1588.285,
+   "v": 1589.602,
    "unit": "px",
    "note": "travel after release"
   },
   "M.fast.releaseV": {
-   "v": 6725.441,
+   "v": 6881.443,
    "unit": "px/s",
    "note": "finger speed over the last moves"
   },
   "M.fast.glide": {
-   "v": 0.236,
+   "v": 0.231,
    "unit": "s",
    "note": "momentum distance / release speed (1/lambda for an exponential glide)"
   },
   "M.fast.lambda": {
-   "v": 2.174,
+   "v": 2.176,
    "unit": "1/s",
    "note": "momentum decay"
   },
   "M.fast.settle": {
-   "v": 2688.2,
+   "v": 2619.6,
    "unit": "ms",
    "note": "release to still"
   },
@@ -655,7 +655,7 @@
    "unit": "count"
   },
   "M.menu.open.cards.ty.dur": {
-   "v": 383,
+   "v": 400,
    "unit": "ms",
    "note": "menu card ty: time to 99 percent (median)"
   },
@@ -665,12 +665,12 @@
    "note": "menu card ty: time to 90 percent (median)"
   },
   "M.menu.open.cards.ty.lambda": {
-   "v": 10.741,
+   "v": 10.402,
    "unit": "1/s",
    "note": "exponential-follow rate fitted to the median curve"
   },
   "M.menu.open.cards.ty.delay": {
-   "v": 39,
+   "v": 37,
    "unit": "ms",
    "note": "first start after the trigger"
   },
@@ -679,7 +679,7 @@
    "unit": "ms"
   },
   "M.menu.open.cards.ty.from": {
-   "v": 89.34,
+   "v": 89.41,
    "unit": "px"
   },
   "M.menu.open.cards.ty.to": {
@@ -687,7 +687,7 @@
    "unit": ""
   },
   "M.menu.open.cards.ty.travel": {
-   "v": -89.34,
+   "v": -89.41,
    "unit": "",
    "note": "end minus start (median)"
   },
@@ -707,35 +707,35 @@
    "note": "overshoot past the end value"
   },
   "M.menu.open.cards.ty.ease": {
-   "v": "quad-out (rmse 0.039)",
+   "v": "quad-out (rmse 0.045)",
    "unit": ""
   },
   "M.menu.open.cards.rz.dur": {
-   "v": 383,
+   "v": 400,
    "unit": "ms",
    "note": "menu card rz: time to 99 percent (median)"
   },
   "M.menu.open.cards.rz.t90": {
-   "v": 267,
+   "v": 283,
    "unit": "ms",
    "note": "menu card rz: time to 90 percent (median)"
   },
   "M.menu.open.cards.rz.lambda": {
-   "v": 10.786,
+   "v": 10.982,
    "unit": "1/s",
    "note": "exponential-follow rate fitted to the median curve"
   },
   "M.menu.open.cards.rz.delay": {
-   "v": 39,
+   "v": 21,
    "unit": "ms",
    "note": "first start after the trigger"
   },
   "M.menu.open.cards.rz.stagger": {
-   "v": 33.5,
+   "v": 41.5,
    "unit": "ms"
   },
   "M.menu.open.cards.rz.from": {
-   "v": -3.38,
+   "v": -3.41,
    "unit": "deg"
   },
   "M.menu.open.cards.rz.to": {
@@ -743,7 +743,7 @@
    "unit": ""
   },
   "M.menu.open.cards.rz.travel": {
-   "v": 3.38,
+   "v": 3.41,
    "unit": "",
    "note": "end minus start (median)"
   },
@@ -763,7 +763,7 @@
    "note": "overshoot past the end value"
   },
   "M.menu.open.cards.rz.ease": {
-   "v": "quad-out (rmse 0.039)",
+   "v": "quad-out (rmse 0.054)",
    "unit": ""
   },
   "M.menu.open.cards.op.dur": {
@@ -777,12 +777,12 @@
    "note": "menu card op: time to 90 percent (median)"
   },
   "M.menu.open.cards.op.lambda": {
-   "v": 10.875,
+   "v": 10.981,
    "unit": "1/s",
    "note": "exponential-follow rate fitted to the median curve"
   },
   "M.menu.open.cards.op.delay": {
-   "v": 39,
+   "v": 37,
    "unit": "ms",
    "note": "first start after the trigger"
   },
@@ -819,7 +819,7 @@
    "note": "overshoot past the end value"
   },
   "M.menu.open.cards.op.ease": {
-   "v": "quad-out (rmse 0.051)",
+   "v": "quad-out (rmse 0.055)",
    "unit": ""
   },
   "M.menu.open.links.n": {
@@ -836,17 +836,17 @@
    "note": "button part ty: time to 99 percent (median)"
   },
   "M.menu.open.btn.ty.t90": {
-   "v": 184,
+   "v": 183,
    "unit": "ms",
    "note": "button part ty: time to 90 percent (median)"
   },
   "M.menu.open.btn.ty.lambda": {
-   "v": 13.695,
+   "v": 13.639,
    "unit": "1/s",
    "note": "exponential-follow rate fitted to the median curve"
   },
   "M.menu.open.btn.ty.delay": {
-   "v": 22,
+   "v": 21,
    "unit": "ms",
    "note": "first start after the trigger"
   },
@@ -892,17 +892,17 @@
    "note": "button part rz: time to 99 percent (median)"
   },
   "M.menu.open.btn.rz.t90": {
-   "v": 184,
+   "v": 183,
    "unit": "ms",
    "note": "button part rz: time to 90 percent (median)"
   },
   "M.menu.open.btn.rz.lambda": {
-   "v": 13.66,
+   "v": 13.658,
    "unit": "1/s",
    "note": "exponential-follow rate fitted to the median curve"
   },
   "M.menu.open.btn.rz.delay": {
-   "v": 22,
+   "v": 21,
    "unit": "ms",
    "note": "first start after the trigger"
   },
@@ -947,7 +947,7 @@
    "unit": "ms"
   },
   "M.menu.open.wash.op.delay": {
-   "v": -11,
+   "v": -13,
    "unit": "ms"
   },
   "M.menu.open.wash.op.to": {
@@ -969,13 +969,13 @@
    0.06,
    0.18,
    0.31,
-   0.43,
-   0.67,
-   0.772,
+   0.496,
+   0.679,
+   0.7,
    0.84,
-   0.85,
+   0.858,
    0.97,
-   0.97,
+   0.974,
    0.99,
    1.09
   ],
@@ -988,58 +988,58 @@
    0.01,
    0.01,
    0.01,
-   0.05,
+   0.04,
    0.07,
-   0.29,
-   0.41,
-   0.54,
+   0.101,
+   0.33,
+   0.55,
    0.68,
    0.7,
-   0.84,
-   0.86,
+   0.85,
+   0.87,
    0.97,
-   0.97,
+   0.978,
    0.99,
    1.09
   ],
   "T0.heroWords.ty": [
    0,
-   0.047,
-   0.133,
-   0.277,
-   0.43,
-   0.55,
-   0.637,
-   0.704,
-   0.757,
-   0.801,
-   0.836,
-   0.866,
-   0.891,
-   0.913,
-   0.931,
-   0.946,
-   0.958,
-   0.969,
-   0.977,
-   0.985,
-   0.99
+   0.048,
+   0.136,
+   0.284,
+   0.441,
+   0.56,
+   0.646,
+   0.712,
+   0.766,
+   0.807,
+   0.843,
+   0.872,
+   0.896,
+   0.918,
+   0.935,
+   0.949,
+   0.962,
+   0.972,
+   0.98,
+   0.987,
+   0.992
   ],
   "T0.heroWords.rz": [
    0,
-   0.041,
-   0.114,
-   0.24,
-   0.401,
-   0.533,
-   0.628,
-   0.699,
-   0.754,
+   0.042,
+   0.115,
+   0.241,
+   0.404,
+   0.535,
+   0.629,
+   0.701,
+   0.755,
    0.798,
    0.835,
-   0.864,
-   0.889,
-   0.911,
+   0.865,
+   0.89,
+   0.912,
    0.929,
    0.944,
    0.958,
@@ -1050,21 +1050,21 @@
   ],
   "B02.header.ty": [
    0,
-   0.181,
-   0.335,
-   0.458,
-   0.56,
-   0.642,
-   0.71,
-   0.765,
-   0.81,
-   0.847,
-   0.878,
-   0.903,
-   0.923,
-   0.94,
-   0.953,
-   0.964,
+   0.182,
+   0.336,
+   0.454,
+   0.552,
+   0.635,
+   0.702,
+   0.759,
+   0.806,
+   0.844,
+   0.873,
+   0.901,
+   0.921,
+   0.938,
+   0.952,
+   0.963,
    0.972,
    0.979,
    0.984,
@@ -1073,22 +1073,22 @@
   ],
   "B02.header.op": [
    0,
-   0.169,
-   0.31,
-   0.435,
-   0.534,
-   0.615,
-   0.684,
-   0.738,
-   0.784,
-   0.824,
-   0.86,
-   0.887,
-   0.904,
-   0.925,
-   0.939,
-   0.952,
-   0.966,
+   0.111,
+   0.249,
+   0.387,
+   0.496,
+   0.57,
+   0.65,
+   0.712,
+   0.766,
+   0.808,
+   0.85,
+   0.878,
+   0.898,
+   0.922,
+   0.936,
+   0.95,
+   0.964,
    0.97,
    0.98,
    0.98,
@@ -1096,65 +1096,65 @@
   ],
   "B02.hint.ty": [
    0,
-   0.149,
-   0.311,
+   0.165,
+   0.324,
    0.437,
-   0.541,
-   0.628,
-   0.697,
-   0.753,
-   0.801,
+   0.545,
+   0.629,
+   0.698,
+   0.755,
+   0.804,
    0.841,
-   0.872,
-   0.897,
+   0.873,
+   0.899,
    0.918,
-   0.936,
-   0.95,
+   0.937,
+   0.951,
    0.962,
    0.971,
-   0.978,
+   0.977,
    0.983,
    0.987,
    0.991
   ],
   "B02.hint.op": [
    0,
-   0.131,
-   0.284,
-   0.407,
-   0.509,
-   0.595,
+   0.152,
+   0.305,
+   0.412,
+   0.519,
+   0.6,
    0.665,
    0.728,
-   0.776,
+   0.78,
    0.821,
    0.85,
-   0.876,
-   0.902,
-   0.923,
-   0.938,
+   0.879,
+   0.906,
+   0.926,
+   0.942,
    0.955,
    0.96,
-   0.97,
-   0.978,
+   0.971,
+   0.98,
    0.98,
    0.99
   ],
   "M.menu.open.cards.ty": [
    0,
-   0.061,
+   0.046,
    0.108,
-   0.206,
-   0.298,
-   0.426,
-   0.552,
-   0.622,
-   0.693,
+   0.183,
+   0.28,
+   0.405,
+   0.53,
+   0.641,
+   0.692,
    0.751,
-   0.798,
-   0.836,
-   0.868,
-   0.895,
+   0.799,
+   0.837,
+   0.869,
+   0.896,
    0.917,
    0.936,
    0.951,
@@ -1165,36 +1165,36 @@
   ],
   "M.menu.open.cards.rz": [
    0,
-   0.062,
-   0.107,
-   0.206,
-   0.291,
-   0.421,
-   0.529,
-   0.621,
-   0.693,
-   0.751,
-   0.799,
-   0.836,
-   0.868,
-   0.896,
-   0.916,
-   0.936,
-   0.952,
+   0.047,
+   0.077,
+   0.153,
+   0.239,
+   0.34,
+   0.492,
+   0.584,
+   0.667,
+   0.731,
+   0.783,
+   0.826,
+   0.861,
+   0.889,
+   0.912,
+   0.933,
+   0.95,
    0.963,
-   0.974,
+   0.973,
    0.984,
    0.991
   ],
   "M.menu.open.cards.op": [
    0,
-   0.064,
-   0.132,
-   0.217,
-   0.34,
-   0.462,
-   0.572,
-   0.666,
+   0.053,
+   0.111,
+   0.199,
+   0.317,
+   0.455,
+   0.577,
+   0.668,
    0.735,
    0.786,
    0.832,
@@ -1211,17 +1211,17 @@
   ],
   "M.menu.open.btn.ty": [
    0,
-   0.187,
+   0.188,
    0.348,
-   0.479,
+   0.481,
    0.588,
-   0.67,
+   0.671,
    0.725,
-   0.779,
+   0.78,
    0.834,
    0.868,
    0.892,
-   0.917,
+   0.914,
    0.932,
    0.948,
    0.957,
@@ -1234,7 +1234,7 @@
   ],
   "M.menu.open.btn.rz": [
    0,
-   0.187,
+   0.188,
    0.348,
    0.48,
    0.587,

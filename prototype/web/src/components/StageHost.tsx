@@ -1,7 +1,9 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { Stage } from '../stage/Stage';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { addTick } from '../engine/ticker';
-import { heroFrameClip, journey } from '../engine/journey';
+import { scrollState } from '../engine/scroll';
+import { endCardClip, heroFrameClip, journey } from '../engine/journey';
 import { smoothstep } from '../engine/spring';
 import { stepDownTier, type Tier } from '../engine/tier';
 import { debugInfo, isRevealed, registerBootTask } from '../app/boot';
@@ -21,7 +23,9 @@ const HERO_SETTLE = config.journey.heroFrame.settleSec;
  * while the opening counter runs). The canvas is fixed behind the content and is never torn down on route
  * changes; it pauses when nothing of it is on screen and when the tab is hidden.
  * The frame behaviour (rounded card at the end of the journey that travels up with the page) is applied here
- * with a compositor transform plus a clip that only changes while the card contracts.
+ * with a compositor transform plus a clip that only changes while the card contracts. Once the card has left, the
+ * canvas draws only the thread between the sections (B13): transparent, over the page's colour fields and under
+ * its words (`data-mode="ribbon"`); while the journey shows, a black backing keeps it as opaque as before.
  */
 export function StageHost({ tier }: { tier: Extract<Tier, '3d-high' | '3d-low'> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -38,6 +42,7 @@ export function StageHost({ tier }: { tier: Extract<Tier, '3d-high' | '3d-low'> 
     let lastClip = '';
     let lastY = NaN;
     let lastVis = '';
+    let lastMode = '';
     let statT = 0;
     let cleanupExtra = () => {};
     let cancelWarm = () => {};
@@ -86,29 +91,57 @@ export function StageHost({ tier }: { tier: Extract<Tier, '3d-high' | '3d-low'> 
         if (cancelled) return;
       }
       setOpeningReady();
-      const onResize = () => s.setSize(window.innerWidth, window.innerHeight);
+      // the thread between the page's sections (B13) is measured against the page now and after every layout change
+      // (fonts, images, language, the journey's pin, another page); a page without its anchors has no thread
+      let measureRaf = 0;
+      const measure = () => {
+        measureRaf = 0;
+        s.measureRibbon(window.innerWidth, window.innerHeight);
+      };
+      const queueMeasure = () => {
+        if (!measureRaf) measureRaf = requestAnimationFrame(measure);
+      };
+      measure();
+      const ro = new ResizeObserver(queueMeasure);
+      ro.observe(document.body);
+      ScrollTrigger.addEventListener('refresh', queueMeasure);
+      const onResize = () => {
+        s.setSize(window.innerWidth, window.innerHeight);
+        queueMeasure();
+      };
       window.addEventListener('resize', onResize);
-      const onVis = () => s.setActive(!document.hidden && visible());
-      document.addEventListener('visibilitychange', onVis);
-      const visible = () => {
+      const journeyVisible = () => {
         if (opening.phase !== 'done') return true;
         return journey.mounted && journey.coverage > 0.001;
       };
+      const onVis = () => s.setActive(!document.hidden && (journeyVisible() || s.ribbonInView(scrollState.y)));
+      document.addEventListener('visibilitychange', onVis);
       unTick = addTick((dt, _time, frameMs) => {
-        const vis = visible();
+        const jv = journeyVisible();
+        // once the journey's card has left, the canvas draws only the thread: transparent, unmoved and unclipped
+        const rv = !jv && s.ribbonInView(scrollState.y);
+        const vis = jv || rv;
         s.setActive(vis && !document.hidden);
+        s.setRibbonOnly(rv, scrollState.y);
+        const mode = rv ? 'ribbon' : 'journey';
+        if (mode !== lastMode) {
+          cv.dataset.mode = mode;
+          lastMode = mode;
+        }
         // frame: travels with the page once the journey unpins; clip only changes while it contracts
-        const y = journey.mounted && opening.phase === 'done' ? journey.offsetY : 0;
+        const y = !rv && journey.mounted && opening.phase === 'done' ? journey.offsetY : 0;
         if (y !== lastY) {
           cv.style.transform = y ? `translate3d(0, ${y.toFixed(1)}px, 0)` : '';
           lastY = y;
         }
-        const inset = journey.mounted ? journey.inset : 0;
         // hero one in its frame (L-36): the scene shows through the frame (it settles in at the end of the opening)
-        // and the full width rises below hero one; otherwise the card of the journey's end
-        const settle = opening.phase === 'done' ? 1 : smoothstep(opening.endAt - HERO_SETTLE, opening.endAt, opening.t);
-        const heroClip = heroFrameClip(window.innerWidth, window.innerHeight, settle);
-        const clip = heroClip || (inset > 0.2 ? `inset(${inset.toFixed(1)}px round ${journey.radius.toFixed(1)}px)` : '');
+        // and the full width rises below hero one; otherwise the card of the journey's end (both bend with the speed)
+        let clip = '';
+        if (!rv) {
+          const settle = opening.phase === 'done' ? 1 : smoothstep(opening.endAt - HERO_SETTLE, opening.endAt, opening.t);
+          const heroClip = heroFrameClip(window.innerWidth, window.innerHeight, settle);
+          clip = heroClip || (journey.mounted ? endCardClip(window.innerWidth, window.innerHeight) : '');
+        }
         if (clip !== lastClip) {
           cv.style.clipPath = clip;
           lastClip = clip;
@@ -137,6 +170,9 @@ export function StageHost({ tier }: { tier: Extract<Tier, '3d-high' | '3d-low'> 
       cleanupExtra = () => {
         window.removeEventListener('resize', onResize);
         document.removeEventListener('visibilitychange', onVis);
+        ro.disconnect();
+        ScrollTrigger.removeEventListener('refresh', queueMeasure);
+        cancelAnimationFrame(measureRaf);
       };
     });
     registerBootTask(task, 4);

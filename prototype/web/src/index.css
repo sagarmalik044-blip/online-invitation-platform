@@ -521,6 +521,12 @@ main {
   display: block;
   pointer-events: none;
   transition: opacity 600ms var(--ease-ui);
+  /* the canvas is transparent where nothing is drawn (alpha: true, for the thread between sections, B13); behind the
+     journey this backing keeps it exactly as opaque as an opaque canvas */
+  background: #000;
+}
+.stage-canvas[data-mode='ribbon'] {
+  background: transparent;
 }
 /* paper grain: only on the DOM colour fields, under the canvas (z 1) and under all words (z 2); soft-light keeps
    the average tone, so it adds texture without lifting the blacks (run 3: it used to sit over every letter) */
@@ -1300,7 +1306,8 @@ a.lang-item:focus-visible {
   flex: 1;
   min-height: 0;
   border-radius: var(--hf-r, 20px);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 14%, transparent);
+  /* the hairline fades while the scene bends with the scroll speed (--hf-straight, Journey.tsx; B13) */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) calc(14% * var(--hf-straight, 1)), transparent);
 }
 .hero-foot {
   flex: none;

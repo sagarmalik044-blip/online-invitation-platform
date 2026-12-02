@@ -31,6 +31,7 @@ import { Occasions, type Pair, type TokenId } from './occasions';
 import { col, type Lib } from './materials';
 import occasionData from '../data/occasions.json';
 import { stageHover, type StageHover } from './hover';
+import { Ribbon } from './ribbon';
 import { hideOverlay, overlay } from '../app/phoneScreen';
 
 export type StageTier = '3d-high' | '3d-low';
@@ -82,6 +83,10 @@ export class Stage {
   private anchor = { x: 0, y: 0 };
   private rings: Rings | null = null;
   private occ: Occasions | null = null;
+  /** the thread between the page's sections (B13), drawn once the journey has left the screen */
+  private ribbon: Ribbon | null = null;
+  private ribbonOnly = false;
+  private pageY = 0;
   private heroes: (THREE.Object3D | null)[] = [];
   private poses: Pose[] = [];
   // run 3: a near-neutral key (a cream-coloured key turned ivory paper into tan card, QA-23), a cool rim, and a weak,
@@ -136,7 +141,9 @@ export class Stage {
     this.renderer = new THREE.WebGLRenderer({
       canvas: opts.canvas,
       antialias: !this.high,
-      alpha: false,
+      // transparent where nothing is drawn: once the journey has left, the canvas draws only the thread between the
+      // page's sections over the page's own colours (B13); the journey itself still renders opaque
+      alpha: true,
       powerPreference: 'high-performance',
       stencil: false,
       depth: true,
@@ -232,6 +239,7 @@ export class Stage {
     this.scene.environmentIntensity = s.intensity;
     this.envYaw = s.yaw;
     old?.dispose();
+    this.ribbon?.setEnvironment(rt.texture);
   }
 
   /** Builds lighting and all heroes, compiles shaders. Resolves when the scene can render its first frame. */
@@ -363,7 +371,30 @@ export class Stage {
     this.story?.afterWarmup();
     // the DOM screen's paint scale at the start of its hold, so its GPU warm-up paints at that size (P2-01)
     if (this.story && !overlay.holdK) overlay.holdK = this.story.holdScreenScale(this.camera, this.w);
+    // the thread between the page's sections (B13); the stage host measures it against the page
+    if (config.ribbon.enabled) {
+      const hex = (t.brand as Record<string, string>)[config.ribbon.colorKey] ?? t.brand.metalGold;
+      this.ribbon = new Ribbon(this.scene.environment, col(hex));
+    }
     this.update(0, performance.now());
+  }
+
+  /** measure the thread against the page's sections; false when this page has none of them */
+  measureRibbon(w: number, h: number): boolean {
+    return this.ribbon ? this.ribbon.measure(w, h) : false;
+  }
+
+  /** whether the thread is on screen at document scroll `y` */
+  ribbonInView(y: number): boolean {
+    return !!this.ribbon && this.ribbon.inView(y);
+  }
+
+  /** draw only the thread (the journey has left the screen) at document scroll `y` */
+  setRibbonOnly(on: boolean, y: number) {
+    // the frame-time governor measures the journey's load; it starts afresh when the journey comes back
+    if (this.ribbonOnly && !on) this.governor.reset();
+    this.ribbonOnly = on;
+    this.pageY = y;
   }
 
   /** the language changed: the WebGL copy of the story phone's screen is drawn again */
@@ -582,6 +613,18 @@ export class Stage {
     const gk = damp(config.stage.pointer.glowLambda, dt);
     this.glowX += ((pointer.inside ? pointer.x / this.w : 0.5) - this.glowX) * gk;
     this.glowY += ((pointer.inside ? 1 - pointer.y / this.h : 0.5) - this.glowY) * gk;
+
+    // the thread between the page's sections follows the page every frame, shown or not, so it is drawn as far as it
+    // should be when it comes into view (B13)
+    this.ribbon?.track(dt, this.pageY);
+    // only the thread: a transparent canvas with the thread on it
+    if (this.ribbonOnly && this.ribbon) {
+      if (!this.active || this.lost) return;
+      this.ribbon.setEnvRotation(-this.pny * 0.16, this.pnx * 0.42 + this.envYaw);
+      // 3d-high's canvas has no antialiasing of its own: the thread goes through the post pass's multisampled target
+      this.ribbon.render(this.renderer, this.pageY, this.post ? this.post.sceneRT : null);
+      return;
+    }
 
     const inOpening = opening.phase !== 'done';
     const push = inOpening ? openingPush() : 1;
@@ -854,6 +897,7 @@ export class Stage {
     this.story?.dispose();
     this.rings?.dispose();
     this.occ?.dispose();
+    this.ribbon?.dispose();
     this.dust.dispose();
     this.bg.dispose();
     this.post?.dispose();

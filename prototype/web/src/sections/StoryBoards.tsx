@@ -145,10 +145,22 @@ export function Fit({ w, h, fill = 0.92, children, className = '' }: { w: number
 }
 
 /** the CSS phone (frame, then the DOM screen) */
-export function CssPhone({ state = 'live', screenRef, style, className = '' }: { state?: 'live' | 'chat' | 'open'; screenRef?: Ref<HTMLDivElement>; style?: CSSProperties; className?: string }) {
+export function CssPhone({
+  state = 'live',
+  screenRef,
+  style,
+  className = '',
+  guest,
+}: {
+  state?: 'live' | 'chat' | 'open';
+  screenRef?: Ref<HTMLDivElement>;
+  style?: CSSProperties;
+  className?: string;
+  guest?: string;
+}) {
   return (
     <div className={`sb-phone ${className}`} style={style}>
-      <PhoneScreen ref={screenRef} state={state} />
+      <PhoneScreen ref={screenRef} state={state} guest={guest} />
     </div>
   );
 }

@@ -1,12 +1,12 @@
 {
- "generated": "2026-11-18T06:22:40.864Z",
+ "generated": "2026-12-02T12:50:16.638Z",
  "results": [
   {
    "source": "script",
-   "at": "2026-11-18T06:21:59.003Z",
+   "at": "2026-12-02T12:49:27.750Z",
    "id": "A08",
    "check": "single-religion symbol scan of source, content, alt text, asset names and manifest",
-   "value": "0 hits in 91 files",
+   "value": "0 hits in 99 files",
    "tolerance": "0 hits",
    "status": "PASS",
    "evidence": "scripts/qa/checks.mjs",
@@ -14,7 +14,7 @@
   },
   {
    "source": "script",
-   "at": "2026-11-18T06:21:59.107Z",
+   "at": "2026-12-02T12:49:27.908Z",
    "id": "A03",
    "check": "WCAG AA contrast of every pair in src/config/themes.json",
    "value": "550/550 pairs pass",
@@ -26,7 +26,7 @@
   },
   {
    "source": "script",
-   "at": "2026-11-18T06:21:59.121Z",
+   "at": "2026-12-02T12:49:27.921Z",
    "id": "F04",
    "check": "prices, counts, superlatives, testimonials and non-release-1 promises in content files",
    "value": "0 unexplained hits",
@@ -37,7 +37,7 @@
   },
   {
    "source": "script",
-   "at": "2026-11-18T06:22:07.715Z",
+   "at": "2026-12-02T12:49:39.930Z",
    "id": "F03",
    "check": "type check and production build (tsc -b, vite build)",
    "value": "passes",
@@ -48,27 +48,27 @@
   },
   {
    "source": "script",
-   "at": "2026-11-18T06:22:07.892Z",
+   "at": "2026-12-02T12:49:40.132Z",
    "id": "F03",
    "check": "homepage first-load JavaScript (gzip), FRONTEND_ARCHITECTURE §8",
-   "value": "189.0 KB",
+   "value": "196.8 KB",
    "tolerance": "≤ 200 KB",
    "status": "PASS",
    "evidence": "dist/"
   },
   {
    "source": "script",
-   "at": "2026-11-18T06:22:07.892Z",
+   "at": "2026-12-02T12:49:40.132Z",
    "id": "F03",
    "check": "lazy 3D code plus 3D and image assets (high tier), FRONTEND_ARCHITECTURE §8",
-   "value": "2053.3 KB (code 193.2, assets 1860.0)",
+   "value": "2054.8 KB (code 194.8, assets 1860.0)",
    "tolerance": "≤ 4096 KB high, ≤ 1536 KB mid",
    "status": "PASS",
    "evidence": "dist/"
   },
   {
    "source": "script",
-   "at": "2026-11-18T06:22:19.012Z",
+   "at": "2026-12-02T12:49:52.697Z",
    "id": "A01",
    "check": "rendered fonts (CSS.getPlatformFontsForNode), English home",
    "value": "{\"display\":[\"Bricolage Grotesque 96pt ExtraBold x11\"],\"body\":[\"Bricolage Grotesque 96pt ExtraBold x15\"],\"serif\":[\"Instrument Serif x5\"]}",
@@ -78,7 +78,7 @@
   },
   {
    "source": "script",
-   "at": "2026-11-18T06:22:25.350Z",
+   "at": "2026-12-02T12:49:59.637Z",
    "id": "F03",
    "check": "console clean during load and a scroll (en)",
    "value": "0 errors or warnings",
@@ -89,7 +89,7 @@
   },
   {
    "source": "script",
-   "at": "2026-11-18T06:22:34.044Z",
+   "at": "2026-12-02T12:50:09.020Z",
    "id": "A01",
    "check": "rendered fonts, Hindi home",
    "value": "{\"display\":[\"Noto Sans Devanagari x4\"],\"body\":[\"Bricolage Grotesque 96pt ExtraBold x3\",\"Noto Sans Devanagari x15\"],\"serif\":null}",
@@ -99,7 +99,7 @@
   },
   {
    "source": "script",
-   "at": "2026-11-18T06:22:40.381Z",
+   "at": "2026-12-02T12:50:15.293Z",
    "id": "F03",
    "check": "console clean during load and a scroll (hi)",
    "value": "0 errors or warnings",

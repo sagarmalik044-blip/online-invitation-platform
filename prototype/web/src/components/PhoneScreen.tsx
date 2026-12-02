@@ -14,12 +14,14 @@ import { fill, useLang } from '../app/i18n';
  */
 export type ScreenState = 'live' | 'chat' | 'open';
 
-export const PhoneScreen = forwardRef<HTMLDivElement, { state?: ScreenState; className?: string; style?: CSSProperties }>(function PhoneScreen(
-  { state = 'live', className = '', style },
+export const PhoneScreen = forwardRef<HTMLDivElement, { state?: ScreenState; className?: string; style?: CSSProperties; guest?: string }>(function PhoneScreen(
+  { state = 'live', className = '', style, guest: guestName },
   ref,
 ) {
   const { c, lang } = useLang();
   const s = c.story;
+  // the guest the card greets (the capabilities section lets the visitor type one)
+  const guest = guestName || s.guest;
   const ch = s.chat;
   const cd = s.card;
   return (
@@ -176,7 +178,7 @@ export const PhoneScreen = forwardRef<HTMLDivElement, { state?: ScreenState; cla
               </span>
             </span>
             <span className="tpl-m" data-rise="greet">
-              <span className="tpl-mi tpl-greet">{fill(cd.greeting, { name: s.guest })}</span>
+              <span className="tpl-mi tpl-greet">{fill(cd.greeting, { name: guest })}</span>
             </span>
             <span className="tpl-m" data-rise="line">
               <span className="tpl-mi tpl-line">{cd.line}</span>
@@ -218,7 +220,7 @@ export const PhoneScreen = forwardRef<HTMLDivElement, { state?: ScreenState; cla
               </span>
             </span>
             <span className="tpl-m" data-rise="foot">
-              <span className="tpl-mi tpl-foot">{fill(cd.foot, { name: s.guest })}</span>
+              <span className="tpl-mi tpl-foot">{fill(cd.foot, { name: guest })}</span>
             </span>
           </div>
           <div className="tpl-gate" aria-hidden="true">

@@ -72,8 +72,12 @@ export const journey = {
   framed: false,
   frame: { x: 0, y: 0, w: 0, h: 0, r: 0 },
   heroShift: 0,
+  /** -1..1: how far the framed cards bend with the scroll speed (positive while the page moves up), B13 */
+  bend: 0,
   version: 0,
 };
+
+const CB = config.journey.cardBend;
 
 let latched = false;
 let lastPair = '';
@@ -225,6 +229,11 @@ export function updateJourney(dt: number) {
   const pinEnd = journey.top + journey.total;
   journey.offsetY = Math.min(0, pinEnd - scrollState.y);
   journey.coverage = Math.max(0, 1 + journey.offsetY / journey.vh);
+
+  // the framed cards bend with the scroll speed and flatten again (B13)
+  const bendTo = CB.enabled && !journey.opening ? Math.max(-1, Math.min(1, scrollState.velocity / CB.speedPx)) : 0;
+  journey.bend += (bendTo - journey.bend) * damp(CB.lambda, dt);
+  if (Math.abs(journey.bend) < 0.002) journey.bend = 0;
 }
 
 const n1 = (v: number) => (Math.round(v * 10) / 10).toString();
@@ -234,6 +243,50 @@ function rrect(x: number, y: number, w: number, h: number, r: number): string {
   if (q < 0.05) return `M${n1(x)} ${n1(y)}H${n1(x + w)}V${n1(y + h)}H${n1(x)}Z`;
   const a = `A${n1(q)} ${n1(q)} 0 0 1`;
   return `M${n1(x + q)} ${n1(y)}H${n1(x + w - q)}${a} ${n1(x + w)} ${n1(y + q)}V${n1(y + h - q)}${a} ${n1(x + w - q)} ${n1(y + h)}H${n1(x + q)}${a} ${n1(x)} ${n1(y + h - q)}V${n1(y + q)}${a} ${n1(x + q)} ${n1(y)}Z`;
+}
+
+/**
+ * A card outline bent by the scroll speed (B13), as path data: `bend` -1..1 bows the top and bottom edges up to
+ * maxBowPx in the direction the page moves (their middles trail behind) and narrows the trailing side up to
+ * maxTaperPx; corners are rounded with quadratic curves, so they stay smooth on slanted sides.
+ */
+function bentRect(x: number, y: number, w: number, h: number, r: number, bend: number): string {
+  if (Math.abs(bend) < 0.004) return rrect(x, y, w, h, r);
+  const bow = bend * CB.maxBowPx;
+  const taper = Math.abs(bend) * CB.maxTaperPx;
+  // corners: top-left, top-right, bottom-right, bottom-left (the trailing side, bottom while the page moves up, narrows)
+  const tl = [x + (bend < 0 ? taper : 0), y];
+  const tr = [x + w - (bend < 0 ? taper : 0), y];
+  const br = [x + w - (bend > 0 ? taper : 0), y + h];
+  const bl = [x + (bend > 0 ? taper : 0), y + h];
+  const q = Math.max(0, Math.min(r, w / 2, h / 2));
+  const toward = (a: number[], b: number[], d: number) => {
+    const dx = b[0]! - a[0]!;
+    const dy = b[1]! - a[1]!;
+    const L = Math.hypot(dx, dy) || 1;
+    return [a[0]! + (dx / L) * d, a[1]! + (dy / L) * d];
+  };
+  const P = (p: number[]) => `${n1(p[0]!)} ${n1(p[1]!)}`;
+  const a1 = toward(tl, tr, q);
+  const a2 = toward(tr, tl, q);
+  const b1 = toward(tr, br, q);
+  const b2 = toward(br, tr, q);
+  const c1 = toward(br, bl, q);
+  const c2 = toward(bl, br, q);
+  const d1 = toward(bl, tl, q);
+  const d2 = toward(tl, bl, q);
+  // a quadratic's middle sits half way to its control point
+  const topCtl = [(tl[0]! + tr[0]!) / 2, y + bow * 2];
+  const botCtl = [(bl[0]! + br[0]!) / 2, y + h + bow * 2];
+  return `M${P(a1)}Q${P(topCtl)} ${P(a2)}Q${P(tr)} ${P(b1)}L${P(b2)}Q${P(br)} ${P(c1)}Q${P(botCtl)} ${P(c2)}Q${P(bl)} ${P(d1)}L${P(d2)}Q${P(tl)} ${P(a1)}Z`;
+}
+
+/** CSS clip of the card at the journey's end (inset, rounded, bent by the scroll speed); '' while it fills the screen */
+export function endCardClip(W: number, H: number): string {
+  const i = journey.inset;
+  if (i <= 0.2) return '';
+  if (Math.abs(journey.bend) < 0.004) return `inset(${i.toFixed(1)}px round ${journey.radius.toFixed(1)}px)`;
+  return `path('${bentRect(i, i, W - 2 * i, H - 2 * i, journey.radius, journey.bend)}')`;
 }
 
 /**
@@ -254,7 +307,8 @@ export function heroFrameClip(W: number, H: number, settle = 1): string {
   const y = (F.y - s) * k;
   const w = W - (W - F.w) * k;
   const h = H - (H - F.h) * k;
-  let d = rrect(x, y, w, h, F.r * k);
+  // the frame bends with the scroll speed once it has settled (B13)
+  let d = k >= 1 ? bentRect(x, y, w, h, F.r, journey.bend) : rrect(x, y, w, h, F.r * k);
   if (below < H - 0.5) d += rrect(0, below, W, H - below + 1, 0);
   return `path('${d}')`;
 }

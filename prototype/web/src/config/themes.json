@@ -402,7 +402,16 @@
         "menuCard": "honey",
         "menuCardDark": "plum",
         "templatesPage": "dark",
-        "aboutPage": "plum"
+        "aboutPage": "plum",
+        "capabilities": "honey",
+        "how": "dark",
+        "collections": "light",
+        "customise": "plum",
+        "gifts": "wine",
+        "gallery": "light",
+        "stepInto": "dark",
+        "faq": "honey",
+        "closingCta": "emerald"
       }
     },
     "noir": {
@@ -569,7 +578,16 @@
         "menuCard": "light",
         "menuCardDark": "wine",
         "templatesPage": "dark",
-        "aboutPage": "dark"
+        "aboutPage": "dark",
+        "capabilities": "light",
+        "how": "dark",
+        "collections": "light",
+        "customise": "dark",
+        "gifts": "wine",
+        "gallery": "light",
+        "stepInto": "dark",
+        "faq": "light",
+        "closingCta": "dark"
       }
     },
     "atelier": {
@@ -736,7 +754,16 @@
         "menuCard": "light",
         "menuCardDark": "wine",
         "templatesPage": "dark",
-        "aboutPage": "dark"
+        "aboutPage": "dark",
+        "capabilities": "light",
+        "how": "dark",
+        "collections": "light",
+        "customise": "dark",
+        "gifts": "wine",
+        "gallery": "light",
+        "stepInto": "dark",
+        "faq": "light",
+        "closingCta": "dark"
       }
     },
     "midnight": {
@@ -903,7 +930,16 @@
         "menuCard": "light",
         "menuCardDark": "wine",
         "templatesPage": "dark",
-        "aboutPage": "dark"
+        "aboutPage": "dark",
+        "capabilities": "light",
+        "how": "dark",
+        "collections": "light",
+        "customise": "dark",
+        "gifts": "wine",
+        "gallery": "light",
+        "stepInto": "dark",
+        "faq": "light",
+        "closingCta": "dark"
       }
     },
     "ivory": {
@@ -1070,7 +1106,16 @@
         "menuCard": "light",
         "menuCardDark": "wine",
         "templatesPage": "dark",
-        "aboutPage": "dark"
+        "aboutPage": "dark",
+        "capabilities": "light",
+        "how": "dark",
+        "collections": "light",
+        "customise": "dark",
+        "gifts": "wine",
+        "gallery": "light",
+        "stepInto": "dark",
+        "faq": "light",
+        "closingCta": "dark"
       }
     }
   }

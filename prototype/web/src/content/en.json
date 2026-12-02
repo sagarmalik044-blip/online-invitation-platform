@@ -215,5 +215,108 @@
   },
   "fallback": {
     "staticNote": "Motion is reduced on this device."
+  },
+  "capabilities": {
+    "eyebrow": "What every invitation does",
+    "title": "Every guest, greeted by name",
+    "tryLabel": "Type a guest's name",
+    "tryHint": "The invitation on the phone greets them as you type.",
+    "items": [
+      {
+        "t": "A link of their own",
+        "d": "Each guest gets a personal link that knows their name."
+      },
+      {
+        "t": "Every function in one",
+        "d": "Mehendi, sangeet, wedding: each guest sees the functions they are invited to."
+      },
+      {
+        "t": "In their language",
+        "d": "Seven languages; each guest can read it in theirs."
+      },
+      {
+        "t": "Replies in a tap",
+        "d": "Guests answer from the invitation, and you see who is coming."
+      },
+      {
+        "t": "Shagun by UPI",
+        "d": "Blessings reach the hosts straight from the invitation."
+      },
+      {
+        "t": "One photo gallery",
+        "d": "After the day, everyone's photos in one shared place."
+      }
+    ]
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "title": "From a template to every guest's phone",
+    "stepLabel": "Step",
+    "steps": [
+      {
+        "t": "Choose a template",
+        "d": "Pick a design made for your occasion and its functions."
+      },
+      {
+        "t": "Make it yours",
+        "d": "Add your names, dates, venues, photos and a few words of your own."
+      },
+      {
+        "t": "Add your guests",
+        "d": "Paste or import your list, and choose the functions each guest is invited to."
+      },
+      {
+        "t": "Share their links",
+        "d": "Each guest gets their own link, ready for WhatsApp or any app they use."
+      },
+      {
+        "t": "See who is coming",
+        "d": "Replies, blessings and photos arrive in one place as guests open their invitations."
+      }
+    ]
+  },
+  "collections": {
+    "eyebrow": "Collections",
+    "title": "Browse by the moment",
+    "note": "Designs here are placeholders until the marketplace is connected.",
+    "prev": "Previous designs",
+    "next": "More designs",
+    "open": "Open"
+  },
+  "faq": {
+    "eyebrow": "Questions",
+    "title": "Asked before every celebration",
+    "items": [
+      {
+        "q": "Do guests need to install an app?",
+        "a": "No. Each guest opens their invitation in their phone's browser, from the link you send them."
+      },
+      {
+        "q": "Can a guest see only the functions they are invited to?",
+        "a": "Yes. You choose the functions for each guest or group, and their link shows only those."
+      },
+      {
+        "q": "Which languages can guests read it in?",
+        "a": "Seven languages. Each guest can switch to the language they prefer."
+      },
+      {
+        "q": "How do guests reply?",
+        "a": "From the invitation itself, in a tap. You see the replies as they arrive."
+      },
+      {
+        "q": "How does shagun by UPI work?",
+        "a": "Guests can send a blessing by UPI from the invitation; it goes to the hosts directly."
+      },
+      {
+        "q": "What happens to the photos after the event?",
+        "a": "Guests add them to one shared gallery, which stays open as long as the invitation's link does."
+      }
+    ]
+  },
+  "closing": {
+    "title": "Start the invitation they will open by name",
+    "lead": "Choose a design, add your guests, and share a link with each of them.",
+    "cta": "Browse templates",
+    "secondary": "How it works"
   }
 }
