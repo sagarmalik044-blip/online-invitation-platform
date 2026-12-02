@@ -175,6 +175,12 @@
     "supportNote": "Support address set from admin",
     "legalTitle": "Legal",
     "socialTitle": "Follow",
+    "companyTitle": "Company",
+    "company": {
+      "about": "About us",
+      "partners": "Partners login",
+      "cookies": "Cookie preferences"
+    },
     "placeholderLink": "link from admin",
     "legal": {
       "terms": "Terms",
@@ -318,5 +324,225 @@
     "lead": "Choose a design, add your guests, and share a link with each of them.",
     "cta": "Browse templates",
     "secondary": "How it works"
+  },
+  "customise": {
+    "eyebrow": "Make it yours",
+    "title": "Change a word or a colour, and watch the card follow",
+    "names": "Names",
+    "namesValue": "Kabir & Sara",
+    "date": "Date",
+    "dateValue": "Saturday, 12 December",
+    "venue": "Venue",
+    "venueValue": "The Garden Pavilion",
+    "colours": "Colours",
+    "swatches": {
+      "ivory": "Ivory and gold",
+      "maroon": "Maroon and coral",
+      "navy": "Navy and honey",
+      "emerald": "Emerald and leaf",
+      "plum": "Plum and honey"
+    },
+    "together": "Together with their families",
+    "request": "invite you to celebrate their wedding",
+    "note": "A preview of the editor. Each template sets which parts you can change."
+  },
+  "personalise": {
+    "eyebrow": "For each guest",
+    "title": "One invitation. Each guest sees their own.",
+    "lead": "Their name, only the functions they are invited to, and their language.",
+    "couple": "Kabir & Sara",
+    "dear": "Dear {name},",
+    "invited": "You are invited to",
+    "functions": {
+      "mehendi": "Mehendi",
+      "sangeet": "Sangeet",
+      "wedding": "Wedding"
+    },
+    "when": {
+      "mehendi": "Thursday, 10 December · 4 pm",
+      "sangeet": "Friday, 11 December · 7 pm",
+      "wedding": "Saturday, 12 December · 7 pm"
+    },
+    "reply": "Reply",
+    "foot": "A personal invitation for {name}",
+    "guests": [
+      {
+        "name": "Riya",
+        "set": [
+          "mehendi",
+          "sangeet",
+          "wedding"
+        ],
+        "caption": "Family: every function"
+      },
+      {
+        "name": "Mr Mehta",
+        "set": [
+          "wedding"
+        ],
+        "caption": "A colleague: the wedding"
+      },
+      {
+        "name": "Ananya",
+        "set": [
+          "sangeet",
+          "wedding"
+        ],
+        "caption": "A friend, in Hindi: sangeet and wedding",
+        "other": true
+      }
+    ]
+  },
+  "gifts": {
+    "eyebrow": "Gifts and blessings",
+    "title": "Blessings on the wall, shagun straight to the hosts",
+    "lead": "Guests leave their wishes on the invitation's blessing wall. They can also send shagun by UPI, straight to the hosts' own account: we hold no gift money and take no fee on gifts.",
+    "wall": "A sample blessing wall",
+    "wishes": [
+      {
+        "t": "Wishing you a lifetime of laughter, together.",
+        "by": "Meera"
+      },
+      {
+        "t": "So happy for you both. See you at the sangeet!",
+        "by": "Arjun"
+      },
+      {
+        "t": "Many blessings from all of us in Pune.",
+        "by": "The Kapoor family"
+      },
+      {
+        "t": "May every year be sweeter than this day.",
+        "by": "Nani"
+      },
+      {
+        "t": "Cannot wait to dance at the wedding.",
+        "by": "Kabir's cousins"
+      },
+      {
+        "t": "With love and every good wish.",
+        "by": "Mr Mehta"
+      }
+    ],
+    "shagun": "Shagun by UPI",
+    "shagunBy": "Arjun",
+    "shagunNote": "From the guest's own UPI app to the hosts' UPI ID"
+  },
+  "gallery": {
+    "eyebrow": "Photo gallery",
+    "title": "Every guest's photos, in one place",
+    "lead": "After the day, guests add their photos to one shared gallery on the invitation. Viewing is protected: guests get no download button, and previews can carry a watermark.",
+    "note": "Sample images.",
+    "likes": "likes",
+    "protected": "Protected viewing",
+    "watermark": "Preview",
+    "items": {
+      "venue": {
+        "alt": "A guest in a red gown at a flower-covered arch",
+        "caption": "Arriving at the venue"
+      },
+      "hands": {
+        "alt": "Hands holding a phone with the invitation open",
+        "caption": "Opening the invitation"
+      },
+      "rings": {
+        "alt": "Two rings, gold and rose gold, with a string of pearls",
+        "caption": "The rings"
+      },
+      "heart": {
+        "alt": "A rose-gold heart on deep plum",
+        "caption": "The engagement"
+      },
+      "balloon": {
+        "alt": "A lime balloon on royal blue",
+        "caption": "First birthday"
+      },
+      "gift": {
+        "alt": "A white gift box with a copper ribbon",
+        "caption": "Baby shower"
+      }
+    }
+  },
+  "ai": {
+    "eyebrow": "Start from your card",
+    "title": "Already printed a card? Start from a photo of it",
+    "lead": "Upload a photo or PDF of your card. Its details are read for you to check and correct; nothing is saved until you confirm.",
+    "demo": "Example",
+    "fileName": "our-card.jpg",
+    "reading": "Reading the details",
+    "readDone": "Details read",
+    "found": "Found on your card. Please check:",
+    "fields": [
+      {
+        "k": "Names",
+        "v": "Kabir & Sara"
+      },
+      {
+        "k": "Date",
+        "v": "Saturday, 12 December"
+      },
+      {
+        "k": "Venue",
+        "v": "The Garden Pavilion"
+      },
+      {
+        "k": "Functions",
+        "v": "Mehendi, Sangeet, Wedding"
+      }
+    ],
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "notice": "Your file is processed by our AI provider.",
+    "noticeLink": "How we handle your files"
+  },
+  "testimonials": {
+    "eyebrow": "Families",
+    "title": "Words from the families",
+    "placeholder": "Testimonials will appear here once real families share them with their consent. None are shown until then."
+  },
+  "stepInto": {
+    "eyebrow": "The celebration",
+    "title": "Step into the celebration",
+    "lead": "Every guest arrives the same way: by name, through their own invitation, to the functions they are invited to."
+  },
+  "capCards": {
+    "label": "Occasion",
+    "birthday": {
+      "linkTitle": "Aarav turns one · You are invited",
+      "greeting": "Dear {name},",
+      "line": "You are invited to celebrate as",
+      "nameA": "Aarav",
+      "amp": "turns",
+      "nameB": "one",
+      "date": "Sunday, 20 December",
+      "time": "From 4 in the afternoon",
+      "venue": "The Sunlit Garden",
+      "rsvp": "Will you come?",
+      "yes": "Yes, we'll be there",
+      "no": "Sorry, can't make it",
+      "foot": "A personal invitation for {name}"
+    },
+    "babyShower": {
+      "linkTitle": "Meera & Rohan · You are invited",
+      "greeting": "Dear {name},",
+      "line": "Join us for the baby shower of",
+      "nameA": "Meera",
+      "amp": "&",
+      "nameB": "Rohan",
+      "date": "Saturday, 9 January",
+      "time": "From 11 in the morning",
+      "venue": "The Courtyard Café",
+      "rsvp": "Will you join us?",
+      "yes": "Happily",
+      "no": "Sorry, can't make it",
+      "foot": "A personal invitation for {name}"
+    }
+  },
+  "collectionGroups": {
+    "label": "Collections",
+    "featured": "Featured",
+    "trending": "Trending",
+    "premium": "Premium",
+    "trendingNote": "Most chosen over the last 7 days"
   }
 }

@@ -6,6 +6,13 @@ import { Featured } from '../sections/Featured';
 import { Capabilities } from '../sections/Capabilities';
 import { HowItWorks } from '../sections/HowItWorks';
 import { Collections } from '../sections/Collections';
+import { Customise } from '../sections/Customise';
+import { Personalise } from '../sections/Personalise';
+import { Gifts } from '../sections/Gifts';
+import { Gallery } from '../sections/Gallery';
+import { Ai } from '../sections/Ai';
+import { Testimonials } from '../sections/Testimonials';
+import { StepInto } from '../sections/StepInto';
 import { Faq } from '../sections/Faq';
 import { ClosingCta } from '../sections/ClosingCta';
 import { Footer } from '../sections/Footer';
@@ -14,7 +21,7 @@ import '../sections/home.css';
 
 /**
  * Home sections in the order the config lists them (`home.sections`). Keys without a component yet
- * (customise, gifts, gallery, stepInto: next batch) render nothing.
+ * render nothing.
  */
 const SECTIONS: Record<string, ComponentType> = {
   journey: Journey,
@@ -23,7 +30,14 @@ const SECTIONS: Record<string, ComponentType> = {
   capabilities: Capabilities,
   how: HowItWorks,
   collections: Collections,
+  customise: Customise,
+  ai: Ai,
+  personalise: Personalise,
+  gifts: Gifts,
+  gallery: Gallery,
+  testimonials: Testimonials,
   faq: Faq,
+  stepInto: StepInto,
   closingCta: ClosingCta,
 };
 

@@ -14,8 +14,11 @@ import { fill, useLang } from '../app/i18n';
  */
 export type ScreenState = 'live' | 'chat' | 'open';
 
-export const PhoneScreen = forwardRef<HTMLDivElement, { state?: ScreenState; className?: string; style?: CSSProperties; guest?: string }>(function PhoneScreen(
-  { state = 'live', className = '', style, guest: guestName },
+/** the card's words (the story's wedding card unless another occasion's is given) */
+export type CardCopy = ReturnType<typeof useLang>['c']['story']['card'];
+
+export const PhoneScreen = forwardRef<HTMLDivElement, { state?: ScreenState; className?: string; style?: CSSProperties; guest?: string; card?: CardCopy }>(function PhoneScreen(
+  { state = 'live', className = '', style, guest: guestName, card },
   ref,
 ) {
   const { c, lang } = useLang();
@@ -23,7 +26,9 @@ export const PhoneScreen = forwardRef<HTMLDivElement, { state?: ScreenState; cla
   // the guest the card greets (the capabilities section lets the visitor type one)
   const guest = guestName || s.guest;
   const ch = s.chat;
-  const cd = s.card;
+  const cd = card ?? s.card;
+  // the link's title follows the card's occasion (another occasion's card brings its own)
+  const linkTitle = (card as (CardCopy & { linkTitle?: string }) | undefined)?.linkTitle ?? ch.linkTitle;
   return (
     <div ref={ref} className={`ps ps--${state} ${className}`} data-ps-root="" data-lang={lang} aria-hidden="true" style={style}>
       {/* the messenger */}
@@ -93,7 +98,7 @@ export const PhoneScreen = forwardRef<HTMLDivElement, { state?: ScreenState; cla
                     <MiniCard a={cd.nameA} b={cd.nameB} amp={cd.amp} />
                   </div>
                   <div className="ps-card-t">
-                    <span className="ps-card-title">{ch.linkTitle}</span>
+                    <span className="ps-card-title">{linkTitle}</span>
                     <span className="ps-card-desc">{ch.linkDesc}</span>
                     <span className="ps-card-host">{ch.linkHost}</span>
                   </div>
@@ -154,7 +159,7 @@ export const PhoneScreen = forwardRef<HTMLDivElement, { state?: ScreenState; cla
             <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
           <span className="ps-bar-t">
-            <span className="ps-bar-title">{ch.linkTitle}</span>
+            <span className="ps-bar-title">{linkTitle}</span>
             <span className="ps-bar-url">
               <svg viewBox="0 0 24 24" width="11" height="11">
                 <rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor" />
@@ -239,7 +244,7 @@ export const PhoneScreen = forwardRef<HTMLDivElement, { state?: ScreenState; cla
   );
 });
 
-function StatusBar({ clock, tone }: { clock: string; tone: 'light' | 'dark' }) {
+export function StatusBar({ clock, tone }: { clock: string; tone: 'light' | 'dark' }) {
   return (
     <div className={`ps-status ps-status--${tone}`}>
       <span className="ps-clock tabular">{clock}</span>
@@ -289,7 +294,7 @@ function MiniCard({ a, b, amp }: { a: string; b: string; amp: string }) {
 }
 
 /** a botanical crest: two leafy sprigs meeting under a small bud (gold line art; faith-neutral) */
-function Crest({ small = false }: { small?: boolean }) {
+export function Crest({ small = false }: { small?: boolean }) {
   const leaf = (x: number, y: number, a: number, s: number) => (
     <path
       key={`${x}-${y}`}

@@ -6,13 +6,19 @@ import { useTier } from '../app/useTier';
 import { Monogram, Wordmark } from '../components/Logo';
 import { useSurface } from '../theme/useSurface';
 import { endAnimations } from '../app/pageLeave';
+import { TLink } from '../components/TLink';
 
 type LegalId = keyof ReturnType<typeof useLang>['c']['footer']['legal'];
 type SocialId = keyof ReturnType<typeof useLang>['c']['footer']['social'];
+type CompanyId = keyof ReturnType<typeof useLang>['c']['footer']['company'];
+type RouteId = keyof typeof config.routes;
 
-/** Footer on deep wine: the closing line rises from line masks; support, legal and social placeholders from config. */
+/**
+ * Footer on deep wine: the closing line rises from line masks; support, legal, company (WIREFRAMES §1: about, partners
+ * login, cookie preferences) and social links from config, shown as placeholders until admin sets their addresses.
+ */
 export function Footer() {
-  const { c, lang } = useLang();
+  const { c, to, lang } = useLang();
   const { tier } = useTier();
   const root = useRef<HTMLElement>(null);
   const surface = useSurface('footer');
@@ -82,6 +88,25 @@ export function Footer() {
               {config.legal.map((l) => (
                 <li key={l.id}>{linkOrPlaceholder(c.footer.legal[l.id as LegalId], l.url)}</li>
               ))}
+            </ul>
+          </div>
+          <div data-ft-fade="">
+            <h3>{c.footer.companyTitle}</h3>
+            <ul>
+              {config.company.map((l) => {
+                const label = c.footer.company[l.id as CompanyId];
+                return (
+                  <li key={l.id}>
+                    {l.route ? (
+                      <TLink className="u-link" to={to(config.routes[l.route as RouteId])}>
+                        {label}
+                      </TLink>
+                    ) : (
+                      linkOrPlaceholder(label, l.url)
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
           <div data-ft-fade="">

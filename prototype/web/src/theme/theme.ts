@@ -51,7 +51,8 @@ function apply(id: ThemeId) {
   // every surface of the theme maps to the shared tokens (index.css writes the same rules for dark, light, wine)
   const tokens = ['bg', 'raised', 'fg', 'fg-soft', 'fg-muted', 'accent', 'line', 'line-strong', 'glow', 'glow-hover', 'button-bg', 'button-fg', 'focus'];
   let css = '';
-  for (const sid of Object.keys(t.surfaces)) css += `[data-surface='${sid}']{${tokens.map((k) => `--${k}:var(--${sid}-${k});`).join('')}}`;
+  // not on html itself: the page's surface attribute there must not restyle the whole page (see index.css)
+  for (const sid of Object.keys(t.surfaces)) css += `[data-surface='${sid}']:not(:where(html)){${tokens.map((k) => `--${k}:var(--${sid}-${k});`).join('')}}`;
   let tag = document.getElementById('ih-surface-rules');
   if (!tag) {
     tag = document.createElement('style');

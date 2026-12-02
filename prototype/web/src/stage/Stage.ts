@@ -374,7 +374,10 @@ export class Stage {
     // the thread between the page's sections (B13); the stage host measures it against the page
     if (config.ribbon.enabled) {
       const hex = (t.brand as Record<string, string>)[config.ribbon.colorKey] ?? t.brand.metalGold;
-      this.ribbon = new Ribbon(this.scene.environment, col(hex));
+      const brand = (key: string) => col((t.brand as Record<string, string>)[key] ?? t.brand.gold);
+      this.ribbon = new Ribbon(this.scene.environment, col(hex), brand);
+      // its programs compile now, behind the opening, not when the thread first appears on the page
+      this.ribbon.warm(this.renderer, this.post ? this.post.sceneRT : null);
     }
     this.update(0, performance.now());
   }

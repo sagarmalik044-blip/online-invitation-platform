@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { useLang } from '../app/i18n';
-import { PhoneScreen } from '../components/PhoneScreen';
+import { PhoneScreen, type CardCopy } from '../components/PhoneScreen';
 
 /**
  * Vector art for the invitation story where there is no WebGL (2d tier, context loss) and for the static tier:
@@ -137,7 +137,9 @@ export function Fit({ w, h, fill = 0.92, children, className = '' }: { w: number
   }, [w, h, fill]);
   return (
     <div ref={box} className={`fit ${className}`}>
-      <div className="fit-in" style={{ width: w, height: h, transform: `translate(-50%, -50%) scale(${k.toFixed(4)})` } as CSSProperties}>
+      {/* scale first, then move back by half the box (in scaled units), so the box's centre sits on the anchor at any
+          scale (translate-then-scale left it off centre by (1 - k) / 2 of its size, P2-16) */}
+      <div className="fit-in" style={{ width: w, height: h, transform: `scale(${k.toFixed(4)}) translate(-50%, -50%)` } as CSSProperties}>
         {children}
       </div>
     </div>
@@ -151,16 +153,18 @@ export function CssPhone({
   style,
   className = '',
   guest,
+  card,
 }: {
   state?: 'live' | 'chat' | 'open';
   screenRef?: Ref<HTMLDivElement>;
   style?: CSSProperties;
   className?: string;
   guest?: string;
+  card?: CardCopy;
 }) {
   return (
     <div className={`sb-phone ${className}`} style={style}>
-      <PhoneScreen ref={screenRef} state={state} guest={guest} />
+      <PhoneScreen ref={screenRef} state={state} guest={guest} card={card} />
     </div>
   );
 }

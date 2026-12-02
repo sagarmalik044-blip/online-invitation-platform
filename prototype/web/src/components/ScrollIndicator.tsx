@@ -70,7 +70,7 @@ export function ScrollIndicator() {
 
   if (!config.scrollIndicator.enabled) return null;
   return (
-    <div ref={root} className="scroll-ind" aria-hidden="true">
+    <div ref={root} className="scroll-ind" aria-hidden="true" data-follow-surface="">
       <div ref={bar} className="scroll-ind-bar" />
     </div>
   );

@@ -119,7 +119,11 @@ export function Backdrop() {
       }
       const s = w < 0.5 ? surfaceOf(from) : surfaceOf(to);
       if (s !== lastSurface) {
+        // html keeps the attribute for the scripts that read it (header, cursor); the chrome that follows the page's
+        // colours (this backdrop's glow, the scroll indicator) takes the surface on its own element, so a change does
+        // not restyle the whole page
         document.documentElement.dataset.surface = s;
+        document.querySelectorAll<HTMLElement>('[data-follow-surface]').forEach((e) => (e.dataset.surface = s));
         lastSurface = s;
       }
       const pk = `${from}>${to}`;
@@ -171,7 +175,7 @@ export function Backdrop() {
   }, [pathname, tier]);
 
   return (
-    <div className="backdrop" aria-hidden="true">
+    <div className="backdrop" aria-hidden="true" data-follow-surface="">
       <div ref={base} className="bd-layer" />
       <div ref={top} className="bd-layer bd-top" />
       <div ref={ring} className="bd-layer bd-ring" />

@@ -404,14 +404,17 @@
         "templatesPage": "dark",
         "aboutPage": "plum",
         "capabilities": "honey",
-        "how": "dark",
-        "collections": "light",
+        "how": "light",
+        "collections": "blue",
         "customise": "plum",
         "gifts": "wine",
         "gallery": "light",
         "stepInto": "dark",
         "faq": "honey",
-        "closingCta": "emerald"
+        "closingCta": "emerald",
+        "ai": "honey",
+        "personalise": "dark",
+        "testimonials": "plum"
       }
     },
     "noir": {
@@ -580,14 +583,17 @@
         "templatesPage": "dark",
         "aboutPage": "dark",
         "capabilities": "light",
-        "how": "dark",
-        "collections": "light",
+        "how": "light",
+        "collections": "dark",
         "customise": "dark",
         "gifts": "wine",
         "gallery": "light",
         "stepInto": "dark",
         "faq": "light",
-        "closingCta": "dark"
+        "closingCta": "dark",
+        "ai": "light",
+        "personalise": "dark",
+        "testimonials": "dark"
       }
     },
     "atelier": {
@@ -756,14 +762,17 @@
         "templatesPage": "dark",
         "aboutPage": "dark",
         "capabilities": "light",
-        "how": "dark",
-        "collections": "light",
+        "how": "light",
+        "collections": "dark",
         "customise": "dark",
         "gifts": "wine",
         "gallery": "light",
         "stepInto": "dark",
         "faq": "light",
-        "closingCta": "dark"
+        "closingCta": "dark",
+        "ai": "light",
+        "personalise": "dark",
+        "testimonials": "dark"
       }
     },
     "midnight": {
@@ -932,14 +941,17 @@
         "templatesPage": "dark",
         "aboutPage": "dark",
         "capabilities": "light",
-        "how": "dark",
-        "collections": "light",
+        "how": "light",
+        "collections": "dark",
         "customise": "dark",
         "gifts": "wine",
         "gallery": "light",
         "stepInto": "dark",
         "faq": "light",
-        "closingCta": "dark"
+        "closingCta": "dark",
+        "ai": "light",
+        "personalise": "dark",
+        "testimonials": "dark"
       }
     },
     "ivory": {
@@ -1108,14 +1120,17 @@
         "templatesPage": "dark",
         "aboutPage": "dark",
         "capabilities": "light",
-        "how": "dark",
-        "collections": "light",
+        "how": "light",
+        "collections": "dark",
         "customise": "dark",
         "gifts": "wine",
         "gallery": "light",
         "stepInto": "dark",
         "faq": "light",
-        "closingCta": "dark"
+        "closingCta": "dark",
+        "ai": "light",
+        "personalise": "dark",
+        "testimonials": "dark"
       }
     }
   }

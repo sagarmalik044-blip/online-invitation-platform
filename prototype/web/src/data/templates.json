@@ -8,5 +8,9 @@
     { "id": "housewarming", "motif": "key", "palette": ["#08332A", "#E7C98F", "#F4EEE2"], "tags": ["whatsapp", "rsvp", "shagun"] },
     { "id": "anniversary", "motif": "rose", "palette": ["#3E0F1D", "#F0B8A6", "#F6EFE4"], "tags": ["animated", "gallery", "languages7"] },
     { "id": "festival", "motif": "sparkle", "palette": ["#22093A", "#F2D58E", "#F6EFE4"], "tags": ["animated", "whatsapp", "languages7"] }
+  ],
+  "_collections_note": "Collections on Home (WIREFRAMES §1 item 4): each group is a tab once more than one exists. Trending only from real purchase data, Premium only from the marketplace; until the marketplace is connected there is one group.",
+  "collections": [
+    { "id": "featured", "items": ["wedding", "engagement", "birthday", "babyShower", "housewarming", "anniversary", "festival"] }
   ]
 }

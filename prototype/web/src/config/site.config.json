@@ -29,13 +29,15 @@
     "debugHud": true
   },
   "home": {
-    "_sections_note": "Order of Home sections (E01, the spec's homepage table); remove a key to remove its section, unknown keys render nothing. Not built yet: customise, gifts, gallery, stepInto. Testimonials are not listed: they appear only when real, consented ones exist (WIREFRAMES §1, FR-EXP-04).",
-    "sections": ["journey", "intro", "featured", "capabilities", "how", "collections", "customise", "gifts", "gallery", "stepInto", "faq", "closingCta"],
+    "_sections_note": "Order of Home sections (E01, in the order of the spec's homepage table, with the celebration scene before the closing call to action); remove a key to remove its section, unknown keys render nothing. testimonials shows real, consented ones from data/testimonials.json, otherwise a clearly marked placeholder slot (MASTER_PROMPT E01; WIREFRAMES §1, FR-EXP-04).",
+    "sections": ["journey", "intro", "featured", "capabilities", "collections", "how", "customise", "ai", "personalise", "gifts", "gallery", "testimonials", "faq", "stepInto", "closingCta"],
     "capabilities": {
-      "_note": "The guest-name phone (spec homepage row 2): the phone tilts towards the pointer up to tiltDeg on a critically damped spring of angular frequency tiltOmega (rad/s); nameMax: longest name the field takes; the card shows the content's sample guest until a name is typed.",
+      "_note": "The guest-name phone (spec homepage row 2, WIREFRAMES §1 item 2): the phone tilts towards the pointer up to tiltDeg on a critically damped spring of angular frequency tiltOmega (rad/s); nameMax: longest name the field takes; the card shows the content's sample guest until a name is typed.",
       "tiltDeg": 6,
       "tiltOmega": 9,
-      "nameMax": 24
+      "nameMax": 24,
+      "_occasions_note": "The occasion tabs beside the phone (WIREFRAMES §1 item 2): the wedding card is the invitation story's; the others' words are in the content (capCards).",
+      "occasions": ["wedding", "birthday", "babyShower"]
     },
     "how": {
       "_note": "How it works (spec homepage row 5): pinned while its five steps pass, one step lit at a time, tied to the scroll (stepVh of scroll per step); no pin below pinMinPx wide, where the steps stack.",
@@ -45,6 +47,79 @@
     "faq": {
       "_note": "FAQ accordion; jsonLd adds FAQPage structured data built from the same questions and answers (WIREFRAMES §1).",
       "jsonLd": true
+    },
+    "stepInto": {
+      "_note": "Step into the celebration (E01): a CSS 3D scene on a sticky panel while trackVh of scroll passes (scrubbed, scrub s of smoothing). The doors swing open over 0..doorsTo of the scroll; the view travels through the arch over travelFrom..travelTo (travelZ: how far, as a share of perspectivePx); the petals gather and the words appear over wordsFrom..1. Depths in px behind the wall: back, orbs, petals, words (the words sit at the travel's end, so they arrive at full size). petals and orbs: how many; bulbs: per light string (three strings). The static tier shows the last frame.",
+      "trackVh": 260,
+      "scrub": 0.6,
+      "perspectivePx": 1000,
+      "doorsTo": 0.32,
+      "travelFrom": 0.18,
+      "travelTo": 0.82,
+      "travelZ": 0.92,
+      "wordsFrom": 0.62,
+      "depth": { "back": 2000, "orbs": 1400, "petals": 1000, "words": 920 },
+      "petals": 16,
+      "orbs": 14,
+      "bulbs": 15
+    },
+    "ai": {
+      "_note": "Start from your card (spec homepage row 7; R1 per AI_ARCHITECTURE: event details read from a photo or PDF, always checked by the host before saving; the conversational assistant is R2, so this is shown as an upload and a check, not a chat). The steps appear once, in sequence, when the panel reaches `start`: the upload, then the reading row (its dots run readSec), then the details one by one (fieldStagger s apart) and the actions. privacyId: the legal link (config legal) the notice points to.",
+      "start": "top 75%",
+      "readSec": 1.1,
+      "fieldStagger": 0.12,
+      "privacyId": "privacy"
+    },
+    "testimonials": {
+      "_note": "Words from families (spec homepage row 11): only real ones with recorded consent, from src/data/testimonials.json; while there are none the section is a clearly marked placeholder slot (MASTER_PROMPT E01). placeholder false hides the section until real ones exist.",
+      "placeholder": true
+    },
+    "gallery": {
+      "_note": "Gallery showcase (spec homepage row 10, WIREFRAMES §1 item 10): sample images in a masonry that fades in row by row (items entering together, stagger s apart); each item: id (the image /assets/gallery/<id>.webp and its words in the content), w and h (its pixel size, so the page does not shift), likes (the sample count shown on it). The images are renders of the site's own 3D scenes (ASSET-MANIFEST.md asset 5).",
+      "dir": "/assets/gallery/",
+      "stagger": 0.08,
+      "items": [
+        { "id": "venue", "w": 720, "h": 900, "likes": 48 },
+        { "id": "rings", "w": 720, "h": 720, "likes": 64 },
+        { "id": "balloon", "w": 720, "h": 900, "likes": 37 },
+        { "id": "hands", "w": 720, "h": 900, "likes": 31 },
+        { "id": "heart", "w": 720, "h": 720, "likes": 22 },
+        { "id": "gift", "w": 720, "h": 720, "likes": 19 }
+      ]
+    },
+    "gifts": {
+      "_note": "Gifts and blessings (spec homepage row 9): once the wall reaches `start`, each card floats in from floatPx outwards (and riseY lower, turned floatRotate deg) and gathers into place over duration s, stagger s apart; tilts: the cards' resting tilts in deg. The golden bloom is in pageBlooms.",
+      "start": "top 78%",
+      "floatPx": 240,
+      "riseY": 40,
+      "floatRotate": 7,
+      "duration": 1.5,
+      "stagger": 0.09,
+      "tilts": [-2.2, 1.6, -1.2, 2.4, -1.8, 1.2]
+    },
+    "personalise": {
+      "_note": "Guest personalisation (spec homepage row 8: three phones fan out, rotateY ±12 deg, at p 0.3 to 0.7). The outer phones start tucked behind the middle one (tuck: share of the way to it, at tuckScale) and fan out while the section passes fanFrom to fanTo of its scroll (scrubbed, scrub s of smoothing); fanDeg on 3D tiers, flatDeg on 2d (flat rotation); gapPx between phones; below rowMaxPx wide the phones sit in a native snapping row without the fan.",
+      "fanDeg": 12,
+      "flatDeg": 4,
+      "fanFrom": 0.3,
+      "fanTo": 0.7,
+      "tuck": 0.62,
+      "tuckScale": 0.9,
+      "scrub": 0.6,
+      "gapPx": 36,
+      "rowMaxPx": 760
+    },
+    "customise": {
+      "_note": "Customisation preview (spec homepage row 6, WIREFRAMES §1 item 6): three fields and colour swatches beside a live card; a swatch change tweens the card's colours over tweenMs (instant on the static tier). Each swatch: card stock bg, foil (ornaments only) and ink (all words; at least 13:1 on its bg). start: the swatch shown first.",
+      "tweenMs": 240,
+      "start": "navy",
+      "swatches": [
+        { "id": "ivory", "bg": "#F6EFE4", "foil": "#A8761E", "ink": "#2A0718" },
+        { "id": "maroon", "bg": "#2A0718", "foil": "#FF8A5C", "ink": "#FFF1E6" },
+        { "id": "navy", "bg": "#021440", "foil": "#F3BF07", "ink": "#FFF6EA" },
+        { "id": "emerald", "bg": "#0F3236", "foil": "#BEF188", "ink": "#F4FFEA" },
+        { "id": "plum", "bg": "#3F0D37", "foil": "#ECBD77", "ink": "#FFF2E2" }
+      ]
     }
   },
   "journey": {
@@ -132,29 +207,44 @@
     "_drawNote": "Drawn on like the reference (frames f-000504 to f-001004: the tube's rounded head enters at the left edge and the tube pulls itself along its path as the page moves): the path shows up to its first place still below drawLine (share of the screen height from the top); the head eases there at drawLambda per second, never slower than drawMinSpeed px/s, and retracts when the page goes back up.",
     "material": { "metalness": 1, "roughness": 0.24, "clearcoat": 1, "clearcoatRoughness": 0.1, "envMapIntensity": 1.15, "keyLight": 1.4 },
     "narrowMaxPx": 640,
-    "_pointsNote": "Each point: inside the element `at`, fy of its height + fp of its top padding + dy px down; x (xn on screens up to narrowMaxPx wide) a share of the screen width; z px towards the viewer. The sections' top padding grows with the screen and the section above ends in the same padding, so fp -1..1 keeps the thread in the space between two sections' words. Here: in from the left edge between the intro and the featured templates, a loop that crosses itself, out at the right edge; back in from the right between the templates and the footer, out at the left edge above the footer's words.",
-    "points": [
-      { "at": "#featured", "fp": 0.29, "x": -0.06, "xn": -0.1, "z": 0 },
-      { "at": "#featured", "fp": 0.15, "x": 0.1, "xn": 0.12, "z": 30 },
-      { "at": "#featured", "fp": 0.59, "x": 0.24, "xn": 0.24, "z": 0 },
-      { "at": "#featured", "fp": 0.73, "x": 0.4, "xn": 0.4, "z": 60 },
-      { "at": "#featured", "fp": 0.44, "x": 0.56, "xn": 0.6, "z": 120 },
-      { "at": "#featured", "fp": -0.2, "x": 0.64, "xn": 0.78, "z": 200 },
-      { "at": "#featured", "fp": -0.59, "x": 0.56, "xn": 0.62, "z": 260 },
-      { "at": "#featured", "fp": -0.29, "x": 0.47, "xn": 0.42, "z": 220 },
-      { "at": "#featured", "fp": 0.29, "x": 0.52, "xn": 0.52, "z": 160 },
-      { "at": "#featured", "fp": 0.68, "x": 0.72, "xn": 0.86, "z": 120 },
-      { "at": "#featured", "fp": 0.39, "x": 0.88, "xn": 1.0, "z": 60 },
-      { "at": "#featured", "fp": 0.2, "x": 1.08, "xn": 1.2, "z": 0 },
-      { "at": "#featured", "fy": 0.5, "x": 1.16, "xn": 1.3, "z": -40 },
-      { "at": ".site-footer", "fp": -0.98, "x": 1.08, "xn": 1.2, "z": 0 },
-      { "at": ".site-footer", "fp": -0.54, "x": 0.86, "xn": 0.84, "z": 60 },
-      { "at": ".site-footer", "fp": -0.2, "x": 0.62, "xn": 0.58, "z": 140 },
-      { "at": ".site-footer", "fp": 0.2, "x": 0.4, "xn": 0.34, "z": 40 },
-      { "at": ".site-footer", "fp": 0.34, "x": 0.18, "xn": 0.12, "z": 80 },
-      { "at": ".site-footer", "fp": 0.5, "x": -0.08, "xn": -0.14, "z": 0 }
+    "_pointsNote": "Strands of the thread, each a list of points; a strand starts and ends beyond a screen edge, so the thread leaves and comes back while nothing is built for the stretches off screen. Each point: inside the element `at`, fy of its height + fp of its top padding + dy px down; x (xn on screens up to narrowMaxPx wide) a share of the screen width; z px towards the viewer. The sections' top padding grows with the screen and the section above ends in the same padding, so fp -1..1 keeps the thread in the space between two sections' words. Here: in from the left edge between the intro and the featured templates, a loop that crosses itself, out at the right edge; back in from the right between the templates and the footer, out at the left edge above the footer's words.",
+    "strands": [
+      [
+        { "at": "#featured", "fp": 0.29, "x": -0.06, "xn": -0.1, "z": 0 },
+        { "at": "#featured", "fp": 0.15, "x": 0.1, "xn": 0.12, "z": 30 },
+        { "at": "#featured", "fp": 0.59, "x": 0.24, "xn": 0.24, "z": 0 },
+        { "at": "#featured", "fp": 0.73, "x": 0.4, "xn": 0.4, "z": 60 },
+        { "at": "#featured", "fp": 0.44, "x": 0.56, "xn": 0.6, "z": 120 },
+        { "at": "#featured", "fp": -0.2, "x": 0.64, "xn": 0.78, "z": 200 },
+        { "at": "#featured", "fp": -0.59, "x": 0.56, "xn": 0.62, "z": 260 },
+        { "at": "#featured", "fp": -0.29, "x": 0.47, "xn": 0.42, "z": 220 },
+        { "at": "#featured", "fp": 0.29, "x": 0.52, "xn": 0.52, "z": 160 },
+        { "at": "#featured", "fp": 0.68, "x": 0.72, "xn": 0.86, "z": 120 },
+        { "at": "#featured", "fp": 0.39, "x": 0.88, "xn": 1.0, "z": 60 },
+        { "at": "#featured", "fp": 0.2, "x": 1.08, "xn": 1.2, "z": 0 }
+      ],
+      [
+        { "at": ".site-footer", "fp": -0.98, "x": 1.08, "xn": 1.2, "z": 0 },
+        { "at": ".site-footer", "fp": -0.54, "x": 0.86, "xn": 0.84, "z": 60 },
+        { "at": ".site-footer", "fp": -0.2, "x": 0.62, "xn": 0.58, "z": 140 },
+        { "at": ".site-footer", "fp": 0.2, "x": 0.4, "xn": 0.34, "z": 40 },
+        { "at": ".site-footer", "fp": 0.34, "x": 0.18, "xn": 0.12, "z": 80 },
+        { "at": ".site-footer", "fp": 0.5, "x": -0.08, "xn": -0.14, "z": 0 }
+      ]
     ]
   },
+  "pageBlooms": [
+    {
+      "_note": "Gifts and blessings (spec homepage row 9): a soft golden light bloom behind the blessing wall, a shader in the shared canvas on the 3D tiers (the section shows a CSS glow on 2d and static). at: the element it lights; scale: its size as a multiple of the element's; z: px towards the viewer (negative: behind); intensity: brightness at its peak; reach: it is lit while the element's centre is within this many screen heights of the screen's middle; colorKey: the theme's brand colour.",
+      "enabled": true,
+      "at": "#gifts .gf-wall",
+      "scale": 1.6,
+      "z": -40,
+      "intensity": 0.42,
+      "reach": 0.85,
+      "colorKey": "gold"
+    }
+  ],
   "gpuWarm": {
     "_note": "B15: the first time the browser paints an effect (the turned card with its blurred shadow on the other pages, the gradient-filled motifs) the GPU compiles a program for it; at a page change that cost one frame of 120 to 200 ms. While the opening is still loading (where the 3D stage compiles its programs too), each such specimen is painted once at 1 percent opacity for `frames` frames, so a later page change finds the programs ready.",
     "enabled": true,
@@ -252,6 +342,12 @@
     "_note": "Placeholder: the real support address comes from admin.",
     "supportEmail": "support@invitationhub.example"
   },
+  "_company_note": "Footer company links (WIREFRAMES §1 footer: company, cookie preferences, partners login). route: a page of this site; url: an address from admin (empty: shown as a placeholder).",
+  "company": [
+    { "id": "about", "route": "about", "url": "" },
+    { "id": "partners", "route": "", "url": "" },
+    { "id": "cookies", "route": "", "url": "" }
+  ],
   "social": [
     { "id": "instagram", "url": "" },
     { "id": "youtube", "url": "" },

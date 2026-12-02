@@ -22,9 +22,12 @@
   color-scheme: dark;
 }
 
-/* surface tokens: html (global), sections, and any local surface (journey, menu, popovers) */
+/* surface tokens: html (the defaults), sections, and any local surface (journey, menu, popovers). The page's surface
+   attribute on html (set by the backdrop at every section change) does not restyle html itself: a change of html's
+   tokens restyled the whole page, 26 to 60 ms each time on Home (2026-12-02). Chrome that follows the page's surface
+   (the backdrop, the scroll indicator) takes it on its own element (data-follow-surface). :where keeps the specificity. */
 :root,
-[data-surface='dark'] {
+[data-surface='dark']:not(:where(html)) {
   --bg: var(--dark-bg);
   --raised: var(--dark-raised);
   --fg: var(--dark-fg);
@@ -39,7 +42,7 @@
   --button-fg: var(--dark-button-fg);
   --focus: var(--dark-focus);
 }
-[data-surface='light'] {
+[data-surface='light']:not(:where(html)) {
   --bg: var(--light-bg);
   --raised: var(--light-raised);
   --fg: var(--light-fg);
@@ -54,7 +57,7 @@
   --button-fg: var(--light-button-fg);
   --focus: var(--light-focus);
 }
-[data-surface='wine'] {
+[data-surface='wine']:not(:where(html)) {
   --bg: var(--wine-bg);
   --raised: var(--wine-raised);
   --fg: var(--wine-fg);
@@ -2347,6 +2350,34 @@ html:not(.is-revealed) .jr-rail {
   opacity: 0.01;
   pointer-events: none;
   transform: translate(-50%, -50%);
+}
+/* the opened invitation on its CSS phone, at a third of its size (the paint effects matter, not the size) */
+.gpu-warm-phone {
+  position: relative;
+  flex: none;
+  width: 130px;
+  height: 276px;
+}
+.gpu-warm-phone > .sb-phone {
+  transform: scale(0.335);
+}
+/* a small copy of the celebration scene's 3D layers (perspective, preserve-3d, the hall's gradients, a light, a petal) */
+.gpu-warm-ce {
+  position: relative;
+  flex: none;
+  width: 240px;
+  height: 160px;
+  overflow: hidden;
+}
+.gpu-warm-ce .ce-stage {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+.gpu-warm-ce .ce-back,
+.gpu-warm-ce .ce-orbs {
+  width: 480px;
+  height: 320px;
 }
 /* the preview card's own layer and size (.preview-card), without its fixed position */
 .gpu-warm-preview {

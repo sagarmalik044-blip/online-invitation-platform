@@ -964,7 +964,9 @@
   height: 798px;
   transform-origin: 0 0;
 }
-.st-art svg {
+/* only art placed directly in a panel fills it; the icons inside a phone screen keep their own sizes (P2-16: the
+   descendant rule stretched the phone's microphone and crest across the panel) */
+.st-art > svg {
   position: absolute;
   inset: 0;
   width: 100%;

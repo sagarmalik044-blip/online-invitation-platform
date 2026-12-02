@@ -6,6 +6,7 @@ import { useReveals } from '../app/reveals';
 import { addTick } from '../engine/ticker';
 import { pointer } from '../engine/pointer';
 import { CssPhone } from './StoryBoards';
+import type { CardCopy } from '../components/PhoneScreen';
 import './story.css';
 
 const CAP = config.home.capabilities;
@@ -28,7 +29,10 @@ export function Capabilities() {
   const stage = useRef<HTMLDivElement>(null);
   const surface = useSurface('capabilities');
   const [name, setName] = useState('');
+  const [occ, setOcc] = useState<string>(CAP.occasions[0] ?? 'wedding');
   const k = c.capabilities;
+  const cards = c.capCards as unknown as Record<string, CardCopy | undefined>;
+  const card = occ === 'wedding' ? undefined : cards[occ];
   useReveals(root, tier, lang);
 
   // the phone (388 x 826 design px) is scaled to fill its stage and centred on it
@@ -107,6 +111,17 @@ export function Capabilities() {
             <p id="caps-hint" className="caps-hint">
               {k.tryHint}
             </p>
+            <fieldset className="caps-occ">
+              <legend className="caps-label">{c.capCards.label}</legend>
+              <div className="caps-occ-row">
+                {CAP.occasions.map((o) => (
+                  <label key={o} className="caps-occ-opt">
+                    <input type="radio" name="caps-occ" value={o} checked={occ === o} onChange={() => setOcc(o)} />
+                    <span>{c.templates[o as keyof typeof c.templates].name}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           </div>
         </div>
         <ol className="caps-list" data-rv="items">
@@ -123,7 +138,7 @@ export function Capabilities() {
         <div ref={stage} className="caps-stage" aria-hidden="true">
           <div ref={tilt} className="caps-tilt">
             <div className="caps-phone">
-              <CssPhone state="open" guest={name.trim() || undefined} />
+              <CssPhone state="open" guest={name.trim() || undefined} card={card} />
             </div>
           </div>
         </div>

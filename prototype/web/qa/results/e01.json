@@ -1,0 +1,236 @@
+{
+ "generated": "2026-12-02T14:25:05.929Z",
+ "results": [
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:28.930Z",
+   "id": "E01",
+   "check": "every section of the spec homepage table, the wireframe and the E01 list is on Home",
+   "value": "15 sections present",
+   "tolerance": "none missing",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:30.820Z",
+   "id": "E01",
+   "check": "row 2: the showcase phone greets the name typed in",
+   "value": "Dear Zoya,",
+   "tolerance": "contains the typed name",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:31.197Z",
+   "id": "E01",
+   "check": "row 2: an occasion tab changes the card on the phone",
+   "value": "Aarav one",
+   "tolerance": "not the wedding card",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:31.199Z",
+   "id": "E01",
+   "check": "row 3: the occasions are listed",
+   "value": "7 occasions",
+   "tolerance": "at least 7",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:33.679Z",
+   "id": "E01",
+   "check": "row 4: the collections row scrolls sideways and snaps",
+   "value": "snap \"x mandatory\", arrow moved 320 px",
+   "tolerance": "snap x, arrow moves the row",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:36.420Z",
+   "id": "E01",
+   "check": "row 5: how it works lights one step at a time with the scroll",
+   "value": "lit steps 0, 2, 4",
+   "tolerance": "0, 2, 4",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:38.609Z",
+   "id": "E01",
+   "check": "row 6: a colour swatch tweens the card (between colours 110 ms after the click, settled after 600 ms)",
+   "value": "rgb(2, 20, 64) → rgb(237, 231, 222) → rgb(246, 239, 228)",
+   "tolerance": "three different colours",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:42.729Z",
+   "id": "E01",
+   "check": "row 7: the card-photo example plays its steps in sequence to the details found",
+   "value": "done true, 4 details shown",
+   "tolerance": "done, 4 details",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:45.558Z",
+   "id": "E01",
+   "check": "row 8: three phones fan out with the scroll (rotateY of the outer two, start and end)",
+   "value": "start 0/0/0 deg, end -12/0/12 deg",
+   "tolerance": "outer phones 0 then ±12 deg",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:47.072Z",
+   "id": "E01",
+   "check": "row 9: blessing wall and shagun card; the golden bloom is a shader in the canvas on 3d-high",
+   "value": "7 cards, shagun true, canvas ribbon, css glow false",
+   "tolerance": "cards, shagun, canvas draws the bloom",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:47.075Z",
+   "id": "E01",
+   "check": "row 10: gallery images with alt text, reserved sizes and lazy loading",
+   "value": "6 images",
+   "tolerance": "at least 6, all with alt, size, lazy",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:47.079Z",
+   "id": "E01",
+   "check": "row 11: words from families are real ones only; none exist, so a clearly marked slot",
+   "value": "slot true, items 0",
+   "tolerance": "slot shown, no invented ones",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:49.358Z",
+   "id": "E01",
+   "check": "row 12: FAQ answers open from their buttons; FAQPage data lists every question",
+   "value": "expanded true, visible, FAQPage 6",
+   "tolerance": "expanded, visible, 6",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:53.304Z",
+   "id": "E01",
+   "check": "E01: step into the celebration, the doors open and the words arrive with the scroll",
+   "value": "door 121 → 8 px when open, words 0.00 → 1.00",
+   "tolerance": "doors open (under 30 % of their closed width), words in",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:53.307Z",
+   "id": "E01",
+   "check": "row 13: the closing call to action leads to the templates",
+   "value": "/templates",
+   "tolerance": "a link to the templates",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:53.309Z",
+   "id": "E01",
+   "check": "footer: support, legal, company and follow columns",
+   "value": "4 columns",
+   "tolerance": "4",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:24:53.309Z",
+   "id": "E01",
+   "check": "no script errors in English on 3d-high",
+   "value": "none",
+   "tolerance": "none",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:25:01.949Z",
+   "id": "E01",
+   "check": "Hindi: every new section speaks Hindi (Devanagari headings)",
+   "value": "12 headings",
+   "tolerance": "all Devanagari",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:25:01.949Z",
+   "id": "E01",
+   "check": "no script errors in Hindi",
+   "value": "none",
+   "tolerance": "none",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:25:05.601Z",
+   "id": "E01",
+   "check": "static tier: every new section is composed and visible without motion",
+   "value": "12 sections",
+   "tolerance": "all visible",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-02T14:25:05.601Z",
+   "id": "E01",
+   "check": "no script errors on the static tier",
+   "value": "none",
+   "tolerance": "none",
+   "status": "PASS",
+   "evidence": "scripts/qa/e01.mjs",
+   "note": ""
+  }
+ ]
+}
