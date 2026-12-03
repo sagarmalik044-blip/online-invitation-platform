@@ -12,6 +12,7 @@ import { onReveal } from '../app/boot';
 import { motion, setMotionPaused, subscribeMotion } from '../engine/motion';
 import { Monogram, Wordmark } from './Logo';
 import { MENU_COVER_ATTR, Menu } from './Menu';
+import { headWipe } from './Backdrop';
 import { RollText, setFillOrigin, useMagnetic } from './Micro';
 import { Arrow } from './Arrow';
 import { applyVars, getThemeId, heroPairVars, surfaceFor } from '../theme/theme';
@@ -61,6 +62,20 @@ export function Header() {
     let pairSet: string[] = [];
     let acc = 0;
     let lastY = scrollState.y;
+    // the header's items (the logo and each control), with their centres on screen; during a section's colour wipe
+    // each one takes the new colours when the disc reaches it (QA-35)
+    const items = Array.from(el.querySelectorAll<HTMLElement>('.hd-logo, .hd-right > *'));
+    const centres = items.map(() => ({ x: 0, y: 0 }));
+    const itemSurf = items.map(() => '');
+    const measureItems = () =>
+      items.forEach((it, k) => {
+        const r = it.getBoundingClientRect();
+        centres[k] = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      });
+    measureItems();
+    const ro = new ResizeObserver(measureItems);
+    items.forEach((it) => ro.observe(it));
+    window.addEventListener('resize', measureItems);
     const un = addTick(() => {
       const y = scrollState.y;
       const dy = y - lastY;
@@ -89,6 +104,21 @@ export function Header() {
         el.dataset.surface = s;
         lastSurface = s;
       }
+      // during a section's wipe each item follows the colour under its own centre; otherwise the items inherit the
+      // header's surface (and over the journey its world's pair, which an item's own surface would override)
+      const perItem = headWipe.on && !covered && !overJourney;
+      for (let k = 0; k < items.length; k++) {
+        let v = '';
+        if (perItem) {
+          const c = centres[k]!;
+          v = headWipe.r - headWipe.feather * 0.5 > Math.hypot(c.x - headWipe.ox, c.y - headWipe.oy) ? headWipe.to : headWipe.from;
+        }
+        if (v !== itemSurf[k]) {
+          itemSurf[k] = v;
+          if (v) items[k]!.dataset.surface = v;
+          else delete items[k]!.dataset.surface;
+        }
+      }
       // over the journey the header takes the pair of the world beneath it
       const wk = overJourney && !covered ? (journey.wipe < 0.5 ? journey.worldFrom : journey.worldTo) : '';
       const pk = wk ? `${getThemeId()}|${wk}` : '';
@@ -99,6 +129,9 @@ export function Header() {
     }, 30);
     return () => {
       un();
+      ro.disconnect();
+      window.removeEventListener('resize', measureItems);
+      items.forEach((it) => delete it.dataset.surface);
       applyVars(el, {}, pairSet);
     };
   }, [tier]);
@@ -133,7 +166,7 @@ export function Header() {
             <TLink
               ref={cta}
               to={to(config.routes.templates)}
-              className="pill pill-ghost hide-sm hd-hide-open"
+              className="pill pill-ghost hide-sm hd-cta hd-hide-open"
               data-hd-in=""
               data-magnetic=""
               inert={open}

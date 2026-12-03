@@ -45,6 +45,7 @@
     "about": "हमारा तरीका"
   },
   "menu": {
+    "looks": {"fan": "कलर फ़ैन", "noir": "नुआर शैम्पेन", "atelier": "एमरल्ड एटेलिए", "midnight": "मिडनाइट सफ़ायर", "ivory": "आइवरी एटेलिए"},
     "eyebrow": "पेज",
     "contactTitle": "हमसे बात करें",
     "languagesTitle": "भाषाएँ",

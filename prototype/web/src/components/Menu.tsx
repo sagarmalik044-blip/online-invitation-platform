@@ -47,6 +47,8 @@ export function Menu({ open, onClose, buttonRef }: { open: boolean; onClose: () 
   const { c, to, bare } = useLang();
   const { tier } = useTier();
   const theme = useSyncExternalStore(subscribeTheme, getThemeId, getThemeId);
+  // a look's name in the page's language (content `menu.looks`; the audit's A2-20: English names on the Hindi site)
+  const lookName = (id: ThemeId) => (c.menu.looks as Record<string, string | undefined>)[id] ?? themeLabel(id);
   // the light cards and the call-to-action card take the menu's pair (themes.json `sections`, L-34a, L-35)
   const cardSurface = useSurface('menuCard');
   const ctaSurface = useSurface('menuCardDark');
@@ -141,7 +143,7 @@ export function Menu({ open, onClose, buttonRef }: { open: boolean; onClose: () 
           buttonRef.current?.focus({ preventScroll: true });
         }}
       />
-      <div className="menu-cards">
+      <div className="menu-cards" data-lenis-prevent="">
         <nav className="menu-card menu-card--nav" data-menu-item="" data-surface={cardSurface} data-surface-local="" aria-label={c.menu.eyebrow}>
           <ul className="menu-links">
             {LINKS.map((l) => (
@@ -176,7 +178,7 @@ export function Menu({ open, onClose, buttonRef }: { open: boolean; onClose: () 
           {config.features.themeSwitcher && (
             <div role="radiogroup" aria-label={c.menu.themeTitle} className="menu-meta menu-themes">
               <p className="t-eyebrow menu-eyebrow">
-                {c.menu.themeTitle} <span className="menu-theme-name">{themeLabel(theme)}</span>
+                {c.menu.themeTitle} <span className="menu-theme-name">{lookName(theme)}</span>
               </p>
               <div className="theme-row">
                 {themeIds.map((id: ThemeId) => (
@@ -187,8 +189,8 @@ export function Menu({ open, onClose, buttonRef }: { open: boolean; onClose: () 
                     aria-checked={theme === id}
                     className="theme-chip"
                     data-theme-id={id}
-                    title={themeLabel(id)}
-                    aria-label={fill(c.a11y.theme, { name: themeLabel(id) })}
+                    title={lookName(id)}
+                    aria-label={fill(c.a11y.theme, { name: lookName(id) })}
                     onClick={() => setTheme(id)}
                   >
                     <span className="theme-dot" aria-hidden="true" style={{ background: themeSwatch(id) }} />

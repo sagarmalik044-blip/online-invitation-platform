@@ -45,6 +45,7 @@
     "about": "Our approach"
   },
   "menu": {
+    "looks": {"fan": "Colour Fan", "noir": "Noir Champagne", "atelier": "Emerald Atelier", "midnight": "Midnight Sapphire", "ivory": "Ivory Atelier"},
     "eyebrow": "Navigate",
     "contactTitle": "Talk to us",
     "languagesTitle": "Languages",

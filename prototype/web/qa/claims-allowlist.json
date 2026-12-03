@@ -10,6 +10,31 @@
       "match": "placeholder: Testimonials will appear here",
       "reason": "the placeholder slot shown while no real, consented testimonials exist; it says none are shown",
       "source": "MASTER_PROMPT_NEXT_SESSION E01; WIREFRAMES §1 item 11; FR-EXP-04"
+    },
+    {
+      "match": "priceGroup: Price range",
+      "reason": "the label of the price-range filter group; no number; the control is disabled until prices come from admin",
+      "source": "WIREFRAMES section 2 (filters: price range); FR-MKT-03 (source PROMPT); prices from admin, R-1"
+    },
+    {
+      "match": "priceNote: Prices come from admin",
+      "reason": "says prices come from admin and the filter waits for them; no number",
+      "source": "WIREFRAMES section 2 (filters: price range); FR-MKT-03 (source PROMPT); prices from admin, R-1"
+    },
+    {
+      "match": "priceLabel: Price",
+      "reason": "the label of the price line on a template page; the value reads \"Price shown from admin\"",
+      "source": "WIREFRAMES section 3 (price, coupon); FR-MKT-05 and BR-101 (no fake reference price, L-8); R-1"
+    },
+    {
+      "match": "priceNote: Shown once prices are connected",
+      "reason": "states the strike-through rule (a real recent price only); no number",
+      "source": "WIREFRAMES section 3 (price, coupon); FR-MKT-05 and BR-101 (no fake reference price, L-8); R-1"
+    },
+    {
+      "match": "licence: One purchase covers one event",
+      "reason": "the licence scope of one purchase as the owner decided it; prices and guest limits named as admin-set",
+      "source": "OWNER_DECISIONS OD-01; WIREFRAMES section 3 (licence scope)"
     }
   ]
 }

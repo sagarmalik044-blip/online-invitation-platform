@@ -289,6 +289,25 @@ main {
     transform: translateY(0);
   }
 }
+/* Devanagari's top line and vowel signs sit outside the Latin line box: more room above and below, and the hidden
+   copy parked further away, so no fragment of it shows and no sign is cut (the audit's A2-05) */
+:lang(hi) .roll {
+  padding: 0.2em 0 0.36em;
+  margin: -0.2em 0 -0.36em;
+}
+:lang(hi) .roll-b {
+  transform: translateY(175%);
+}
+@media (hover: hover) and (pointer: fine) {
+  :lang(hi) a:hover .roll-a,
+  :lang(hi) button:hover .roll-a {
+    transform: translateY(-175%);
+  }
+  :lang(hi) a:hover .roll-b,
+  :lang(hi) button:hover .roll-b {
+    transform: translateY(0);
+  }
+}
 .u-link {
   position: relative;
   display: inline-block;
@@ -424,6 +443,9 @@ main {
   }
   .pill:hover .roll-b {
     transform: translateY(110%);
+  }
+  :lang(hi) .pill:hover .roll-b {
+    transform: translateY(175%);
   }
 }
 
@@ -748,7 +770,28 @@ html.static-tier .site-header [data-hd-in] {
   transition: background-color 240ms var(--ease-ui);
 }
 .hd-icon:hover {
-  background: color-mix(in srgb, var(--fg) 12%, transparent);
+  background: color-mix(in srgb, var(--fg) 12%, var(--raised));
+}
+/* the header's words stay legible over whatever passes behind them: 3D objects of the journey, the thread between
+   the sections, a section's words, a colour wipe (P2-15, QA-35). The lockup and the controls sit on solid pills in
+   their surface's raised colour (on a plain section nearly the 4 % tint the controls had; over the journey the
+   world's own raised colour), with the controls' hairline: sharp, no haze, no blur. A tight outline on the wordmark
+   alone was tried first and was not enough over the 3D name and the intro's large words (2026-12-03) */
+.site-header .pill-ghost,
+.site-header .hd-icon {
+  background-color: var(--raised);
+}
+.site-header .hd-icon:hover {
+  background-color: color-mix(in srgb, var(--fg) 12%, var(--raised));
+}
+.site-header .hd-logo {
+  min-height: 46px;
+  padding: 0 16px 0 8px;
+  /* the monogram keeps its place on the page's gutter */
+  margin-left: -8px;
+  border-radius: 999px;
+  background-color: var(--raised);
+  box-shadow: 0 0 0 1px var(--line-strong) inset;
 }
 .hd-hide-open {
   transition: opacity 260ms var(--ease-ui);
@@ -761,7 +804,7 @@ html.static-tier .site-header [data-hd-in] {
     background-color var(--mb-bg-ms, 333ms) var(--ease-ui);
 }
 .menu-btn[aria-expanded='true'] {
-  background: color-mix(in srgb, var(--fg) var(--mb-bg-mix, 14%), transparent);
+  background: color-mix(in srgb, var(--fg) var(--mb-bg-mix, 14%), var(--raised));
 }
 .menu-icon {
   position: relative;
@@ -808,6 +851,30 @@ html.static-tier .site-header [data-hd-in] {
 }
 .menu-label[data-open='true'] > span:last-child {
   transform: translateY(0);
+}
+/* Devanagari room and a deeper park, as for .roll (A2-05: the vowel sign of "मेन्यू" was cut) */
+:lang(hi) .menu-label {
+  padding: 0.2em 0 0.36em;
+  margin: -0.2em 0 -0.36em;
+}
+:lang(hi) .menu-label > span:last-child {
+  transform: translateY(175%);
+}
+:lang(hi) .menu-label[data-open='true'] > span:first-child {
+  transform: translateY(-175%);
+}
+:lang(hi) .menu-label[data-open='true'] > span:last-child {
+  transform: translateY(0);
+}
+/* on touch screens the text links get a full 44 px target (register C03; the audit's A2-09: the occasion links were
+   23 px tall, the footer's links 36 px) */
+@media (pointer: coarse) {
+  .occ-link,
+  .site-footer .u-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 
 /* language switcher */
@@ -918,6 +985,12 @@ a.lang-item:focus-visible {
   display: grid;
   gap: var(--mc-gap, 10px);
   padding-bottom: 32px;
+  /* on short and landscape phones the stack scrolls inside the menu, so no card is out of reach (the audit's A2-08:
+     the call-to-action card was off a 320 x 568 screen) */
+  max-height: calc(100dvh - var(--header-h) - var(--mc-top, 30px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 .menu-card {
   display: block;
@@ -1420,8 +1493,10 @@ a.lang-item:focus-visible {
 .jr-copy--invite .jr-title {
   font-size: clamp(2.1rem, 4.2vw, 5rem);
 }
+/* the Hindi headline's second line is about 12 % longer than the English one: at 4.2vw it wrapped to three lines
+   below about 1700 px (QA-32: 683 px in a 611 px column at 1440); at 3.6vw each line fits its column */
 :lang(hi) .jr-copy--invite .jr-title {
-  font-size: clamp(2rem, 4.2vw, 4.4rem);
+  font-size: clamp(2rem, 3.6vw, 4.4rem);
 }
 /* hero three: the rings on the left, words on the right */
 .jr-copy--rings {
@@ -2136,11 +2211,14 @@ html:not(.is-revealed) .jr-rail {
   width: 120px;
   height: 120px;
 }
+/* the invite line is foil drawn toward the ink: a light gold on cream paper read 2.5 to 3.1:1 (the audit's A2-06; 24 of
+   the catalogue's palettes were under 4.5). At 56 % foil every palette in templates.json and catalogue.json (91) reads
+   at least 5.18:1 on flat paper, and any palette an admin adds stays near its foil colour */
 .pc-invite {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 1.1rem;
-  color: var(--pc-foil);
+  color: color-mix(in srgb, var(--pc-foil) 56%, var(--pc-ink));
 }
 .pc-name {
   font-family: var(--font-display);
@@ -2507,6 +2585,16 @@ html:not(.is-revealed) .jr-rail {
   .jr-copy .jr-side {
     margin-top: 14px;
   }
+  /* hero one in its frame: the call to action goes under the title up to 900 px; beside it, the title's lines were
+     cut by their masks between 641 and 768 px (130 px at 641; P1-05, 2026-12-03) */
+  .jr-copy--framed .jr-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .jr-copy--framed .jr-side {
+    width: auto;
+    margin-top: 0;
+  }
   .jr-title {
     font-size: clamp(2rem, 9vw, 3.4rem);
   }
@@ -2549,6 +2637,13 @@ html:not(.is-revealed) .jr-rail {
   .feat-tags {
     grid-column: 2;
     justify-content: flex-start;
+  }
+}
+/* the header's own call to action needs room: between 641 and about 720 px the four controls ran past the right
+   edge in English (the menu button was cut; 2026-12-03). The hero and the menu carry the same action */
+@media (max-width: 760px) {
+  .hd-cta {
+    display: none !important;
   }
 }
 @media (max-width: 640px) {
@@ -2608,6 +2703,50 @@ html:not(.is-revealed) .jr-rail {
 }
 @media (max-width: 380px) {
   .hd-logo .wordmark-text {
+    display: none;
+  }
+  /* the monogram alone sits in the middle of its pill */
+  .site-header .hd-logo {
+    padding: 0 7px;
+  }
+  /* the story's English headline lost 13 px of its first line to its mask at 320 px (P1-05 width check, 2026-12-03);
+     from 360 px up it keeps its size */
+  .jr-copy--invite .jr-title {
+    font-size: clamp(1.75rem, 9.4vw, 2.1rem);
+  }
+}
+/* hero one on short landscape screens (a phone turned sideways): the words take one row with the call to action beside
+   them, so the frame keeps about half the screen; with the words stacked the frame had no height left (0 px at
+   844 x 390 and 568 x 320, 78 px at 915 x 412; found while re-checking A2-02 and A2-08, 2026-12-03) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .jr-copy.jr-copy--framed {
+    padding-top: calc(var(--header-h) + 4px);
+    row-gap: 8px;
+  }
+  /* the line beside the title (shown from 901 px) and, under 700 px, the eyebrow (two lines there) give their room to
+     the frame; the title and the call to action stay */
+  .jr-copy--framed .jr-sub {
+    display: none;
+  }
+  .jr-copy--framed .jr-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px 24px;
+    padding-bottom: 10px;
+  }
+  .jr-copy--framed .jr-side {
+    width: auto;
+  }
+  .jr-copy--framed .jr-title,
+  :lang(hi) .jr-copy--framed .jr-title {
+    font-size: clamp(1.25rem, 6.5vh, 1.75rem);
+  }
+  .hero-foot {
+    height: var(--hf-bottom-m, 28px);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) {
+  .jr-copy--framed .jr-eyebrow {
     display: none;
   }
 }

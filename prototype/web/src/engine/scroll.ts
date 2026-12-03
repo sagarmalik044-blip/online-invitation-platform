@@ -3,7 +3,8 @@
  * position (so ScrollTrigger and the page stay in sync) and smooths it to the measured reference
  * behaviour (motion-audit.md rows 13 to 17 and 48 to 51; values in site.config.json `scroll`):
  * - wheel: delta 1:1 with a cap per event, one exponential at `lambda` per second;
- * - keyboard: arrows and page keys move fixed steps with the same smoothing;
+ * - keyboard: arrows and page keys move fixed steps with the same kind of smoothing, at their own measured rates
+ *   (`keyboard.arrowLambda`, `keyboard.pageLambda`);
  * - touch (owner decision L-33, 3D-tier phones only): 1:1 follow, then a glide whose start speed is
  *   a share of the finger speed (capped) and which decays at `glideLambda` per second.
  * Native scroll stays native everywhere else (2d tier, in-app browsers, reduced motion, switch off).
@@ -109,7 +110,7 @@ function onVirtual(data: VirtualData): boolean {
   return true;
 }
 
-// ------------------------------------------------------------------ keyboard steps (same smoothing)
+// ------------------------------------------------------------------ keyboard steps (own measured rates)
 const NATIVE_KEYS_INSIDE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="listbox"], [role="menu"], [role="slider"], [role="tablist"], [role="radiogroup"], [data-keys-native]';
 function onKey(e: KeyboardEvent) {
   if (!lenis || lenisMode !== 'wheel' || !S.keyboard.enabled || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -118,22 +119,25 @@ function onKey(e: KeyboardEvent) {
   if (target && target.closest?.(NATIVE_KEYS_INSIDE)) return;
   const page = window.innerHeight * S.keyboard.pageFraction;
   let to: number | null = null;
+  // the reference's arrow step settles faster than its page step (179 and 196 ms to 90 percent), so each has a rate
+  let lambda = S.lambda;
   const from = lenis.targetScroll;
   switch (e.key) {
-    case 'ArrowDown': to = from + S.keyboard.arrowPx; break;
-    case 'ArrowUp': to = from - S.keyboard.arrowPx; break;
-    case 'PageDown': to = from + page; break;
-    case 'PageUp': to = from - page; break;
+    case 'ArrowDown': to = from + S.keyboard.arrowPx; lambda = S.keyboard.arrowLambda; break;
+    case 'ArrowUp': to = from - S.keyboard.arrowPx; lambda = S.keyboard.arrowLambda; break;
+    case 'PageDown': to = from + page; lambda = S.keyboard.pageLambda; break;
+    case 'PageUp': to = from - page; lambda = S.keyboard.pageLambda; break;
     case ' ':
       if (!S.keyboard.space || (target && target.closest?.('button, a, summary, [role="button"]'))) return;
       to = from + (e.shiftKey ? -page : page);
+      lambda = S.keyboard.pageLambda;
       break;
     case 'Home': to = 0; break;
     case 'End': to = lenis.limit; break;
     default: return;
   }
   e.preventDefault();
-  lenis.scrollTo(Math.max(0, Math.min(lenis.limit, to)), { lerp: lerpOf(S.lambda), programmatic: false });
+  lenis.scrollTo(Math.max(0, Math.min(lenis.limit, to)), { lerp: lerpOf(lambda), programmatic: false });
 }
 
 /**

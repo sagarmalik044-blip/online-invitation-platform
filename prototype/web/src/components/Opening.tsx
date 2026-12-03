@@ -118,10 +118,16 @@ export function Opening() {
       if (line.current) line.current.style.transform = `scaleX(${(n / 100).toFixed(3)})`;
     };
 
-    const un = addTick((dt) => {
+    // the beat keeps real time on a slow device: the shared tick's dt stops at 1/20 s per frame, which stretched the
+    // 3.9 s beat to almost a minute at 2 to 5 frames per second (the audit's A2-01); a frame still counts at most
+    // 0.25 s, so a tab that comes back from the background does not jump
+    let lastFrame = -1;
+    const un = addTick((dt, _time, frameMs) => {
+      const realDt = lastFrame < 0 ? dt : Math.min(0.25, Math.max(0, (frameMs - lastFrame) / 1000));
+      lastFrame = frameMs;
       if (finished) return;
       if (mode === 'static') {
-        tStatic += dt;
+        tStatic += realDt;
         const hold = config.opening.staticHoldMs / 1000;
         const o = Math.min(smoothstep(0, 0.35, tStatic), 1 - smoothstep(0.35 + hold, 0.7 + hold, tStatic));
         if (word.current) word.current.style.opacity = o.toFixed(3);
@@ -146,7 +152,7 @@ export function Opening() {
           if (status.current) status.current.textContent = '';
         }
       } else {
-        opening.t += dt * opening.speed;
+        opening.t += realDt * opening.speed;
         // review aid: ?freeze=2.4 holds the beat at 2.4 s so a frame can be inspected
         if (freezeAt >= 0 && opening.t > freezeAt) opening.t = freezeAt;
         // share of the counter's run (from its first 1 to 100 at the lock); the last 3 percent take tailMs before the

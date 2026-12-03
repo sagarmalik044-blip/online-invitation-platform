@@ -56,6 +56,10 @@ const STORY_FAR = 2.2;
 const SNAP_WAIT_MS = 1500;
 /** hero one in its inset frame (owner decision L-36) */
 const HF = config.journey.heroFrame;
+/** the 3D name's width in scene units at scale 1 */
+const HERO_WORD = 9.4;
+/** the letters' full height (ascenders, bevel and the domed face) over the cap height the wordmark reports */
+const WORD_RISE = 1.3;
 
 interface Pose {
   cam: THREE.Vector3;
@@ -104,6 +108,8 @@ export class Stage {
   private h = 1;
   private ambient = 0;
   private heroWordScale = 0.86;
+  /** the width seen at hero one's distance (scene units), for the word's fit inside its frame */
+  private heroVisW = 1;
   private time = 0;
   private active = true;
   private lost = false;
@@ -410,9 +416,10 @@ export class Stage {
     const k = portrait ? 1.55 : this.w / this.h < 1.3 ? 1.2 : 1;
     // the word must fit narrow screens: opening at distance 14, hero at 14 * k (tan 16 deg = 0.287)
     const aspect = this.w / this.h;
-    const WORD = 9.4;
+    const WORD = HERO_WORD;
     if (this.word) this.word.fit = Math.min(1, (2 * 14 * 0.287 * aspect * 0.86) / WORD);
     this.heroWordScale = 0.86 * Math.min(1, (2 * 14 * k * 0.287 * aspect * 0.9) / (WORD * 0.86));
+    this.heroVisW = 2 * 14 * k * 0.287 * aspect;
     journey.heroes.forEach((id, i) => {
       const z = stationZ(i);
       const p = this.poses[i]!;
@@ -712,12 +719,28 @@ export class Stage {
       const wi = journey.heroes.indexOf('name');
       const vis = inOpening || (wi >= 0 && Math.abs(cam - wi) < 0.999);
       w.group.visible = vis;
+      // in its inset frame (L-36) the word takes at most `wordFill` of the frame's width: fitted to the whole screen it
+      // was cut by the frame at 768 x 1024 and 320 x 568 (the audit's A2-02, 2026-12-03)
+      let scale = this.heroWordScale;
+      if (journey.framed && journey.frame.w > 0 && this.w > 0) {
+        const share = (scale * HERO_WORD) / this.heroVisW;
+        const limit = HF.wordFill * (journey.frame.w / this.w);
+        if (share > limit) scale *= limit / share;
+        // and at most `wordHeightFill` of the frame's height (letters with their rise and bevel): on a phone turned
+        // sideways the frame is short and the letters were cut at its top and bottom (2026-12-03)
+        if (journey.frame.h > 0 && this.h > 0) {
+          const visH = (this.heroVisW * this.h) / this.w;
+          const hShare = (scale * w.height * WORD_RISE) / visH;
+          const hLimit = HF.wordHeightFill * (journey.frame.h / this.h);
+          if (hShare > hLimit) scale *= hLimit / hShare;
+        }
+      }
       if (vis) {
         w.tiltX = tiltX;
         w.tiltY = tiltY;
         const hp = this.poses[Math.max(0, wi)]!;
-        if (inOpening) w.poseOpening(opening.t, opening.lockAt, push, amb, hp.obj.y, this.heroWordScale, hp.obj.z);
-        else w.poseHero(journey.u[wi] ?? 0, clamp01(cam - wi), amb, hp.obj.y, this.heroWordScale, hp.obj.z);
+        if (inOpening) w.poseOpening(opening.t, opening.lockAt, push, amb, hp.obj.y, scale, hp.obj.z);
+        else w.poseHero(journey.u[wi] ?? 0, clamp01(cam - wi), amb, hp.obj.y, scale, hp.obj.z);
       }
       if (this.cluster) {
         const cv = vis && !inOpening;
@@ -728,7 +751,7 @@ export class Stage {
           // a point just ahead of the camera: through the flight the cluster swirls there, beside the camera path
           this.camera.getWorldDirection(this.clusterFront);
           this.clusterFront.multiplyScalar(9).add(this.camera.position);
-          this.cluster.pose(journey.u[wi] ?? 0, clamp01(cam - wi), amb, dt, this.clusterCenter, this.clusterFront, this.heroWordScale, this.pnx, this.pny, scrollState.velocity, this.time);
+          this.cluster.pose(journey.u[wi] ?? 0, clamp01(cam - wi), amb, dt, this.clusterCenter, this.clusterFront, scale, this.pnx, this.pny, scrollState.velocity, this.time);
         }
       }
     }

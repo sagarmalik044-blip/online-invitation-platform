@@ -1,0 +1,800 @@
+{
+  "_note": "Placeholder catalogue for the prototype marketplace (E02, WIREFRAMES sections 2 and 3). Real templates, their names, occasions, languages, styles, formats, colour variations and prices come from the marketplace database and admin (R-1). Words for each item are in content (catalogue.items); palettes are [paper, foil, ink]. Template designs here are neutral placeholders; real templates carry their own culture-specific designs (L-31).",
+  "styles": [
+    "classic",
+    "modern",
+    "minimal",
+    "floral",
+    "royal",
+    "playful"
+  ],
+  "formats": [
+    "2d",
+    "3d",
+    "animated"
+  ],
+  "sections": [
+    "welcome",
+    "functions",
+    "venue",
+    "rsvp",
+    "shagun",
+    "gallery",
+    "thanks"
+  ],
+  "items": [
+    {
+      "slug": "wedding-ivory-vows",
+      "occasion": "wedding",
+      "style": "classic",
+      "formats": [
+        "2d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "mr",
+        "gu"
+      ],
+      "motif": "rings",
+      "palette": [
+        "#F6EFE4",
+        "#A8823C",
+        "#2A0718"
+      ],
+      "variations": [
+        [
+          "#F6EFE4",
+          "#A8823C",
+          "#2A0718"
+        ],
+        [
+          "#2A0718",
+          "#E7C98F",
+          "#F6EFE4"
+        ],
+        [
+          "#0E2A22",
+          "#D9B46A",
+          "#F3EBDD"
+        ]
+      ]
+    },
+    {
+      "slug": "wedding-royal-court",
+      "occasion": "wedding",
+      "style": "royal",
+      "formats": [
+        "2d",
+        "3d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "bn",
+        "ta",
+        "te"
+      ],
+      "motif": "ringBox",
+      "palette": [
+        "#2A0718",
+        "#E7C98F",
+        "#F6EFE4"
+      ],
+      "variations": [
+        [
+          "#2A0718",
+          "#E7C98F",
+          "#F6EFE4"
+        ],
+        [
+          "#071B3A",
+          "#E5C47E",
+          "#F4EEE2"
+        ],
+        [
+          "#3A0A0A",
+          "#F2C14E",
+          "#FFF3D6"
+        ]
+      ]
+    },
+    {
+      "slug": "wedding-garden-promise",
+      "occasion": "wedding",
+      "style": "floral",
+      "formats": [
+        "2d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "mr"
+      ],
+      "motif": "rose",
+      "palette": [
+        "#0E2A22",
+        "#D9B46A",
+        "#F3EBDD"
+      ],
+      "variations": [
+        [
+          "#0E2A22",
+          "#D9B46A",
+          "#F3EBDD"
+        ],
+        [
+          "#F4EAE6",
+          "#B5675E",
+          "#33161A"
+        ],
+        [
+          "#F6EFE4",
+          "#5E7A4B",
+          "#1F2A18"
+        ]
+      ]
+    },
+    {
+      "slug": "engagement-first-yes",
+      "occasion": "engagement",
+      "style": "modern",
+      "formats": [
+        "2d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "motif": "ringBox",
+      "palette": [
+        "#1B1035",
+        "#F0C38A",
+        "#FBF3E8"
+      ],
+      "variations": [
+        [
+          "#1B1035",
+          "#F0C38A",
+          "#FBF3E8"
+        ],
+        [
+          "#F7EEE6",
+          "#B4645A",
+          "#2B1418"
+        ],
+        [
+          "#0B2A3A",
+          "#E9C77F",
+          "#F2F0E8"
+        ]
+      ]
+    },
+    {
+      "slug": "engagement-golden-circle",
+      "occasion": "engagement",
+      "style": "classic",
+      "formats": [
+        "2d",
+        "3d"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "gu"
+      ],
+      "motif": "rings",
+      "palette": [
+        "#F5EEE3",
+        "#A9823A",
+        "#271A12"
+      ],
+      "variations": [
+        [
+          "#F5EEE3",
+          "#A9823A",
+          "#271A12"
+        ],
+        [
+          "#2A0718",
+          "#E7C98F",
+          "#F6EFE4"
+        ],
+        [
+          "#14241C",
+          "#D6B66C",
+          "#EFE8D8"
+        ]
+      ]
+    },
+    {
+      "slug": "engagement-soft-buds",
+      "occasion": "engagement",
+      "style": "floral",
+      "formats": [
+        "2d"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "ta"
+      ],
+      "motif": "rose",
+      "palette": [
+        "#F3E4E4",
+        "#A85A66",
+        "#3B1F27"
+      ],
+      "variations": [
+        [
+          "#F3E4E4",
+          "#A85A66",
+          "#3B1F27"
+        ],
+        [
+          "#EEF1EA",
+          "#6F8A62",
+          "#1E2A1A"
+        ],
+        [
+          "#2E1324",
+          "#E3A9B8",
+          "#F8ECF1"
+        ]
+      ]
+    },
+    {
+      "slug": "birthday-confetti-pop",
+      "occasion": "birthday",
+      "style": "playful",
+      "formats": [
+        "2d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "motif": "balloon",
+      "palette": [
+        "#0B2A6F",
+        "#D7F25C",
+        "#FFFFFF"
+      ],
+      "variations": [
+        [
+          "#0B2A6F",
+          "#D7F25C",
+          "#FFFFFF"
+        ],
+        [
+          "#6A0F3C",
+          "#FFD166",
+          "#FFF6EC"
+        ],
+        [
+          "#0F3B2E",
+          "#F2E85C",
+          "#F4FFF6"
+        ]
+      ]
+    },
+    {
+      "slug": "birthday-first-candle",
+      "occasion": "birthday",
+      "style": "minimal",
+      "formats": [
+        "2d"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "mr"
+      ],
+      "motif": "gift",
+      "palette": [
+        "#FFF4E0",
+        "#C46A23",
+        "#2B1A10"
+      ],
+      "variations": [
+        [
+          "#FFF4E0",
+          "#C46A23",
+          "#2B1A10"
+        ],
+        [
+          "#EAF2F8",
+          "#3F79A8",
+          "#13283B"
+        ],
+        [
+          "#F6EAF2",
+          "#9B4C7A",
+          "#2E1426"
+        ]
+      ]
+    },
+    {
+      "slug": "birthday-starry-night",
+      "occasion": "birthday",
+      "style": "modern",
+      "formats": [
+        "2d",
+        "3d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "bn"
+      ],
+      "motif": "sparkle",
+      "palette": [
+        "#0D0A2A",
+        "#F3C969",
+        "#EDE6FF"
+      ],
+      "variations": [
+        [
+          "#0D0A2A",
+          "#F3C969",
+          "#EDE6FF"
+        ],
+        [
+          "#071B3A",
+          "#9FD3F5",
+          "#EEF6FF"
+        ],
+        [
+          "#1A0F2E",
+          "#F0B6C8",
+          "#F8EEF6"
+        ]
+      ]
+    },
+    {
+      "slug": "babyshower-soft-lullaby",
+      "occasion": "babyShower",
+      "style": "playful",
+      "formats": [
+        "2d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "motif": "heart",
+      "palette": [
+        "#EAF2F8",
+        "#4F7EA6",
+        "#1B2F44"
+      ],
+      "variations": [
+        [
+          "#EAF2F8",
+          "#4F7EA6",
+          "#1B2F44"
+        ],
+        [
+          "#FBEAF0",
+          "#B9587C",
+          "#3A1626"
+        ],
+        [
+          "#F1F6EA",
+          "#6C8F45",
+          "#1F2C12"
+        ]
+      ]
+    },
+    {
+      "slug": "babyshower-sweet-wait",
+      "occasion": "babyShower",
+      "style": "minimal",
+      "formats": [
+        "2d"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "gu"
+      ],
+      "motif": "gift",
+      "palette": [
+        "#FFF1E6",
+        "#B9733F",
+        "#3A2618"
+      ],
+      "variations": [
+        [
+          "#FFF1E6",
+          "#B9733F",
+          "#3A2618"
+        ],
+        [
+          "#EEF0F6",
+          "#5C6FA8",
+          "#1B2340"
+        ],
+        [
+          "#FDF6E3",
+          "#A8862A",
+          "#2E2510"
+        ]
+      ]
+    },
+    {
+      "slug": "babyshower-honey-dawn",
+      "occasion": "babyShower",
+      "style": "floral",
+      "formats": [
+        "2d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "te"
+      ],
+      "motif": "sparkle",
+      "palette": [
+        "#F6E3B4",
+        "#9A5F20",
+        "#2F1D0C"
+      ],
+      "variations": [
+        [
+          "#F6E3B4",
+          "#9A5F20",
+          "#2F1D0C"
+        ],
+        [
+          "#2F1D0C",
+          "#F2C46D",
+          "#FFF1D2"
+        ],
+        [
+          "#F3E9F5",
+          "#8A5AA0",
+          "#2A1733"
+        ]
+      ]
+    },
+    {
+      "slug": "housewarming-open-doors",
+      "occasion": "housewarming",
+      "style": "classic",
+      "formats": [
+        "2d"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "mr"
+      ],
+      "motif": "key",
+      "palette": [
+        "#F4ECE0",
+        "#8C6A3B",
+        "#26190F"
+      ],
+      "variations": [
+        [
+          "#F4ECE0",
+          "#8C6A3B",
+          "#26190F"
+        ],
+        [
+          "#12302B",
+          "#E3C27A",
+          "#F1EBDD"
+        ],
+        [
+          "#2A0718",
+          "#E7C98F",
+          "#F6EFE4"
+        ]
+      ]
+    },
+    {
+      "slug": "housewarming-new-chapter",
+      "occasion": "housewarming",
+      "style": "modern",
+      "formats": [
+        "2d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "motif": "key",
+      "palette": [
+        "#12302B",
+        "#E3C27A",
+        "#F1EBDD"
+      ],
+      "variations": [
+        [
+          "#12302B",
+          "#E3C27A",
+          "#F1EBDD"
+        ],
+        [
+          "#F4ECE0",
+          "#8C6A3B",
+          "#26190F"
+        ],
+        [
+          "#0B1F3A",
+          "#D8C27A",
+          "#F2EEDF"
+        ]
+      ]
+    },
+    {
+      "slug": "housewarming-warm-welcome",
+      "occasion": "housewarming",
+      "style": "minimal",
+      "formats": [
+        "2d"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "bn"
+      ],
+      "motif": "gift",
+      "palette": [
+        "#FBEDE2",
+        "#B45A2E",
+        "#2E1A12"
+      ],
+      "variations": [
+        [
+          "#FBEDE2",
+          "#B45A2E",
+          "#2E1A12"
+        ],
+        [
+          "#EEF3EE",
+          "#4F7A5A",
+          "#16241A"
+        ],
+        [
+          "#2E1A12",
+          "#F0B27A",
+          "#FFF1E4"
+        ]
+      ]
+    },
+    {
+      "slug": "anniversary-years-together",
+      "occasion": "anniversary",
+      "style": "classic",
+      "formats": [
+        "2d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "motif": "heart",
+      "palette": [
+        "#2B0F1A",
+        "#E2B984",
+        "#F7ECE2"
+      ],
+      "variations": [
+        [
+          "#2B0F1A",
+          "#E2B984",
+          "#F7ECE2"
+        ],
+        [
+          "#F7ECE2",
+          "#9A6A3A",
+          "#2B0F1A"
+        ],
+        [
+          "#0B1F3A",
+          "#D8C27A",
+          "#F2EEDF"
+        ]
+      ]
+    },
+    {
+      "slug": "anniversary-silver-promise",
+      "occasion": "anniversary",
+      "style": "minimal",
+      "formats": [
+        "2d"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "ta"
+      ],
+      "motif": "rings",
+      "palette": [
+        "#EEF0F3",
+        "#6B7685",
+        "#1E2430"
+      ],
+      "variations": [
+        [
+          "#EEF0F3",
+          "#6B7685",
+          "#1E2430"
+        ],
+        [
+          "#1E2430",
+          "#C9D1DC",
+          "#F3F5F8"
+        ],
+        [
+          "#F4EEF4",
+          "#7E5A7E",
+          "#2A1A2A"
+        ]
+      ]
+    },
+    {
+      "slug": "anniversary-still-dancing",
+      "occasion": "anniversary",
+      "style": "modern",
+      "formats": [
+        "2d",
+        "3d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "gu"
+      ],
+      "motif": "sparkle",
+      "palette": [
+        "#1A0F2E",
+        "#F0B6C8",
+        "#F8EEF6"
+      ],
+      "variations": [
+        [
+          "#1A0F2E",
+          "#F0B6C8",
+          "#F8EEF6"
+        ],
+        [
+          "#0D0A2A",
+          "#F3C969",
+          "#EDE6FF"
+        ],
+        [
+          "#2B0F1A",
+          "#E2B984",
+          "#F7ECE2"
+        ]
+      ]
+    },
+    {
+      "slug": "festival-festive-lights",
+      "occasion": "festival",
+      "style": "royal",
+      "formats": [
+        "2d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "mr",
+        "gu",
+        "bn",
+        "ta",
+        "te"
+      ],
+      "motif": "sparkle",
+      "palette": [
+        "#3A0A0A",
+        "#F5C84C",
+        "#FFF3D6"
+      ],
+      "variations": [
+        [
+          "#3A0A0A",
+          "#F5C84C",
+          "#FFF3D6"
+        ],
+        [
+          "#071B3A",
+          "#E5C47E",
+          "#F4EEE2"
+        ],
+        [
+          "#2A0718",
+          "#E7C98F",
+          "#F6EFE4"
+        ]
+      ]
+    },
+    {
+      "slug": "festival-moonlit-feast",
+      "occasion": "festival",
+      "style": "classic",
+      "formats": [
+        "2d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "motif": "gift",
+      "palette": [
+        "#0B1F3A",
+        "#D8C27A",
+        "#F2EEDF"
+      ],
+      "variations": [
+        [
+          "#0B1F3A",
+          "#D8C27A",
+          "#F2EEDF"
+        ],
+        [
+          "#0E2A22",
+          "#D9B46A",
+          "#F3EBDD"
+        ],
+        [
+          "#F4ECE0",
+          "#8C6A3B",
+          "#26190F"
+        ]
+      ]
+    },
+    {
+      "slug": "festival-winter-cheer",
+      "occasion": "festival",
+      "style": "playful",
+      "formats": [
+        "2d"
+      ],
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "motif": "gift",
+      "palette": [
+        "#0F3B2E",
+        "#E0B054",
+        "#F7F1E3"
+      ],
+      "variations": [
+        [
+          "#0F3B2E",
+          "#E0B054",
+          "#F7F1E3"
+        ],
+        [
+          "#6A0F2A",
+          "#F2C14E",
+          "#FFF5EC"
+        ],
+        [
+          "#F7F1E3",
+          "#A03A2A",
+          "#2A120C"
+        ]
+      ]
+    }
+  ]
+}

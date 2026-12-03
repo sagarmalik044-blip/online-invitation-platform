@@ -1,20 +1,20 @@
 {
- "generated": "2026-11-17T16:19:51.427Z",
+ "generated": "2026-12-03T11:24:32.764Z",
  "theme": "atelier",
  "res": {
   "desk-1x": {
-   "nameLapVar": 903,
-   "textLapVar": 2962,
-   "groundP01": 16,
-   "groundP50": 20.7,
-   "fractionalTextTransforms": 8
+   "nameLapVar": 2204,
+   "textLapVar": 3849,
+   "groundP01": 10.1,
+   "groundP50": 21.4,
+   "fractionalTextTransforms": 2
   },
   "desk-2x": {
-   "nameLapVar": 339,
-   "textLapVar": 1294,
-   "groundP01": 16,
+   "nameLapVar": 738,
+   "textLapVar": 1450,
+   "groundP01": 11.8,
    "groundP50": 21.4,
-   "fractionalTextTransforms": 5
+   "fractionalTextTransforms": 2
   }
  }
 }

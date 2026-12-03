@@ -75,16 +75,16 @@
       "placeholder": true
     },
     "gallery": {
-      "_note": "Gallery showcase (spec homepage row 10, WIREFRAMES §1 item 10): sample images in a masonry that fades in row by row (items entering together, stagger s apart); each item: id (the image /assets/gallery/<id>.webp and its words in the content), w and h (its pixel size, so the page does not shift), likes (the sample count shown on it). The images are renders of the site's own 3D scenes (ASSET-MANIFEST.md asset 5).",
+      "_note": "Gallery showcase (spec homepage row 10, WIREFRAMES §1 item 10): sample images in a masonry that fades in row by row (items entering together, stagger s apart); each item: id (the image /assets/gallery/<id>.webp and its words in the content), w and h (its pixel size, so the page does not shift), no like counts: a sample shows the heart only, never an invented number (R-1; the audit's A2-18). The images are renders of the site's own 3D scenes (ASSET-MANIFEST.md asset 5).",
       "dir": "/assets/gallery/",
       "stagger": 0.08,
       "items": [
-        { "id": "venue", "w": 720, "h": 900, "likes": 48 },
-        { "id": "rings", "w": 720, "h": 720, "likes": 64 },
-        { "id": "balloon", "w": 720, "h": 900, "likes": 37 },
-        { "id": "hands", "w": 720, "h": 900, "likes": 31 },
-        { "id": "heart", "w": 720, "h": 720, "likes": 22 },
-        { "id": "gift", "w": 720, "h": 720, "likes": 19 }
+        { "id": "venue", "w": 720, "h": 900 },
+        { "id": "rings", "w": 720, "h": 720 },
+        { "id": "balloon", "w": 720, "h": 900 },
+        { "id": "hands", "w": 720, "h": 900 },
+        { "id": "heart", "w": 720, "h": 720 },
+        { "id": "gift", "w": 720, "h": 720 }
       ]
     },
     "gifts": {
@@ -98,6 +98,8 @@
       "tilts": [-2.2, 1.6, -1.2, 2.4, -1.8, 1.2]
     },
     "personalise": {
+      "_tokens_note": "The link shown on each guest's phone ends in that guest's own token (real guest links are pinned per guest and carry an opaque token, never a name); placeholders.",
+      "tokens": ["k7x2qa", "q9mb4t", "p3fd8w"],
       "_note": "Guest personalisation (spec homepage row 8: three phones fan out, rotateY ±12 deg, at p 0.3 to 0.7). The outer phones start tucked behind the middle one (tuck: share of the way to it, at tuckScale) and fan out while the section passes fanFrom to fanTo of its scroll (scrubbed, scrub s of smoothing); fanDeg on 3D tiers, flatDeg on 2d (flat rotation); gapPx between phones; below rowMaxPx wide the phones sit in a native snapping row without the fan.",
       "fanDeg": 12,
       "flatDeg": 4,
@@ -130,10 +132,10 @@
     "flightWipe": { "invite": [0.02, 0.5] },
     "exitVh": 95,
     "frame": { "insetPx": 28, "insetMobilePx": 12, "radiusPx": 30 },
-    "_heroFrame_note": "Owner decision L-36 (reference B03): hero one's 3D scene sits in an inset frame under its title and scrolls away with the page (its block, one screen tall, moves 1:1 with the scroll until it has left, through hero one's short hold, holdVh.name, and on into the flight to hero two), while the full-width scene rises from below showing the flight's start. sidePx: the frame's inset from both sides (reference 64 at 1280 wide; sideMobilePx up to mobileMaxPx wide); bottomPx: the row under the frame (scroll hint); radiusPx: corner radius; settleSec: at the end of the opening the full-screen scene settles into the frame over this time. enabled false keeps the full-bleed pinned hero one.",
+    "_heroFrame_note": "Owner decision L-36 (reference B03): hero one's 3D scene sits in an inset frame under its title and scrolls away with the page (its block, one screen tall, moves 1:1 with the scroll until it has left, through hero one's short hold, holdVh.name, and on into the flight to hero two), while the full-width scene rises from below showing the flight's start. sidePx: the frame's inset from both sides (reference 64 at 1280 wide; sideMobilePx up to mobileMaxPx wide); bottomPx: the row under the frame (scroll hint); radiusPx: corner radius; settleSec: at the end of the opening the full-screen scene settles into the frame over this time. enabled false keeps the full-bleed pinned hero one. wordFill and wordHeightFill: the 3D name takes at most these shares of the frame's width and height (the audit's A2-02: it was cut by the frame at 768 and 320 px wide; a phone turned sideways has a short frame).",
     "_cardBend_note": "Reference B13 (motion-audit.md row 25): a card bends with the scroll speed into a curved, tapered shape and flattens again. Here hero one's frame and the card at the journey's end bend: their top and bottom edges bow up to maxBowPx in the direction the page moves and the trailing side narrows up to maxTaperPx, in proportion to the scroll speed up to speedPx per second, following it at lambda per second.",
     "cardBend": { "enabled": true, "maxBowPx": 34, "maxTaperPx": 24, "speedPx": 2200, "lambda": 7 },
-    "heroFrame": { "enabled": true, "sidePx": 64, "sideMobilePx": 16, "mobileMaxPx": 640, "bottomPx": 50, "bottomMobilePx": 28, "radiusPx": 20, "radiusMobilePx": 16, "settleSec": 0.7 }
+    "heroFrame": { "enabled": true, "sidePx": 64, "sideMobilePx": 16, "mobileMaxPx": 640, "bottomPx": 50, "bottomMobilePx": 28, "radiusPx": 20, "radiusMobilePx": 16, "settleSec": 0.7, "wordFill": 0.86, "wordHeightFill": 0.5 }
   },
   "story": {
     "_note": "Hero two, the invitation story (run 4): phone and chat, the link arrives, the invitation opens, into the guest's hands, transport, into the function. Beat starts are shares of the hero's scroll length. 'transport' picks the replaceable transport module ('ribbon' = a ribbon of light; a vehicle module can be added and selected here). Counts are per tier.",
@@ -145,12 +147,12 @@
     "venue": true
   },
   "scroll": {
-    "_note": "Measured reference behaviour (motion-audit.md rows 13 to 17 and 48 to 51). lambda: exponential smoothing rate per second (Lenis lerp = lambda / 60). wheelCapPx caps one wheel event. Keyboard steps use the same smoothing; the reference ignores Space, which is kept here for keyboard users (owner decision L-37). Desktop smoothing on desktopTiers with a fine pointer (spec 1.2). Touch (owner decision L-33): on touch.tiers only, 1:1 follow, then a glide that starts at releaseFactor x the finger speed (over the last velocitySamples moves within velocityWindowMs before the last move; capped at maxStartSpeed px/s) and decays at glideLambda per second, none when the finger rested holdMs before lifting; the glide stops where it is once stopPx are left (the reference is still about 2.26 s after a medium release); the 2d tier and in-app browsers keep native scrolling. Reduced motion always keeps native scrolling.",
+    "_note": "Measured reference behaviour (motion-audit.md rows 13 to 17 and 48 to 51). lambda: exponential smoothing rate per second (Lenis lerp = lambda / 60). wheelCapPx caps one wheel event. Keyboard steps use the same kind of smoothing at their own rates, measured on the reference (an arrow step reaches 90 percent in 179 ms, a page step in 196 ms; one shared rate left Page Down outside tolerance in some runs, 2026-12-02): keyboard.arrowLambda for the arrows, keyboard.pageLambda for the page keys and Space; Home and End use lambda. The reference ignores Space, which is kept here for keyboard users (owner decision L-37). Desktop smoothing on desktopTiers with a fine pointer (spec 1.2). Touch (owner decision L-33): on touch.tiers only, 1:1 follow, then a glide that starts at releaseFactor x the finger speed (over the last velocitySamples moves within velocityWindowMs before the last move; capped at maxStartSpeed px/s) and decays at glideLambda per second, none when the finger rested holdMs before lifting; the glide stops where it is once stopPx are left (the reference is still about 2.26 s after a medium release); the 2d tier and in-app browsers keep native scrolling. Reduced motion always keeps native scrolling.",
     "lambda": 12,
     "wheelMultiplier": 1,
     "wheelCapPx": 200,
     "desktopTiers": ["3d-high"],
-    "keyboard": { "enabled": true, "arrowPx": 100, "pageFraction": 1, "space": true },
+    "keyboard": { "enabled": true, "arrowPx": 100, "pageFraction": 1, "space": true, "arrowLambda": 12.9, "pageLambda": 11.2 },
     "touch": { "enabled": true, "tiers": ["3d-high", "3d-low"], "releaseFactor": 0.6, "maxStartSpeed": 3460, "glideLambda": 2.15, "velocityWindowMs": 80, "velocitySamples": 3, "holdMs": 100, "stopPx": 3 }
   },
   "route": {
@@ -169,6 +171,8 @@
   },
   "keepScrolling": {
     "_note": "Reference B11: at the end of the page, scrolling on fills the bar: fullPx of wheel travel fills it (one notch is 100 px), with no loss while input continues; after holdMs without input it drains at drainPerSec (share of the bar per second); when full, the next page opens. edgePx: how close to the end the page counts as at the end. Keys: an arrow is one notch, Page Down one screen.",
+    "_armQuietMs_note": "After a page change the wheel may still be spinning (a flick with inertia, a trackpad's momentum): the bar counts input only once the wheel, keys and finger have been quiet for armQuietMs on the new page, so one long spin does not run through two or three pages (the audit's A2-07).",
+    "armQuietMs": 400,
     "fullPx": 3000,
     "holdMs": 350,
     "drainPerSec": 0.21,
@@ -368,5 +372,19 @@
     "/": "templates",
     "/templates": "about",
     "/about": "home"
+  },
+  "templatesPage": {
+    "_note": "Templates marketplace and template detail (E02; WIREFRAMES sections 2 and 3). pageSize: cards shown before \"show more\" (more load on their own when the button comes into view, except on the static tier). sort: the orders offered (featured = the catalogue's own order; never a popularity order without real data). similar: other designs of the same occasion on a detail page. devices: the preview frames on a detail page. The page loads on demand (its own chunk) so the homepage keeps its budget; links to it fetch it on hover or focus.",
+    "pageSize": 12,
+    "sort": [
+      "featured",
+      "name"
+    ],
+    "similar": 3,
+    "devices": [
+      "phone",
+      "desktop"
+    ],
+    "searchTypos": 1
   }
 }

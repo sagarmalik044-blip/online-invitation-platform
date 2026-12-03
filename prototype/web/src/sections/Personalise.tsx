@@ -97,7 +97,7 @@ export function Personalise() {
               <div className="pv-phone">
                 <div className="pv-scale" aria-hidden="true">
                   <div className="pv-frame sb-phone">
-                    <GuestInvite t={t} lang={other ? otherLang : lang} guest={guest} set={g.set as FnId[]} />
+                    <GuestInvite t={t} lang={other ? otherLang : lang} guest={guest} set={g.set as FnId[]} token={config.home.personalise.tokens[i] ?? ''} />
                   </div>
                 </div>
               </div>
@@ -111,8 +111,11 @@ export function Personalise() {
 }
 
 /** the opened invitation on one guest's phone: their name, their functions only (phone px, scaled as a whole) */
-function GuestInvite({ t, lang, guest, set }: { t: Content; lang: string; guest: string; set: FnId[] }) {
+function GuestInvite({ t, lang, guest, set, token }: { t: Content; lang: string; guest: string; set: FnId[]; token: string }) {
   const p = t.personalise;
+  // each guest's own link: the story's address with this guest's token (config `home.personalise.tokens`; the audit's
+  // A2-19: all three phones showed the same link)
+  const url = token ? t.story.chat.linkUrl.replace(/[^/]*$/, token) : t.story.chat.linkUrl;
   return (
     <div className="ps ps--open pv-screen" lang={lang} style={{ '--pv-n': set.length } as CSSProperties}>
       <div className="pv-col">
@@ -120,7 +123,7 @@ function GuestInvite({ t, lang, guest, set }: { t: Content; lang: string; guest:
         <div className="ps-bar">
           <span className="ps-bar-t">
             <span className="ps-bar-title">{t.story.chat.linkTitle}</span>
-            <span className="ps-bar-url">{t.story.chat.linkUrl}</span>
+            <span className="ps-bar-url">{url}</span>
           </span>
         </div>
         <div className="tpl pv-tpl">

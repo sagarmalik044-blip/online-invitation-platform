@@ -1,0 +1,270 @@
+{
+  "_note": "Words of the templates marketplace and template pages (E02), loaded with those pages only (their own chunk), so the homepage keeps its first-load budget. Same shape in every language.",
+  "catalogue": {
+    "items": {
+      "wedding-ivory-vows": {
+        "name": "Ivory Vows",
+        "line": "Classic paper and gold for every function"
+      },
+      "wedding-royal-court": {
+        "name": "Royal Court",
+        "line": "A grand welcome in deep colours and foil"
+      },
+      "wedding-garden-promise": {
+        "name": "Garden Promise",
+        "line": "Leaves, roses and a soft evening light"
+      },
+      "engagement-first-yes": {
+        "name": "First Yes",
+        "line": "A modern card for the ring moment"
+      },
+      "engagement-golden-circle": {
+        "name": "Golden Circle",
+        "line": "Two rings, one quiet promise"
+      },
+      "engagement-soft-buds": {
+        "name": "Soft Buds",
+        "line": "Blush tones and gentle flowers"
+      },
+      "birthday-confetti-pop": {
+        "name": "Confetti Pop",
+        "line": "Bright colours for the whole gang"
+      },
+      "birthday-first-candle": {
+        "name": "First Candle",
+        "line": "A simple card for a first birthday"
+      },
+      "birthday-starry-night": {
+        "name": "Starry Night",
+        "line": "An evening party under the stars"
+      },
+      "babyshower-soft-lullaby": {
+        "name": "Soft Lullaby",
+        "line": "Soft blues and a playful heart"
+      },
+      "babyshower-sweet-wait": {
+        "name": "Sweet Wait",
+        "line": "Warm paper for a sweet wait"
+      },
+      "babyshower-honey-dawn": {
+        "name": "Honey Dawn",
+        "line": "Golden morning colours"
+      },
+      "housewarming-open-doors": {
+        "name": "Open Doors",
+        "line": "A classic welcome to the new home"
+      },
+      "housewarming-new-chapter": {
+        "name": "New Chapter",
+        "line": "Deep green with a golden key"
+      },
+      "housewarming-warm-welcome": {
+        "name": "Warm Welcome",
+        "line": "Simple, warm and friendly"
+      },
+      "anniversary-years-together": {
+        "name": "Years Together",
+        "line": "Classic colours for a dinner together"
+      },
+      "anniversary-silver-promise": {
+        "name": "Silver Promise",
+        "line": "Quiet silver tones"
+      },
+      "anniversary-still-dancing": {
+        "name": "Still Dancing",
+        "line": "A modern party for the two of you"
+      },
+      "festival-festive-lights": {
+        "name": "Festive Lights",
+        "line": "Deep red and gold for a festive evening"
+      },
+      "festival-moonlit-feast": {
+        "name": "Moonlit Feast",
+        "line": "Night blue and soft gold for a feast"
+      },
+      "festival-winter-cheer": {
+        "name": "Winter Cheer",
+        "line": "Pine green and warm gold for the season"
+      }
+    },
+    "styles": {
+      "classic": "Classic",
+      "modern": "Modern",
+      "minimal": "Minimal",
+      "floral": "Floral",
+      "royal": "Royal",
+      "playful": "Playful"
+    },
+    "formats": {
+      "2d": "2D",
+      "3d": "3D",
+      "animated": "Animated"
+    },
+    "sections": {
+      "welcome": "Welcome",
+      "functions": "Functions and times",
+      "venue": "Venue and map",
+      "rsvp": "RSVP",
+      "shagun": "Shagun",
+      "gallery": "Photo gallery",
+      "thanks": "Thank-you note"
+    },
+    "cards": {
+      "engagement": {
+        "linkTitle": "Ishaan & Meera · You are invited",
+        "greeting": "Dear {name},",
+        "line": "With happy hearts, our families invite you to the engagement of",
+        "nameA": "Ishaan",
+        "amp": "&",
+        "nameB": "Meera",
+        "date": "Sunday, 6 December",
+        "time": "From 6 in the evening",
+        "venue": "The Rosewood Terrace",
+        "rsvp": "Will you join us?",
+        "yes": "Joyfully accept",
+        "no": "Regretfully decline",
+        "foot": "A personal invitation for {name}"
+      },
+      "housewarming": {
+        "linkTitle": "Rohan & Anjali · Our new home",
+        "greeting": "Dear {name},",
+        "line": "You are invited to bless the new home of",
+        "nameA": "Rohan",
+        "amp": "&",
+        "nameB": "Anjali",
+        "date": "Saturday, 19 December",
+        "time": "From 11 in the morning",
+        "venue": "Green Park Residency",
+        "rsvp": "Will you come?",
+        "yes": "Yes, we'll be there",
+        "no": "Sorry, can't make it",
+        "foot": "A personal invitation for {name}"
+      },
+      "anniversary": {
+        "linkTitle": "Vikram & Nisha · An evening together",
+        "greeting": "Dear {name},",
+        "line": "Join us to celebrate the anniversary of",
+        "nameA": "Vikram",
+        "amp": "&",
+        "nameB": "Nisha",
+        "date": "Friday, 25 December",
+        "time": "From 8 in the evening",
+        "venue": "The Courtyard Room",
+        "rsvp": "Will you join us?",
+        "yes": "Joyfully accept",
+        "no": "Regretfully decline",
+        "foot": "A personal invitation for {name}"
+      },
+      "festival": {
+        "linkTitle": "Kabir & family · A festive evening",
+        "greeting": "Dear {name},",
+        "line": "You are invited to a festive evening with",
+        "nameA": "Kabir",
+        "amp": "&",
+        "nameB": "family",
+        "date": "Sunday, 1 November",
+        "time": "From 7 in the evening",
+        "venue": "Lake View Road",
+        "rsvp": "Will you come?",
+        "yes": "Yes, we'll be there",
+        "no": "Sorry, can't make it",
+        "foot": "A personal invitation for {name}"
+      }
+    }
+  },
+  "market": {
+    "eyebrow": "Templates",
+    "title": "Find the invitation for your moment",
+    "lead": "Every design opens as a personal invitation for each guest, in their own language. Search, filter and preview before you choose.",
+    "note": "Template names, designs and details here are placeholders until the marketplace is connected.",
+    "searchLabel": "Search templates",
+    "searchPlaceholder": "Try “wedding” or “royal”",
+    "filters": "Filters",
+    "filtersCount": "Filters ({n})",
+    "filtersClose": "Close filters",
+    "showResults": "Show {n} designs",
+    "occasion": "Occasion",
+    "language": "Language",
+    "priceGroup": "Price range",
+    "priceNote": "Prices come from admin; this filter works once they are connected.",
+    "style": "Style",
+    "format": "Format",
+    "clearAll": "Clear all filters",
+    "sortLabel": "Order",
+    "sort": {
+      "featured": "Featured order",
+      "name": "Name, A to Z"
+    },
+    "results": "{n} designs",
+    "resultsOne": "1 design",
+    "removeChip": "Remove filter: {name}",
+    "emptyTitle": "No designs match",
+    "emptyBody": "Try fewer filters or another word.",
+    "emptySuggest": "Or browse an occasion",
+    "loadMore": "Show more designs",
+    "languagesCount": "{n} languages",
+    "languagesOne": "1 language",
+    "open": "Open {name}"
+  },
+  "detail": {
+    "back": "All templates",
+    "crumbs": "Breadcrumb",
+    "previewTitle": "Live preview",
+    "device": "Preview on",
+    "devices": {
+      "phone": "Phone",
+      "desktop": "Desktop"
+    },
+    "previewLanguage": "Preview language",
+    "guestLabel": "Try a guest's name",
+    "guestHint": "The invitation greets each guest by name.",
+    "reduceMotion": "Reduce motion",
+    "watermark": "Preview",
+    "variations": "Colour variations",
+    "variation": "Variation {n}",
+    "occasion": "Occasion",
+    "languages": "Languages",
+    "format": "Format",
+    "style": "Style",
+    "priceLabel": "Price",
+    "priceNote": "Shown once prices are connected. An earlier price is struck through only when it is a real recent price.",
+    "coupon": "Coupon code",
+    "couponApply": "Apply",
+    "couponNote": "Coupons are checked by the server in the app.",
+    "buy": "Start with this template",
+    "buyNote": "Checkout opens in the app; this prototype shows the page only.",
+    "refund": "Refund policy",
+    "refundNote": "(link from admin)",
+    "includedTitle": "Included with every invitation",
+    "included": [
+      "A personal link for every guest",
+      "RSVP without a login",
+      "Every function of the event in one invitation",
+      "Guests read it in their own language",
+      "Shagun from the guest's own UPI app to the hosts' UPI ID, with no fee on gifts",
+      "A photo gallery for guests until the invitation link expires; after that only purchased downloads and the thank-you memories remain"
+    ],
+    "sectionsTitle": "Sections in this design",
+    "licenceTitle": "What one purchase covers",
+    "licence": "One purchase covers one event with all its functions, for unlimited guests at launch, with free edits until the guest links expire. Guest limits and prices are set by admin.",
+    "faqTitle": "Questions about this template",
+    "faq": [
+      {
+        "q": "Can I change the colours and the words?",
+        "a": "Yes. You can edit the names, dates, venue, functions and colours until the guest links expire."
+      },
+      {
+        "q": "Do guests need an app?",
+        "a": "No. Each guest opens a personal link in the browser or inside WhatsApp."
+      },
+      {
+        "q": "Which languages can my guests choose?",
+        "a": "This design is ready in the languages listed above; each guest can switch between them."
+      }
+    ],
+    "similarTitle": "More designs for {occasion}",
+    "notFoundTitle": "This template is not here",
+    "notFoundBody": "It may have been renamed or removed.",
+    "notFoundBack": "See all templates"
+  }
+}

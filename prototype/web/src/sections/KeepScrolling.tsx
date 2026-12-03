@@ -7,6 +7,7 @@ import { TLink } from '../components/TLink';
 import { useTransition } from '../components/RouteTransition';
 import { Arrow } from '../components/Arrow';
 import { useSurface } from '../theme/useSurface';
+import { isMarketPath } from '../pages/market/load';
 
 type RouteKey = keyof typeof config.routes;
 
@@ -25,7 +26,9 @@ export function KeepScrolling() {
   const { go } = useTransition();
   const zone = useRef<HTMLDivElement>(null);
   const fillEl = useRef<HTMLDivElement>(null);
-  const nextKey = ((config.continueChain as Record<string, string>)[bare] ?? 'home') as RouteKey;
+  const chain = config.continueChain as Record<string, string>;
+  // a template's own page continues as the templates page does
+  const nextKey = (chain[bare] ?? (isMarketPath(bare) ? chain[config.routes.templates] : undefined) ?? 'home') as RouteKey;
   const nextPath = to(config.routes[nextKey]);
   const nextName = c.nav[nextKey];
   const auto = tier !== 'static';
@@ -39,8 +42,19 @@ export function KeepScrolling() {
     let lastInput = -1e9;
     let fired = false;
     let touchY: number | null = null;
+    // a spin still running from the page before must not fill this page's bar too: input counts once the visitor has
+    // scrolled anywhere above this page's end (the input is then for this page) or after a quiet moment of
+    // armQuietMs; on a page that opens already at its end, a continuing spin waits for that pause
+    let armed = false;
+    let lastSeen = performance.now();
     const atEnd = () => scrollState.y >= document.documentElement.scrollHeight - window.innerHeight - K.edgePx;
     const add = (d: number) => {
+      if (!armed) {
+        const now = performance.now();
+        if (!atEnd() || now - lastSeen >= K.armQuietMs) armed = true;
+        lastSeen = now;
+        if (!armed) return;
+      }
       if (fired || !(d > 0) || scrollState.locked || !atEnd()) return;
       p = Math.min(1, p + d / K.fullPx);
       lastInput = performance.now();

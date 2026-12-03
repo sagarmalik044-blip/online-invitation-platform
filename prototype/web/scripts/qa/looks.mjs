@@ -1,0 +1,41 @@
+// P2-21 check: looks fetched on demand still switch by address, by the menu and across a reload.
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const WEB = process.cwd();
+const { launch, newPage, sleep } = await import(pathToFileURL(path.join(WEB, 'scripts/harness/lib/browser.mjs')).href);
+const browser = await launch();
+const { page } = await newPage(browser, 'desk-1x');
+const errs = [];
+page.on('pageerror', (e) => errs.push(e.message));
+page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.text()); });
+const state = () => page.evaluate(() => ({ theme: document.documentElement.dataset.theme, darkBg: getComputedStyle(document.documentElement).getPropertyValue('--dark-bg').trim(), stored: sessionStorage.getItem('ih.theme') }));
+const ready = async (url) => {
+  await page.goto(url, { waitUntil: 'commit' });
+  await page.waitForFunction(() => window.__ihMeasure && window.__ihMeasure.opening().phase === 'done', null, { timeout: 90000 });
+  await sleep(800);
+};
+const out = [];
+await ready('http://localhost:5174/?theme=noir');
+out.push(['address ?theme=noir', await state()]);
+await page.click('.menu-btn');
+await sleep(900);
+const dots = await page.$$eval('.menu [aria-label]', (els) => els.filter((e) => e.querySelector('.theme-dot')).map((e) => e.getAttribute('aria-label')));
+out.push(['menu look buttons', dots]);
+const btns = await page.$$('.menu button:has(.theme-dot)');
+await btns[2].click();
+await sleep(700);
+out.push(['menu pick third look', await state()]);
+await page.keyboard.press('Escape');
+await sleep(600);
+await ready('http://localhost:5174/');
+out.push(['reload without address', await state()]);
+await page.click('.menu-btn');
+await sleep(900);
+const btns2 = await page.$$('.menu button:has(.theme-dot)');
+await btns2[0].click();
+await sleep(500);
+out.push(['menu pick first look', await state()]);
+for (const [k, v] of out) console.log(k, JSON.stringify(v));
+console.log('errors', JSON.stringify(errs));
+await browser.close();

@@ -160,6 +160,9 @@
 }
 .how-steps {
   position: relative;
+  /* the rail under the numbered circles: a step's reveal (transform, opacity) gives it its own stacking context, so
+     its number's z-index alone could not lift it above the rail, which ran through 01 to 04 (the audit's A2-04) */
+  isolation: isolate;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -168,6 +171,7 @@
 .how-steps::after {
   content: '';
   position: absolute;
+  z-index: 0;
   left: 16px;
   top: 16px;
   width: 1px;
@@ -182,6 +186,7 @@
 }
 .how-step {
   position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 33px minmax(0, 1fr);
   gap: 0 18px;
@@ -326,6 +331,25 @@
   width: min(240px, 70vw);
   aspect-ratio: 1;
   color: var(--fg);
+}
+/* static tier on wide screens: the big drawing column is not used, so the steps take the whole width as a grid of
+   steps, each with its own drawing (the audit's A2-21: small drawings under each step and an empty right half) */
+@media (min-width: 768px) {
+  .how--stack .how-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .how--stack .how-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 18px clamp(28px, 4vw, 56px);
+  }
+  .how--stack .how-steps::before {
+    display: none;
+  }
+  .how--stack .how-inline {
+    width: min(220px, 100%);
+    margin-top: 10px;
+  }
 }
 
 /* ---------- collections: a row of printed cards ---------- */
@@ -1357,13 +1381,15 @@ button.arrow-link {
   color: var(--button-fg);
   box-shadow: none;
 }
+/* the notice sits low in the section, where the light ground's gradient is deepest: the muted colour measured 4.47:1
+   there (A2-06 re-check, 2026-12-03), so it takes the soft colour */
 .ai-notice {
   margin: 16px 0 0;
-  color: var(--fg-muted);
+  color: var(--fg-soft);
   font-size: 0.875rem;
 }
 .ai-notice .ph small {
-  color: var(--fg-muted);
+  color: var(--fg-soft);
 }
 @media (prefers-reduced-motion: reduce) {
   .ai-dots i {
@@ -1508,14 +1534,16 @@ button.arrow-link {
   text-align: center;
   color: #fffaf1;
 }
-/* a soft deep wash behind the words keeps them readable over the light */
+/* a soft deep wash behind the words keeps them readable over the light; while the view travels the light passes right
+   behind the line, so the wash stays deep out to the line's edge (the line measured 2.7:1 and the eyebrow 3.9:1 there
+   with a lighter, smaller wash, A2-06 re-check, 2026-12-03) */
 .ce-words::before {
   content: '';
   position: absolute;
-  inset: -34% -14%;
+  inset: -44% -16%;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--brand-wine) 86%, transparent) 0%, color-mix(in srgb, var(--brand-wine) 62%, transparent) 55%, transparent 100%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--brand-wine) 92%, transparent) 0%, color-mix(in srgb, var(--brand-wine) 84%, transparent) 62%, transparent 100%);
 }
 .ce-words-in {
   display: grid;
@@ -1612,6 +1640,12 @@ button.arrow-link {
 .caps-occ-opt input:focus-visible + span {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
+}
+/* 44 px touch targets on coarse pointers (C03): the occasion tabs and the templates page's filter options were 40 px */
+@media (pointer: coarse) {
+  .caps-occ-opt span {
+    min-height: 44px;
+  }
 }
 .coll-groups {
   display: flex;

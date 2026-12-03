@@ -51,7 +51,10 @@ export class Governor {
     }
     const d = nowMs - this.last;
     this.last = nowMs;
-    if (d > 100 || document.hidden) return; // ignore stalls (tab switch, pane hidden)
+    // a hidden tab or a gap over a second (tab switch, debugger) says nothing about the scene; slow frames do: they
+    // were skipped when over 100 ms, so on a weak device where most frames are slower the governor never stepped
+    // down (the audit's A2-01: 2 to 9 frames per second at 4x CPU, still on 3d-low after 12 s)
+    if (document.hidden || d > 1000) return;
     if (this.warmup > 0) {
       this.warmup -= d; // shader compile and the reveal are not representative
       return;
@@ -103,7 +106,9 @@ export class Governor {
       this.overTime += stepMs;
       this.last5.over = this.overTime;
       this.headroomTime = 0;
-      if (this.overTime >= 3000) {
+      // a heavy overload (most frames take well over two refreshes) steps down after 1 s instead of 3 s, in the same
+      // order, so a weak device reaches a tier it can run in seconds rather than a minute
+      if (this.overTime >= (median > budget * 2.5 ? 1000 : 3000)) {
         this.overTime = 0;
         // a step down soon after a step up means the probe failed: keep quality where it lands
         if (this.sinceUp >= 0 && this.sinceUp < 8000) this.upLocked = true;

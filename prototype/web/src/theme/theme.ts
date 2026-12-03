@@ -4,11 +4,14 @@
  * storage may be blocked). Surfaces (dark, light, wine, and any a theme adds) become `--dark-bg`, `--light-fg`
  * and so on; the active surface is mapped to `--bg`, `--fg`... by `[data-surface]` rules (index.css for dark,
  * light and wine; written by apply() for every surface of the theme).
+ * The default look ships with the first load; the other looks are fetched when they are first picked (vite.config.ts
+ * `splitThemes`, P2-21): `setTheme` applies a look once its data is on hand.
  */
-import data from '../config/themes.json';
+import first from 'virtual:themes-first';
 
-export type ThemeId = keyof typeof data.themes;
-export type Theme = (typeof data.themes)['atelier'];
+type Data = typeof import('../config/themes.json');
+export type ThemeId = keyof Data['themes'];
+export type Theme = Data['themes']['atelier'];
 /** dark, light and wine exist in every theme; a theme may add more (the fan theme: plum, emerald, blue, L-34a) */
 export type SurfaceId = string;
 export type Surface = Theme['surfaces']['dark'];
@@ -16,9 +19,22 @@ export type WorldId = keyof Theme['worlds'];
 export type World = Theme['worlds']['name'];
 
 const KEY = 'ih.theme';
-const ids = data.order as ThemeId[];
+const ids = first.order as ThemeId[];
 const listeners = new Set<() => void>();
-let current: ThemeId = data.default as ThemeId;
+/** the looks on hand: the default from the first load, every look once one of the others has been asked for */
+const loaded: Partial<Record<ThemeId, Theme>> = { ...(first.themes as Partial<Record<ThemeId, Theme>>) };
+let loadingAll: Promise<void> | null = null;
+let current: ThemeId = first.default as ThemeId;
+/** the look asked for last (a later pick wins over one still loading) */
+let wanted: ThemeId = current;
+
+function ensure(id: ThemeId): Promise<void> {
+  if (loaded[id]) return Promise.resolve();
+  loadingAll ??= import('virtual:themes-all').then((m) => {
+    Object.assign(loaded, m.default);
+  });
+  return loadingAll;
+}
 
 function readInitial(): ThemeId {
   try {
@@ -33,18 +49,18 @@ function readInitial(): ThemeId {
   } catch {
     /* storage blocked */
   }
-  return data.default as ThemeId;
+  return first.default as ThemeId;
 }
 
 function apply(id: ThemeId) {
-  const t = data.themes[id];
+  const t = loaded[id]!;
   const st = document.documentElement.style;
   for (const [sid, s] of Object.entries(t.surfaces)) {
     for (const [k, v] of Object.entries(s)) st.setProperty(`--${sid}-${kebab(k)}`, v);
   }
   for (const [k, v] of Object.entries(t.brand)) st.setProperty(`--brand-${kebab(k)}`, v);
   // the messenger screen inside the story phone (shared by every theme)
-  for (const [k, v] of Object.entries(data.phone)) st.setProperty(`--phone-${kebab(k)}`, v);
+  for (const [k, v] of Object.entries(first.phone)) st.setProperty(`--phone-${kebab(k)}`, v);
   document.documentElement.dataset.theme = id;
   const meta = document.querySelector('meta[name="theme-color"]');
   meta?.setAttribute('content', t.surfaces.dark.bg);
@@ -93,39 +109,47 @@ export function applyVars(el: HTMLElement, vars: Record<string, string>, prev: r
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
 
+/** Applies the default look at once; another look asked for by the address or the session follows when its data has
+ * loaded (the opening covers the page meanwhile). */
 export function initTheme(): ThemeId {
-  current = readInitial();
+  const want = readInitial();
   try {
-    sessionStorage.setItem(KEY, current);
+    sessionStorage.setItem(KEY, want);
   } catch {
     /* ignore */
   }
   apply(current);
+  setTheme(want);
   return current;
 }
 
 export function setTheme(id: ThemeId) {
-  if (id === current || !(ids as string[]).includes(id)) return;
-  current = id;
-  try {
-    sessionStorage.setItem(KEY, id);
-  } catch {
-    /* ignore */
-  }
-  apply(id);
-  listeners.forEach((l) => l());
+  if (!(ids as string[]).includes(id)) return;
+  wanted = id;
+  if (id === current) return;
+  void ensure(id).then(() => {
+    if (wanted !== id || id === current) return;
+    current = id;
+    try {
+      sessionStorage.setItem(KEY, id);
+    } catch {
+      /* ignore */
+    }
+    apply(id);
+    listeners.forEach((l) => l());
+  });
 }
 
 /** a small swatch of a theme (menu "Look" chips) */
 export function themeSwatch(id: ThemeId): string {
-  const t = data.themes[id];
-  return `conic-gradient(from 210deg, ${t.surfaces.dark.bg} 0 30%, ${t.brand.wine} 0 62%, ${t.brand.gold} 0 100%)`;
+  const [bg, wine, gold] = first.index[id].swatch;
+  return `conic-gradient(from 210deg, ${bg} 0 30%, ${wine} 0 62%, ${gold} 0 100%)`;
 }
 
 export const getThemeId = () => current;
-export const getTheme = (): Theme => data.themes[current];
+export const getTheme = (): Theme => loaded[current]!;
 export const themeIds = ids;
-export const themeLabel = (id: ThemeId) => data.themes[id].label;
+export const themeLabel = (id: ThemeId) => first.index[id].label;
 
 export function subscribeTheme(fn: () => void) {
   listeners.add(fn);
@@ -142,8 +166,10 @@ export function backdropCss(key: string): string {
     return `radial-gradient(78% 72% at 50% 46%, ${w.center} 0%, ${mix(w.center, w.edge, 0.55)} 46%, ${w.edge} 100%)`;
   }
   const s = (t.surfaces as Record<string, Surface>)[key] ?? t.surfaces.dark;
-  // run 3 (QA-29): the light chapters stay clean ivory to their edges (a khaki mix made them read beige)
-  if (key === 'light') return `radial-gradient(120% 80% at 50% 0%, ${s.raised} 0%, ${s.bg} 60%, ${mix(s.bg, s.line, 0.5)} 100%)`;
+  // run 3 (QA-29): the light chapters stay clean ivory to their edges (a khaki mix made them read beige). Every
+  // surface with dark words on a light ground keeps that ground: darkened toward black at the bottom of the screen,
+  // the honey sections' text fell to 2.2 to 3.9:1 there (the audit's A2-06)
+  if (key === 'light' || luma(s.bg) > luma(s.fg)) return `radial-gradient(120% 80% at 50% 0%, ${s.raised} 0%, ${s.bg} 60%, ${mix(s.bg, s.line, 0.5)} 100%)`;
   return `radial-gradient(110% 70% at 50% 0%, ${s.raised} 0%, ${s.bg} 60%, ${mix(s.bg, '#000000', 0.35)} 100%)`;
 }
 
@@ -171,7 +197,13 @@ export function surfaceOf(key: string): SurfaceId {
 }
 
 /** the messenger palette of the story phone (themes.json "phone") */
-export const phonePalette = data.phone;
+export const phonePalette = first.phone;
+
+/** Rough lightness of a #rrggbb colour (0 to 255), to tell a light ground from a dark one. */
+function luma(hex: string): number {
+  const p = parseInt(hex.slice(1), 16);
+  return 0.2126 * ((p >> 16) & 255) + 0.7152 * ((p >> 8) & 255) + 0.0722 * (p & 255);
+}
 
 /** Linear mix of two #rrggbb colours (sRGB space; used for gradient midpoints only). */
 export function mix(a: string, b: string, t: number): string {

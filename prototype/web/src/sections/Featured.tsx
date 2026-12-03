@@ -28,7 +28,7 @@ const lineEase = cubicBezier(ML.ease);
  * blended with soft-light over the template's colour, so the preview reads as printed paper, not a flat CSS panel.
  */
 let paperTexUrl = '';
-function paperTex(): string {
+export function paperTex(): string {
   if (paperTexUrl) return paperTexUrl;
   try {
     const n = 220;

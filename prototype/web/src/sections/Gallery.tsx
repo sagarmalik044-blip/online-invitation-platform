@@ -11,7 +11,7 @@ const GL = config.home.gallery;
 type GalleryId = keyof Content['gallery']['items'];
 
 /**
- * Gallery showcase (E01; spec homepage row 10, WIREFRAMES §1 item 10): sample images in a masonry with like counts,
+ * Gallery showcase (E01; spec homepage row 10, WIREFRAMES §1 item 10): sample images in a masonry with a like heart,
  * a "Preview" watermark on each and the protected-viewing promise (FR-SOC-07, FR-MED-05: no download button for
  * guests, previews can be watermarked; no screenshot-proof claim). The items fade in row by row: those that come
  * into view together rise one after another. Images are lazy-loaded with their sizes reserved. Static tier: visible.
@@ -75,12 +75,12 @@ export function Gallery() {
                   </div>
                   <figcaption className="gl-cap">
                     <span>{w.caption}</span>
+                    {/* guests can like photos (L-29); a sample shows the heart only, never an invented count (R-1) */}
                     <span className="gl-likes">
                       <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
                         <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" fill="currentColor" />
                       </svg>
-                      <span>{it.likes}</span>
-                      <span className="sr-only"> {k.likes}</span>
+                      <span className="sr-only">{k.likes}</span>
                     </span>
                   </figcaption>
                 </figure>

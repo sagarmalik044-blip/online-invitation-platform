@@ -10,6 +10,7 @@ import { Monogram, Wordmark } from './Logo';
 import { bandMask, bandOpacity, discMask, edgeTint, featherFor } from '../engine/wipe';
 import { cubicBezier } from '../engine/ease';
 import { pageLeave } from '../app/pageLeave';
+import { isMarketPath, loadMarket } from '../pages/market/load';
 
 interface Ctx {
   go: (to: string) => void;
@@ -182,7 +183,12 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         scrollToTop(false);
         return;
       }
-      const name = NAMES[barePath(to)];
+      // the page's name and colours from its path alone (a query such as ?occasion= or a template's own page keeps
+      // the templates page's pair; before, a query left the cover on the dark surface)
+      const bare = barePath(to.split(/[?#]/)[0] ?? to);
+      const name = NAMES[bare] ?? (isMarketPath(bare) ? 'templates' : undefined);
+      // a page that loads on demand: fetched now, and the swap under the cover waits for it (`gate` below)
+      const ready = isMarketPath(bare) ? loadMarket() : null;
       setDest(name ? contentFor(langFromPath(to)).nav[name] : '');
       pending.current = to;
       const fresh = s.mode === 'idle';
@@ -207,16 +213,24 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       tl.current?.kill();
       s.navigated = false;
       const m = mark.current!;
+      // under the full cover, before the swap: hold the timeline until an on-demand page's chunk is in
+      const gate = (line: gsap.core.Timeline) => () => {
+        if (!ready) return;
+        line.pause();
+        const resume = () => line.resume();
+        ready.then(resume, resume);
+      };
       if (reduced) {
         s.mode = 'cover';
         s.p = 1.3;
         paint();
-        tl.current = gsap
-          .timeline({ onComplete: done })
-          .fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'none' })
+        const rt = gsap.timeline({ onComplete: done });
+        rt.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'none' })
+          .add(gate(rt))
           .add(finishNav)
           .to(el, { opacity: 0, duration: 0.16, ease: 'none', delay: 0.06 })
           .set(el, { opacity: 1 });
+        tl.current = rt;
         return;
       }
       gsap.set(el, { opacity: 1 });
@@ -264,12 +278,13 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       if (R.mark) {
         t.fromTo(m, { opacity: 0, y: 14, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'expo.out' }, '-=0.3')
           .fromTo(m.querySelector('.rt-sweep'), { xPercent: -130 }, { xPercent: 130, duration: 0.8, ease: 'power2.inOut' }, '<0.05')
-          .add(finishNav, '-=0.35')
+          .add(gate(t), '-=0.35')
+          .add(finishNav)
           .add(settle)
           .to(m, { opacity: 0, y: -10, duration: 0.28, ease: 'power2.inOut' }, '+=0.05');
       } else {
         gsap.set(m, { opacity: 0 });
-        t.add(finishNav).add(settle).to({}, { duration: R.holdSec });
+        t.add(gate(t)).add(finishNav).add(settle).to({}, { duration: R.holdSec });
       }
       t.add(() => {
         s.mode = 'reveal';

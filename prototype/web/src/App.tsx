@@ -1,11 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { pageLeave } from './app/pageLeave';
 import { Route, Routes } from 'react-router';
 import { TransitionProvider, useTransition } from './components/RouteTransition';
 import { Header } from './components/Header';
-import { Cursor } from './components/Cursor';
 import { Opening } from './components/Opening';
-import { DebugHud } from './components/DebugHud';
 import { Backdrop } from './components/Backdrop';
 import { StageHost } from './components/StageHost';
 import { ScrollIndicator } from './components/ScrollIndicator';
@@ -13,6 +11,7 @@ import { GpuWarm } from './components/GpuWarm';
 import { ArtDefs } from './art/Motifs';
 import { Home } from './pages/Home';
 import { Stub } from './pages/Stub';
+import { loadMarket } from './pages/market/load';
 import { AVAILABLE, config, useLang } from './app/i18n';
 import { useTier } from './app/useTier';
 import { scrollModeFor, setSmoothScroll } from './engine/scroll';
@@ -23,6 +22,16 @@ import { getTierState, is3D } from './engine/tier';
 import { applyMotionVars } from './engine/motionVars';
 
 const prefixes = AVAILABLE.map((l) => (l === config.defaultLanguage ? '' : `/${l}`));
+
+// a feature that is switched off (the custom cursor, config `features.customCursor`) or only for review (the ?debug
+// HUD) is loaded only when it is used, which keeps the homepage's first-load JavaScript inside its budget
+// (FRONTEND_ARCHITECTURE §8, 2026-12-02)
+const Cursor = lazy(() => import('./components/Cursor').then((m) => ({ default: m.Cursor })));
+// the templates marketplace and template pages are their own chunk (E02; `pages/market/load.ts`)
+const Templates = lazy(() => loadMarket().then((m) => ({ default: m.Templates })));
+const TemplateDetail = lazy(() => loadMarket().then((m) => ({ default: m.TemplateDetailRoute })));
+const DebugHud = lazy(() => import('./components/DebugHud').then((m) => ({ default: m.DebugHud })));
+const debugOn = config.features.debugHud && new URLSearchParams(window.location.search).has('debug');
 
 // CSS-driven timings from the config (list hover)
 applyMotionVars();
@@ -68,15 +77,19 @@ function PageRoutes() {
   }, [blank, location]);
   // one frame without a page, under the page-change cover (the old page leaves before the new one mounts)
   if (blank) return null;
+  // a page that loads on demand renders nothing until its chunk is in (a page change waits for it under its cover)
   return (
-    <Routes location={location ?? undefined}>
-      {prefixes.flatMap((p) => [
-        <Route key={`${p}/`} path={`${p}/`} element={<Home />} />,
-        <Route key={`${p}/templates`} path={`${p}${config.routes.templates}`} element={<Stub page="templates" />} />,
-        <Route key={`${p}/about`} path={`${p}${config.routes.about}`} element={<Stub page="about" />} />,
-      ])}
-      <Route path="*" element={<Home />} />
-    </Routes>
+    <Suspense fallback={null}>
+      <Routes location={location ?? undefined}>
+        {prefixes.flatMap((p) => [
+          <Route key={`${p}/`} path={`${p}/`} element={<Home />} />,
+          <Route key={`${p}/templates`} path={`${p}${config.routes.templates}`} element={<Templates />} />,
+          <Route key={`${p}/templates/:slug`} path={`${p}${config.routes.templates}/:slug`} element={<TemplateDetail />} />,
+          <Route key={`${p}/about`} path={`${p}${config.routes.about}`} element={<Stub page="about" />} />,
+        ])}
+        <Route path="*" element={<Home />} />
+      </Routes>
+    </Suspense>
   );
 }
 
@@ -114,9 +127,17 @@ export function App() {
       <Grain />
       <GpuWarm />
       <ScrollIndicator />
-      <Cursor />
+      {config.features.customCursor && (
+        <Suspense fallback={null}>
+          <Cursor />
+        </Suspense>
+      )}
       {useOpening && <Opening />}
-      <DebugHud />
+      {debugOn && (
+        <Suspense fallback={null}>
+          <DebugHud />
+        </Suspense>
+      )}
     </TransitionProvider>
   );
 }
