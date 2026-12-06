@@ -1,0 +1,289 @@
+{
+  "_note": "A sample event: everything the host fills in after the purchase (the studio, `/studio/`, writes the same shape). It is the marketplace demo and the studio's starting point. Names, dates, places and numbers are samples. Words a guest reads in another language come from `i18n.<lang>`; the template's own words come from src/invite/content.",
+  "template": "rajmahal",
+  "id": "sample",
+  "slug": "kabir-weds-sara",
+  "variation": "maroon",
+  "hidden": [],
+  "_blessingApproval_note": "The marketplace demo shows blessings at once; a host's own event starts with host approval (BR-90).",
+  "blessingApproval": "auto",
+  "initials": "K S",
+  "groom": {
+    "name": "Kabir",
+    "fullName": "Kabir Malhotra",
+    "parents": "Mrs Neha and Mr Arjun Malhotra",
+    "photo": null
+  },
+  "bride": {
+    "name": "Sara",
+    "fullName": "Sara Kapoor",
+    "parents": "Mrs Pooja and Mr Vikram Kapoor",
+    "photo": null
+  },
+  "families": "the Malhotra and Kapoor families",
+  "main": "wedding",
+  "city": "Udaipur",
+  "familyMembers": {
+    "groom": [
+      {
+        "role": "Grandparents",
+        "names": "Mrs Sarla and Mr Ramesh Malhotra"
+      },
+      {
+        "role": "Brother",
+        "names": "Ishaan Malhotra"
+      }
+    ],
+    "bride": [
+      {
+        "role": "Grandparents",
+        "names": "Mrs Sushila and Mr Harish Kapoor"
+      },
+      {
+        "role": "Sister",
+        "names": "Anaya Kapoor"
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "s1",
+      "when": "Spring 2021",
+      "title": "The first hello",
+      "text": "A friend's wedding in Jaipur, a shared table, and a conversation that lasted until the last song.",
+      "photo": null
+    },
+    {
+      "id": "s2",
+      "when": "Winter 2023",
+      "title": "The question",
+      "text": "On the ghats of Udaipur at sunset, Kabir asked, and Sara said yes before he could finish.",
+      "photo": null
+    },
+    {
+      "id": "s3",
+      "when": "Summer 2024",
+      "title": "Two families, one table",
+      "text": "The Malhotras and the Kapoors met over a long lunch and agreed on everything except the dessert.",
+      "photo": null
+    }
+  ],
+  "events": [
+    {
+      "id": "haldi",
+      "art": "haldi",
+      "name": "Haldi",
+      "start": "2027-02-12T10:00:00+05:30",
+      "venue": "home",
+      "dress": "Shades of yellow"
+    },
+    {
+      "id": "mehndi",
+      "art": "mehndi",
+      "name": "Mehndi",
+      "start": "2027-02-12T16:00:00+05:30",
+      "venue": "courtyard",
+      "dress": "Green and gold"
+    },
+    {
+      "id": "sangeet",
+      "art": "sangeet",
+      "name": "Sangeet",
+      "start": "2027-02-13T19:30:00+05:30",
+      "venue": "courtyard",
+      "dress": "Festive"
+    },
+    {
+      "id": "wedding",
+      "art": "wedding",
+      "name": "Wedding",
+      "start": "2027-02-14T19:00:00+05:30",
+      "venue": "lawns",
+      "dress": "Traditional"
+    },
+    {
+      "id": "reception",
+      "art": "reception",
+      "name": "Reception",
+      "start": "2027-02-15T20:00:00+05:30",
+      "venue": "hall",
+      "dress": "Formal"
+    }
+  ],
+  "venues": [
+    {
+      "id": "home",
+      "name": "The Kapoor Haveli",
+      "address": "Old City, Udaipur",
+      "map": "https://www.google.com/maps/search/?api=1&query=Old+City+Udaipur"
+    },
+    {
+      "id": "courtyard",
+      "name": "The Garden Courtyard",
+      "address": "Fateh Sagar Road, Udaipur",
+      "map": "https://www.google.com/maps/search/?api=1&query=Fateh+Sagar+Udaipur"
+    },
+    {
+      "id": "lawns",
+      "name": "The Lake Palace Lawns",
+      "address": "Lake Pichola, Udaipur",
+      "map": "https://www.google.com/maps/search/?api=1&query=Lake+Pichola+Udaipur"
+    },
+    {
+      "id": "hall",
+      "name": "The Durbar Hall",
+      "address": "City Palace Road, Udaipur",
+      "map": "https://www.google.com/maps/search/?api=1&query=City+Palace+Udaipur"
+    }
+  ],
+  "gallery": [
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "blessings": [
+    {
+      "text": "May your journey together be as beautiful as this day.",
+      "from": "Meera, Sara's cousin"
+    },
+    {
+      "text": "Can't wait to dance at the sangeet!",
+      "from": "Dev, Kabir's friend"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "ishaan",
+      "name": "Ishaan Malhotra",
+      "role": "Groom's brother",
+      "phone": "+919000000001"
+    },
+    {
+      "id": "anaya",
+      "name": "Anaya Kapoor",
+      "role": "Bride's sister",
+      "phone": "+919000000002"
+    }
+  ],
+  "shagun": {
+    "upi": "kabirsara@example",
+    "payee": "Kabir Malhotra"
+  },
+  "music": null,
+  "rsvpBy": "2027-02-07",
+  "thankYou": "Thank you for being part of our celebration. Your blessings made it complete.",
+  "_lifetimeHours_note": "null: the platform setting (src/invite/config.json linkLifetimeHours); a number of hours sets this event's own.",
+  "lifetimeHours": null,
+  "guestUploads": true,
+  "privacy": "public",
+  "passcode": "",
+  "order": [],
+  "i18n": {
+    "hi": {
+      "groom": {
+        "name": "कबीर",
+        "fullName": "कबीर मल्होत्रा",
+        "parents": "श्रीमती नेहा एवं श्री अर्जुन मल्होत्रा"
+      },
+      "bride": {
+        "name": "सारा",
+        "fullName": "सारा कपूर",
+        "parents": "श्रीमती पूजा एवं श्री विक्रम कपूर"
+      },
+      "families": "मल्होत्रा एवं कपूर परिवार",
+      "city": "उदयपुर",
+      "familyMembers": {
+        "groom": [
+          {
+            "role": "दादा-दादी",
+            "names": "श्रीमती सरला एवं श्री रमेश मल्होत्रा"
+          },
+          {
+            "role": "भाई",
+            "names": "ईशान मल्होत्रा"
+          }
+        ],
+        "bride": [
+          {
+            "role": "दादा-दादी",
+            "names": "श्रीमती सुशीला एवं श्री हरीश कपूर"
+          },
+          {
+            "role": "बहन",
+            "names": "अनाया कपूर"
+          }
+        ]
+      },
+      "story": {
+        "s1": {
+          "when": "वसंत 2021",
+          "title": "पहली मुलाक़ात",
+          "text": "जयपुर में एक दोस्त की शादी, एक ही मेज़, और ऐसी बातें जो आख़िरी गीत तक चलती रहीं।"
+        },
+        "s2": {
+          "when": "सर्दियाँ 2023",
+          "title": "वह सवाल",
+          "text": "उदयपुर के घाट पर ढलते सूरज के साथ कबीर ने पूछा, और सारा ने उनकी बात पूरी होने से पहले ही हाँ कह दी।"
+        },
+        "s3": {
+          "when": "गर्मियाँ 2024",
+          "title": "दो परिवार, एक मेज़",
+          "text": "मल्होत्रा और कपूर परिवार एक लंबे भोजन पर मिले और मिठाई के सिवा हर बात पर सहमत हो गए।"
+        }
+      },
+      "venues": {
+        "home": {
+          "name": "कपूर हवेली",
+          "address": "पुराना शहर, उदयपुर"
+        },
+        "courtyard": {
+          "name": "उद्यान प्रांगण",
+          "address": "फ़तेह सागर रोड, उदयपुर"
+        },
+        "lawns": {
+          "name": "झील महल के लॉन",
+          "address": "पिछोला झील, उदयपुर"
+        },
+        "hall": {
+          "name": "दरबार हॉल",
+          "address": "सिटी पैलेस रोड, उदयपुर"
+        }
+      },
+      "contacts": {
+        "ishaan": {
+          "name": "ईशान मल्होत्रा",
+          "role": "वर के भाई"
+        },
+        "anaya": {
+          "name": "अनाया कपूर",
+          "role": "वधू की बहन"
+        }
+      },
+      "events": {
+        "haldi": {
+          "name": "हल्दी",
+          "dress": "पीले रंग"
+        },
+        "mehndi": {
+          "name": "मेहंदी",
+          "dress": "हरा और सुनहरा"
+        },
+        "sangeet": {
+          "name": "संगीत",
+          "dress": "उत्सव के कपड़े"
+        },
+        "wedding": {
+          "name": "विवाह",
+          "dress": "पारंपरिक"
+        },
+        "reception": {
+          "name": "स्वागत समारोह",
+          "dress": "औपचारिक"
+        }
+      },
+      "thankYou": "हमारे उत्सव का हिस्सा बनने के लिए धन्यवाद। आपके आशीर्वाद से यह पूरा हुआ।"
+    }
+  }
+}

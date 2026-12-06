@@ -1,0 +1,8 @@
+{
+  "_note": "Sample guests of the sample event. Each guest's personal link carries an opaque token, never a name (FR-INV); the guest sees only the functions they are invited to, in their own language. The host's guest list in the editor writes this.",
+  "guests": [
+    { "token": "k7x2qa", "name": "Riya", "lang": "en", "events": ["mehndi", "wedding", "reception"], "party": 2 },
+    { "token": "q9mb4t", "name": "Mr Mehta", "lang": "en", "events": ["wedding"], "party": 1 },
+    { "token": "p3fd8w", "name": "अनन्या", "lang": "hi", "events": ["haldi", "mehndi", "sangeet", "wedding", "reception"], "party": 3 }
+  ]
+}

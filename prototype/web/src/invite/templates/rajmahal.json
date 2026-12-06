@@ -1,0 +1,105 @@
+{
+  "_note": "Template pack (owner decision L-38): a royal Rajasthani palace wedding invitation website. Everything a designer or the admin changes lives here: the palette, the fonts, the art files (art-briefs/rajmahal-prompt.md; null shows a drawn stand-in until the art kit is in), where the cover's arch opening sits in the cover art (percent of the art's box), the sections and their order, and the motion timings.",
+  "id": "rajmahal",
+  "name": "Rajmahal",
+  "palette": {
+    "maroon": "#5A0F1E",
+    "maroonDeep": "#3A0A16",
+    "blue": "#12306B",
+    "blueDeep": "#0B1F48",
+    "emerald": "#0E4D3A",
+    "emeraldDeep": "#0A3A2C",
+    "gold": "#C9A24A",
+    "goldSoft": "#E8CF96",
+    "ivory": "#F5EBDD",
+    "ink": "#4A0B18",
+    "rose": "#E8A0A8",
+    "night": "#10153A"
+  },
+  "_music_note": "The template's music library (L-5, FR-REN-10, FR-CUST-10). 'generated' tracks are played by the browser from these settings (src/invite/music.ts): a drone on Sa and Pa and a melody in the notes of a raga (dawn: the notes of Bhairav; festive: the notes of Yaman), so no recording is downloaded and no outside licence applies. default: the track that plays when the host has not chosen; the host can pick another or switch music off in the studio. Licensed recordings can be added later as tracks of their own kind, each with its licence record.",
+  "music": {
+    "default": "dawn",
+    "tracks": [
+      {
+        "id": "dawn",
+        "name": { "en": "Palace dawn (gentle)", "hi": "महल की सुबह (धीमा)" },
+        "kind": "generated",
+        "licence": "Original, made in the browser by InvitationHub's own code; no recording or third-party material",
+        "preset": { "sa": 146.83, "scale": [0, 1, 4, 5, 7, 8, 11], "tempo": 66, "beats": [1, 1, 2, 2, 3], "phrase": [4, 8], "rest": 2, "volume": 0.35, "dronePulse": 1.15, "seed": 7 }
+      },
+      {
+        "id": "festive",
+        "name": { "en": "Festive evening (lively)", "hi": "उत्सव की शाम (जीवंत)" },
+        "kind": "generated",
+        "licence": "Original, made in the browser by InvitationHub's own code; no recording or third-party material",
+        "preset": { "sa": 164.81, "scale": [0, 2, 4, 6, 7, 9, 11], "tempo": 92, "beats": [0.5, 1, 1, 1.5, 2], "phrase": [6, 11], "rest": 1.5, "volume": 0.32, "dronePulse": 0.95, "seed": 21 }
+      }
+    ]
+  },
+  "_variations_note": "Colour variations the host can pick in the studio (FR-REN-04): each changes only the palette entries it lists; the art stays the same. Names in every language of the studio.",
+  "variations": [
+    { "id": "maroon", "name": { "en": "Royal maroon", "hi": "शाही मरून" }, "swatch": ["#3A0A16", "#C9A24A", "#12306B"], "palette": {} },
+    { "id": "sapphire", "name": { "en": "Midnight sapphire", "hi": "रात्रि नीलम" }, "swatch": ["#0F1A3F", "#C9A24A", "#4A0B18"], "palette": { "maroon": "#1B2D66", "maroonDeep": "#0F1A3F", "blue": "#4A0B18", "blueDeep": "#2E0610", "ink": "#14234F" } },
+    { "id": "emerald", "name": { "en": "Palace emerald", "hi": "महल पन्ना" }, "swatch": ["#08291F", "#C9A24A", "#5A0F1E"], "palette": { "maroon": "#0F4A38", "maroonDeep": "#08291F", "emerald": "#5A0F1E", "emeraldDeep": "#3A0A16", "ink": "#0B3A2C" } }
+  ],
+  "fonts": {
+    "display": "'Cormorant Garamond', Georgia, serif",
+    "script": "'Pinyon Script', 'Cormorant Garamond', cursive",
+    "caps": "'Marcellus SC', Georgia, serif",
+    "hindi": "'Tiro Devanagari Hindi', 'Noto Sans Devanagari', serif",
+    "_ui_note": "The phone's own fonts, for the few words shown before the first tap in a script the gateway does not otherwise load (the language button, the Hindi tap button), so nothing extra is downloaded before the tap (NFR-PF-05).",
+    "ui": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', 'Nirmala UI', sans-serif"
+  },
+  "art": {
+    "coverWall": "/templates/rajmahal/01-cover-wall.webp",
+    "doors": "/templates/rajmahal/02-palace-doors.webp",
+    "seal": "/templates/rajmahal/03-monogram-seal.webp",
+    "heroPalace": "/templates/rajmahal/04-hero-sunset-palace.webp",
+    "toran": "/templates/rajmahal/05-toran-garland.webp",
+    "petal": "/templates/rajmahal/06-rose-petal.webp",
+    "parchment": "/templates/rajmahal/07-parchment-card.webp",
+    "jharokha": "/templates/rajmahal/08-jharokha-window.webp",
+    "goldFoil": "/templates/rajmahal/09-gold-foil.webp",
+    "portraitFrame": "/templates/rajmahal/10-portrait-frame.webp",
+    "scrollRod": "/templates/rajmahal/11-scroll-rod.webp",
+    "velvet": "/templates/rajmahal/12-velvet-panel.webp",
+    "haldi": "/templates/rajmahal/13-haldi.webp",
+    "mehndi": "/templates/rajmahal/14-mehndi.webp",
+    "sangeet": "/templates/rajmahal/15-sangeet.webp",
+    "wedding": "/templates/rajmahal/16-wedding.webp",
+    "reception": "/templates/rajmahal/17-reception.webp",
+    "courtyard": "/templates/rajmahal/18-courtyard-dusk.webp",
+    "nightPalace": "/templates/rajmahal/19-night-palace-finale.webp",
+    "peacock": "/templates/rajmahal/20-peacock.webp",
+    "divider": "/templates/rajmahal/21-gold-divider.svg",
+    "corner": "/templates/rajmahal/22-corner-filigree.svg",
+    "pattern": "/templates/rajmahal/23-pattern-tile.svg"
+  },
+  "_coverOpening_note": "Where the arch opening of the cover art sits, in percent of the art's 2:3 box (the doors fill it). Measured from the processed art (qa/invite-art-rajmahal.json: x 22.27, y 34.83, w 55.37, h 61.52) and widened by about half a percent on each side, so the doors tuck under the arch's edge.",
+  "coverOpening": { "x": 21.8, "y": 34.3, "w": 56.4, "h": 62.6, "archRadius": 50 },
+  "_frames_note": "The art's own openings, measured from the processed art (qa/invite-art-rajmahal.json). ratio: the picture's width divided by its height. hole: where the countdown, the map or the photo shows through, in percent of the picture; bleed: how far (percent) the content reaches under the frame's edge.",
+  "frames": {
+    "jharokha": { "ratio": 0.6344, "hole": { "x": 24.79, "y": 35.14, "w": 50.41, "h": 33.18 }, "bleed": 1.5 },
+    "portraitFrame": { "ratio": 0.6667, "hole": { "x": 13.18, "y": 19.79, "w": 73.54, "h": 68.23 }, "bleed": 1.5 }
+  },
+  "_parchmentFrame_note": "The letter card (art 07) is drawn as a nine-part frame, so its arch and corners keep their shape however long the letter is. ratio: the picture's height divided by its width. slice: the border's top, right, bottom and left, in percent of the picture's height or width. pad: where the letter's text starts inside the card (top, right, bottom, left), in percent of the card's width.",
+  "parchmentFrame": { "ratio": 1.5, "slice": [36, 5.5, 25, 5.5], "pad": [19, 12, 19, 12] },
+  "_scroll_note": "The ceremony scrolls: the velvet body (art 12) unrolls between two copies of the rod (art 11). rodRatio: the rod picture's width divided by its height. bodyTop and bodyBottom: how far the velvet tucks under the top and bottom rods, in percent of the rod's width (the top rod's tassels hang over the velvet). bodySide: the velvet's inset from each end of the rod, in percent.",
+  "scroll": { "rodRatio": 4.396, "bodyTop": 16.9, "bodyBottom": 3.3, "bodySide": 6 },
+  "_sectionsOptional_note": "Sections the host may switch off in the studio; the others (opening, hero, letter, functions, reply, closing) always show.",
+  "sectionsOptional": ["countdown", "scratch", "couple", "story", "family", "gallery", "venues", "blessings", "memories", "shagun", "contacts"],
+  "_vignettes_note": "The painted pictures a function can carry (art 13 to 17); the host picks one per function.",
+  "vignettes": ["haldi", "mehndi", "sangeet", "wedding", "reception"],
+  "sections": ["cover", "hero", "letter", "countdown", "scratch", "couple", "story", "family", "ceremonies", "gallery", "venues", "rsvp", "blessings", "memories", "shagun", "contacts", "finale"],
+  "motion": {
+    "coverWaitSec": 4,
+    "doorsSec": 1.7,
+    "coverFadeSec": 0.9,
+    "petals": 22,
+    "petalFallSec": [7, 13],
+    "toranSwaySec": 6,
+    "scrollUnrollSec": 1.1,
+    "revealSec": 0.9,
+    "scratchClearShare": 0.45
+  }
+}

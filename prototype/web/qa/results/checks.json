@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-03T11:22:55.731Z",
+ "generated": "2026-12-06T04:22:09.349Z",
  "results": [
   {
    "source": "script",
-   "at": "2026-12-03T11:22:17.203Z",
+   "at": "2026-12-06T04:21:27.970Z",
    "id": "A08",
    "check": "single-religion symbol scan of source, content, alt text, asset names and manifest",
-   "value": "0 hits in 125 files",
+   "value": "0 hits in 174 files",
    "tolerance": "0 hits",
    "status": "PASS",
    "evidence": "scripts/qa/checks.mjs",
@@ -14,7 +14,7 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:22:17.272Z",
+   "at": "2026-12-06T04:21:28.046Z",
    "id": "A03",
    "check": "WCAG AA contrast of every pair in src/config/themes.json",
    "value": "550/550 pairs pass",
@@ -26,18 +26,18 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:22:17.280Z",
+   "at": "2026-12-06T04:21:28.058Z",
    "id": "F04",
    "check": "prices, counts, superlatives, testimonials and non-release-1 promises in content files",
-   "value": "1 unexplained hits",
+   "value": "0 unexplained hits",
    "tolerance": "0 unexplained hits (each allowed hit has a recorded source in qa/claims-allowlist.json)",
-   "status": "FAIL",
+   "status": "PASS",
    "evidence": "scripts/qa/checks.mjs",
-   "note": "src/data/catalogue.json _note: Placeholder catalogue for the prototype marketplace (E02, WIREFRAMES s"
+   "note": ""
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:22:23.703Z",
+   "at": "2026-12-06T04:21:36.221Z",
    "id": "F03",
    "check": "type check and production build (tsc -b, vite build)",
    "value": "passes",
@@ -48,27 +48,27 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:22:24.025Z",
+   "at": "2026-12-06T04:21:36.283Z",
    "id": "F03",
    "check": "homepage first-load JavaScript (gzip), FRONTEND_ARCHITECTURE §8",
-   "value": "198.9 KB",
+   "value": "199.2 KB",
    "tolerance": "≤ 200 KB",
    "status": "PASS",
    "evidence": "dist/"
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:22:24.025Z",
+   "at": "2026-12-06T04:21:36.283Z",
    "id": "F03",
    "check": "lazy 3D code plus 3D and image assets (high tier), FRONTEND_ARCHITECTURE §8",
-   "value": "2179.7 KB (code 215.0, assets 1964.8)",
+   "value": "2219.1 KB (code 254.3, assets 1964.8)",
    "tolerance": "≤ 4096 KB high, ≤ 1536 KB mid",
    "status": "PASS",
    "evidence": "dist/"
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:22:34.256Z",
+   "at": "2026-12-06T04:21:46.925Z",
    "id": "A01",
    "check": "rendered fonts (CSS.getPlatformFontsForNode), English home",
    "value": "{\"display\":[\"Bricolage Grotesque 96pt ExtraBold x11\"],\"body\":[\"Bricolage Grotesque 96pt ExtraBold x15\"],\"serif\":[\"Instrument Serif x5\"]}",
@@ -78,7 +78,7 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:22:40.589Z",
+   "at": "2026-12-06T04:21:53.501Z",
    "id": "F03",
    "check": "console clean during load and a scroll (en)",
    "value": "0 errors or warnings",
@@ -89,7 +89,7 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:22:48.980Z",
+   "at": "2026-12-06T04:22:02.460Z",
    "id": "A01",
    "check": "rendered fonts, Hindi home",
    "value": "{\"display\":[\"Noto Sans Devanagari x4\"],\"body\":[\"Bricolage Grotesque 96pt ExtraBold x3\",\"Noto Sans Devanagari x15\"],\"serif\":[\"Instrument Serif x1\",\"Noto Sans Devanagari x10\"]}",
@@ -99,7 +99,7 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:22:55.297Z",
+   "at": "2026-12-06T04:22:08.986Z",
    "id": "F03",
    "check": "console clean during load and a scroll (hi)",
    "value": "0 errors or warnings",

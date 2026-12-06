@@ -597,9 +597,11 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+/* the card's own soft ink (its ink toward its paper), so a template in a dark palette keeps these lines readable: the
+   site's light-surface colour read 1.3:1 on the navy and wine variations of the template pages (2026-12-03) */
 .tpl-time {
   font-size: 13px;
-  color: var(--light-fg-soft);
+  color: color-mix(in srgb, var(--brand-ink) 72%, var(--brand-pearl));
 }
 .tpl-venue {
   margin-top: 8px;
@@ -646,7 +648,7 @@
   margin-top: 18px;
   font-size: 11px;
   letter-spacing: 0.04em;
-  color: var(--light-fg-soft);
+  color: color-mix(in srgb, var(--brand-ink) 72%, var(--brand-pearl));
 }
 .tpl-gate {
   position: absolute;

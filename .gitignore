@@ -48,3 +48,7 @@ desktop.ini
 amaze-go-3d/
 voxel-arrow-escape/
 arrowflow/
+
+# Raw art the owner generates for templates (ChatGPT downloads). Large originals stay out of git;
+# the optimised files that ship are under prototype/web/public/templates/ and listed in ASSET-MANIFEST.md.
+prototype/web/art-inbox/

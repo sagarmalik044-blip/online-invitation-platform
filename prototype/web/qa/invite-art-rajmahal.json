@@ -1,0 +1,397 @@
+{
+ "generated": "2026-12-06T05:07:29.812Z",
+ "tool": "Chrome canvas: key-colour cut-out with colour-cleaned edges, trim, halving then high-quality drawImage, toBlob image/webp",
+ "template": "rajmahal",
+ "results": [
+  {
+   "n": "01",
+   "src": "01-cover-wall.png",
+   "sha256": "1cc134d0af8eff04802300055da65385aadb1a8b902c6557d9e135de9789eb88",
+   "srcBytes": 2990618,
+   "original": "1024x1536",
+   "key": "magenta",
+   "cutPct": 30.4,
+   "crop": null,
+   "out": "public/templates/rajmahal/01-cover-wall.webp",
+   "output": "1024x1536",
+   "bytes": 264038,
+   "quality": 0.64,
+   "hole": {
+    "x": 22.27,
+    "y": 34.83,
+    "w": 55.37,
+    "h": 61.52
+   }
+  },
+  {
+   "n": "02",
+   "src": "02-palace-doors.png",
+   "sha256": "77d1970cc3065fb594f86914951d569cc509385ee718a743389da4c69c811df8",
+   "srcBytes": 3552154,
+   "original": "1024x1536",
+   "key": null,
+   "cutPct": 0,
+   "crop": null,
+   "out": "public/templates/rajmahal/02-palace-doors.webp",
+   "output": "640x960",
+   "bytes": 168498,
+   "quality": 0.7,
+   "hole": null
+  },
+  {
+   "n": "03",
+   "src": "03-monogram-seal.png",
+   "sha256": "828828b276d7ca3362585d0ff9925a7a8c5fdb7998e96ca1fa751193689ce4bd",
+   "srcBytes": 2027968,
+   "original": "1254x1254",
+   "key": null,
+   "cutPct": 0,
+   "crop": {
+    "x": 10,
+    "y": 18,
+    "w": 1221,
+    "h": 1218
+   },
+   "out": "public/templates/rajmahal/03-monogram-seal.webp",
+   "output": "320x319",
+   "bytes": 32240,
+   "quality": 0.82,
+   "hole": null
+  },
+  {
+   "n": "04",
+   "src": "04-hero-sunset-palace.png",
+   "sha256": "b49b71efd30ceccf8381973ef19fb0c125b89e08d77c93bec3651141e87f020c",
+   "srcBytes": 2675462,
+   "original": "1024x1536",
+   "key": null,
+   "cutPct": 0,
+   "crop": null,
+   "out": "public/templates/rajmahal/04-hero-sunset-palace.webp",
+   "output": "1024x1536",
+   "bytes": 208202,
+   "quality": 0.72,
+   "hole": null
+  },
+  {
+   "n": "05",
+   "src": "05-toran-garland.png",
+   "sha256": "42a1142eb83e41c3c9cdf9c3972fe87a935d1b0f15aa5a7f2ee9c5e82dc17c86",
+   "srcBytes": 1298536,
+   "original": "1774x887",
+   "key": null,
+   "cutPct": 0,
+   "crop": {
+    "x": 2,
+    "y": 0,
+    "w": 1771,
+    "h": 429
+   },
+   "out": "public/templates/rajmahal/05-toran-garland.webp",
+   "output": "1000x242",
+   "bytes": 111754,
+   "quality": 0.76,
+   "hole": null
+  },
+  {
+   "n": "06",
+   "src": "06-rose-petal.png",
+   "sha256": "8691bce74045414081063968eb106b6b3ab554f05f3f7d95d24962fe3db1311c",
+   "srcBytes": 796690,
+   "original": "1254x1254",
+   "key": null,
+   "cutPct": 0,
+   "crop": {
+    "x": 242,
+    "y": 258,
+    "w": 763,
+    "h": 712
+   },
+   "out": "public/templates/rajmahal/06-rose-petal.webp",
+   "output": "160x149",
+   "bytes": 8172,
+   "quality": 0.86,
+   "hole": null
+  },
+  {
+   "n": "07",
+   "src": "07-parchment-card.png",
+   "sha256": "f5dbdc49aba941e63e20e126ffaa608802c648319c055097360d72eff35f63ca",
+   "srcBytes": 3167110,
+   "original": "1024x1536",
+   "key": null,
+   "cutPct": 0,
+   "crop": null,
+   "out": "public/templates/rajmahal/07-parchment-card.webp",
+   "output": "1024x1536",
+   "bytes": 244170,
+   "quality": 0.74,
+   "hole": null
+  },
+  {
+   "n": "08",
+   "src": "08-jharokha-window.png",
+   "sha256": "457db08e26acfd5c6eb33792121457162af9fbc50844062759139d2db064d2ca",
+   "srcBytes": 2295537,
+   "original": "1024x1536",
+   "key": "magenta",
+   "cutPct": 12.8,
+   "crop": {
+    "x": 24,
+    "y": 2,
+    "w": 972,
+    "h": 1531
+   },
+   "out": "public/templates/rajmahal/08-jharokha-window.webp",
+   "output": "571x900",
+   "bytes": 120344,
+   "quality": 0.86,
+   "hole": {
+    "x": 24.79,
+    "y": 35.14,
+    "w": 50.41,
+    "h": 33.18
+   }
+  },
+  {
+   "n": "09",
+   "src": "09-gold-foil.png",
+   "sha256": "942d0351925a5c6aa9a8f8b051f969b4cc2b77228438c06b38cea069f9af38d8",
+   "srcBytes": 3819260,
+   "original": "1536x1024",
+   "key": null,
+   "cutPct": 0,
+   "crop": null,
+   "out": "public/templates/rajmahal/09-gold-foil.webp",
+   "output": "720x480",
+   "bytes": 101178,
+   "quality": 0.78,
+   "hole": null
+  },
+  {
+   "n": "10",
+   "src": "10-portrait-frame.png",
+   "sha256": "7e3e091cb7882ac6e11636757a579adaa626857d447fd17a716d3163107edbdf",
+   "srcBytes": 2523370,
+   "original": "1024x1536",
+   "key": "magenta",
+   "cutPct": 42.9,
+   "crop": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 1536
+   },
+   "out": "public/templates/rajmahal/10-portrait-frame.webp",
+   "output": "720x1080",
+   "bytes": 212388,
+   "quality": 0.86,
+   "hole": {
+    "x": 13.18,
+    "y": 19.79,
+    "w": 73.54,
+    "h": 68.23
+   }
+  },
+  {
+   "n": "11",
+   "src": "11-scroll-rod.png",
+   "sha256": "9a7952d61e625c3196cc26e090bbf5b23304b7a5098d5941d1f9a1f3087b068f",
+   "srcBytes": 1417103,
+   "original": "1536x1024",
+   "key": "magenta",
+   "cutPct": 91,
+   "crop": {
+    "x": 4,
+    "y": 389,
+    "w": 1527,
+    "h": 348
+   },
+   "out": "public/templates/rajmahal/11-scroll-rod.webp",
+   "output": "1200x273",
+   "bytes": 52312,
+   "quality": 0.86,
+   "hole": null
+  },
+  {
+   "n": "12",
+   "src": "12-velvet-panel.png",
+   "sha256": "31338e8ea8e2d12482897bfcc570c04be5d780539b61751083a3c97d2d6d1a7f",
+   "srcBytes": 2756702,
+   "original": "1024x1536",
+   "key": null,
+   "cutPct": 0,
+   "crop": null,
+   "out": "public/templates/rajmahal/12-velvet-panel.webp",
+   "output": "768x1152",
+   "bytes": 100828,
+   "quality": 0.8,
+   "hole": null
+  },
+  {
+   "n": "13",
+   "src": "13-haldi.png",
+   "sha256": "31bef620f35b0db3490e505a9c466d4daa4c3fe675533116bda84326fbd33d07",
+   "srcBytes": 2237283,
+   "original": "1254x1254",
+   "key": null,
+   "cutPct": 0,
+   "crop": {
+    "x": 34,
+    "y": 63,
+    "w": 1186,
+    "h": 1072
+   },
+   "out": "public/templates/rajmahal/13-haldi.webp",
+   "output": "400x362",
+   "bytes": 66808,
+   "quality": 0.86,
+   "hole": null
+  },
+  {
+   "n": "14",
+   "src": "14-mehndi.png",
+   "sha256": "5ca1ba52de02aee8cdf6f66511019ddccb1800d68d791d777443720b6b78545f",
+   "srcBytes": 2342919,
+   "original": "1254x1254",
+   "key": null,
+   "cutPct": 0,
+   "crop": {
+    "x": 14,
+    "y": 111,
+    "w": 1225,
+    "h": 1012
+   },
+   "out": "public/templates/rajmahal/14-mehndi.webp",
+   "output": "400x330",
+   "bytes": 67258,
+   "quality": 0.86,
+   "hole": null
+  },
+  {
+   "n": "15",
+   "src": "15-sangeet.png",
+   "sha256": "b519f33a38059478d98fb9a12ccc9703c0272cbf74dc6e641713c3e6bf6f5a10",
+   "srcBytes": 2649678,
+   "original": "1254x1254",
+   "key": null,
+   "cutPct": 0,
+   "crop": {
+    "x": 0,
+    "y": 123,
+    "w": 1254,
+    "h": 1035
+   },
+   "out": "public/templates/rajmahal/15-sangeet.webp",
+   "output": "400x330",
+   "bytes": 68458,
+   "quality": 0.86,
+   "hole": null
+  },
+  {
+   "n": "16",
+   "src": "16-wedding.png",
+   "sha256": "43cb556e6435eccedd02feaa001880eaff35eee10a0838fe653d3c19fbdd1378",
+   "srcBytes": 2928733,
+   "original": "1254x1254",
+   "key": null,
+   "cutPct": 0,
+   "crop": {
+    "x": 33,
+    "y": 5,
+    "w": 1188,
+    "h": 1232
+   },
+   "out": "public/templates/rajmahal/16-wedding.webp",
+   "output": "386x400",
+   "bytes": 91550,
+   "quality": 0.86,
+   "hole": null
+  },
+  {
+   "n": "17",
+   "src": "17-reception.png",
+   "sha256": "2688dcc49f001849a495174c71d8576ff18b8e78367be7b3d1460d0f02c68903",
+   "srcBytes": 2087348,
+   "original": "1254x1254",
+   "key": null,
+   "cutPct": 0,
+   "crop": {
+    "x": 6,
+    "y": 0,
+    "w": 1243,
+    "h": 1234
+   },
+   "out": "public/templates/rajmahal/17-reception.webp",
+   "output": "400x397",
+   "bytes": 68040,
+   "quality": 0.86,
+   "hole": null
+  },
+  {
+   "n": "18",
+   "src": "18-courtyard-dusk.png",
+   "sha256": "37cdf862d6ce706568ae84e79cc5ef0cb278db0c53fadfcce3943af4c04a1fe3",
+   "srcBytes": 3046051,
+   "original": "1024x1536",
+   "key": null,
+   "cutPct": 0,
+   "crop": null,
+   "out": "public/templates/rajmahal/18-courtyard-dusk.webp",
+   "output": "1024x1536",
+   "bytes": 289242,
+   "quality": 0.74,
+   "hole": null
+  },
+  {
+   "n": "19",
+   "src": "19-night-palace-finale.png",
+   "sha256": "4afff113b6fbb9a109a38a65a529f1ae61ab22598a8781f231661d16886ee541",
+   "srcBytes": 2895152,
+   "original": "1024x1536",
+   "key": null,
+   "cutPct": 0,
+   "crop": null,
+   "out": "public/templates/rajmahal/19-night-palace-finale.webp",
+   "output": "1024x1536",
+   "bytes": 298288,
+   "quality": 0.76,
+   "hole": null
+  },
+  {
+   "n": "20",
+   "src": "20-peacock.png",
+   "sha256": "b5a0e3a742ac3371562fe8a01fac11c83e245e8235dc16855e549f0b74d750c2",
+   "srcBytes": 2573961,
+   "original": "1024x1536",
+   "key": null,
+   "cutPct": 0,
+   "crop": {
+    "x": 1,
+    "y": 4,
+    "w": 941,
+    "h": 1530
+   },
+   "out": "public/templates/rajmahal/20-peacock.webp",
+   "output": "467x760",
+   "bytes": 121162,
+   "quality": 0.86,
+   "hole": null
+  },
+  {
+   "n": "21",
+   "src": "21-gold-divider.png",
+   "missing": true
+  },
+  {
+   "n": "22",
+   "src": "22-corner-filigree.png",
+   "missing": true
+  },
+  {
+   "n": "23",
+   "src": "23-pattern-tile.png",
+   "missing": true
+  }
+ ]
+}

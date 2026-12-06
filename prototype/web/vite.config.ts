@@ -67,5 +67,11 @@ export default defineConfig({
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 2600,
+    // three pages: the marketing site; a guest's invitation website (owner decision L-38), which loads none of the
+    // marketing site's code (guests open it from WhatsApp, often in an in-app browser); and the host's studio after
+    // the purchase (customise, guest list, sending, replies), which loads none of it either
+    rollupOptions: {
+      input: { main: 'index.html', invite: 'invite/index.html', studio: 'studio/index.html' },
+    },
   },
 });

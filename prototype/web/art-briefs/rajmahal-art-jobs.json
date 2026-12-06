@@ -1,0 +1,29 @@
+{
+  "_note": "How scripts/assets/invite-art.mjs turns the owner's Rajmahal art kit (art-inbox/rajmahal/, the ChatGPT downloads renamed to their kit numbers, kept out of git) into the template's web images in public/templates/rajmahal/. key: cut out the flat magenta (#FF00FF) or green (#00FF00) areas ('auto' looks for either; null keeps the picture as it is). trim: drop empty transparent margins. max: the largest output width and height in pixels (a picture is never enlarged). q: WebP quality. hole: measure the cut-out opening (where the doors, the countdown or the photo show through) for the template pack. A job whose source file is not in the folder yet is reported as missing and skipped.",
+  "template": "rajmahal",
+  "jobs": [
+    { "n": "01", "src": "01-cover-wall.png", "out": "01-cover-wall.webp", "key": "magenta", "trim": false, "max": [1024, 1536], "q": 0.64, "hole": true },
+    { "n": "02", "src": "02-palace-doors.png", "out": "02-palace-doors.webp", "key": null, "trim": false, "max": [640, 960], "q": 0.7 },
+    { "n": "03", "src": "03-monogram-seal.png", "out": "03-monogram-seal.webp", "key": null, "trim": true, "max": [320, 320], "q": 0.82 },
+    { "n": "04", "src": "04-hero-sunset-palace.png", "out": "04-hero-sunset-palace.webp", "key": null, "trim": false, "max": [1024, 1536], "q": 0.72 },
+    { "n": "05", "src": "05-toran-garland.png", "out": "05-toran-garland.webp", "key": null, "trim": true, "max": [1000, 500], "q": 0.76 },
+    { "n": "06", "src": "06-rose-petal.png", "out": "06-rose-petal.webp", "key": null, "trim": true, "max": [160, 160], "q": 0.86 },
+    { "n": "07", "src": "07-parchment-card.png", "out": "07-parchment-card.webp", "key": null, "trim": false, "max": [1024, 1536], "q": 0.74 },
+    { "n": "08", "src": "08-jharokha-window.png", "out": "08-jharokha-window.webp", "key": "magenta", "trim": true, "max": [600, 900], "q": 0.86, "hole": true },
+    { "n": "09", "src": "09-gold-foil.png", "out": "09-gold-foil.webp", "key": null, "trim": false, "max": [720, 480], "q": 0.78 },
+    { "n": "10", "src": "10-portrait-frame.png", "out": "10-portrait-frame.webp", "key": "magenta", "trim": true, "max": [720, 1080], "q": 0.86, "hole": true },
+    { "n": "11", "src": "11-scroll-rod.png", "out": "11-scroll-rod.webp", "key": "magenta", "trim": true, "max": [1200, 300], "q": 0.86 },
+    { "n": "12", "src": "12-velvet-panel.png", "out": "12-velvet-panel.webp", "key": null, "trim": false, "max": [768, 1152], "q": 0.8 },
+    { "n": "13", "src": "13-haldi.png", "out": "13-haldi.webp", "key": null, "trim": true, "max": [400, 400], "q": 0.86 },
+    { "n": "14", "src": "14-mehndi.png", "out": "14-mehndi.webp", "key": null, "trim": true, "max": [400, 400], "q": 0.86 },
+    { "n": "15", "src": "15-sangeet.png", "out": "15-sangeet.webp", "key": null, "trim": true, "max": [400, 400], "q": 0.86 },
+    { "n": "16", "src": "16-wedding.png", "out": "16-wedding.webp", "key": null, "trim": true, "max": [400, 400], "q": 0.86 },
+    { "n": "17", "src": "17-reception.png", "out": "17-reception.webp", "key": null, "trim": true, "max": [400, 400], "q": 0.86 },
+    { "n": "18", "src": "18-courtyard-dusk.png", "out": "18-courtyard-dusk.webp", "key": null, "trim": false, "max": [1024, 1536], "q": 0.74 },
+    { "n": "19", "src": "19-night-palace-finale.png", "out": "19-night-palace-finale.webp", "key": null, "trim": false, "max": [1024, 1536], "q": 0.76 },
+    { "n": "20", "src": "20-peacock.png", "out": "20-peacock.webp", "key": null, "trim": true, "max": [480, 760], "q": 0.86 },
+    { "n": "21", "src": "21-gold-divider.png", "out": "21-gold-divider.webp", "key": "auto", "trim": true, "max": [1000, 240], "q": 0.88 },
+    { "n": "22", "src": "22-corner-filigree.png", "out": "22-corner-filigree.webp", "key": "auto", "trim": true, "max": [300, 300], "q": 0.88 },
+    { "n": "23", "src": "23-pattern-tile.png", "out": "23-pattern-tile.webp", "key": null, "trim": false, "max": [512, 512], "q": 0.84 }
+  ]
+}
