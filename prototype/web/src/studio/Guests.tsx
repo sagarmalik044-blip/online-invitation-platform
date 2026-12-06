@@ -2,16 +2,27 @@ import { useMemo, useState, type ChangeEvent } from 'react';
 import config from './config.json';
 import type { EventData, Lang, StudioGuest } from '../invite/model';
 import { downloadCsv, guestViews, linkFor, newId, newToken, normalisePhone, parseCsv, type GuestStatus } from './store';
-import { Dialog, Field, t, Text, useWords } from './ui';
+import { Dialog, Field, t, Text, when, useWords } from './ui';
 import { toHindi } from './translit';
+import { KEYS, readJSON, writeJSON } from '../invite/storage';
+import { isXlsx, readXlsx, type Sheet } from './xlsx';
+
+/** an approved import, kept so it can be undone (FR-GST-12, BR-66) */
+interface ImportBatch {
+  id: string;
+  at: number;
+  ids: string[];
+  undone?: boolean;
+}
 
 type SetGuests = (g: StudioGuest[]) => void;
 const STATUSES: GuestStatus[] = ['new', 'sent', 'opened', 'replied'];
 
 /**
  * The guest list (FR-GST): add, edit and remove guests, tick each guest's functions one by one or in bulk
- * (FR-GST-09), search and filter (FR-GST-08), import a CSV file with a check before anything is added
- * (FR-GST-02, FR-GST-05 to FR-GST-07), and download the list (FR-GST-11).
+ * (FR-GST-09), search and filter (FR-GST-08), import a CSV or Excel file with a check before anything is added
+ * (FR-GST-02, FR-GST-03, FR-GST-05 to FR-GST-07), undo an import within a day while none of its links was sent
+ * (FR-GST-12, BR-66), and download the list (FR-GST-11).
  */
 export function Guests({ ev, guests, setGuests, ui, tick, onToast }: { ev: EventData; guests: StudioGuest[]; setGuests: SetGuests; ui: Lang; tick: number; onToast: (s: string) => void }) {
   const w = useWords();
@@ -24,6 +35,22 @@ export function Guests({ ev, guests, setGuests, ui, tick, onToast }: { ev: Event
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<StudioGuest | 'new' | null>(null);
   const [importing, setImporting] = useState(false);
+  // recent imports that can still be undone (BR-66: within the set hours, while none of their links was sent)
+  const [batches, setBatches] = useState<ImportBatch[]>(() => readJSON<ImportBatch[]>(KEYS.imports, []));
+  const saveBatches = (b: ImportBatch[]) => {
+    setBatches(b);
+    writeJSON(KEYS.imports, b);
+  };
+  const recent = batches.filter((b) => !b.undone && Date.now() - b.at < config.importUndoHours * 3600 * 1000 && guests.some((g) => b.ids.includes(g.id)));
+  const undoImport = (b: ImportBatch) => {
+    const ids = new Set(b.ids);
+    const left = guests.filter((g) => ids.has(g.id));
+    if (left.some((g) => g.shared || g.reminded)) return;
+    if (!window.confirm(t(w.undoImportConfirm, { n: left.length }))) return;
+    setGuests(guests.filter((g) => !ids.has(g.id)));
+    saveBatches(batches.map((x) => (x.id === b.id ? { ...x, undone: true } : x)));
+    onToast(t(w.importUndone, { n: left.length }));
+  };
   const groups = [...new Set(guests.map((g) => g.group).filter(Boolean))].sort();
   const fnName = (id: string) => ev.events.find((e) => e.id === id)?.name || id;
   const shown = views.filter((v) => {
@@ -92,6 +119,19 @@ export function Guests({ ev, guests, setGuests, ui, tick, onToast }: { ev: Event
         </div>
       </div>
 
+      {recent.map((b) => {
+        const left = guests.filter((g) => b.ids.includes(g.id));
+        const sent = left.some((g) => g.shared || g.reminded);
+        return (
+          <p key={b.id} className="st-note st-import-undo">
+            {t(w.importBatch, { n: left.length, when: when(b.at, ui), h: config.importUndoHours })}{' '}
+            <button type="button" className="st-btn st-btn--small" disabled={sent} onClick={() => undoImport(b)}>
+              {w.undoImport}
+            </button>
+            {sent && <span className="st-hint"> {w.undoImportSent}</span>}
+          </p>
+        );
+      })}
       {guests.length === 0 ? (
         <p className="st-empty">{w.emptyGuests}</p>
       ) : (
@@ -302,6 +342,7 @@ export function Guests({ ev, guests, setGuests, ui, tick, onToast }: { ev: Event
           onClose={() => setImporting(false)}
           onAdd={(list) => {
             setGuests([...guests, ...list]);
+            saveBatches([...batches, { id: newId('imp'), at: Date.now(), ids: list.map((g) => g.id) }]);
             setImporting(false);
             onToast(t(w.impDone, { n: list.length }));
           }}
@@ -453,7 +494,10 @@ interface Row {
   include: boolean;
 }
 
-/** Import a CSV file (FR-GST-02): map the columns, check every row, and add only what the host approves (FR-GST-05). */
+/**
+ * Import a CSV or Excel file (FR-GST-02, FR-GST-03: the first sheet, or another one picked; formulas as their saved
+ * values): map the columns, check every row, and add only what the host approves (FR-GST-05).
+ */
 function ImportDialog({ ev, guests, onClose, onAdd }: { ev: EventData; guests: StudioGuest[]; onClose: () => void; onAdd: (g: StudioGuest[]) => void }) {
   const w = useWords();
   const [table, setTable] = useState<string[][] | null>(null);
@@ -461,15 +505,15 @@ function ImportDialog({ ev, guests, onClose, onAdd }: { ev: EventData; guests: S
   const [rows, setRows] = useState<Row[] | null>(null);
   const [attest, setAttest] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sheets, setSheets] = useState<Sheet[] | null>(null);
+  const [sheetIdx, setSheetIdx] = useState(0);
   const colWord = (c: ColKey) => (c === 'name' ? w.fieldName : c === 'phone' ? w.fieldPhone : c === 'group' ? w.fieldGroup : c === 'lang' ? w.fieldLang : c === 'party' ? w.fieldParty : w.fieldFns);
 
-  const read = async (e: ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    e.target.value = '';
-    if (!f) return;
-    const data = parseCsv(await f.text());
+  /** a table read from the file: the first row names the columns, which are matched to the fields where possible */
+  const take = (data: string[][]) => {
     if (data.length < 2) {
       setError(w.impEmpty);
+      setTable(null);
       return;
     }
     setError(null);
@@ -479,6 +523,32 @@ function ImportDialog({ ev, guests, onClose, onAdd }: { ev: EventData; guests: S
     setMap(m);
     setTable(data);
     setRows(null);
+  };
+  const read = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    if (f.size > config.importMaxMb * 1024 * 1024) {
+      setError(t(w.impTooBig, { mb: config.importMaxMb }));
+      return;
+    }
+    if (/\.xls$/i.test(f.name)) {
+      setError(w.impOldXls);
+      return;
+    }
+    if (isXlsx(f)) {
+      try {
+        const list = await readXlsx(f);
+        setSheets(list);
+        setSheetIdx(0);
+        take(list[0]!.rows);
+      } catch {
+        setError(w.impBadXlsx);
+      }
+      return;
+    }
+    setSheets(null);
+    take(parseCsv(await f.text()));
   };
 
   const matchFns = (cell: string): string[] => {
@@ -491,11 +561,16 @@ function ImportDialog({ ev, guests, onClose, onAdd }: { ev: EventData; guests: S
   const build = () => {
     if (!table) return;
     const cell = (r: string[], c: ColKey) => (map[c] >= 0 ? (r[map[c]] ?? '').trim() : '');
-    const list: Row[] = table.slice(1).map((r, i) => {
+    // empty rows are left out; each row keeps its number in the file, so the host can find it there
+    const filled = table
+      .slice(1)
+      .map((r, i) => ({ r, n: i + 2 }))
+      .filter(({ r }) => r.some((c) => (c ?? '').trim()));
+    const list: Row[] = filled.map(({ r, n }) => {
       const lang = cell(r, 'lang').toLowerCase();
       const fnsCell = cell(r, 'fns');
       return {
-        n: i + 2,
+        n,
         name: cell(r, 'name'),
         phoneRaw: cell(r, 'phone'),
         group: cell(r, 'group'),
@@ -546,7 +621,7 @@ function ImportDialog({ ev, guests, onClose, onAdd }: { ev: EventData; guests: S
         <>
           <p>{w.impHelp}</p>
           <label className="st-btn st-btn--primary st-file">
-            <input type="file" accept=".csv,text/csv" onChange={(e) => void read(e)} />
+            <input type="file" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => void read(e)} />
             {w.impChoose}
           </label>
           {error && (
@@ -558,6 +633,27 @@ function ImportDialog({ ev, guests, onClose, onAdd }: { ev: EventData; guests: S
       )}
       {table && !rows && (
         <>
+          {sheets && sheets.length > 1 && (
+            <Field label={w.impSheet}>
+              {(id) => (
+                <select
+                  id={id}
+                  value={sheetIdx}
+                  onChange={(e) => {
+                    const i = Number(e.target.value);
+                    setSheetIdx(i);
+                    take(sheets[i]!.rows);
+                  }}
+                >
+                  {sheets.map((sh, i) => (
+                    <option key={i} value={i}>
+                      {sh.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+          )}
           <h3 className="st-h3">{w.impMap}</h3>
           <div className="st-grid2">
             {COLS.map((c) => (

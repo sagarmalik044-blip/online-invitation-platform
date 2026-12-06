@@ -3,12 +3,15 @@ import { KEYS, readJSON, writeJSON } from '../invite/storage';
 import type { EventData, Lang, Memory, Reply, StudioGuest } from '../invite/model';
 import { countReplies, downloadCsv, guestViews, ledger, markShagun, plainName } from './store';
 import { t, when, useWords } from './ui';
+import { GuestPhotos } from './Photos';
+import type { GuestRemoval } from '../invite/sections/Extras';
 
 /**
  * The replies (FR-EVT-07, FR-RSVP-03): the numbers at a glance, the answers per function with the people coming,
- * every guest's reply, the blessings to approve or hide (BR-90), and a CSV download (FR-EVT-08).
+ * every guest's reply, the guests' photos and their download (UJ-07, `Photos.tsx`), the blessings to approve or hide
+ * (BR-90), the shagun list, and CSV downloads (FR-EVT-08).
  */
-export function Replies({ ev, guests, ui, tick }: { ev: EventData; guests: StudioGuest[]; ui: Lang; tick: number }) {
+export function Replies({ ev, guests, ui, tick, onToast }: { ev: EventData; guests: StudioGuest[]; ui: Lang; tick: number; onToast: (s: string) => void }) {
   const w = useWords();
   // `tick` changes when a guest opens a link or replies in another tab
   const views = useMemo(() => guestViews(guests), [guests, tick]);
@@ -29,6 +32,15 @@ export function Replies({ ev, guests, ui, tick }: { ev: EventData; guests: Studi
   const photos = readJSON<Memory[]>(KEYS.memories(ev.id), []);
   // replies from the event's shared link: matched to the list by name, never merged into a guest (FR-RSVP-06)
   const publicReplies = readJSON<Reply[]>(KEYS.publicReplies(ev.id), []);
+  // guests who removed their data (UJ-12 step 3): no names, their answers only as totals
+  const removals = readJSON<GuestRemoval[]>(KEYS.guestRemovals, []).filter((r) => r.eventId === ev.id);
+  const removedTotals = ev.events
+    .map((e) => {
+      const a = removals.map((r) => r.answers[e.id]).filter(Boolean);
+      return a.length ? t(w.removalsFn, { fn: e.name, yes: a.filter((x) => x === 'yes').length, maybe: a.filter((x) => x === 'maybe').length, no: a.filter((x) => x === 'no').length }) : '';
+    })
+    .filter(Boolean)
+    .join(' · ');
   const inr = (n: number) => new Intl.NumberFormat(ui === 'hi' ? 'hi-IN' : 'en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
   const declaredSum = rows.reduce((s2, r) => s2 + r.d.amount, 0);
   const confirmed = rows.filter((r) => r.d.status === 'confirmed');
@@ -96,6 +108,13 @@ export function Replies({ ev, guests, ui, tick }: { ev: EventData; guests: Studi
           <dd>{photos.length}</dd>
         </div>
       </dl>
+
+      {removals.length > 0 && (
+        <p className="st-note st-removals" role="status">
+          {removals.length === 1 ? t(w.removalsOne, { when: when(removals[removals.length - 1]!.at, ui) }) : t(w.removalsN, { n: removals.length, when: when(removals[removals.length - 1]!.at, ui) })}
+          {removedTotals ? ' ' + t(w.removalsTotals, { list: removedTotals }) : null}
+        </p>
+      )}
 
       <h3 className="st-h3">{w.perFn}</h3>
       <div className="st-table-wrap">
@@ -213,29 +232,7 @@ export function Replies({ ev, guests, ui, tick }: { ev: EventData; guests: Studi
         </>
       )}
 
-      <h3 className="st-h3">{w.photosTitle}</h3>
-      <p className="st-hint">{w.photosHelp}</p>
-      {photos.length === 0 ? (
-        <p className="st-empty">{w.noPhotos}</p>
-      ) : (
-        <>
-          <p className="st-muted">{t(w.photosCount, { n: photos.length, r: photos.filter((m) => m.reported).length })}</p>
-          {/* locked until the host buys the download for the event (L-25, FR-SOC-05) */}
-          <ul className="st-locked-photos" aria-hidden="true">
-            {photos.slice(0, 12).map((m) => (
-              <li key={m.id}>
-                <img src={m.data} alt="" />
-              </li>
-            ))}
-          </ul>
-          <p className="st-btns">
-            <button type="button" className="st-btn st-btn--primary" disabled>
-              {w.photosBuy}
-            </button>
-            <span className="st-hint">{w.photosBuyNote}</span>
-          </p>
-        </>
-      )}
+      <GuestPhotos ev={ev} ui={ui} tick={tick} onToast={onToast} />
 
       <h3 className="st-h3">{w.blessingsTitle}</h3>
       <p className="st-hint">{ev.blessingApproval === 'auto' ? w.blessHelpAuto : w.blessHelpHost}</p>

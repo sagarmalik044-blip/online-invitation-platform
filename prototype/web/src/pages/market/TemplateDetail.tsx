@@ -28,6 +28,19 @@ function cardFor(k: Content, mk: MarketWords, occ: string): CardCopy {
   return (mk.catalogue.cards as unknown as Record<string, CardCopy | undefined>)[occ] ?? k.story.card;
 }
 
+/**
+ * The address of a finished template's live demo (FR-MKT-04: the same renderer guests get): the sample event in the
+ * preview's language, colour variation and motion, greeting the typed name; the demo stores nothing.
+ */
+function demoUrl(demo: NonNullable<Item['demo']>, lang: string, vi: number, name: string, still: boolean): string {
+  const p = new URLSearchParams({ preview: '1', demo: '1', lang });
+  const v = demo.variations[vi];
+  if (v) p.set('v', v);
+  if (name) p.set('name', name);
+  if (still) p.set('still', '1');
+  return `${demo.page}?${p.toString()}`;
+}
+
 /** The route element: a new design starts with fresh preview settings. */
 export function TemplateDetailRoute() {
   const { slug } = useParams();
@@ -61,8 +74,9 @@ function NotFound() {
 
 /**
  * Template detail (E02; WIREFRAMES §3; FR-MKT-04, 05 and 09, from the build prompt): a live preview with sample data
- * (on a phone, as a guest sees it, or on a desktop page), a guest's name to try, the preview language, the colour
- * variations, a reduce-motion switch and a PREVIEW watermark; beside it the design's facts, the price line from admin
+ * (on a phone, as a guest sees it, or on a desktop page; a finished template with a `demo` shows its real invitation,
+ * which the visitor can open and use), a guest's name to try, the preview language, the colour variations, a
+ * reduce-motion switch and a PREVIEW watermark; beside it the design's facts, the price line from admin
  * (no number, no reference price without a real one: BR-101), a coupon field and the call to action, which in this
  * prototype only explains that checkout opens in the app; below, what every invitation includes, the design's
  * sections, what one purchase covers (OD-01), questions and more designs for the occasion. Words, colours and names
@@ -90,6 +104,17 @@ function TemplateDetail({ item }: { item: Item }) {
   const pal = paletteOf(item, vi);
   const occ = occasionName(c, item.occasion);
   const similar = ITEMS.filter((it) => it.occasion === item.occasion && it.slug !== item.slug).slice(0, TP.similar);
+  // a finished template shows its real invitation; the typed name reaches it after a pause in typing, so the demo is
+  // not reloaded at every letter
+  const demo = item.demo;
+  const [demoName, setDemoName] = useState('');
+  useEffect(() => {
+    if (!demo) return;
+    const t = window.setTimeout(() => setDemoName(guest.trim()), 700);
+    return () => window.clearTimeout(t);
+  }, [demo, guest]);
+  const demoSrc = demo ? demoUrl(demo, plang, vi, demoName, still) : '';
+  const demoTitle = fill(d.demoTitle, { name: w.name });
   // the preview's invitation takes the variation's colours (the phone's template reads the brand tokens)
   const tplVars = {
     '--brand-pearl': pal[0],
@@ -186,8 +211,34 @@ function TemplateDetail({ item }: { item: Item }) {
                 </label>
               </div>
 
-              <div ref={stage} className={`td-stage td-stage--${device}${still ? ' td-is-still' : ''}`} aria-hidden="true" lang={plang} style={tplVars}>
-                {device === 'phone' ? (
+              {/* the drawn preview is decorative (the facts beside it carry the meaning); a live demo is a page to use */}
+              <div
+                ref={stage}
+                className={`td-stage td-stage--${device}${still ? ' td-is-still' : ''}${demo ? ' td-stage--demo' : ''}`}
+                aria-hidden={demo ? undefined : 'true'}
+                lang={plang}
+                style={tplVars}
+              >
+                {demo ? (
+                  device === 'phone' ? (
+                    <div className="td-phone">
+                      {/* the same phone frame as the drawn previews */}
+                      <div className="sb-phone">
+                        <iframe className="td-demo" src={demoSrc} title={demoTitle} />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="td-browser td-browser--demo">
+                      <div className="td-bar" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                        <span className="td-url">{pk.story.chat.linkHost}</span>
+                      </div>
+                      <iframe className="td-demo" src={demoSrc} title={demoTitle} />
+                    </div>
+                  )
+                ) : device === 'phone' ? (
                   <div className="td-phone">
                     <CssPhone state="open" guest={guestName} card={card} />
                   </div>
@@ -212,8 +263,18 @@ function TemplateDetail({ item }: { item: Item }) {
                     </div>
                   </div>
                 )}
-                <span className="td-mark">{d.watermark}</span>
+                <span className="td-mark" aria-hidden="true">
+                  {d.watermark}
+                </span>
               </div>
+              {demo && (
+                <p className="mk-hint td-demo-note">
+                  {d.demoHint}{' '}
+                  <a href={demoSrc} target="_blank" rel="noopener">
+                    {d.demoOpen}
+                  </a>
+                </p>
+              )}
 
               <div className="td-try">
                 <label className="td-field">
@@ -296,12 +357,20 @@ function TemplateDetail({ item }: { item: Item }) {
                 </p>
               </div>
               <div className="td-cta" data-td-fade="">
-                <button type="button" className="pill pill-gold pill-lg" onClick={() => setAsked(true)} aria-describedby="td-cta-note">
-                  <span>{d.buy}</span>
-                  <Arrow size={15} />
-                </button>
+                {/* a finished template is bought for real in the prototype's flow (UJ-01); a placeholder only explains */}
+                {demo ? (
+                  <a className="pill pill-gold pill-lg" href={demo.buyUrl} aria-describedby="td-cta-note">
+                    <span>{d.buy}</span>
+                    <Arrow size={15} />
+                  </a>
+                ) : (
+                  <button type="button" className="pill pill-gold pill-lg" onClick={() => setAsked(true)} aria-describedby="td-cta-note">
+                    <span>{d.buy}</span>
+                    <Arrow size={15} />
+                  </button>
+                )}
                 <p id="td-cta-note" className="mk-hint" aria-live="polite">
-                  {asked ? d.buyNote : ''}
+                  {demo ? d.buyLive : asked ? d.buyNote : ''}
                 </p>
                 <p className="mk-hint">
                   {d.refund} {d.refundNote}

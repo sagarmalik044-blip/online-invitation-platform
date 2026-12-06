@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import config from './config.json';
 import { KEYS, writeJSON } from '../invite/storage';
 import type { EventData, Lang, Published, StudioGuest } from '../invite/model';
 import { guestMessage, guestViews, linkFor, newToken, publicLinkFor, readMessages, whatsAppUrl, type Messages } from './store';
 import { Dialog, t, when, useWords } from './ui';
+import { QrCode } from '../invite/QrCode';
 
 type Mode = 'new' | 'remind' | 'all';
 type Channel = 'whatsapp' | 'instagram' | 'messenger' | 'email' | 'copy' | 'share';
@@ -43,6 +45,9 @@ export function Send({
   const last = useRef<{ id: string; shared: number | null; reminded: number | null } | null>(null);
   const [messages, setMessages] = useState<Messages>(() => readMessages(w.msgDefault as Messages));
   const [editMsgs, setEditMsgs] = useState(false);
+  // a guest's link as a QR code, and a printable sheet of every guest's code (FR-INV-07, wireframe §7)
+  const [qrFor, setQrFor] = useState<StudioGuest | null>(null);
+  const [sheet, setSheet] = useState(false);
 
   // a reminder is due a few days after the last message to a guest who has not replied (FR-RSVP-05)
   const dueAfter = config.reminderEveryDays * 24 * 3600 * 1000;
@@ -246,7 +251,12 @@ export function Send({
         </section>
       )}
 
-      <h2 className="st-h2">{w.allLinks}</h2>
+      <div className="st-page-head">
+        <h2 className="st-h2">{w.allLinks}</h2>
+        <button type="button" className="st-btn" onClick={() => setSheet(true)} disabled={views.length === 0}>
+          {w.qrSheet}
+        </button>
+      </div>
       <p className="st-hint">{t(w.protoLink, { example })}</p>
       {views.length === 0 ? (
         <p className="st-empty">{w.emptyGuests}</p>
@@ -290,6 +300,9 @@ export function Send({
                       <a className="st-btn st-btn--small" href={linkFor(g.token)} target="_blank" rel="noopener">
                         {w.open}
                       </a>
+                      <button type="button" className="st-btn st-btn--small" onClick={() => setQrFor(g)} aria-label={t(w.qrTitle, { name: g.name })}>
+                        {w.qrOne}
+                      </button>
                       <button type="button" className="st-btn st-btn--small st-btn--quiet" onClick={() => newLink(g)}>
                         {w.revoke}
                       </button>
@@ -302,6 +315,15 @@ export function Send({
         </div>
       )}
 
+      {qrFor && (
+        <Dialog title={t(w.qrTitle, { name: qrFor.name })} onClose={() => setQrFor(null)}>
+          <div className="st-qr-one">
+            <QrCode text={linkFor(qrFor.token)} label={t(w.qrLabel, { name: qrFor.name })} className="st-qr-code" />
+            <p className="st-hint">{w.qrHelp}</p>
+          </div>
+        </Dialog>
+      )}
+      {sheet && <QrSheet ev={shown} guests={guests} ui={ui} onClose={() => setSheet(false)} />}
       {editMsgs && (
         <MessagesDialog
           value={messages}
@@ -315,6 +337,60 @@ export function Send({
         />
       )}
     </div>
+  );
+}
+
+/**
+ * Every guest's QR code on one page to print or save as a PDF from the browser's print window (wireframe §7). Shown
+ * over the studio and printed alone (`@media print` in studio.css). A new link for a guest makes their printed code stop
+ * working, so the sheet is printed again after one.
+ */
+function QrSheet({ ev, guests, ui, onClose }: { ev: EventData; guests: StudioGuest[]; ui: Lang; onClose: () => void }) {
+  const w = useWords();
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    close.current?.focus();
+    const on = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', on);
+    document.body.classList.add('st-printing-sheet');
+    return () => {
+      window.removeEventListener('keydown', on);
+      document.body.classList.remove('st-printing-sheet');
+    };
+  }, [onClose]);
+  return createPortal(
+    // outside the studio's root in the page, so it takes the studio's colours and type (.st) itself
+    <div className={`st lang-${ui} st-qr-sheet`} role="dialog" aria-modal="true" aria-labelledby="st-qr-sheet-t">
+      <div className="st-qr-sheet-bar">
+        <div>
+          <h2 id="st-qr-sheet-t" className="st-h2">
+            {w.qrSheetTitle}
+          </h2>
+          <p className="st-hint">{w.qrSheetHelp}</p>
+        </div>
+        <span className="st-btns">
+          <button type="button" className="st-btn st-btn--primary" onClick={() => window.print()}>
+            {w.qrPrint}
+          </button>
+          <button ref={close} type="button" className="st-btn" onClick={onClose}>
+            {w.close}
+          </button>
+        </span>
+      </div>
+      <p className="st-qr-sheet-event">
+        {ev.groom.name} &amp; {ev.bride.name}
+      </p>
+      <ul className="st-qr-grid">
+        {guests.map((g) => (
+          <li key={g.id}>
+            <QrCode text={linkFor(g.token)} label={t(w.qrLabel, { name: g.name })} className="st-qr-code" />
+            <strong>{g.name}</strong>
+            {g.group && <span className="st-muted st-small">{g.group}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>,
+    document.body,
   );
 }
 

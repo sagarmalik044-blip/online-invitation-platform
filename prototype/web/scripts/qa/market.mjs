@@ -31,11 +31,11 @@ const search = (page) => page.evaluate(() => location.search);
 {
   const { context, page } = await open('desk-1x', '/templates');
   ok('list: title and placeholder note', !!(await page.$('#mk-title')) && !!(await page.$('.mk-note')), await page.$eval('#mk-title', (e) => e.textContent.trim()));
-  ok('list: count says 21 designs, 12 shown first', (await page.$eval('.mk-count', (e) => e.textContent)).includes('21') && (await cards(page)).length === 12, `${await page.$eval('.mk-count', (e) => e.textContent)} / ${(await cards(page)).length} cards`);
+  ok('list: count says 22 designs, 12 shown first', (await page.$eval('.mk-count', (e) => e.textContent)).includes('22') && (await cards(page)).length === 12, `${await page.$eval('.mk-count', (e) => e.textContent)} / ${(await cards(page)).length} cards`);
   // scroll to just above the button (a visitor passes it on the way down)
   await page.evaluate(() => { const b = document.querySelector('.mk-more'); window.__ihMeasure.goto(b.getBoundingClientRect().top + scrollY - innerHeight + 60); });
   await sleep(1500);
-  ok('list: more designs load near the end (21 shown)', (await cards(page)).length === 21, (await cards(page)).length);
+  ok('list: more designs load near the end (22 shown)', (await cards(page)).length === 22, (await cards(page)).length);
   await page.evaluate(() => window.__ihMeasure.goto(0));
   await sleep(600);
   await page.screenshot({ path: path.join(out, 'list-desk.png') });
@@ -100,7 +100,7 @@ const search = (page) => page.evaluate(() => location.search);
   await sleep(500);
   await page.tap('.mk-sheet-foot .pill');
   await sleep(700);
-  ok('phone: the sheet applies and closes', !(await page.$eval('.mk-sheet', (d) => d.open)) && (await cards(page)).length === 3, `${(await cards(page)).length} cards`);
+  ok('phone: the sheet applies and closes', !(await page.$eval('.mk-sheet', (d) => d.open)) && (await cards(page)).length === 4, `${(await cards(page)).length} cards`);
   ok('Hindi: page words in Hindi', /[ऀ-ॿ]/.test(await page.$eval('#mk-title', (e) => e.textContent)), await page.$eval('#mk-title', (e) => e.textContent));
   const ov = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   ok('phone: no sideways overflow', ov <= 1, ov);
@@ -132,7 +132,8 @@ const search = (page) => page.evaluate(() => location.search);
   await page.click('.td-cta .pill');
   await sleep(300);
   ok('detail: the call to action explains checkout is in the app', (await page.$eval('#td-cta-note', (e) => e.textContent)).length > 10, await page.$eval('#td-cta-note', (e) => e.textContent));
-  ok('detail: included, sections, licence, questions, similar (2)', (await page.$$('.td-list li')).length === 6 && (await page.$$('.td-secs li')).length === 7 && (await page.$$('.td-q')).length === 3 && (await page.$$('.td-similar .mk-grid > li')).length === 2, 'blocks');
+  const blocks = await page.evaluate(() => ['.td-list li', '.td-secs li', '.td-q', '.td-similar .mk-grid > li'].map((q) => document.querySelectorAll(q).length));
+  ok('detail: included, sections, licence, questions, similar (3)', blocks.join() === '6,7,3,3', blocks.join(', '));
   // page change to a similar design (route wipe, chunk already in)
   await page.click('.td-similar .mk-card');
   await page.waitForFunction(() => location.pathname.startsWith('/templates/') && document.querySelector('#td-title'), null, { timeout: 8000 });
@@ -142,6 +143,62 @@ const search = (page) => page.evaluate(() => location.search);
   const { context: c3, page: p3 } = await open('desk-1x', '/templates/no-such-design');
   ok('detail: an unknown design shows the not-found page', !!(await p3.$('.td--missing')), await p3.$eval('#td-title', (e) => e.textContent));
   await c3.close();
+}
+
+// ---- a finished template (L-38): its own art on the card, and the real invitation as a live demo (FR-MKT-04)
+{
+  const { context, page } = await open('desk-1x', '/templates');
+  const first = await page.$eval('.mk-grid > li:first-child', (li) => ({ slug: li.dataset.slug, img: li.querySelector('img.mk-cover')?.getAttribute('src') ?? '', loaded: li.querySelector('img.mk-cover')?.naturalWidth ?? 0, live: li.querySelector('.mk-live')?.textContent ?? '' }));
+  ok('list: the finished template comes first with its own art and the live demo mark', first.slug === 'wedding-rajmahal' && first.img === '/templates/rajmahal/card.webp' && first.loaded > 0 && first.live.length > 0, JSON.stringify(first));
+  await context.close();
+}
+{
+  const { context, page } = await open('desk-1x', '/templates/wedding-rajmahal');
+  // a draft in this browser's studio must not show in the demo
+  await page.evaluate(() => {
+    const d = { id: 'x', template: 'rajmahal', groom: { name: 'Draftgroom' } };
+    localStorage.setItem('ih.studio.draft', JSON.stringify(d));
+  });
+  await page.reload({ waitUntil: 'commit' });
+  await page.waitForFunction(() => window.__ihMeasure && window.__ihMeasure.opening().phase === 'done', null, { timeout: 90000 });
+  await sleep(1200);
+  const src = () => page.$eval('.td-stage iframe.td-demo', (f) => f.getAttribute('src'));
+  const frame = () => page.frames().find((f) => f.url().includes('/invite/'));
+  const inFrame = async (fn, arg) => { const f = frame(); return f ? f.evaluate(fn, arg) : null; };
+  const waitFrame = async (fn, arg) => { for (let i = 0; i < 60; i++) { const v = await inFrame(fn, arg).catch(() => null); if (v) return v; await sleep(250); } return null; };
+  ok('demo: the real invitation in the phone frame, usable (not hidden from assistive technology), titled', !!(await page.$('.td-phone .sb-phone iframe.td-demo')) && (await page.$eval('.td-stage', (e) => e.getAttribute('aria-hidden'))) === null && (await page.$eval('iframe.td-demo', (f) => f.title)).includes('Rajmahal'), await src());
+  const dear = await waitFrame(() => document.querySelector('.ic-cover-dear')?.textContent);
+  const names = await inFrame(() => document.title);
+  ok('demo: the gateway greets a sample guest; the sample event, never this browser\'s draft', !!dear && !String(names).includes('Draftgroom') && (await src()).includes('demo=1'), `${dear} | ${names}`);
+  await page.fill('.td-try input', 'Zoya');
+  await sleep(1600);
+  const dearZ = await waitFrame(() => { const t = document.querySelector('.ic-cover-dear')?.textContent ?? ''; return t.includes('Zoya') ? t : null; });
+  ok('demo: the typed name reaches the invitation after a pause', (await src()).includes('name=Zoya') && !!dearZ, `${await src()} | ${dearZ}`);
+  await page.check('input[name="td-variation"][value="1"]');
+  await sleep(600);
+  ok('demo: a colour variation picks the template\'s own variation', (await src()).includes('v=sapphire'), await src());
+  await page.check('input[name="td-lang"][value="hi"]');
+  await sleep(600);
+  const hiDear = await waitFrame(() => { const t = document.querySelector('.ic-cover-dear')?.textContent ?? ''; return /[ऀ-ॿ]/.test(t) ? t : null; });
+  ok('demo: the preview language switches the invitation', (await src()).includes('lang=hi') && !!hiDear, hiDear);
+  await page.check('.td-still input');
+  await sleep(600);
+  const still = await waitFrame(() => document.querySelector('.ic.ic--still') ? 'ic--still' : null);
+  ok('demo: reduce motion reaches the invitation', (await src()).includes('still=1') && still === 'ic--still', await src());
+  await page.screenshot({ path: path.join(out, 'demo-phone.png') });
+  // the doors open on a tap inside the frame and the invitation's sections follow
+  await inFrame(() => document.querySelector('.ic-open').click());
+  const opened = await waitFrame(() => document.querySelector('.ic-rsvp') && !document.querySelector('.ic-cover') ? document.querySelectorAll('.ic-sec').length : null);
+  ok('demo: a tap opens the doors and the invitation follows', !!opened, `${opened} sections`);
+  const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('ih.') && k !== 'ih.studio.draft'));
+  ok('demo: opening the demo stores nothing (no reply, shagun or opened mark)', stored.length === 0, stored.join(', ') || 'none');
+  await page.check('input[name="td-device"][value="desktop"]');
+  await sleep(800);
+  ok('demo: the desktop frame shows the same invitation', !!(await page.$('.td-browser--demo iframe.td-demo')) && (await src()).includes('v=sapphire'), await src());
+  await page.screenshot({ path: path.join(out, 'demo-desktop.png') });
+  ok('demo: a link opens the demo in a new tab', (await page.$eval('.td-demo-note a', (a) => a.getAttribute('href'))) === (await src()) && (await page.$eval('.td-demo-note a', (a) => a.target)) === '_blank', 'new tab');
+  await page.evaluate(() => localStorage.removeItem('ih.studio.draft'));
+  await context.close();
 }
 
 // ---- from Home: collections link to the list (chunk not loaded yet), cover colour from the templates pair

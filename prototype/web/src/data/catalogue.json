@@ -1,5 +1,6 @@
 {
   "_note": "Placeholder catalogue for the prototype marketplace (E02, WIREFRAMES sections 2 and 3). Real templates, their names, occasions, languages, styles, formats, colour variations and pricing come from the marketplace database and admin (R-1). Words for each item are in content (catalogue.items); palettes are [paper, foil, ink]. Template designs here are neutral placeholders; real templates carry their own culture-specific designs (L-31).",
+  "_demo_note": "An item with `demo` is a finished template (L-38): its card shows `cover` (a crop of its own art, made by scripts/assets/card-thumb.mjs) and its page shows the real invitation at `page` with the sample event (`?preview=1&demo=1`, the same renderer guests get: FR-MKT-04); `variations` are the template's own variation ids, in the order of the item's `variations` colours; `buyUrl` is where buying it starts (sign in, checkout, then the studio; UJ-01).",
   "styles": [
     "classic",
     "modern",
@@ -23,6 +24,52 @@
     "thanks"
   ],
   "items": [
+    {
+      "slug": "wedding-rajmahal",
+      "occasion": "wedding",
+      "style": "royal",
+      "formats": [
+        "2d",
+        "animated"
+      ],
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "motif": "ringBox",
+      "palette": [
+        "#3A0A16",
+        "#C9A24A",
+        "#F6EFE4"
+      ],
+      "variations": [
+        [
+          "#3A0A16",
+          "#C9A24A",
+          "#F6EFE4"
+        ],
+        [
+          "#0F1A3F",
+          "#C9A24A",
+          "#F4EEE2"
+        ],
+        [
+          "#08291F",
+          "#C9A24A",
+          "#F3EBDD"
+        ]
+      ],
+      "demo": {
+        "page": "/invite/",
+        "cover": "/templates/rajmahal/card.webp",
+        "buyUrl": "/studio/?buy=wedding-rajmahal",
+        "variations": [
+          "maroon",
+          "sapphire",
+          "emerald"
+        ]
+      }
+    },
     {
       "slug": "wedding-ivory-vows",
       "occasion": "wedding",

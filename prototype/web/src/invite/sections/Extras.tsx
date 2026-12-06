@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import config from '../config.json';
-import { fill, validDate, type EventItem, type Invitation, type Venue } from '../model';
-import { KEYS, readJSON, writeJSON } from '../storage';
+import { fill, readReply, validDate, type Answer, type EventItem, type Invitation, type Memory, type Venue } from '../model';
+import { KEYS, readJSON, removeKey, writeJSON } from '../storage';
 import { coupleLine } from './Top';
 
 /** The sticky bottom bar (wireframe §8): reply, bless and shagun one tap away, for the sections this invitation has. */
@@ -101,8 +101,9 @@ export function Footer({ inv }: { inv: Invitation }) {
   };
   return (
     <footer className="ic-foot">
+      {/* the whole tab goes to the site, also from the marketplace's live demo (a frame) */}
       {config.footerBrand && (
-        <a className="ic-foot-brand" href={config.brandUrl}>
+        <a className="ic-foot-brand" href={config.brandUrl} target="_top">
           {w.madeWith} →
         </a>
       )}
@@ -116,6 +117,7 @@ export function Footer({ inv }: { inv: Invitation }) {
       >
         {w.reportOpen}
       </button>
+      {(inv.source === 'studio' || inv.source === 'sample') && <RemoveMine inv={inv} />}
       <dialog
         ref={dlg}
         className="ic-sheet"
@@ -155,6 +157,88 @@ export function Footer({ inv }: { inv: Invitation }) {
         </button>
       </dialog>
     </footer>
+  );
+}
+
+/** what a guest's removal leaves for the hosts: no name, no token, only the totals of the answers (UJ-12 step 3) */
+export interface GuestRemoval {
+  at: number;
+  eventId: string;
+  answers: Record<string, Answer>;
+  party: number;
+}
+
+/**
+ * A guest removes their own data from the invitation (UJ-12 step 3): their reply and blessing, their shagun notes,
+ * their photos and likes, and the mark that they opened the link. The hosts are told that a guest removed their data;
+ * the answers stay only as totals. In the product the request goes to the server and the hosts get a notice.
+ */
+function RemoveMine({ inv }: { inv: Invitation }) {
+  const w = inv.words;
+  const dlg = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    const d = dlg.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  const token = inv.guest.token;
+  const remove = () => {
+    const reply = readReply(token, inv.guest.events);
+    const removal: GuestRemoval = { at: Date.now(), eventId: inv.eventId, answers: reply?.answers ?? {}, party: reply?.party ?? 0 };
+    writeJSON(KEYS.guestRemovals, [...readJSON<GuestRemoval[]>(KEYS.guestRemovals, []), removal]);
+    removeKey(KEYS.reply(token));
+    removeKey(KEYS.shagun(token));
+    removeKey(KEYS.opened(token));
+    const key = KEYS.memories(inv.eventId);
+    const kept = readJSON<Memory[]>(key, [])
+      .filter((m) => m.token !== token)
+      .map((m) => ({ ...m, likes: m.likes.filter((l) => l.token !== token) }));
+    writeJSON(key, kept);
+    setDone(true);
+  };
+  return (
+    <>
+      <button type="button" className="ic-foot-report" onClick={() => setOpen(true)}>
+        {w.removeMine}
+      </button>
+      <dialog
+        ref={dlg}
+        className="ic-sheet"
+        aria-labelledby="ic-remove-t"
+        onCancel={(e) => {
+          e.preventDefault();
+          setOpen(false);
+        }}
+      >
+        <h2 id="ic-remove-t" className="ic-sheet-t">
+          {w.removeTitle}
+        </h2>
+        {done ? (
+          <p role="status">{w.removeDone}</p>
+        ) : (
+          <>
+            <p>{w.removeText}</p>
+            <button type="button" className="ic-btn ic-btn--solid" onClick={remove}>
+              {w.removeConfirm}
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          className="ic-btn ic-btn--ghost ic-sheet-close"
+          onClick={() => {
+            setOpen(false);
+            // the page shows the invitation again without the removed data
+            if (done) window.location.reload();
+          }}
+        >
+          {w.close}
+        </button>
+      </dialog>
+    </>
   );
 }
 

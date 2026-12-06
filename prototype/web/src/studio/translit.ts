@@ -59,7 +59,7 @@ const KNOWN: Record<string, string> = {
   kumar: 'कुमार', singh: 'सिंह', kaur: 'कौर', devi: 'देवी', raj: 'राज', rajesh: 'राजेश', ram: 'राम', kabir: 'कबीर', sara: 'सारा',
   sunita: 'सुनीता', anita: 'अनीता', sita: 'सीता', gita: 'गीता', geeta: 'गीता', ravi: 'रवि', hari: 'हरि', shanti: 'शांति',
   jyoti: 'ज्योति', lakshmi: 'लक्ष्मी', mohan: 'मोहन', krishna: 'कृष्ण', prakash: 'प्रकाश', suresh: 'सुरेश', ramesh: 'रमेश',
-  mahesh: 'महेश', ganesh: 'गणेश', khan: 'ख़ान', ali: 'अली', anaya: 'अनाया', aarav: 'आरव', ishaan: 'ईशान', ananya: 'अनन्या',
+  mahesh: 'महेश', khan: 'ख़ान', ali: 'अली', anaya: 'अनाया', aarav: 'आरव', ishaan: 'ईशान', ananya: 'अनन्या',
   verma: 'वर्मा', varma: 'वर्मा', harpreet: 'हरप्रीत', gurpreet: 'गुरप्रीत',
 };
 const take = <T extends [string, ...string[]]>(list: T[], w: string, i: number) => list.find(([l]) => w.startsWith(l, i));

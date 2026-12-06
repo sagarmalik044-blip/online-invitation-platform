@@ -5,5 +5,9 @@ import '@fontsource-variable/noto-sans-devanagari/wght.css';
 import '@fontsource/cormorant-garamond/latin-600.css';
 import './studio.css';
 import { StudioApp } from './StudioApp';
+import { BuyFlow, HostHome } from './Account';
 
-createRoot(document.getElementById('studio-root')!).render(<StudioApp />);
+// the host's pages: buying a template (?buy=<slug>, from the marketplace), "My templates" (?home=1), else the studio
+const q = new URLSearchParams(window.location.search);
+const buy = q.get('buy');
+createRoot(document.getElementById('studio-root')!).render(buy ? <BuyFlow slug={buy} /> : q.get('home') === '1' ? <HostHome /> : <StudioApp />);

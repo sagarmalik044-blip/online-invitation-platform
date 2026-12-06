@@ -2,6 +2,10 @@
   "_note": "Words of the templates marketplace and template pages (E02), loaded with those pages only (their own chunk), so the homepage keeps its first-load budget. Same shape in every language.",
   "catalogue": {
     "items": {
+      "wedding-rajmahal": {
+        "name": "Rajmahal",
+        "line": "A painted palace that opens its doors for every guest"
+      },
       "wedding-ivory-vows": {
         "name": "Ivory Vows",
         "line": "Classic paper and gold for every function"
@@ -176,7 +180,7 @@
     "eyebrow": "Templates",
     "title": "Find the invitation for your moment",
     "lead": "Every design opens as a personal invitation for each guest, in their own language. Search, filter and preview before you choose.",
-    "note": "Template names, designs and details here are placeholders until the marketplace is connected.",
+    "note": "Designs marked “Live demo” are finished templates; the other names, designs and details are placeholders until the marketplace is connected.",
     "searchLabel": "Search templates",
     "searchPlaceholder": "Try “wedding” or “royal”",
     "filters": "Filters",
@@ -204,6 +208,7 @@
     "loadMore": "Show more designs",
     "languagesCount": "{n} languages",
     "languagesOne": "1 language",
+    "live": "Live demo",
     "open": "Open {name}"
   },
   "detail": {
@@ -216,6 +221,9 @@
       "desktop": "Desktop"
     },
     "previewLanguage": "Preview language",
+    "demoTitle": "Live demo of {name}: the real invitation with sample names",
+    "demoHint": "The real invitation with sample names: tap the doors, scroll, try a reply. Replies, shagun and photos in the demo are not saved.",
+    "demoOpen": "Open the demo in a new tab",
     "guestLabel": "Try a guest's name",
     "guestHint": "The invitation greets each guest by name.",
     "reduceMotion": "Reduce motion",
@@ -233,6 +241,7 @@
     "couponNote": "Coupons are checked by the server in the app.",
     "buy": "Start with this template",
     "buyNote": "Checkout opens in the app; this prototype shows the page only.",
+    "buyLive": "Sign in and buy it (a test payment in this prototype), then customise it in the studio.",
     "refund": "Refund policy",
     "refundNote": "(link from admin)",
     "includedTitle": "Included with every invitation",

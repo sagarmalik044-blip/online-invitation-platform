@@ -1,6 +1,9 @@
 // E02 keyboard check: Tab through the templates page and a template page on desktop; every stop must be a visible
 // control, scrolled into view and drawn with a focus indicator, and focus must never fall back to the page body.
 // On the phone, the filter sheet opens from its button, keeps focus inside and closes with Escape, returning focus.
+// A finished template's live demo is a frame of the real invitation: a stop inside it is measured on the element
+// focused inside the frame (its ring with the frame's own styles; in view when the frame is in view and the element
+// inside the frame's own view).
 //   node scripts/qa/market-keyboard.mjs   (from prototype/web, preview on 5174)
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -15,17 +18,33 @@ const ready = async (page, url) => {
 };
 const stop = (page) =>
   page.evaluate(() => {
-    const e = document.activeElement;
+    let e = document.activeElement;
     if (!e || e === document.body) return { body: true };
-    const r = e.getBoundingClientRect();
-    const cs = getComputedStyle(e);
+    let r = e.getBoundingClientRect();
+    let inFrame = '';
+    if (e.tagName === 'IFRAME' && e.contentDocument) {
+      const doc = e.contentDocument;
+      const inner = doc.activeElement;
+      const fr = r;
+      const fw = e.contentWindow;
+      if (inner && inner !== doc.body) {
+        const ir = inner.getBoundingClientRect();
+        const frameInView = fr.bottom > 0 && fr.top < innerHeight && fr.right > 0 && fr.left < innerWidth;
+        const innerInView = ir.bottom > 0 && ir.top < fw.innerHeight && ir.right > 0 && ir.left < fw.innerWidth;
+        // keep the frame's rectangle for "in view" unless the element inside is out of the frame's view
+        r = frameInView && innerInView ? fr : { bottom: -1, top: -1, right: -1, left: -1, width: ir.width, height: ir.height };
+        inFrame = 'iframe>';
+        e = inner;
+      }
+    }
+    const cs = (e.ownerDocument.defaultView || window).getComputedStyle(e);
     const ring = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== 'none');
     // custom option pills draw the ring on the span after the hidden input
-    const sib = e.nextElementSibling ? getComputedStyle(e.nextElementSibling) : null;
+    const sib = e.nextElementSibling ? (e.ownerDocument.defaultView || window).getComputedStyle(e.nextElementSibling) : null;
     const sibRing = !!sib && sib.outlineStyle !== 'none' && parseFloat(sib.outlineWidth) > 0;
     const name = (e.getAttribute('aria-label') || e.textContent || e.getAttribute('name') || e.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 30);
     return {
-      tag: `${e.tagName.toLowerCase()}${e.type ? `[${e.type}]` : ''}.${String(e.className).split(' ')[0]}`,
+      tag: `${inFrame}${e.tagName.toLowerCase()}${e.type ? `[${e.type}]` : ''}.${String(e.className).split(' ')[0]}`,
       name,
       inView: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth,
       size: r.width > 0 && r.height > 0,
@@ -34,7 +53,7 @@ const stop = (page) =>
     };
   });
 
-for (const url of ['/templates', '/templates/wedding-ivory-vows']) {
+for (const url of ['/templates', '/templates/wedding-ivory-vows', '/templates/wedding-rajmahal']) {
   const { context, page } = await newPage(browser, 'desk-1x');
   await ready(page, url);
   const seen = [];

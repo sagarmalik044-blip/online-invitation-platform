@@ -3,6 +3,7 @@ import { Art } from '../Art';
 import { currentTime, fill, fmtDate, fmtDay, fmtShort, readReply, repliesOpen, type Answer, type Declaration, type Invitation, type Reply, type StudioGuest } from '../model';
 import { KEYS, readJSON, writeJSON } from '../storage';
 import config from '../config.json';
+import { QrCode } from '../QrCode';
 import { coupleLine } from './Top';
 
 const ANSWERS: Answer[] = ['yes', 'maybe', 'no'];
@@ -239,6 +240,7 @@ export function Shagun({ inv }: { inv: Invitation }) {
   // a declaration belongs to a guest on the hosts' list, so the shared link only pays (FR-GIFT-05)
   const isPublicGuest = inv.source === 'public';
   const [copied, setCopied] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [amount, setAmount] = useState<number>(C.presets[1] ?? C.min);
   const [other, setOther] = useState('');
   const [declaring, setDeclaring] = useState(false);
@@ -323,6 +325,16 @@ export function Shagun({ inv }: { inv: Invitation }) {
           {copied ? ` · ${w.copied}` : ''}
         </span>
       </p>
+      {/* the UPI QR with the chosen amount, for paying from another phone (FR-GIFT-02); drawn only when asked for */}
+      <button type="button" className="ic-link ic-qr-toggle" aria-expanded={showQr} onClick={() => setShowQr((v) => !v)}>
+        {showQr ? w.shagunQrHide : w.shagunQrShow}
+      </button>
+      {showQr && (
+        <figure className="ic-qr">
+          <QrCode text={href} label={fill(w.shagunQrLabel, { name: payee || upi })} className="ic-qr-code" />
+          <figcaption>{w.shagunQrNote}</figcaption>
+        </figure>
+      )}
       <p className="ic-shagun-small">{w.shagunNote}</p>
       {!isPublicGuest && last && !declaring && (
         <p className="ic-shagun-done" role="status">

@@ -40,7 +40,10 @@ export function Poster({ item, palette, name, invite, big = false }: { item: Ite
   );
 }
 
-/** One design in a list: its printed card, occasion, formats beyond 2D, name, line, languages and the price note. */
+/**
+ * One design in a list: its printed card (a finished template with a live demo shows its own art instead), occasion,
+ * formats beyond 2D, name, line, languages and the price note.
+ */
 export function MarketCard({ item }: { item: Item }) {
   const { c, to } = useLang();
   const m = useMarketWords();
@@ -50,12 +53,17 @@ export function MarketCard({ item }: { item: Item }) {
   return (
     <TLink to={detailPath(to, item.slug)} className="mk-card">
       <span className="mk-art">
-        <Poster item={item} palette={item.palette as Palette} name={w.name} invite={c.featured.cardInvite} />
+        {item.demo ? (
+          <img className="mk-cover" src={item.demo.cover} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <Poster item={item} palette={item.palette as Palette} name={w.name} invite={c.featured.cardInvite} />
+        )}
       </span>
       <span className="mk-meta">
         <span>{occasionName(c, item.occasion)}</span>
-        {extra.length > 0 && (
+        {(extra.length > 0 || item.demo) && (
           <span className="mk-fmt">
+            {item.demo && <b className="mk-live">{m.market.live}</b>}
             {extra.map((f) => (
               <b key={f}>{formatName(m, f)}</b>
             ))}

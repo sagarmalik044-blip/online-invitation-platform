@@ -12,6 +12,7 @@ const { launch, sleep } = await import(pathToFileURL(path.join(process.cwd(), 's
 const out = process.argv[2];
 fs.mkdirSync(out, { recursive: true });
 const browser = await launch();
+const { buyTemplate } = await import(pathToFileURL(path.join(process.cwd(), 'scripts/qa/lib/host.mjs')).href);
 const R = [];
 const ok = (name, pass, value) => {
   R.push(!!pass);
@@ -30,6 +31,8 @@ const base = 'http://localhost:5174';
 await page.goto(`${base}/studio/`, { waitUntil: 'networkidle' });
 await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('ih.')).forEach((k) => localStorage.removeItem(k)));
 await page.reload({ waitUntil: 'networkidle' });
+// the host buys the template first: publishing waits for the purchase (FR-MKT-07)
+await buyTemplate(page, base);
 await sleep(1500);
 const frame = page.frameLocator('.st-device iframe');
 
@@ -97,7 +100,7 @@ ok('a guest added by hand, phone normalised', row.includes('+919876543210') && !
 // 8. import a CSV with problem rows (FR-GST-02, FR-GST-05..07)
 const csv = path.join(out, 'guests-test.csv');
 fs.writeFileSync(csv, 'Name,Mobile,Group,Language,People,Functions\nPriya Sharma,+91 91234 56789,Family,hi,3,Mehndi; Wedding\nSame Phone,9876543210,Friends,en,1,all\nBad Phone,12345,Office,en,1,all\n,9811111111,Office,en,1,all\nAnil Kumar,09812345678,Office,en,2,\n');
-await page.getByRole('button', { name: 'Import a file (CSV)' }).click();
+await page.getByRole('button', { name: 'Import a file (CSV or Excel)' }).click();
 await page.locator('dialog[open] input[type="file"]').setInputFiles(csv);
 await page.getByRole('button', { name: 'Check before adding' }).click();
 const sum = await page.locator('.st-import-sum').innerText();

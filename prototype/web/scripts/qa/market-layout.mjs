@@ -12,7 +12,8 @@ let bad = 0;
 const sizes = [[320, 640], [375, 812], [412, 915], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
 for (const lang of ['en', 'hi']) {
   for (const [w, h] of sizes) {
-    for (const route of ['/templates', '/templates/wedding-royal-court']) {
+    // the drawn preview, and a finished template's live demo (L-38)
+    for (const route of ['/templates', '/templates/wedding-royal-court', '/templates/wedding-rajmahal']) {
       const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w < 700, hasTouch: w < 700, locale: 'en-GB' });
       const page = await context.newPage();
       const url = `http://localhost:${port}${lang === 'hi' ? '/hi' : ''}${route}`;
@@ -33,6 +34,17 @@ for (const lang of ['en', 'hi']) {
           if (!b.width || !b.height || b.bottom < 0 || b.top > innerHeight * 3) continue;
           if (el.closest('.td-stage, .mk-sheet, .coll-track, .mk-art, .site-footer, .continue-zone')) continue;
           if (b.left < 8 || b.right > vw - 8) issues.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} ${Math.round(b.left)}..${Math.round(b.right)}`);
+        }
+        // a card's name inside its foil frame (drawn 10 to 11 px inside the paper; "Garden Promise" crossed it on a
+        // phone, 2026-12-06): the words themselves, measured as text
+        for (const p of document.querySelectorAll('main .mk-art .pc-paper')) {
+          const n = p.querySelector('.pc-name');
+          if (!n) continue;
+          const a = p.getBoundingClientRect();
+          const rg = document.createRange();
+          rg.selectNodeContents(n);
+          const t = rg.getBoundingClientRect();
+          if (t.width && (t.left < a.left + 11 || t.right > a.right - 11)) issues.push(`card name past its frame: ${n.textContent}`);
         }
         // masked title lines cut by their masks
         for (const m of document.querySelectorAll('main .mask.ln')) {

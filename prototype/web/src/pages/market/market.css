@@ -232,9 +232,47 @@
 .mk-poster {
   grid-template-rows: 1fr;
 }
+/* a long name stays inside the foil frame on a narrow card (in a phone's two-column list "Garden Promise" crossed
+   the frame lines, 2026-12-06): it wraps inside the frame and its size follows the card's width */
+.mk-art {
+  container-type: inline-size;
+}
+.mk-art .pc-paper {
+  padding-inline: 18px;
+}
+.mk-art .pc-name {
+  max-width: 100%;
+  font-size: min(1.5rem, 12cqi);
+  text-align: center;
+  text-wrap: balance;
+}
 .mk-poster .pc-motif {
   width: 44%;
   height: auto;
+}
+/* a finished template (L-38) shows a crop of its own art (scripts/assets/card-thumb.mjs) at the card's shape */
+.mk-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 0 26px 50px -30px rgb(0 0 0 / 0.65);
+}
+/* the first mark of a line starts at its edge when the marks wrap under the occasion (a phone's narrow card) */
+.mk-fmt .mk-live {
+  margin-left: 0;
+}
+.mk-live::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.12em;
 }
 .mk-meta,
 .mk-foot {
@@ -524,6 +562,37 @@
 .td-is-still *::after {
   animation: none !important;
   transition: none !important;
+}
+/* a finished template's live demo (FR-MKT-04): the real invitation inside the phone frame or the browser frame */
+.td-demo {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: #050507;
+}
+.td-phone .td-demo {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  border-radius: 40px;
+}
+.td-browser--demo {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 36px);
+}
+.td-browser--demo .td-demo {
+  flex: 1;
+  min-height: 0;
+}
+.td-demo-note {
+  margin-top: 12px;
+}
+.td-demo-note a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .td-try {
   display: grid;

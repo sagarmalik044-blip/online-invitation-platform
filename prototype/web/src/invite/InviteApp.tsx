@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { composeInvitation, PACKS, passKey, readReply, reducedMotion, resolveLink, SAMPLE_EVENT, upgradeEvent, WORDS, type EventData, type Lang, type LinkState, type Pack, type Reply } from './model';
+import { composeInvitation, fill, isDemo, PACKS, passKey, readReply, reducedMotion, resolveLink, SAMPLE_EVENT, stillAsked, upgradeEvent, WORDS, type EventData, type Lang, type LinkState, type Pack, type Reply } from './model';
 import { KEYS, readJSON, removeKey, writeJSON } from './storage';
 import { artUrl } from './Art';
 import { Music, trackFor, type Track } from './music';
@@ -108,11 +108,11 @@ function LinkPage({ kind, lang, children }: { kind: 'revoked' | 'unpublished' | 
  * A guest's invitation website (owner decision L-38), built from a template pack and the host's event data. Its own
  * page (`/invite/`), apart from the marketing site: guests open it from WhatsApp, often in an in-app browser, so it
  * loads none of the marketing site's code. In the studio's preview (`?preview=1`) it follows the host's draft as the
- * host types (FR-CUST-02).
+ * host types (FR-CUST-02); the marketplace's live demo (`&demo=1`) keeps the sample event.
  */
 export function InviteApp() {
   const [link, setLink] = useState<LinkState>(() => resolveLink(window.location.search));
-  const preview = link.kind === 'ok' && link.source === 'preview';
+  const preview = link.kind === 'ok' && link.source === 'preview' && !isDemo(window.location.search);
 
   // the studio sends every change of the draft; another tab's save arrives as a storage event
   useEffect(() => {
@@ -197,6 +197,11 @@ function Ended({ link }: { link: Extract<LinkState, { kind: 'ended' }> }) {
   }, [lang, inv, link.thanks, w]);
   const photos = inv.gallery.filter((p): p is string => !!p).slice(0, 3);
   const seal = artUrl(pack, 'seal');
+  // the page about InvitationHub (FR-EXP-09): this invitation's design with a link to it, credited to this event
+  const P = inviteConfig.promo;
+  const hero = artUrl(pack, 'heroPalace');
+  const designHref = pack.marketSlug ? `${fill(P.designUrl, { slug: pack.marketSlug })}?${P.attribution}=${encodeURIComponent(link.event.id)}` : inviteConfig.promoUrl;
+  const offer = P.offer.code ? P.offer.text[lang] : '';
   return (
     <div className={`ic lang-${lang} ic-ended`} style={packVars(pack, inv.palette, lang)}>
       <main>
@@ -224,12 +229,43 @@ function Ended({ link }: { link: Extract<LinkState, { kind: 'ended' }> }) {
           <h2 id="ic-promo-t" className="ic-script ic-h2">
             {w.promoTitle}
           </h2>
-          <ul className="ic-promo-list">
-            {w.promoPoints.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
-          <a className="ic-btn ic-btn--solid" href={inviteConfig.promoUrl}>
+          {/* the admin's blocks, in their order (UJ-15); none set: the default page with the call to action (UJ-15.F4) */}
+          {P.blocks.map((b) =>
+            b === 'design' && hero ? (
+              <figure key={b} className="ic-promo-design">
+                <img src={hero} alt="" loading="lazy" />
+                <figcaption>
+                  <span className="ic-caps">{w.promoDesignK}</span>
+                  <strong className="ic-script">{pack.name}</strong>
+                  <a className="ic-btn ic-btn--solid" href={designHref}>
+                    {w.promoDesignCta}
+                  </a>
+                </figcaption>
+              </figure>
+            ) : b === 'benefits' ? (
+              <ul key={b} className="ic-promo-list">
+                {w.promoPoints.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            ) : b === 'offer' && offer ? (
+              <div key={b} className="ic-promo-offer">
+                <p>{offer}</p>
+                <p className="ic-caps">{fill(w.promoOfferCode, { code: P.offer.code })}</p>
+              </div>
+            ) : b === 'faq' ? (
+              <div key={b} className="ic-promo-faq">
+                <h3 className="ic-caps">{w.promoFaqTitle}</h3>
+                {w.promoFaq.map((f) => (
+                  <details key={f.q}>
+                    <summary>{f.q}</summary>
+                    <p>{f.a}</p>
+                  </details>
+                ))}
+              </div>
+            ) : null,
+          )}
+          <a className={`ic-btn ${P.blocks.includes('design') && hero ? 'ic-btn--ghost' : 'ic-btn--solid'}`} href={inviteConfig.promoUrl}>
             {w.promoCta}
           </a>
         </section>
@@ -319,6 +355,7 @@ function Invitation({ link }: { link: Extract<LinkState, { kind: 'ok' }> }) {
   const lite = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
   const otherLang = lang === 'hi' ? 'en' : 'hi';
   const q = new URLSearchParams(window.location.search);
+  const watermark = inv.source === 'preview' && q.get('wm') === '1';
   q.set('lang', otherLang);
   q.delete('open');
 
@@ -343,7 +380,7 @@ function Invitation({ link }: { link: Extract<LinkState, { kind: 'ok' }> }) {
   };
 
   return (
-    <div ref={root} className={`ic ic--${pack.id} lang-${lang}${lite ? ' ic--lite' : ''}`} style={packVars(pack, inv.palette, lang)}>
+    <div ref={root} className={`ic ic--${pack.id} lang-${lang}${lite ? ' ic--lite' : ''}${stillAsked() ? ' ic--still' : ''}`} style={packVars(pack, inv.palette, lang)}>
       {/* on a wide screen the invitation is a phone-width column; the hero art, blurred, fills the sides */}
       <div className="ic-backdrop" aria-hidden="true" style={hero ? { backgroundImage: `url("${hero}")` } : undefined} />
       {coverUp && (
@@ -387,6 +424,13 @@ function Invitation({ link }: { link: Extract<LinkState, { kind: 'ok' }> }) {
       {opened && !coverUp && <QuickBar inv={inv} />}
       {opened && !coverUp && inv.source !== 'preview' && <InAppHint inv={inv} />}
       <Petals inv={inv} run={opened && !startOpen && !lite} />
+      {/* the studio's preview of a template not bought yet (`&wm=1`, FR-MKT-09); in the product the server sends
+          watermarked pictures to anyone without the purchase */}
+      {watermark && (
+        <div className="ic-watermark" aria-hidden="true">
+          {words.watermark}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,7 @@
 // E02: contrast of every line of the template preview (the invitation card on the phone and the desktop page) for
-// every design in the catalogue and each of its colour variations, against the card's own paper colour.
+// every design in the catalogue and each of its colour variations, against the card's own paper colour. A finished
+// template with a live demo (L-38) shows its real invitation instead of a drawn card; its words are checked on the
+// invitation itself by invite-contrast.mjs (every variation, English and Hindi), so it is listed here as skipped.
 // Colours computed as color(srgb ...) (color-mix) are read on the 0..1 scale. Large text (24 px, or 18.66 px bold)
 // needs 3:1, the rest 4.5:1.
 //   node scripts/qa/market-contrast.mjs   (from prototype/web, preview on 5174)
@@ -14,7 +16,12 @@ const { context, page } = await newPage(browser, 'desk-1x');
 const fails = [];
 let checked = 0;
 let first = true;
+const skipped = [];
 for (const it of cat.items) {
+  if (it.demo) {
+    skipped.push(it.slug);
+    continue;
+  }
   await page.goto(`http://localhost:5174/templates/${it.slug}`, { waitUntil: 'commit' });
   if (first) {
     await page.waitForFunction(() => window.__ihMeasure && window.__ihMeasure.opening().phase === 'done', null, { timeout: 90000 });
@@ -70,7 +77,8 @@ for (const it of cat.items) {
     }
   }
 }
-console.log(`checked ${checked} text lines in ${cat.items.length} designs; under the need: ${fails.length}`);
+console.log(`checked ${checked} text lines in ${cat.items.length - skipped.length} designs; under the need: ${fails.length}`);
+if (skipped.length) console.log(`skipped (live demo, checked by invite-contrast.mjs): ${skipped.join(', ')}`);
 for (const f of fails.slice(0, 60)) console.log(`  ${f}`);
 await context.close();
 await browser.close();

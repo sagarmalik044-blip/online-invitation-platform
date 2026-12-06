@@ -19,7 +19,7 @@ const fromLocalInput = (v: string) => (v ? `${v}:00${TZ_OFFSET}` : '');
  * The studio's Design tab (wireframe §5): the sections and the look on the left, the live preview in the middle,
  * every field on the right; on narrower screens one of the three at a time.
  */
-export function Design({ ev, update, ui }: { ev: EventData; update: Update; ui: Lang }) {
+export function Design({ ev, update, ui, owned }: { ev: EventData; update: Update; ui: Lang; owned: boolean }) {
   const w = useWords();
   const [sub, setSub] = useState<'fields' | 'sections' | 'preview'>('fields');
   return (
@@ -35,7 +35,7 @@ export function Design({ ev, update, ui }: { ev: EventData; update: Update; ui: 
         <SectionsPanel ev={ev} update={update} ui={ui} />
       </aside>
       <section className="st-col st-col--preview" aria-label={w.preview}>
-        <Preview ev={ev} ui={ui} />
+        <Preview ev={ev} ui={ui} owned={owned} />
       </section>
       <section className="st-col st-col--fields" aria-label={w.subFields}>
         <Fields ev={ev} update={update} ui={ui} />
@@ -185,7 +185,7 @@ function MusicPicker({ ev, update, ui }: { ev: EventData; update: Update; ui: La
  * The live preview (FR-CUST-02): the real invitation page in a frame, sent each change of the draft. "View as guest"
  * picks the language, the functions and the name, so the host sees exactly what one guest will see (FR-REN-09).
  */
-function Preview({ ev, ui }: { ev: EventData; ui: Lang }) {
+function Preview({ ev, ui, owned }: { ev: EventData; ui: Lang; owned: boolean }) {
   const w = useWords();
   const [device, setDevice] = useState<'phone' | 'laptop'>('phone');
   const [lang, setLang] = useState<Lang>(ui);
@@ -200,6 +200,8 @@ function Preview({ ev, ui }: { ev: EventData; ui: Lang }) {
   const q = new URLSearchParams({ preview: '1', lang });
   if (chosen) q.set('fx', chosen.join(','));
   if (name.trim()) q.set('name', name.trim());
+  // a watermark on the invitation until the template is bought (FR-MKT-09)
+  if (!owned) q.set('wm', '1');
   const tabUrl = `${config.inviteBase}?${q.toString()}`;
   if (!replay) q.set('open', '1');
   const src = `${config.inviteBase}?${q.toString()}`;

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import config from './config.json';
 import { KEYS, readJSON, writeJSON } from '../invite/storage';
-import type { EventData, Lang, Published, StudioGuest } from '../invite/model';
+import { PACKS, type EventData, type Lang, type Memory, type Published, type StudioGuest } from '../invite/model';
+import { buyUrl, owns } from './Account';
 import { changedGroups, guestViews, initialDraft, keepRevision, publish, readGuests, readHistory, readPublished, saveGuests, validate, type Revision } from './store';
 import { ago, Dialog, STUDIO_WORDS, t, when, WordsCtx, type StudioWords } from './ui';
 import { Design } from './Design';
@@ -99,7 +100,7 @@ export function StudioApp() {
   const [tick, setTick] = useState(0);
   useEffect(() => {
     const on = (e: StorageEvent) => {
-      if (e.key?.startsWith('ih.reply.') || e.key?.startsWith('ih.opened.')) setTick((n) => n + 1);
+      if (e.key?.startsWith('ih.reply.') || e.key?.startsWith('ih.opened.') || e.key?.startsWith('ih.memories.')) setTick((n) => n + 1);
     };
     const vis = () => document.visibilityState === 'visible' && setTick((n) => n + 1);
     window.addEventListener('storage', on);
@@ -110,9 +111,16 @@ export function StudioApp() {
     };
   }, []);
 
-  // replies that came in since the host last looked (an in-app notice on the tab, FR-NTF-05)
+  // when the host last looked at the replies (an in-app notice on the tab, FR-NTF-05)
   const [seen, setSeen] = useState(() => readJSON<number>(KEYS.seen, 0));
-  const newReplies = useMemo(() => guestViews(guests).filter((v) => v.reply && v.reply.at > seen).length, [guests, tick, seen]);
+  // replies and guests' photos (the "guests added photos" notice, L-26) that came in since the host last looked
+  const photosEventId = pub?.event.id ?? ev.id;
+  const newReplies = useMemo(
+    () =>
+      guestViews(guests).filter((v) => v.reply && v.reply.at > seen).length +
+      readJSON<Memory[]>(KEYS.memories(photosEventId), []).filter((m) => !m.reported && m.at > seen).length,
+    [guests, tick, seen, photosEventId],
+  );
   useEffect(() => {
     if (tab !== 'replies') return;
     const n = Date.now();
@@ -153,6 +161,10 @@ export function StudioApp() {
     setTab(k);
     window.history.replaceState(null, '', `#${k}`);
   };
+  // the template is bought (FR-MKT-07): until then the studio can be tried, the preview carries a watermark
+  // (FR-MKT-09) and publishing waits for the purchase
+  const pack = PACKS[ev.template];
+  const owned = owns(ev.template);
   const status = saveFailed ? w.saveFailed : saving ? w.saving : savedAt ? (Date.now() - savedAt < 4000 ? w.savedNow : t(w.savedAgo, { t: ago(Date.now() - savedAt, ui) })) : '';
 
   return (
@@ -181,6 +193,9 @@ export function StudioApp() {
             <button type="button" className="st-btn st-btn--top" onClick={() => setDialog('history')}>
               {w.history}
             </button>
+            <a className="st-btn st-btn--top" href={config.account.homeUrl}>
+              {w.myTemplates}
+            </a>
             <span className="st-pub">{pub ? t(w.publishedV, { n: pub.version }) : w.notPublished}</span>
             <button type="button" className="st-btn st-btn--gold" onClick={() => setDialog('publish')}>
               {w.publish}
@@ -200,6 +215,14 @@ export function StudioApp() {
           </div>
         </header>
         <p className="st-proto">{w.protoNote}</p>
+        {!owned && pack && (
+          <p className="st-warn st-trying">
+            {t(w.tryingNote, { name: pack.name })}{' '}
+            <a className="st-btn st-btn--small st-btn--primary" href={buyUrl(pack)}>
+              {t(w.buyThis, { name: pack.name })}
+            </a>
+          </p>
+        )}
         <nav className="st-tabs" role="tablist" aria-label={w.appName}>
           {TABS.map((k) => (
             <button key={k} id={`st-tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={`st-panel-${k}`} className="st-tab" onClick={() => go(k)}>
@@ -214,15 +237,16 @@ export function StudioApp() {
           ))}
         </nav>
         <main id={`st-panel-${tab}`} role="tabpanel" aria-labelledby={`st-tab-${tab}`} className={`st-main st-main--${tab}`}>
-          {tab === 'design' && <Design ev={ev} update={update} ui={ui} />}
+          {tab === 'design' && <Design ev={ev} update={update} ui={ui} owned={owned} />}
           {tab === 'guests' && <Guests ev={ev} guests={guests} setGuests={setGuests} ui={ui} tick={tick} onToast={setToast} />}
           {tab === 'send' && <Send ev={ev} pub={pub} guests={guests} setGuests={setGuests} ui={ui} tick={tick} onToast={setToast} />}
-          {tab === 'replies' && <Replies ev={pub?.event ?? ev} guests={guests} ui={ui} tick={tick} />}
+          {tab === 'replies' && <Replies ev={pub?.event ?? ev} guests={guests} ui={ui} tick={tick} onToast={setToast} />}
         </main>
         {dialog === 'publish' && (
           <PublishDialog
             ev={ev}
             pub={pub}
+            buyHref={owned || !pack ? null : buyUrl(pack)}
             holders={guests.length}
             ui={ui}
             onClose={() => setDialog(null)}
@@ -255,7 +279,24 @@ export function StudioApp() {
 }
 
 /** Publish (FR-CUST-05): the checks, what changed, and who already holds a link. */
-function PublishDialog({ ev, pub, holders, ui, onClose, onPublish }: { ev: EventData; pub: Published | null; holders: number; ui: Lang; onClose: () => void; onPublish: () => void }) {
+function PublishDialog({
+  ev,
+  pub,
+  buyHref,
+  holders,
+  ui,
+  onClose,
+  onPublish,
+}: {
+  ev: EventData;
+  pub: Published | null;
+  /** set while the template is not bought: publishing waits for the purchase (FR-MKT-07, FR-MKT-09) */
+  buyHref: string | null;
+  holders: number;
+  ui: Lang;
+  onClose: () => void;
+  onPublish: () => void;
+}) {
   const w = STUDIO_WORDS[ui];
   const issues = validate(ev);
   const changes = pub ? changedGroups(pub.event, ev) : [];
@@ -287,13 +328,20 @@ function PublishDialog({ ev, pub, holders, ui, onClose, onPublish }: { ev: Event
         <p>{w.noChanges}</p>
       )}
       {pub && holders > 0 && <p className="st-note">{t(w.holders, { n: holders })}</p>}
+      {buyHref && <p className="st-warn">{w.publishNeedsBuy}</p>}
       <div className="st-dialog-foot">
         <button type="button" className="st-btn" onClick={onClose}>
           {w.cancel}
         </button>
-        <button type="button" className="st-btn st-btn--primary" disabled={issues.length > 0} onClick={onPublish}>
-          {w.publishNow}
-        </button>
+        {buyHref ? (
+          <a className="st-btn st-btn--primary" href={buyHref}>
+            {w.buyToPublish}
+          </a>
+        ) : (
+          <button type="button" className="st-btn st-btn--primary" disabled={issues.length > 0} onClick={onPublish}>
+            {w.publishNow}
+          </button>
+        )}
       </div>
     </Dialog>
   );

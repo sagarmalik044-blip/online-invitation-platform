@@ -341,11 +341,15 @@ export function tookPart(token: string, eventId: string): boolean {
 
 const pickLang = (want: string | null, fallback: Lang): Lang => (want === 'hi' || want === 'en' ? want : fallback);
 
+/** `&demo=1` on a preview: the marketplace's live demo (FR-MKT-04), the sample event and never this browser's draft */
+export const isDemo = (search: string) => new URLSearchParams(search).get('demo') === '1';
+
 /**
  * Reads the address. Guest links: `?g=<token>` (`&lang=` to switch language). The studio's preview:
- * `?preview=1&fx=<function ids>&name=<guest name>&lang=` shows the host's draft. In the product the guest's link is
- * `invite.<domain>/<event-slug>/<token>` and the event comes from the server; the prototype reads the host's studio
- * from this browser's storage (`storage.ts`), and otherwise shows the sample event (the marketplace demo).
+ * `?preview=1&fx=<function ids>&name=<guest name>&lang=` shows the host's draft; with `&demo=1` (the marketplace's
+ * live demo) it shows the sample event instead. In the product the guest's link is `invite.<domain>/<event-slug>/<token>`
+ * and the event comes from the server; the prototype reads the host's studio from this browser's storage
+ * (`storage.ts`), and otherwise shows the sample event.
  */
 export function resolveLink(search: string): LinkState {
   const found = findLink(search);
@@ -375,7 +379,7 @@ function findLink(search: string): LinkState {
     return { kind: 'ok', event, guest, lang, source: 'public', version: published?.version ?? null };
   }
   if (q.get('preview') === '1') {
-    const event = upgradeEvent(readJSON<EventData | null>(KEYS.draft, null) ?? SAMPLE_EVENT);
+    const event = isDemo(search) ? SAMPLE_EVENT : upgradeEvent(readJSON<EventData | null>(KEYS.draft, null) ?? SAMPLE_EVENT);
     const lang = pickLang(q.get('lang'), 'en');
     const fx = q.get('fx');
     const name = q.get('name')?.trim() || WORDS[lang].previewGuest;
@@ -427,8 +431,12 @@ export function fmtShort(iso: string): string {
   return `${g('day')} · ${g('month')} · ${g('year')}`;
 }
 
-/** whether the visitor asked the system for less motion */
-export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/**
+ * whether the visitor asked for less motion: the system's setting, or `?still=1` (the marketplace demo's "Reduce
+ * motion" switch, FR-MKT-04)
+ */
+export const stillAsked = () => new URLSearchParams(window.location.search).get('still') === '1';
+export const reducedMotion = () => stillAsked() || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** a map link is shown as a link only on an allowed map host (FR-CUST-11); anything else is plain text */
 export function isMapLink(url: string, hosts: string[]): boolean {

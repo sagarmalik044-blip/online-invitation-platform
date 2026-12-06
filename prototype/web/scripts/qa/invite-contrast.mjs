@@ -18,8 +18,13 @@ const context = await browser.newContext({ viewport: { width: w, height: h }, de
 const page = await context.newPage();
 await page.goto(`http://localhost:5174/invite/${query}`, { waitUntil: 'networkidle' });
 await sleep(800);
-await page.click('.ic-open');
-await sleep(3200);
+// a page without the gateway (after the event, a link page) is measured as it opens; the FAQ answers are opened
+if (await page.$('.ic-open')) {
+  await page.click('.ic-open');
+  await sleep(3200);
+} else {
+  await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+}
 // one slow pass, so every reveal and lazy picture has come in
 for (let y = 0; y < (await page.evaluate(() => document.documentElement.scrollHeight)); y += 400) {
   await page.evaluate((v) => window.scrollTo(0, v), y);

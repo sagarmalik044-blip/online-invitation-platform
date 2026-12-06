@@ -2,6 +2,7 @@
   "_note": "Template pack (owner decision L-38): a royal Rajasthani palace wedding invitation website. Everything a designer or the admin changes lives here: the palette, the fonts, the art files (art-briefs/rajmahal-prompt.md; null shows a drawn stand-in until the art kit is in), where the cover's arch opening sits in the cover art (percent of the art's box), the sections and their order, and the motion timings.",
   "id": "rajmahal",
   "name": "Rajmahal",
+  "marketSlug": "wedding-rajmahal",
   "palette": {
     "maroon": "#5A0F1E",
     "maroonDeep": "#3A0A16",

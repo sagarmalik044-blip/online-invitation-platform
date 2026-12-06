@@ -1943,6 +1943,81 @@ button.ic-link {
   padding: 8px 0;
   border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
 }
+/* this invitation's design, with a link to it in the marketplace (UJ-15 step 5) */
+.ic-promo-design {
+  position: relative;
+  max-width: 360px;
+  margin: 22px auto 8px;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+}
+.ic-promo-design img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+.ic-promo-design figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 48px 14px 18px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--maroon-deep) 94%, transparent) 55%, transparent);
+}
+.ic-promo-design figcaption .ic-caps {
+  font-size: 12px;
+  color: var(--gold-soft);
+}
+.ic-promo-design strong {
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ivory);
+}
+.ic-promo-offer {
+  max-width: 26em;
+  margin: 0 auto 18px;
+  padding: 14px 16px;
+  border: 1px dashed var(--gold);
+  border-radius: 12px;
+  font-size: 17px;
+}
+.ic-promo-offer p {
+  margin: 0;
+}
+.ic-promo-faq {
+  max-width: 28em;
+  margin: 4px auto 24px;
+  text-align: left;
+}
+.ic-promo-faq h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: center;
+  color: var(--gold-soft);
+}
+.ic-promo-faq details {
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+}
+.ic-promo-faq summary {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 18px;
+}
+.ic-promo-faq summary:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 2px;
+}
+.ic-promo-faq p {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.5;
+}
 
 /* ---------- a link that no longer works, or not published yet (FR-INV-04) ---------- */
 .ic-linkpage {
@@ -1986,6 +2061,30 @@ button.ic-link {
 .ic-shagun-id {
   margin: 12px 0 0;
   font-size: 15px;
+  color: #e3eee8;
+}
+/* the UPI QR, shown when asked for (FR-GIFT-02): black on white with its quiet zone, so every scanner reads it */
+.ic-qr-toggle {
+  margin-top: 6px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.ic-qr {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 8px auto 0;
+}
+.ic-qr-code {
+  width: 200px;
+  height: 200px;
+  border-radius: 10px;
+}
+.ic-qr figcaption {
+  max-width: 22em;
+  font-size: 14px;
   color: #e3eee8;
 }
 .ic-contacts {
@@ -2102,4 +2201,41 @@ button.ic-link {
   .ic-bar-btn.is-glow {
     animation: ic-ring 3s steps(1, end) 1;
   }
+}
+/* the studio's preview of a template not bought yet (FR-MKT-09): a large outlined word over the page, never
+   in the way of a tap */
+.ic-watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-family: var(--f-caps);
+  font-size: clamp(56px, 16vw, 140px);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--ivory) 55%, transparent);
+  transform: rotate(-28deg);
+}
+/* the same for `?still=1`: the marketplace demo's "Reduce motion" switch (FR-MKT-04) */
+.ic--still [data-rv],
+.ic--still .ic-hero-words > * {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.ic--still .ic-toran,
+.ic--still .ic-open {
+  animation: none;
+}
+.ic--still .ic-cover,
+.ic--still .ic-cover-stage,
+.ic--still .ic-door {
+  transition-duration: 0.3s !important;
+  transition-delay: 0s !important;
+}
+.ic--still .ic-bar-btn.is-glow {
+  animation: ic-ring 3s steps(1, end) 1;
 }

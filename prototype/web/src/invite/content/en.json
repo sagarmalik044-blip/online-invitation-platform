@@ -51,6 +51,7 @@
   "answerNeeded": "Please answer for every function.",
   "pendingBlessing": "Your blessing will appear here once the hosts approve it.",
   "previewGuest": "Guest",
+  "watermark": "Preview",
   "revokedTitle": "This link is no longer valid",
   "revokedText": "The hosts have sent a new link for this invitation. Please ask them for it.",
   "unpublishedTitle": "This invitation is not ready yet",
@@ -66,6 +67,10 @@
   "shagunText": "Send your blessings from your own UPI app, straight to the hosts' UPI ID. No fee, and nobody holds the money in between.",
   "payUpi": "Pay with a UPI app",
   "copyUpi": "Copy the UPI ID",
+  "shagunQrShow": "Show the UPI QR code",
+  "shagunQrHide": "Hide the QR code",
+  "shagunQrNote": "Scan it with any UPI app on another phone. It carries the amount chosen above.",
+  "shagunQrLabel": "UPI QR code to send shagun to {name}",
   "copied": "UPI ID copied",
   "contacts": "For any help",
   "call": "Call",
@@ -82,6 +87,11 @@
   "calendarText": "{fn} · {couple}",
   "madeWith": "Made with InvitationHub",
   "reportOpen": "Report this invitation",
+  "removeMine": "Remove my data",
+  "removeTitle": "Remove my data from this invitation",
+  "removeText": "This removes your reply and blessing, your shagun notes, your photos and your likes from this invitation. The hosts are told that a guest removed their data; your answers stay only as totals, without your name.",
+  "removeConfirm": "Remove my data",
+  "removeDone": "Your data was removed from this invitation.",
   "reportTitle": "Report this invitation",
   "reportWhy": "What is wrong?",
   "reportCats": {
@@ -122,6 +132,24 @@
     "Replies, blessings and shagun in one place for the hosts"
   ],
   "promoCta": "See the templates",
+  "promoDesignK": "This invitation's design",
+  "promoDesignCta": "Make one like this",
+  "promoOfferCode": "Code: {code}",
+  "promoFaqTitle": "Questions",
+  "promoFaq": [
+    {
+      "q": "How do my guests open it?",
+      "a": "Each guest gets their own link by WhatsApp or another app and opens it in the phone's browser. No app and no login."
+    },
+    {
+      "q": "Does each guest see only their functions?",
+      "a": "Yes. You tick the functions for each guest, and their invitation shows only those, in their language."
+    },
+    {
+      "q": "How does shagun work?",
+      "a": "Guests send shagun from their own UPI app straight to your UPI ID. InvitationHub never holds the money and takes no fee on gifts."
+    }
+  ],
   "memories": "Memories from guests",
   "memoriesHelp": "Add your photos of the celebration. Everyone with an invitation can see them; nobody can download them here.",
   "addMemory": "Add photos",

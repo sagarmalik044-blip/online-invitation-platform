@@ -354,16 +354,19 @@ img {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+/* each section: its switch or "always on" on the left, the move buttons in their own column on the right */
 .st-section-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px;
+  column-gap: 6px;
 }
-.st-section-row > label,
-.st-section-row > .st-locked {
-  flex: 1;
+.st-section-row > .st-small {
+  grid-column: 1 / -1;
+  padding-left: 48px;
+}
+.st-move {
+  flex-wrap: nowrap;
 }
 .st-label-row > label,
 .st-field > label,
@@ -611,10 +614,11 @@ img {
 }
 .st-locked {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
   min-height: 36px;
   padding-left: 48px;
+  line-height: 1.25;
 }
 .st-locked .st-muted {
   font-size: 12px;
@@ -885,6 +889,71 @@ img {
   object-fit: cover;
   filter: blur(9px) saturate(0.7);
   transform: scale(1.15);
+}
+/* the guests' photos after the host bought the download (UJ-07) */
+.st-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.st-photos li {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.st-photos img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.st-photo-by {
+  font-weight: 600;
+}
+.st-h4 {
+  margin: 18px 0 4px;
+  font-size: 15px;
+}
+.st-exports {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.st-exports li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+/* the checkout of the photo download: what is bought, the price line from admin, the tax line */
+.st-checkout {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.st-checkout div {
+  display: grid;
+  grid-template-columns: minmax(90px, 0.35fr) 1fr;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.st-checkout dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+.st-checkout dd {
+  margin: 0;
 }
 .st-music-row {
   display: flex;
@@ -1311,4 +1380,137 @@ img {
   .st-switch-ui::after {
     transition: none;
   }
+}
+
+/* ---------- QR codes of guests' links (FR-INV-07, wireframe §7) ---------- */
+.st-qr-one {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.st-qr-code {
+  width: 220px;
+  height: 220px;
+}
+.st-qr-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: auto;
+  padding: 20px clamp(14px, 4vw, 40px) 40px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.st-qr-sheet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.st-qr-sheet-event {
+  margin: 14px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.st-qr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-qr-grid li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: center;
+  break-inside: avoid;
+}
+.st-qr-grid .st-qr-code {
+  width: 160px;
+  height: 160px;
+}
+@media print {
+  body.st-printing-sheet > :not(.st-qr-sheet) {
+    display: none !important;
+  }
+  .st-qr-sheet {
+    position: static;
+    overflow: visible;
+    padding: 0;
+    background: #fff;
+  }
+  .st-qr-sheet-bar {
+    display: none;
+  }
+  .st-qr-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- the host's pages around the studio: buying a template and "My templates" (UJ-01, FR-MKT-07, 08) ---------- */
+.st-account {
+  display: grid;
+  justify-items: center;
+  padding: 28px 16px 80px;
+}
+.st-account-card {
+  width: min(560px, 100%);
+  padding: 22px 22px 18px;
+  background: var(--panel);
+}
+.st-account-card--wide {
+  width: min(880px, 100%);
+}
+.st-account-card .st-field input {
+  width: 100%;
+}
+.st-tpl-card {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 14px;
+  align-items: center;
+  margin: 12px 0 16px;
+}
+.st-tpl-card img {
+  width: 96px;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.st-tpl-card > div {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.st-tpl-name {
+  font-family: 'Cormorant Garamond', 'Noto Sans Devanagari Variable', Georgia, serif;
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--maroon);
+}
+.st-owned {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.st-owned li {
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.st-trying {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 10px auto 0;
+  max-width: 1180px;
 }

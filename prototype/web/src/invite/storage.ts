@@ -32,6 +32,24 @@ export const KEYS = {
   seen: 'ih.studio.seen',
   /** a guest's shagun declarations, by link token (FR-GIFT-05) */
   shagun: (token: string) => `ih.shagun.${token}`,
+  /** the host's purchase of the event's photo download, by event id (FR-DL-01; a test payment in the prototype) */
+  photoPurchase: (eventId: string) => `ih.studio.photoPurchase.${eventId}`,
+  /** the prepared downloads of the event's photos with their expiry and download log, by event id (FR-DL-03) */
+  photoExports: (eventId: string) => `ih.studio.photoExports.${eventId}`,
+  /** the host signed in to buy (UJ-01 step 5; a prototype account: no password, nothing leaves the browser) */
+  account: 'ih.account',
+  /** the host's request to delete the account, with the end of its grace period (UJ-12 step 2) */
+  deletion: 'ih.account.deletion',
+  /** purchase records kept after an account is deleted, without the person (UJ-12: as the law needs) */
+  retained: 'ih.retained',
+  /** guests who removed their data from an invitation, for the host's notice (UJ-12 step 3; no names kept) */
+  guestRemovals: 'ih.guestRemovals',
+  /** the templates the host bought (FR-MKT-08 "My templates"; FR-MKT-07: a test payment in the prototype) */
+  entitlements: 'ih.entitlements',
+  /** the host's approved guest imports, kept so one can be undone within the set hours (FR-GST-12, BR-66) */
+  imports: 'ih.studio.imports',
+  /** when the host last looked at the guests' photos (the "guests added photos" notice, L-26) */
+  photosSeen: (eventId: string) => `ih.studio.photosSeen.${eventId}`,
 };
 
 export function readJSON<T>(key: string, fallback: T): T {
