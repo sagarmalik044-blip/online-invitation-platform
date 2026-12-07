@@ -1,6 +1,6 @@
 # Phases 1 to 4: completion report (owner decision L-40)
 
-Written 2026-12-07 at the end of the work the owner asked for: "phase 4 tak ke sare kam complete kro" (2026-12-06), "phase 4 tak ka kha hai yani 1,2,3,4 me bhi koi chij baki na rahe", and "thik kro or phase 4 tak ki sari chijje complete kr ke do binna error ke sari chijje" (2026-12-06 night). The tracker is `PHASE-4-PLAN.md`; every row there has its status and its check. **Git:** at the owner's word ("Commit the working tree changes with a sensible message", 2026-12-07) the work was committed as `b3a18b9` on `claude/invitationhub-marketing-prototype-d523db` (not merged into `main`, which is `64582b7`). After that commit, uncommitted: the accessibility re-run after the axe fixes and its results, the final scorecard, this report's last sections, the hand-off documents, `scripts/qa/diag/` and `scripts/qa/run/`.
+Written 2026-12-07 at the end of the work the owner asked for: "phase 4 tak ke sare kam complete kro" (2026-12-06), "phase 4 tak ka kha hai yani 1,2,3,4 me bhi koi chij baki na rahe", and "thik kro or phase 4 tak ki sari chijje complete kr ke do binna error ke sari chijje" (2026-12-06 night). The tracker is `PHASE-4-PLAN.md`; every row there has its status and its check. **Git:** at the owner's word ("Commit the working tree changes with a sensible message", twice on 2026-12-07) the work was committed on `claude/invitationhub-marketing-prototype-d523db` as `b3a18b9` (the tracker up to the axe fixes) and `c581c38` (the accessibility re-run, the final scorecard, this report's last sections, the hand-off, `scripts/qa/diag/` and `scripts/qa/run/`); then, at the owner's word ("merge kro jo bhi required hai merge ke liye"), `main` was fast-forwarded to the branch.
 
 ## Hinglish mein saar
 
@@ -8,7 +8,7 @@ Written 2026-12-07 at the end of the work the owner asked for: "phase 4 tak ke s
 - **Jaanch:** register ki koi row bina jaanch ke nahi bachi (3 December ko 24 thi). Aakhri regression mein 42 scripts chale, 41 saaf; a11y wali kamiyan theek karke a11y (dono keyboard sweeps samet), `site.mjs` aur `e01.mjs` dobara chalaye, sab saaf. Baaki 37 scripts in chhote fixes (ARIA, menu ka shabd, phones ki row ka focus) se pehle chale the. Scorecard **77.8 %** (P0 24 of 33); 2026-12-07 subah 61.6 % (P0 18), 3 December ko 32.5 % (P0 10).
 - **Abhi bhi FAIL ya adhoore, kaaran ke saath:** B02 counter (cold load par frames atakte hain, QA-42, kaam baaki), B04 U5 (100 ms screenshot ki seema), B09 aur C02 (measuring method aapka sawaal), A05 (pehle ki capture nahi), A06 (naya bloom check pehli baar mein fail, aapka sawaal P4-09), C05 phone par 6x CPU (governor ki raftaar, P2-02 aapka faisla), A10 (art 21 se 23), C01 (reference ki recording mein carousel snap nahi).
 - **Agent ka bacha kaam (aapke faisle ke bina ho sakta hai):** QA-42 (cold load ka atakna, Chrome trace) aur P2-03 (3D naam ke 13 akshar batch karke draw calls kam karna).
-- **Sirf aap:** section 4 ki list: apne Chrome aur phones par jaanch, template corrections aur L-39a, art 21 se 23, measuring method ke sawaal (A2-13, A2-17, A2-10, P4-09) aur notes (P4-07, P4-08, P4-12), P2-02, BR-93, S-12, gift income model, native speakers, assets, vakeel aur CA, Phase 5 accounts, merge.
+- **Sirf aap:** section 4 ki list: apne Chrome aur phones par jaanch, template corrections aur L-39a, art 21 se 23, measuring method ke sawaal (A2-13, A2-17, A2-10, P4-09) aur notes (P4-07, P4-08, P4-12), P2-02, BR-93, S-12, gift income model, native speakers, assets, vakeel aur CA, Phase 5 accounts. (Commit aur main mein merge 2026-12-07 ko aapke kehne par ho chuke hain.)
 
 ## 1. What was done, by tracker part
 
@@ -84,7 +84,7 @@ Nothing below can be closed by the agent; each needs the owner's word, the owner
 - **Assets and staging (QA-15, QA-20, QA-21, QA-22, QA-26, P1-02, P1-03, P1-06):** the hero two mid-flight frames, the balloon, the ring box velvet, the rose, the envelope, the hero two figure, the featured card's colours, the ivory look's gold: each needs a model, a texture or a visible change you choose.
 - **Lawyer and CA (B-04):** the legal review questions, the CA's confirmation of the LEDGER J-14 and J-04 review, the GST rate in the staff console's quote (left empty until confirmed).
 - **Phase 5 accounts:** Oracle Cloud, Cloudflare, Cashfree and Razorpay (sandbox first). The agent never opens accounts, keys or payments.
-- **Commit and merge:** `b3a18b9` was committed at your word on 2026-12-07; what came after it (listed at the top) is uncommitted. A further commit, and merging the branch into `main`, wait for your word.
+- **Commit and merge:** done at your word on 2026-12-07 (`b3a18b9`, `c581c38`, then `main` fast-forwarded to the branch). Any new commit or merge waits for your word again.
 
 
 ## 5. Mistakes made in this work, and how they were repaired
