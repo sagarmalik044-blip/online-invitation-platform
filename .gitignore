@@ -52,3 +52,7 @@ arrowflow/
 # Raw art the owner generates for templates (ChatGPT downloads). Large originals stay out of git;
 # the optimised files that ship are under prototype/web/public/templates/ and listed in ASSET-MANIFEST.md.
 prototype/web/art-inbox/
+
+# The reference site's raw harness recordings (raw-ref-desk-1x.json, raw-ref-touch.json): measurement input kept out
+# of git by design (only the numbers go to prototype/web/qa/metrics/); a local copy so they survive temp cleanups.
+prototype/web/harness-ref/

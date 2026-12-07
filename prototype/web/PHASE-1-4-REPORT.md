@@ -1,10 +1,14 @@
 # Phases 1 to 4: completion report (owner decision L-40)
 
-Written 2026-12-07 at the end of the work the owner asked for: "phase 4 tak ke sare kam complete kro" (2026-12-06), "phase 4 tak ka kha hai yani 1,2,3,4 me bhi koi chij baki na rahe", and "thik kro or phase 4 tak ki sari chijje complete kr ke do binna error ke sari chijje" (2026-12-06 night). The tracker is `PHASE-4-PLAN.md`; every row there has its status and its check. **Nothing is committed** (the owner's rule: no commit without their word); the branch is still `b0a567e` plus these uncommitted changes.
+Written 2026-12-07 at the end of the work the owner asked for: "phase 4 tak ke sare kam complete kro" (2026-12-06), "phase 4 tak ka kha hai yani 1,2,3,4 me bhi koi chij baki na rahe", and "thik kro or phase 4 tak ki sari chijje complete kr ke do binna error ke sari chijje" (2026-12-06 night). The tracker is `PHASE-4-PLAN.md`; every row there has its status and its check. **Git:** at the owner's word ("Commit the working tree changes with a sensible message", 2026-12-07) the work was committed as `b3a18b9` on `claude/invitationhub-marketing-prototype-d523db` (not merged into `main`, which is `64582b7`). After that commit, uncommitted: the accessibility re-run after the axe fixes and its results, the final scorecard, this report's last sections, the hand-off documents, `scripts/qa/diag/` and `scripts/qa/run/`.
 
 ## Hinglish mein saar
 
-<!-- SUMMARY -->
+- **Kya ho gaya:** tracker (`PHASE-4-PLAN.md`) ke saare hisse A, B1 se B13 aur C1 se C7 jitne agent kar sakta hai utne poore hain, har ek apni check script ke saath. Website A (photo download khareedna, event ke baad ka page, QR, Excel import, template khareedna, data export aur delete, 5 nayi bhashayein, CC0 music, card/3D/video formats), Website B (staff console `/admin/`, partners portal `/portal/`), marketing site ke baaki pages, design system doc aur phone test script ban gaye.
+- **Jaanch:** register ki koi row bina jaanch ke nahi bachi (3 December ko 24 thi). Aakhri regression mein 42 scripts chale, 41 saaf; a11y wali kamiyan theek karke a11y (dono keyboard sweeps samet), `site.mjs` aur `e01.mjs` dobara chalaye, sab saaf. Baaki 37 scripts in chhote fixes (ARIA, menu ka shabd, phones ki row ka focus) se pehle chale the. Scorecard **77.8 %** (P0 24 of 33); 2026-12-07 subah 61.6 % (P0 18), 3 December ko 32.5 % (P0 10).
+- **Abhi bhi FAIL ya adhoore, kaaran ke saath:** B02 counter (cold load par frames atakte hain, QA-42, kaam baaki), B04 U5 (100 ms screenshot ki seema), B09 aur C02 (measuring method aapka sawaal), A05 (pehle ki capture nahi), A06 (naya bloom check pehli baar mein fail, aapka sawaal P4-09), C05 phone par 6x CPU (governor ki raftaar, P2-02 aapka faisla), A10 (art 21 se 23), C01 (reference ki recording mein carousel snap nahi).
+- **Agent ka bacha kaam (aapke faisle ke bina ho sakta hai):** QA-42 (cold load ka atakna, Chrome trace) aur P2-03 (3D naam ke 13 akshar batch karke draw calls kam karna).
+- **Sirf aap:** section 4 ki list: apne Chrome aur phones par jaanch, template corrections aur L-39a, art 21 se 23, measuring method ke sawaal (A2-13, A2-17, A2-10, P4-09) aur notes (P4-07, P4-08, P4-12), P2-02, BR-93, S-12, gift income model, native speakers, assets, vakeel aur CA, Phase 5 accounts, merge.
 
 ## 1. What was done, by tracker part
 
@@ -37,11 +41,27 @@ A1 to A4 done on 2026-12-06 (T-037 wave 2, T-038, L-38 to L-40 in the detail doc
 | C4 | Every FAIL and PARTIAL row fixed or explained, without changing a measuring method | done 2026-12-07, row by row in section 2. Fixed: A03 (colour blindness, P4-02), C04 (24 sizes and 156 page loads clean), C05 on desktop (the governor, P4-10), F01 (P4-01), F02 (P4-04 and P4-11; its colour contrast is judged as seen, P4-12). Explained, no method changed: A05 (its Laplacian row has no earlier capture: A2-17), A06 (a new bloom sub-check fails on its first run: P4-09), B02 (counter frames stall during the cold load: A2-14, QA-42), B04 (U5 at 18.7 % on a 100 ms screenshot measure: A2-15), B09 (A2-13), C02 (M1: A2-10), C05 on the phone at 6x (the governor's speed: P2-02), A10 (art 21 to 23), C01 (the reference's recording has no carousel snap and no touch wipe origin) |
 | C5 | The open defects | done 2026-12-07 as far as the agent can: each row in `DEFECT-REGISTER.md` carries its 2026-12-07 state. Fixed or improved here: A2-01 (openings 6 to 11 s at 4x and 6x, were 20 to 45 s; desktop reaches 2d at 6x), A2-22 and A2-23 (by the recorded recommendations), P2-21 / A2-24 (198.0 KB, inside 200), P4-01 to P4-08, P4-10. Measured again and left open with the reason: P2-02 (about 9 s at 30 fps on a 2x screen, was 24 s; the owner's choice), A2-14 and QA-42 (the cold-load stall), P2-03 (batching the 13 moving letters, a performance pass of its own), A2-12 (see section 2). The owner's: A2-10, A2-13, A2-17, P4-09, and the asset items QA-15, QA-20 to QA-22, QA-26, P1-02, P1-03, P1-06 |
 | C6 | The open design questions with their recorded recommendations | done (section 3) |
-| C7 | The full regression and a new scorecard | <!-- C7 --> |
+| C7 | The full regression and a new scorecard | done 2026-12-07: `scripts/qa/run/regression.sh` (42 scripts, one at a time): 41 clean and `a11y-check.mjs` 4 FAIL, which led to P4-11 and P4-12; after the fixes `a11y-check.mjs` 11 of 11, `site.mjs` 49 of 49, `e01.mjs` 21 of 21. The timing runs alone (`scripts/qa/run/perf.sh`). Scorecard 77.8 % (158 of 203), P0 24 of 33, no NOT-RUN row (section 2) |
 
 
 ## 2. The checks on the final build
-<!-- CHECKS -->
+All on 2026-12-07, from `prototype/web` with the production preview on port 5174, one run at a time (logs in the session's scratchpad, results in `qa/results/` and `qa/metrics/`).
+
+**Scorecard** (`SCORECARD.md`, `node scripts/scorecard.mjs`): weighted **77.8 %** (158 of 203), P0 **24 of 33**; PASS 38, PARTIAL 2 (A10, C01), FAIL 6 (A06, B02, B04, B09, C02, C05), BLOCKED 1 (A05), NOT-RUN 0, OWNER-PENDING 5 (A02, B16, C07, D06, F05), OWNER-PASS 1. The release gate (every P0, 99.9 %, no open S1 or S2) is not met; the rows left are in the summary above.
+
+**Static and build:** `checks.mjs` 10 of 10: type check and build; homepage first-load JavaScript 198.0 KB (budget 200); fonts in English and Hindi; contrast 550 of 550 pairs and the colour-blind check 550 of 550 in protanopia, deuteranopia and tritanopia; the symbol scan 0 hits in 233 files; the claims scan 0 unexplained hits; console clean in both languages. `python -I tools/xref_check.py`: 0 errors.
+
+**Against the reference** (`perf.sh`: harness `measure`, `analyze`, `compare`): desktop 61 of 67 comparisons inside tolerance (2 more are owner-decided differences); outside: B02 counter roll 741.6 ms against 516.5, last 3 percent 883 against 600, curve RMSE 0.063 against 0.06 (A2-14, QA-42); B04 U5 1186 ms against 1458 (A2-15); B09 cover closing and opening (A2-13). Touch 8 of 9 (M1, A2-10).
+
+**Register parts** (`register.mjs`): C04 Home at 12 sizes, portrait and landscape, English and Hindi (24 runs) and every further page at the same sizes (156 page loads): no sideways scroll, no text past an edge, no overlap, the header whole (P4-07). C05 8 of 9: every profile and tier within two refreshes at 4x; desktop 3d-low at 6x reaches 2d (P4-10); the phone's 3d-low at 6x keeps 3d-low (P2-02); an in-app browser gets 2d. C03 3 of 3, F01 7 of 7, A10 2 of 2 (partial: art 21 to 23), C01 partial (reference recording).
+
+**Sharpness** (`sharpness.mjs`): no CSS blur; DOM text on whole device pixels at DPR 1 and 2 (0 and 0); the Laplacian row BLOCKED, no earlier capture (A2-17); black point 10.1 and 10.9 of 255; the new bloom sub-check FAIL on its first run (P4-09).
+
+**Accessibility** (`a11y-check.mjs`, after P4-11): 11 of 11: axe on 14 pages in English and Hindi on a desktop and a phone and on the studio, the invitation, the console, the card and the portal, no serious or critical violation (colour contrast as seen, P4-12); the skip link; the canvas hidden; the pause control; keyboard on Home 89 stops, on the templates pages 0 problems, on the further pages 206 stops.
+
+**Functional regression** (`regression.sh`): `site.mjs` 49 of 49, `portal-check.mjs` 20 of 20, `admin-check.mjs` 35 of 35, `studio-check.mjs` 18 of 18, `features-check.mjs` 18 of 18, `invite-check.mjs` 12 of 12, `invite-contrast.mjs` 151 of 151 (English guest) and 178 of 178 (Hindi guest), `photos-check.mjs` 11 of 11, `qr-check.mjs` 9 of 9, `xlsx-check.mjs` 9 of 9, `buy-check.mjs` 13 of 13, `data-check.mjs` 7 of 7, `lang-check.mjs` 22 of 22, `languages-check.mjs` 4 of 4, `formats-check.mjs` 11 of 11, `music-check.mjs` 8 of 8, `inapp-check.mjs` 42 of 42, `scene-check.mjs` 20 of 20, `market.mjs` 45 of 45, `market-layout.mjs` 0 problems, `market-keyboard.mjs` 0 problems, `market-contrast.mjs` 1,183 lines and none under its need, `b13.mjs` 8 of 8, `e01.mjs` 21 of 21, `hero-titles.mjs` 0 problems, `header-wipe.mjs` 400 frames and none under 3:1, `looks.mjs` no errors, `touch-targets.mjs` nothing under 44 px, seven Home sweeps (desktop English, Hindi, 3d-low, 2d, static; phone English, Hindi) no issues.
+
+**Frames** (`home-frames.mjs`, first pass through Home): longest frame 17.2 ms on the desktop, 17.0 on the emulated phone, 17.4 on 2d, and one frame of 33.2 ms on 3d-low; p90 16.8 ms everywhere. P2-02 measured again with `scripts/qa/diag/p202.mjs` (DEFECT-REGISTER).
 
 ## 3. Recommendations applied (C6), each reversible by the owner
 - **P2-15** header pills: the logo and every control on solid pills in their surface's colour (applied before; kept).
@@ -64,7 +84,7 @@ Nothing below can be closed by the agent; each needs the owner's word, the owner
 - **Assets and staging (QA-15, QA-20, QA-21, QA-22, QA-26, P1-02, P1-03, P1-06):** the hero two mid-flight frames, the balloon, the ring box velvet, the rose, the envelope, the hero two figure, the featured card's colours, the ivory look's gold: each needs a model, a texture or a visible change you choose.
 - **Lawyer and CA (B-04):** the legal review questions, the CA's confirmation of the LEDGER J-14 and J-04 review, the GST rate in the staff console's quote (left empty until confirmed).
 - **Phase 5 accounts:** Oracle Cloud, Cloudflare, Cashfree and Razorpay (sandbox first). The agent never opens accounts, keys or payments.
-- **Commit and merge:** nothing is committed since `b0a567e`; committing and merging into `main` wait for your word.
+- **Commit and merge:** `b3a18b9` was committed at your word on 2026-12-07; what came after it (listed at the top) is uncommitted. A further commit, and merging the branch into `main`, wait for your word.
 
 
 ## 5. Mistakes made in this work, and how they were repaired
