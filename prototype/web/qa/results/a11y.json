@@ -1,0 +1,126 @@
+{
+ "generated": "2026-12-07T08:34:15.966Z",
+ "results": [
+  {
+   "source": "script",
+   "at": "2026-12-07T08:34:15.966Z",
+   "id": "F02",
+   "check": "axe on the marketing site, desk-1x, en: no serious or critical violation",
+   "value": "/ aria-prohibited-attr (serious, 5) .jr-head > .jr-side.jr-par[data-par=\"b\"] > .jr-sub[data-sub= | / color-contrast (serious, 49) #intro-eyebrow | / label-content-name-mismatch (serious, 1) .menu-btn | /templates label-content-name-mismatch (serious, 1) .menu-btn | /templates/wedding-ivory-vows label-content-name-mismatch (serious, 1) .menu-btn",
+   "tolerance": "0 serious or critical",
+   "status": "FAIL",
+   "evidence": "scripts/qa/a11y-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:34:15.966Z",
+   "id": "F02",
+   "check": "axe on the marketing site, desk-1x, hi: no serious or critical violation",
+   "value": "/hi aria-prohibited-attr (serious, 5) .jr-head > .jr-side.jr-par[data-par=\"b\"] > .jr-sub[data-sub= | /hi color-contrast (serious, 48) #intro-eyebrow | /hi label-content-name-mismatch (serious, 1) .menu-btn | /hi/templates label-content-name-mismatch (serious, 1) .menu-btn | /hi/templates/wedding-ivory-vows label-content-name-mismatch (serious, 1) .menu-btn",
+   "tolerance": "0 serious or critical",
+   "status": "FAIL",
+   "evidence": "scripts/qa/a11y-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:34:15.966Z",
+   "id": "F02",
+   "check": "axe on the marketing site, touch, en: no serious or critical violation",
+   "value": "/ aria-prohibited-attr (serious, 4) .jr-copy--invite > .jr-side.jr-par[data-par=\"b\"] > .jr-sub[d | / color-contrast (serious, 48) #intro-eyebrow | / scrollable-region-focusable (serious, 1) .pv-fan | /about color-contrast (serious, 19) #principles-title | /how-it-works color-contrast (serious, 59) .sp-step:nth-child(1) > .sp-step-n[aria-hidden=\"true\"]",
+   "tolerance": "0 serious or critical",
+   "status": "FAIL",
+   "evidence": "scripts/qa/a11y-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:34:15.966Z",
+   "id": "F02",
+   "check": "axe on the marketing site, touch, hi: no serious or critical violation",
+   "value": "/hi aria-prohibited-attr (serious, 4) .jr-copy--invite > .jr-side.jr-par[data-par=\"b\"] > .jr-sub[d | /hi color-contrast (serious, 49) #intro-eyebrow | /hi scrollable-region-focusable (serious, 1) .pv-fan | /hi/about color-contrast (serious, 19) #principles-title | /hi/how-it-works color-contrast (serious, 59) .sp-step:nth-child(1) > .sp-step-n[aria-hidden=\"true\"]",
+   "tolerance": "0 serious or critical",
+   "status": "FAIL",
+   "evidence": "scripts/qa/a11y-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:34:15.966Z",
+   "id": "F02",
+   "check": "axe on the studio, the invitation, the staff console, the printable card and the partners' portal: no serious or critical violation",
+   "value": "5 pages",
+   "tolerance": "0 serious or critical",
+   "status": "PASS",
+   "evidence": "scripts/qa/a11y-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:34:15.966Z",
+   "id": "F02",
+   "check": "the skip link is the first stop and moves focus to the main content",
+   "value": "skip-link → #main; focus then on #main",
+   "tolerance": "first Tab on the skip link; Enter puts focus on #main",
+   "status": "PASS",
+   "evidence": "scripts/qa/a11y-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:34:15.966Z",
+   "id": "F02",
+   "check": "every canvas is hidden from assistive technology",
+   "value": "1 of 1 canvases",
+   "tolerance": "all",
+   "status": "PASS",
+   "evidence": "scripts/qa/a11y-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:34:15.966Z",
+   "id": "F02",
+   "check": "a pause control for the background motion, with its state announced",
+   "value": "{\"before\":\"false\",\"after\":\"true\",\"label\":\"Play background motion\"}",
+   "tolerance": "a button whose pressed state changes",
+   "status": "PASS",
+   "evidence": "scripts/qa/a11y-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:34:15.966Z",
+   "id": "F02",
+   "check": "keyboard on Home: every stop visible, in view and ringed",
+   "value": "89 stops, no problem",
+   "tolerance": "no problem reported by keyboard.mjs",
+   "status": "PASS",
+   "evidence": "scripts/qa/a11y-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:34:15.966Z",
+   "id": "F02",
+   "check": "keyboard on the templates pages: every stop visible, in view and ringed; the filter sheet keeps focus",
+   "value": "0 problems",
+   "tolerance": "problems: 0 from market-keyboard.mjs",
+   "status": "PASS",
+   "evidence": "scripts/qa/a11y-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:34:15.966Z",
+   "id": "F02",
+   "check": "keyboard on the further pages (site.mjs)",
+   "value": "206 stops on 10 pages",
+   "tolerance": "PASS in qa/results/site.json",
+   "status": "PASS",
+   "evidence": "scripts/qa/a11y-check.mjs",
+   "note": ""
+  }
+ ]
+}

@@ -92,22 +92,23 @@ export function Capabilities() {
             {k.title}
           </h2>
           <div className="caps-try" data-rv="fade">
-            <label htmlFor="caps-name" className="caps-label">
-              {k.tryLabel}
+            {/* the words and the field are one label, so the whole of it is the tap target on a phone (C03) */}
+            <label className="caps-field">
+              <span className="caps-label">{k.tryLabel}</span>
+              <input
+                id="caps-name"
+                className="caps-input"
+                type="text"
+                autoComplete="off"
+                autoCapitalize="words"
+                spellCheck={false}
+                maxLength={CAP.nameMax}
+                placeholder={c.story.guest}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                aria-describedby="caps-hint"
+              />
             </label>
-            <input
-              id="caps-name"
-              className="caps-input"
-              type="text"
-              autoComplete="off"
-              autoCapitalize="words"
-              spellCheck={false}
-              maxLength={CAP.nameMax}
-              placeholder={c.story.guest}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              aria-describedby="caps-hint"
-            />
             <p id="caps-hint" className="caps-hint">
               {k.tryHint}
             </p>

@@ -64,10 +64,28 @@ export function Personalise() {
     const el = fan.current;
     if (!el) return;
     const slots = Array.from(el.querySelectorAll<HTMLElement>('.pv-scale'));
-    const fit = () => slots.forEach((s) => s.style.setProperty('--k', (s.getBoundingClientRect().width / 388).toFixed(4)));
+    // on narrow screens the phones are a row that scrolls sideways: the row then takes keyboard focus (the arrow keys
+    // scroll it) as a group named by the section's title, so a keyboard reaches every phone (axe
+    // scrollable-region-focusable, F02, 2026-12-07); on wide screens nothing scrolls and it stays out of the tab order
+    const focusable = () => {
+      if (el.scrollWidth > el.clientWidth + 1) {
+        el.tabIndex = 0;
+        el.setAttribute('role', 'group');
+        el.setAttribute('aria-labelledby', 'pv-title');
+      } else {
+        el.removeAttribute('tabindex');
+        el.removeAttribute('role');
+        el.removeAttribute('aria-labelledby');
+      }
+    };
+    const fit = () => {
+      slots.forEach((s) => s.style.setProperty('--k', (s.getBoundingClientRect().width / 388).toFixed(4)));
+      focusable();
+    };
     fit();
     const ro = new ResizeObserver(fit);
     slots.forEach((s) => ro.observe(s));
+    ro.observe(el);
     return () => ro.disconnect();
   }, []);
 

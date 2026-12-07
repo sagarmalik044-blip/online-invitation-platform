@@ -1,20 +1,27 @@
 {
- "generated": "2026-12-03T11:24:32.764Z",
+ "generated": "2026-12-07T07:31:36.437Z",
  "theme": "atelier",
  "res": {
   "desk-1x": {
-   "nameLapVar": 2204,
-   "textLapVar": 3849,
+   "nameLapVar": 2213,
+   "textLapVar": 3851,
    "groundP01": 10.1,
    "groundP50": 21.4,
-   "fractionalTextTransforms": 2
+   "fractionalTextTransforms": 0,
+   "bloom": {
+    "darkGain": 0.89,
+    "darkNoise": 1.25,
+    "darkGainP99": 28.7,
+    "darkNoiseP99": 2.7,
+    "topGain": -3.04
+   }
   },
   "desk-2x": {
-   "nameLapVar": 738,
-   "textLapVar": 1450,
-   "groundP01": 11.8,
+   "nameLapVar": 735,
+   "textLapVar": 1457,
+   "groundP01": 10.9,
    "groundP50": 21.4,
-   "fractionalTextTransforms": 2
+   "fractionalTextTransforms": 0
   }
  }
 }

@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-03T11:23:24.578Z",
+ "generated": "2026-12-07T07:58:44.160Z",
  "results": [
   {
    "source": "script",
-   "at": "2026-12-03T11:23:09.825Z",
+   "at": "2026-12-07T07:58:30.198Z",
    "id": "B13",
    "check": "hero one's frame bends during a fast scroll (6 wheel steps of 100 px, 16 ms apart)",
-   "value": "peak bend 0.68",
+   "value": "peak bend 0.59",
    "tolerance": "at least 0.25 of the full bend",
    "status": "PASS",
    "evidence": "scripts/qa/b13.mjs",
@@ -14,7 +14,7 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:23:09.826Z",
+   "at": "2026-12-07T07:58:30.199Z",
    "id": "B13",
    "check": "hero one's frame is flat again 1.5 s after the scroll",
    "value": "bend 0.000",
@@ -25,10 +25,10 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:23:13.589Z",
+   "at": "2026-12-07T07:58:33.941Z",
    "id": "B13",
    "check": "the journey's end card bends during a fast scroll (6 wheel steps of 100 px, 16 ms apart)",
-   "value": "peak bend 0.60",
+   "value": "peak bend 0.61",
    "tolerance": "at least 0.25 of the full bend",
    "status": "PASS",
    "evidence": "scripts/qa/b13.mjs",
@@ -36,7 +36,7 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:23:13.589Z",
+   "at": "2026-12-07T07:58:33.941Z",
    "id": "B13",
    "check": "the journey's end card is flat again 1.5 s after the scroll",
    "value": "bend 0.000",
@@ -47,7 +47,7 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:23:17.651Z",
+   "at": "2026-12-07T07:58:37.767Z",
    "id": "B13",
    "check": "the thread shows once the journey has left (share of the screen, drawn)",
    "value": "5.09 %",
@@ -58,10 +58,10 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:23:17.651Z",
+   "at": "2026-12-07T07:58:37.767Z",
    "id": "B13",
    "check": "the thread is drawn on along its path, not shown at once (60 ms after the page brings it up)",
-   "value": "1.42 % then 5.09 %",
+   "value": "1.20 % then 5.09 %",
    "tolerance": "below 60 % of the drawn thread",
    "status": "PASS",
    "evidence": "scripts/qa/b13.mjs",
@@ -69,7 +69,7 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:23:20.911Z",
+   "at": "2026-12-07T07:58:40.619Z",
    "id": "B13",
    "check": "the thread moves with the page (80 px of scroll, centroid of the drawn thread; nearer parts move a little more, perspective)",
    "value": "moved 81.2 px (1.01 x the scroll), 98 % of it still in view",
@@ -80,7 +80,7 @@
   },
   {
    "source": "script",
-   "at": "2026-12-03T11:23:24.312Z",
+   "at": "2026-12-07T07:58:43.843Z",
    "id": "B13",
    "check": "the thread retracts when the page goes back above it",
    "value": "0.000 %, canvas mode journey",

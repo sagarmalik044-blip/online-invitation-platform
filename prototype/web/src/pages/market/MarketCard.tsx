@@ -4,6 +4,7 @@ import { TLink } from '../../components/TLink';
 import { Monogram } from '../../components/Logo';
 import { MotifSvg, type Motif } from '../../art/Motifs';
 import { paperTex } from '../../sections/Featured';
+import type { CardCopy } from '../../components/PhoneScreen';
 import type { Item, Palette } from './catalogue';
 import { useMarketWords, type MarketWords } from './words';
 
@@ -15,6 +16,17 @@ export const itemWords = (m: MarketWords, it: Item) => m.catalogue.items[it.slug
 export const occasionName = (c: Content, occ: string) => c.templates[occ as OccKey]?.name ?? occ;
 export const formatName = (m: MarketWords, f: string) => m.catalogue.formats[f as FormatKey] ?? f;
 export const detailPath = (to: (p: string) => string, slug: string) => to(`${config.routes.templates}/${slug}`);
+
+/**
+ * The invitation words a design shows for its occasion, in a given language (Home's cards, then the templates
+ * pages' own); used by a template's preview and the Playground.
+ */
+export function cardFor(k: Content, mk: MarketWords, occ: string): CardCopy {
+  if (occ === 'wedding') return k.story.card;
+  const cap = (k.capCards as unknown as Record<string, CardCopy | undefined>)[occ];
+  if (cap) return cap;
+  return (mk.catalogue.cards as unknown as Record<string, CardCopy | undefined>)[occ] ?? k.story.card;
+}
 
 /**
  * The printed card of a design (the same card stock, foil rule, motif and type as Home's featured preview), in one

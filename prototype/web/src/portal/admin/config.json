@@ -1,0 +1,28 @@
+{
+  "_note": "Settings of the staff console prototype (B10; Website B's staff realm, admin.invitationhub.site in the product, MFA required). R-1: change here, not in code; in the product each is an admin setting, versioned and audited. staff: the sample staff a reviewer can act as, to see maker-checker work (the approver must be another person); no passwords in the prototype. strikeDays: the strike-through price is the lowest real price of this many days, computed, never typed (BR-101). approvalAbovePct: a discount above this needs a second admin (UJ-10 step 4; PROPOSED). gstPct: left empty until the CA confirms the rate, so the quote shows the tax line as 'from admin'. canaryPct: the share of buyers who see a canary version first (WIREFRAMES §11). rolloutSteps: a flag's gradual rollout (UJ-11). failoverBelowPct: a gateway method's success rate under which new checkouts of that method move to the warm gateway (FR-PAY-13; admin-set, PROPOSED). killReviewHours: a kill switch needs a second admin's review within this time (BR-151). stopWithinSec: a stopped event's guest pages change within this time (FR-RSK-04). riskThreshold: the score at which a case opens (FR-RSK-02; admin-set, PROPOSED). languages: the launch languages a template's QA covers (OD-10). qa: the automatic template QA matrix (FR-REN-11).",
+  "productHost": "admin.invitationhub.site",
+  "siteUrl": "/",
+  "staff": [
+    { "id": "admin1", "role": "admin" },
+    { "id": "admin2", "role": "admin" },
+    { "id": "support1", "role": "support" },
+    { "id": "finance1", "role": "finance" }
+  ],
+  "strikeDays": 30,
+  "approvalAbovePct": 40,
+  "gstPct": null,
+  "canaryPct": 5,
+  "rolloutSteps": [1, 10, 50, 100],
+  "failoverBelowPct": 90,
+  "killReviewHours": 24,
+  "stopWithinSec": 60,
+  "riskThreshold": 50,
+  "languages": ["en", "hi", "mr", "gu", "bn", "ta", "te"],
+  "qa": {
+    "devices": ["3d-high", "3d-low", "2d", "static"],
+    "browsers": ["whatsapp", "instagram", "facebook", "telegram", "chrome", "safari"],
+    "names": ["long", "short", "missing"],
+    "network": ["slow 3G", "offline after load"],
+    "other": ["every function combination", "reduced motion", "size and speed budgets"]
+  }
+}

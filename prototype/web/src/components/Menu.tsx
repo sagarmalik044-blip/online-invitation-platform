@@ -9,6 +9,7 @@ import { useSurface } from '../theme/useSurface';
 import { Arrow } from './Arrow';
 import { Monogram } from './Logo';
 import { cubicBezier } from '../engine/ease';
+import type { RouteKey } from '../app/routes';
 
 /** card rise and drop, matched to the measured reference (config `motion.menu`) */
 const MM = config.motion.menu;
@@ -34,6 +35,8 @@ const LINKS: { key: 'home' | 'templates' | 'about'; path: string }[] = [
   { key: 'templates', path: config.routes.templates },
   { key: 'about', path: config.routes.about },
 ];
+/** the smaller second list of pages under the main links (config `menuMore`) */
+const MORE = (config.menuMore as RouteKey[]).filter((k) => k in config.routes);
 
 /**
  * The menu as stacked cards over the page (owner decision L-35, reference B08): under the header at the right, a
@@ -155,6 +158,17 @@ export function Menu({ open, onClose, buttonRef }: { open: boolean; onClose: () 
               </li>
             ))}
           </ul>
+          {MORE.length > 0 && (
+            <ul className="menu-more">
+              {MORE.map((k) => (
+                <li key={k}>
+                  <TLink to={to(config.routes[k])} className="menu-more-link" aria-current={bare === config.routes[k] ? 'page' : undefined} onClick={onClose}>
+                    {c.nav[k]}
+                  </TLink>
+                </li>
+              ))}
+            </ul>
+          )}
         </nav>
         <div className="menu-card menu-card--info" data-menu-item="" data-surface={cardSurface} data-surface-local="">
           <p className="menu-tagline t-accent">{c.menu.tagline}</p>

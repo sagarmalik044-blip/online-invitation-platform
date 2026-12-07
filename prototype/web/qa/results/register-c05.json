@@ -1,0 +1,104 @@
+{
+ "generated": "2026-12-07T07:54:20.290Z",
+ "results": [
+  {
+   "source": "script",
+   "at": "2026-12-07T07:54:15.160Z",
+   "id": "C05",
+   "check": "desk-1x 3d-low at 4x: p90 frame time within one frame at 60 Hz",
+   "value": "p90 33.3 ms, opening 9 s, tier after 3d-low | tier-3d is-revealed",
+   "tolerance": "p90 ≤ 33.3 ms",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c05)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T07:54:15.160Z",
+   "id": "C05",
+   "check": "desk-1x 3d-low at 6x: a weak device runs 2d or keeps within one frame",
+   "value": "p90 49.9 ms, tier after 2d | is-revealed, opening 11 s",
+   "tolerance": "p90 ≤ 33.3 ms, or stepped down to 2d",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c05)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T07:54:15.160Z",
+   "id": "C05",
+   "check": "desk-1x 2d at 4x: p90 frame time within one frame at 60 Hz",
+   "value": "p90 33.2 ms, opening 7 s",
+   "tolerance": "p90 ≤ 33.3 ms",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c05)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T07:54:15.160Z",
+   "id": "C05",
+   "check": "desk-1x 2d at 6x: a weak device runs 2d or keeps within one frame",
+   "value": "p90 33.5 ms, tier after 2d | is-revealed, opening 8 s",
+   "tolerance": "p90 ≤ 33.3 ms, or stepped down to 2d",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c05)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T07:54:15.160Z",
+   "id": "C05",
+   "check": "touch 3d-low at 4x: p90 frame time within one frame at 60 Hz",
+   "value": "p90 33.3 ms, opening 8 s, tier after 3d-low | ih-smooth tier-3d lenis is-revealed",
+   "tolerance": "p90 ≤ 33.3 ms",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c05)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T07:54:15.160Z",
+   "id": "C05",
+   "check": "touch 3d-low at 6x: a weak device runs 2d or keeps within one frame",
+   "value": "p90 49.9 ms, tier after 3d-low | ih-smooth tier-3d lenis is-revealed, opening 11 s",
+   "tolerance": "p90 ≤ 33.3 ms, or stepped down to 2d",
+   "status": "FAIL",
+   "evidence": "scripts/qa/register.mjs (c05)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T07:54:15.160Z",
+   "id": "C05",
+   "check": "touch 2d at 4x: p90 frame time within one frame at 60 Hz",
+   "value": "p90 33.3 ms, opening 6 s",
+   "tolerance": "p90 ≤ 33.3 ms",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c05)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T07:54:15.160Z",
+   "id": "C05",
+   "check": "touch 2d at 6x: a weak device runs 2d or keeps within one frame",
+   "value": "p90 33.5 ms, tier after 2d | is-revealed, opening 8 s",
+   "tolerance": "p90 ≤ 33.3 ms, or stepped down to 2d",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c05)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T07:54:20.139Z",
+   "id": "C05",
+   "check": "an in-app browser (Instagram) gets the 2d tier",
+   "value": "2d",
+   "tolerance": "2d",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c05)",
+   "note": ""
+  }
+ ]
+}

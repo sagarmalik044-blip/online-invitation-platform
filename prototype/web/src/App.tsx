@@ -10,8 +10,8 @@ import { ScrollIndicator } from './components/ScrollIndicator';
 import { GpuWarm } from './components/GpuWarm';
 import { ArtDefs } from './art/Motifs';
 import { Home } from './pages/Home';
-import { Stub } from './pages/Stub';
 import { loadMarket } from './pages/market/load';
+import { loadSite } from './pages/site/load';
 import { AVAILABLE, config, useLang } from './app/i18n';
 import { useTier } from './app/useTier';
 import { scrollModeFor, setSmoothScroll } from './engine/scroll';
@@ -30,6 +30,19 @@ const Cursor = lazy(() => import('./components/Cursor').then((m) => ({ default: 
 // the templates marketplace and template pages are their own chunk (E02; `pages/market/load.ts`)
 const Templates = lazy(() => loadMarket().then((m) => ({ default: m.Templates })));
 const TemplateDetail = lazy(() => loadMarket().then((m) => ({ default: m.TemplateDetailRoute })));
+// the site's further pages (E03 to E07) are one more chunk (`pages/site/load.ts`)
+const About = lazy(() => loadSite().then((m) => ({ default: m.About })));
+const HowItWorks = lazy(() => loadSite().then((m) => ({ default: m.HowItWorksPage })));
+const Playground = lazy(() => loadSite().then((m) => ({ default: m.Playground })));
+const Pricing = lazy(() => loadSite().then((m) => ({ default: m.Pricing })));
+const FaqPage = lazy(() => loadSite().then((m) => ({ default: m.FaqPage })));
+const Contact = lazy(() => loadSite().then((m) => ({ default: m.Contact })));
+const Start = lazy(() => loadSite().then((m) => ({ default: m.Start })));
+const Partners = lazy(() => loadSite().then((m) => ({ default: m.Partners })));
+const Occasions = lazy(() => loadSite().then((m) => ({ default: m.OccasionsIndex })));
+const Occasion = lazy(() => loadSite().then((m) => ({ default: m.OccasionRoute })));
+const Referral = lazy(() => loadSite().then((m) => ({ default: m.Referral })));
+const R = config.routes;
 const DebugHud = lazy(() => import('./components/DebugHud').then((m) => ({ default: m.DebugHud })));
 const debugOn = config.features.debugHud && new URLSearchParams(window.location.search).has('debug');
 
@@ -83,9 +96,20 @@ function PageRoutes() {
       <Routes location={location ?? undefined}>
         {prefixes.flatMap((p) => [
           <Route key={`${p}/`} path={`${p}/`} element={<Home />} />,
-          <Route key={`${p}/templates`} path={`${p}${config.routes.templates}`} element={<Templates />} />,
-          <Route key={`${p}/templates/:slug`} path={`${p}${config.routes.templates}/:slug`} element={<TemplateDetail />} />,
-          <Route key={`${p}/about`} path={`${p}${config.routes.about}`} element={<Stub page="about" />} />,
+          <Route key={`${p}/templates`} path={`${p}${R.templates}`} element={<Templates />} />,
+          <Route key={`${p}/templates/:slug`} path={`${p}${R.templates}/:slug`} element={<TemplateDetail />} />,
+          <Route key={`${p}/about`} path={`${p}${R.about}`} element={<About />} />,
+          <Route key={`${p}/how`} path={`${p}${R.how}`} element={<HowItWorks />} />,
+          <Route key={`${p}/playground`} path={`${p}${R.playground}`} element={<Playground />} />,
+          <Route key={`${p}/pricing`} path={`${p}${R.pricing}`} element={<Pricing />} />,
+          <Route key={`${p}/faq`} path={`${p}${R.faq}`} element={<FaqPage />} />,
+          <Route key={`${p}/contact`} path={`${p}${R.contact}`} element={<Contact />} />,
+          <Route key={`${p}/start`} path={`${p}${R.start}`} element={<Start />} />,
+          <Route key={`${p}/partners`} path={`${p}${R.partners}`} element={<Partners />} />,
+          <Route key={`${p}/occasions`} path={`${p}${R.occasions}`} element={<Occasions />} />,
+          <Route key={`${p}/occasions/:occasion`} path={`${p}${R.occasions}/:occasion`} element={<Occasion />} />,
+          // a partner's link: records the click, then opens its page (FR-INF-05)
+          <Route key={`${p}/r/:code`} path={`${p}${config.referralPath}/:code`} element={<Referral />} />,
         ])}
         <Route path="*" element={<Home />} />
       </Routes>

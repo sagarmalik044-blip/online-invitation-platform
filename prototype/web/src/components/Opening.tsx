@@ -170,7 +170,10 @@ export function Opening() {
         const now = performance.now();
         const tailNow = u >= u97 && shown < 0.97;
         if (!COUNTER.stepMs || u >= 1 || tailNow || now - lastStep >= COUNTER.stepMs) {
-          shown = Math.max(shown, counterCurve(uc));
+          // before the last 3 percent the course is read leadMs ahead: the digits take rollMs to land, so what is seen
+          // then follows the course (the last 3 percent keep their timing to the lock)
+          const lead = u < u97 ? (COUNTER.leadMs ?? 0) / 1000 / run : 0;
+          shown = Math.max(shown, counterCurve(u < u97 ? Math.min(C97, uc + lead) : uc));
           lastStep = now;
         }
         if (opening.t >= opening.lockAt) el.classList.add('is-locked');

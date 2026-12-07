@@ -1,0 +1,28 @@
+{
+ "generated": "2026-12-07T01:27:34.230Z",
+ "results": [
+  {
+   "source": "script",
+   "at": "2026-12-07T01:27:34.227Z",
+   "id": "A10",
+   "check": "every shipped picture, model and sound is in the asset manifest with its source and licence, at the size it states",
+   "value": "30 rows, 41 files",
+   "tolerance": "no missing or unlisted file, no size difference, every row with a source and a licence",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (a10)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T01:27:34.230Z",
+   "id": "A10",
+   "check": "stand-ins still in place, as the register records them",
+   "value": "rows 27, 28, 29: drawn stand-ins for kit items 21 to 23, waiting for the owner's art (an owner item)",
+   "tolerance": "each stand-in recorded as such",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (a10)",
+   "partial": true,
+   "note": "the owner supplies the art that replaces them"
+  }
+ ]
+}

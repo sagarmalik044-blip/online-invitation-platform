@@ -1,0 +1,225 @@
+{
+ "generated": "2026-12-07T08:29:01.377Z",
+ "results": [
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "A04",
+   "check": "3d-high: no emissive light on any material; metals reflect the environment",
+   "value": "44 materials, 18 metals, 0 emissive, environment true",
+   "tolerance": "0 emissive; environment set; every metal envMapIntensity > 0",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "A07",
+   "check": "3d-high: the name is extruded, bevelled and smooth-normalled, every letter of the brand",
+   "value": "{\"extruded\":true,\"bevelEnabled\":true,\"bevelSegments\":4,\"smoothNormals\":1,\"letters\":13}",
+   "tolerance": "bevel on, at least 2 bevel segments, at least half the wall triangles smooth-shaded, 13 letters",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "D02",
+   "check": "hero 1: the name inside the screen, at least 40 % of its width, drawn at the device pixel ratio",
+   "value": "rect {\"x0\":240,\"y0\":261,\"x1\":1043,\"y1\":369,\"behind\":0}, stage dpr 1, device 1",
+   "tolerance": "inside the viewport; width ≥ 40 %; stage dpr = device pixel ratio",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "A04",
+   "check": "3d-low: no emissive light on any material; metals reflect the environment",
+   "value": "44 materials, 20 metals, 0 emissive, environment true",
+   "tolerance": "0 emissive; environment set; every metal envMapIntensity > 0",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "A07",
+   "check": "3d-low: the name is extruded, bevelled and smooth-normalled, every letter of the brand",
+   "value": "{\"extruded\":true,\"bevelEnabled\":true,\"bevelSegments\":2,\"smoothNormals\":1,\"letters\":13}",
+   "tolerance": "bevel on, at least 2 bevel segments, at least half the wall triangles smooth-shaded, 13 letters",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "A07",
+   "check": "the opening finishes, with captures at fixed times; the header carries the logo",
+   "value": "done at 5655 ms, 6 captures (opening-*.png), logo true",
+   "tolerance": "phase done; 6 captures; logo in the header",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "D01",
+   "check": "at least four heroes, each with its own camera and colour world, its copy in the DOM",
+   "value": "name, invite, rings, occasions; cameras 4 distinct; colour worlds 4 distinct; copy in the DOM for 4",
+   "tolerance": "≥ 4 heroes, all distinct",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "D01",
+   "check": "no object over the copy at 12 points of each hold",
+   "value": "48 positions",
+   "tolerance": "0 overlaps of object bounds with readable copy",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "D04",
+   "check": "rings and pearls: the parts on screen, never over the copy at 12 points",
+   "value": "3 parts (Group, Group, Mesh); 0 overlaps",
+   "tolerance": "≥ 3 parts (two rings and the pearls); 0 overlaps",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "D03",
+   "check": "the story: every beat reached and captured with its objects on screen",
+   "value": "phone:1, arrives:1, opens:1, hands:1, transport:2, venue:3; rail marks 6",
+   "tolerance": "every beat of config story.beats (6) with at least one object on screen",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "D05",
+   "check": "every occasion in focus in turn, each in its own colour world, its label linked to its template row",
+   "value": "7 of 7 occasions; 7 worlds; links #feat-wedding #feat-engagement #feat-birthday #feat-babyShower #feat-housewarming #feat-anniversary #feat-festival",
+   "tolerance": "7 occasions, 7 worlds, every link to an existing row",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "A09",
+   "check": "a pointer sweep never spreads a hero's objects apart",
+   "value": "largest spread ratio: name 1.000, rings 1.000, occasions 1.006",
+   "tolerance": "objects' mean distance from their centre grows by at most 5 % during the sweep",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "A09",
+   "check": "no pointer or scroll handler in the scene code pushes objects apart (source scan)",
+   "value": "45 files with pointer or scroll handling scanned",
+   "tolerance": "no code (outside comments) that repels, scatters, explodes or gives impulses",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "D01",
+   "check": "390 x 844: no object over the copy at 12 points of each hold",
+   "value": "48 positions",
+   "tolerance": "0 overlaps of object bounds with readable copy",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "D01",
+   "check": "844 x 390: no object over the copy at 12 points of each hold",
+   "value": "48 positions",
+   "tolerance": "0 overlaps of object bounds with readable copy",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "D01",
+   "check": "1024 x 768: no object over the copy at 12 points of each hold",
+   "value": "48 positions",
+   "tolerance": "0 overlaps of object bounds with readable copy",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "D01",
+   "check": "568 x 320: no object over the copy at 12 points of each hold",
+   "value": "48 positions",
+   "tolerance": "0 overlaps of object bounds with readable copy",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "B05",
+   "check": "a page change: the colour comes in as a circle centred on the click, and grows",
+   "value": "37 frames sampled, 10 kept; centre 1007,38 for a click at 1007,38; radius 1 → 1325",
+   "tolerance": "every sampled frame centred within 2 px of the click; radius never shrinks; ≥ 10 points",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "B05",
+   "check": "a section wipe: its circle's x is the pointer's, it rises from low in the frame, and runs back when scrolled back",
+   "value": "featured: centre 896,656 for the pointer at 896,320; radius forward 141,197,252,306,358,409,458,506,553,598 back 598,553,506,458,409,358,306,252,197,141",
+   "tolerance": "x within 2 px of the pointer; y at least 82 % of the screen height (the design); radius back at its start when scrolled back",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:29:01.377Z",
+   "id": "D07",
+   "check": "continuity: across every flight, the largest change spreads out over smaller scroll steps or over time (no pop or cut)",
+   "value": "flight 0: step 40.4, in 8 parts at most 36.2 (0.89); over time 36.2 in 2 captures, largest 25.4; animations: ps-quad|240 15 values; flight 1: step 80.3, in 8 parts at most 18.6 (0.23); flight 2: step 28.1, in 8 parts at most 14.2 (0.5); exit 3: step 7.9, in 8 parts at most 6.8 (0.86)",
+   "tolerance": "the largest step is under 25 of 255, or its largest eighth is under 0.6 of it, or it runs over time: over at least 3 captures with none carrying 0.6 of it, or as an animation of at least 150 ms whose target takes at least 5 opacity values",
+   "status": "PASS",
+   "evidence": "scripts/qa/scene-check.mjs",
+   "note": ""
+  }
+ ]
+}

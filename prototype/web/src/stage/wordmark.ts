@@ -102,6 +102,8 @@ export class Wordmark {
   /** current door opening 0..1 and the gap's scale, for gapWorld() */
   private doorScale = 1;
   private gapZ = 0;
+  /** how the letters are built, for the QA hook (A07: extruded, bevelled, smooth-normalled) */
+  meta = { extruded: true, bevelEnabled: false, bevelSegments: 0, smoothNormals: 0, letters: 0 };
 
   constructor(lib: Lib, opts: WordmarkOptions) {
     const high = lib.quality === 'high';
@@ -165,6 +167,26 @@ export class Wordmark {
       if (i === split) gap = ((xs[i - 1]! + (G.glyphs[word[i - 1]!]?.adv ?? 0) + xs[i]!) / 2 - total / 2) * S;
     }
     this.gapX = gap;
+    // the share of wall triangles whose three vertex normals differ (smooth shading), measured on the first letter
+    const smoothShare = (g: THREE.BufferGeometry | undefined) => {
+      const walls = g?.groups.find((x) => x.materialIndex === 1);
+      const nor = g?.attributes.normal;
+      if (!walls || !nor) return 0;
+      let n = 0;
+      let s = 0;
+      for (let i = walls.start; i + 2 < walls.start + walls.count; i += 3) {
+        n++;
+        for (let j = 1; j < 3; j++) {
+          if (Math.abs(nor.getX(i + j) - nor.getX(i)) + Math.abs(nor.getY(i + j) - nor.getY(i)) + Math.abs(nor.getZ(i + j) - nor.getZ(i)) > 1e-3) {
+            s++;
+            break;
+          }
+        }
+      }
+      return n ? s / n : 0;
+    };
+    const firstLetter = geos.find((g) => !!g.attributes.position);
+    this.meta = { extruded: true, bevelEnabled: !!ext.bevelEnabled, bevelSegments: ext.bevelSegments ?? 0, smoothNormals: Math.round(smoothShare(firstLetter) * 1000) / 1000, letters: geos.filter((g) => !!g.attributes.position).length };
     const half = opts.width / 2;
     for (let i = 0; i < word.length; i++) {
       if (word[i] === ' ') continue;

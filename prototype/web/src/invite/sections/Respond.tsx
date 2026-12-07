@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Art } from '../Art';
-import { currentTime, fill, fmtDate, fmtDay, fmtShort, readReply, repliesOpen, type Answer, type Declaration, type Invitation, type Reply, type StudioGuest } from '../model';
+import { currentTime, fill, fmtDate, fmtDay, fmtShort, locale, readReply, repliesOpen, type Answer, type Declaration, type Invitation, type Reply, type StudioGuest } from '../model';
 import { KEYS, readJSON, writeJSON } from '../storage';
 import config from '../config.json';
 import { QrCode } from '../QrCode';
@@ -248,7 +248,7 @@ export function Shagun({ inv }: { inv: Invitation }) {
   const { upi, payee } = inv.shagun;
   const amt = other.trim() ? Number(other) : amount;
   const valid = Number.isFinite(amt) && amt >= C.min && amt <= C.max;
-  const rupees = (n: number) => new Intl.NumberFormat(inv.lang === 'hi' ? 'hi-IN' : 'en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+  const rupees = (n: number) => new Intl.NumberFormat(locale(inv.lang), { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
   // the note carries a short gift reference, never the guest's name (FR-GIFT-02)
   const note = `Shagun ${inv.guest.token.slice(0, 6)}`;
   const href = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(payee)}&cu=INR&tn=${encodeURIComponent(note)}${valid ? `&am=${amt.toFixed(2)}` : ''}`;

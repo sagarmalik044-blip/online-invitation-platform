@@ -769,8 +769,11 @@ html.static-tier .site-header [data-hd-in] {
   box-shadow: 0 0 0 1px var(--line-strong) inset;
   transition: background-color 240ms var(--ease-ui);
 }
-.hd-icon:hover {
-  background: color-mix(in srgb, var(--fg) 12%, var(--raised));
+/* hover looks only where a pointer can hover, so none sticks after a tap on a touch screen (C03) */
+@media (hover: hover) and (pointer: fine) {
+  .hd-icon:hover {
+    background: color-mix(in srgb, var(--fg) 12%, var(--raised));
+  }
 }
 /* the header's words stay legible over whatever passes behind them: 3D objects of the journey, the thread between
    the sections, a section's words, a colour wipe (P2-15, QA-35). The lockup and the controls sit on solid pills in
@@ -781,8 +784,10 @@ html.static-tier .site-header [data-hd-in] {
 .site-header .hd-icon {
   background-color: var(--raised);
 }
-.site-header .hd-icon:hover {
-  background-color: color-mix(in srgb, var(--fg) 12%, var(--raised));
+@media (hover: hover) and (pointer: fine) {
+  .site-header .hd-icon:hover {
+    background-color: color-mix(in srgb, var(--fg) 12%, var(--raised));
+  }
 }
 .site-header .hd-logo {
   min-height: 46px;
@@ -851,6 +856,16 @@ html.static-tier .site-header [data-hd-in] {
 }
 .menu-label[data-open='true'] > span:last-child {
   transform: translateY(0);
+}
+/* the word parked out of view is hidden once its roll has finished (it comes back at once when it rolls in), so it is
+   never read as one of the button's visible words: the button's label holds the word on screen, not both (axe
+   label-content-name-mismatch, F02, 2026-12-07) */
+.menu-label:not([data-open='true']) > span:last-child,
+.menu-label[data-open='true'] > span:first-child {
+  visibility: hidden;
+  transition:
+    transform 560ms var(--ease-out-expo),
+    visibility 0s linear 560ms;
 }
 /* Devanagari room and a deeper park, as for .roll (A2-05: the vowel sign of "मेन्यू" was cut) */
 :lang(hi) .menu-label {
@@ -937,9 +952,13 @@ html.static-tier .site-header [data-hd-in] {
   background: color-mix(in srgb, var(--fg) 7%, transparent);
   font-weight: 650;
 }
-a.lang-item:hover,
 a.lang-item:focus-visible {
   background: color-mix(in srgb, var(--fg) 7%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  a.lang-item:hover {
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+  }
 }
 .lang-item[aria-disabled='true'] {
   color: var(--fg-muted);
@@ -1047,6 +1066,45 @@ a.lang-item:focus-visible {
   .menu-link:hover .menu-mark {
     opacity: 1;
     transform: none;
+  }
+}
+/* the smaller second list of pages under the main links (config menuMore): one compact row that wraps, so the card
+   stack keeps its height on laptop screens */
+.menu-more {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin: 2px 0 0;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--line);
+}
+/* the row's own hit areas carry its spacing, so the card ends closer under it */
+.menu-card--nav:has(.menu-more) {
+  padding-bottom: 14px;
+}
+.menu-more-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  color: var(--fg-soft);
+}
+.menu-more-link[aria-current='page'] {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu-more-link:hover {
+    color: var(--fg);
+  }
+}
+@media (pointer: coarse) {
+  .menu-more-link {
+    min-height: 44px;
   }
 }
 .menu-eyebrow {
@@ -1542,8 +1600,10 @@ a.lang-item:focus-visible {
   box-shadow: 0 0 0 1px var(--line-strong) inset;
   transition: background-color 240ms var(--ease-ui);
 }
-.occ-btn:hover {
-  background: color-mix(in srgb, var(--fg) 10%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .occ-btn:hover {
+    background: color-mix(in srgb, var(--fg) 10%, transparent);
+  }
 }
 .occ-name {
   flex: 1;
@@ -1596,8 +1656,10 @@ a.lang-item:focus-visible {
   background: color-mix(in srgb, var(--accent) 18%, transparent);
   box-shadow: 0 0 0 1px var(--accent) inset;
 }
-.occ-chip:hover {
-  color: var(--fg);
+@media (hover: hover) and (pointer: fine) {
+  .occ-chip:hover {
+    color: var(--fg);
+  }
 }
 .occ-link {
   justify-self: start;
@@ -1651,11 +1713,17 @@ html:not(.is-revealed) .jr-rail {
 }
 /* labels show on hover and keyboard focus only: a label kept on for the current step sat on the fourth hero's
    carousel column on shorter screens (P2-04); the current step reads from its brighter, filling track */
-.jr-rail button:hover .rail-label,
 .jr-rail button:focus-visible .rail-label {
   opacity: 1;
   transform: none;
   color: var(--fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .jr-rail button:hover .rail-label {
+    opacity: 1;
+    transform: none;
+    color: var(--fg);
+  }
 }
 .jr-rail button[aria-current='step'] .rail-track {
   background: color-mix(in srgb, var(--fg) 34%, transparent);
@@ -2744,9 +2812,78 @@ html:not(.is-revealed) .jr-rail {
   .hero-foot {
     height: var(--hf-bottom-m, 28px);
   }
+  /* the rings and the keepsakes take the left half, their words the right half: stacked under 900 px the words
+     filled a short screen and sat over the rings and the keepsakes (scene-check D01 at 844 x 390, 2026-12-07); the
+     stage puts its objects left on these screens (Stage.layout) */
+  .jr-copy--rings,
+  .jr-copy--occasions {
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 0.5fr);
+    align-content: center;
+    align-items: center;
+    row-gap: 6px;
+  }
+  .jr-copy--rings > .jr-par,
+  .jr-copy--rings > .jr-side,
+  .jr-copy--occasions > .jr-par,
+  .jr-copy--occasions > .jr-side {
+    grid-column: 2;
+  }
+  .jr-copy--rings .jr-title,
+  .jr-copy--occasions .jr-title,
+  :lang(hi) .jr-copy--rings .jr-title,
+  :lang(hi) .jr-copy--occasions .jr-title {
+    font-size: clamp(1.3rem, 7.5vh, 2rem);
+  }
+  .jr-copy--rings .jr-sub {
+    font-size: 0.8125rem;
+  }
+  /* the occasions' line repeats what its link says ("See … templates"); on a short screen the link carries it */
+  .jr-copy--occasions .jr-sub {
+    display: none;
+  }
+  .jr-copy--occasions .jr-side {
+    width: 100%;
+    margin-top: 0;
+  }
+  /* the story's words keep to the left of the phone (at 568 x 320 they ran under it) */
+  .jr-copy--invite > .jr-par,
+  .jr-copy--invite > .jr-side {
+    max-width: 56vw;
+  }
+  .jr-copy--invite .jr-title,
+  :lang(hi) .jr-copy--invite .jr-title {
+    font-size: clamp(1.3rem, 7.5vh, 2rem);
+  }
+  .jr-copy--invite .jr-sub {
+    font-size: 0.8125rem;
+  }
+  /* the name and the arrows lead through the occasions; the chips' full list waits for a taller screen */
+  .jr-copy--occasions .occ-chips {
+    display: none;
+  }
+}
+/* short portrait phones (375 x 667, 320 x 568): the occasions' words are the name, the arrows and the link, so the
+   keepsakes keep the upper part of the screen (the line repeats the link; the full list of chips waits for a taller
+   screen; scene-check D01, 2026-12-07) */
+@media (orientation: portrait) and (max-width: 900px) and (max-height: 760px) {
+  .jr-copy--occasions .jr-sub,
+  .jr-copy--occasions .occ-chips {
+    display: none;
+  }
+}
+/* the smallest portrait phones (320 x 568): the story's words a little smaller, so they start below its phone */
+@media (orientation: portrait) and (max-width: 900px) and (max-height: 600px) {
+  .jr-copy--invite .jr-title,
+  :lang(hi) .jr-copy--invite .jr-title {
+    font-size: 1.75rem;
+  }
+  .jr-copy--invite .jr-sub {
+    font-size: 0.8125rem;
+  }
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) {
-  .jr-copy--framed .jr-eyebrow {
+  .jr-copy--framed .jr-eyebrow,
+  .jr-copy--occasions .jr-eyebrow {
     display: none;
   }
 }

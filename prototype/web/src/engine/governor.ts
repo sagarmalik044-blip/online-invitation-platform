@@ -81,6 +81,19 @@ export class Governor {
     this.warmup = Math.max(this.warmup, 1000);
   }
 
+  /**
+   * The scene stopped drawing for a while (off screen) and draws again: drop the gap and skip the first frames (newly
+   * shown objects upload), but keep the window and the time already over budget, so a weak device whose scene is on
+   * screen only in short stretches still reaches the tier it can run. Starting from zero on every return (as `reset`
+   * does) kept 3d-low at 6x CPU on 3d-low for a whole scroll (register C05, 2026-12-07). Time with headroom starts
+   * afresh, so a light stretch never steps quality up for a heavier one.
+   */
+  pause() {
+    this.last = -1;
+    this.headroomTime = 0;
+    this.warmup = Math.max(this.warmup, 250);
+  }
+
   private evaluate(stepMs: number) {
     const n = this.count;
     for (let i = 0; i < n; i++) this.scratch[i] = this.ring[i]!;

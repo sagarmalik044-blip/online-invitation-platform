@@ -1,0 +1,721 @@
+/* The site's further pages (E03 to E07; src/pages/site). Colours come from each section's surface (themes.json
+   `sections`: <route>Page, pageBody, pageBodyAlt); type, buttons and fields are the shared ones; motion comes from
+   Shell.tsx (the rise) and src/app/reveals.ts. Shipped with these pages only. */
+
+/* ---------- the top of a page ---------- */
+.sp-hero {
+  min-height: min(70vh, 760px);
+  padding: calc(var(--header-h) + clamp(56px, 10vw, 140px)) var(--gutter) clamp(64px, 9vw, 120px);
+  color: var(--fg);
+}
+.sp-head {
+  display: grid;
+  gap: 18px;
+  max-width: 62rem;
+}
+.sp-title {
+  margin: 4px 0 0;
+  font-size: clamp(2.6rem, 6.4vw, 6.4rem);
+  max-width: 12em;
+}
+:lang(hi) .sp-title {
+  font-size: clamp(2.2rem, 5vw, 5rem);
+}
+.sp-title .ln-i {
+  white-space: normal;
+}
+.sp-lead {
+  margin: 0;
+  max-width: 38em;
+  color: var(--fg-soft);
+}
+.sp-hero .sp-actions,
+.sp-ticks--hero,
+.sp-count {
+  margin-top: clamp(28px, 4vw, 48px);
+}
+.sp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sp-count {
+  margin-bottom: 0;
+  color: var(--fg-soft);
+  font-weight: 600;
+}
+/* a page top with a picture beside the words (wide screens; the picture is decorative and left out on narrow ones) */
+.sp-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+}
+.sp-hero-art {
+  position: relative;
+  height: clamp(460px, 64vh, 660px);
+}
+.sp-phone-stage {
+  position: absolute;
+  inset: 0;
+}
+.sp-phone-stage .td-phone {
+  transform: translate(-50%, -50%) rotate(-4deg) scale(var(--k, 0.6));
+}
+@media (max-width: 900px) {
+  .sp-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-hero-art {
+    display: none;
+  }
+}
+
+/* ---------- body sections ---------- */
+.sp-band {
+  color: var(--fg);
+}
+.sp-band--tight {
+  padding-top: clamp(64px, 9vw, 120px);
+  padding-bottom: clamp(64px, 9vw, 120px);
+}
+.sp-band--flush {
+  padding-top: 0;
+}
+.sp-band-head {
+  display: grid;
+  gap: 14px;
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+.sp-h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  max-width: 14em;
+}
+.sp-h3 {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.sp-muted {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.sp-num {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+/* ---------- About: principles and what we never do ---------- */
+.sp-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+.sp-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: clamp(24px, 2.6vw, 34px);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  box-shadow: 0 0 0 1px var(--line) inset;
+}
+.sp-card h3 {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+.sp-card p {
+  margin: 0;
+  color: var(--fg-soft);
+  line-height: 1.55;
+}
+.sp-never {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 52rem;
+  border-top: 1px solid var(--line);
+}
+.sp-never li {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(1.0625rem, 1.4vw, 1.3125rem);
+  line-height: 1.45;
+}
+.sp-x {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.sp-x::before,
+.sp-x::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 1.5px;
+  background: var(--accent);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.sp-x::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* ---------- How it works: the steps ---------- */
+.sp-steps {
+  list-style: none;
+  margin: 0 0 clamp(48px, 6vw, 80px);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: clamp(36px, 4vw, 56px) clamp(24px, 4vw, 64px);
+}
+.sp-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-strong);
+}
+.sp-step-n {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.sp-step-t {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+  line-height: 1.2;
+}
+.sp-step p {
+  margin: 0;
+  color: var(--fg-soft);
+  line-height: 1.55;
+}
+
+/* ---------- Pricing ---------- */
+.sp-table-wrap {
+  margin-bottom: clamp(48px, 6vw, 80px);
+}
+.sp-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.sp-table th,
+.sp-table td {
+  padding: 22px 24px 22px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.sp-table thead th {
+  padding-top: 0;
+  border-bottom-color: var(--line-strong);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+:lang(hi) .sp-table thead th {
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.sp-table tbody th {
+  width: 22%;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+.sp-table td {
+  color: var(--fg-soft);
+}
+.sp-table td.sp-price {
+  width: 26%;
+  color: var(--fg);
+  font-weight: 600;
+}
+/* narrow screens: each row stacks, each cell under its column's name */
+@media (max-width: 720px) {
+  .sp-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .sp-table,
+  .sp-table tbody,
+  .sp-table tr,
+  .sp-table th,
+  .sp-table td {
+    display: block;
+    width: auto;
+  }
+  .sp-table tbody th,
+  .sp-table td.sp-price {
+    width: auto;
+  }
+  .sp-table tr {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .sp-table th,
+  .sp-table td {
+    padding: 4px 0;
+    border: 0;
+  }
+  .sp-table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-top: 10px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--fg-muted);
+  }
+}
+.sp-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: clamp(36px, 5vw, 80px);
+}
+.sp-ticks,
+.sp-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.sp-ticks li {
+  position: relative;
+  padding-left: 32px;
+  line-height: 1.5;
+}
+.sp-ticks li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.42em;
+  width: 12px;
+  height: 7px;
+  border-left: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg);
+}
+.sp-ticks--hero {
+  max-width: 40rem;
+  font-size: 1.0625rem;
+}
+.sp-notes li {
+  position: relative;
+  padding-left: 18px;
+  line-height: 1.5;
+  color: var(--fg-soft);
+}
+.sp-notes li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ---------- FAQ ---------- */
+.sp-faq {
+  display: grid;
+  gap: clamp(48px, 6vw, 80px);
+  max-width: 60rem;
+  margin-bottom: clamp(56px, 7vw, 96px);
+}
+
+/* ---------- forms (Contact, Partners, Start) ---------- */
+.sp-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .sp-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.sp-form {
+  display: grid;
+  gap: 26px;
+  max-width: 40rem;
+}
+.sp-start {
+  max-width: 52rem;
+  gap: 36px;
+}
+.sp-field,
+.sp-field-l {
+  display: grid;
+  gap: 6px;
+}
+.sp-set {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sp-form textarea.cz-input {
+  min-height: 128px;
+  padding-top: 10px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.sp-form select.cz-input {
+  appearance: none;
+  padding-right: 32px;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 55%,
+    calc(100% - 8px) 55%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+/* the open list is drawn by the system: give it the light surface's pair so its words stay readable on any page */
+.sp-form select.cz-input option {
+  color: var(--light-fg);
+  background-color: var(--light-bg);
+}
+.sp-field.is-bad .cz-input {
+  border-bottom: 2px solid var(--accent);
+}
+.sp-err {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+.sp-err::before {
+  content: '!';
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.sp-form-foot {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-top: 6px;
+}
+.sp-proto {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+.sp-sent {
+  margin: 0;
+  min-height: 1.5em;
+  font-weight: 600;
+  color: var(--fg);
+}
+.sp-aside {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-top: 8px;
+}
+.sp-aside p {
+  margin: 0;
+}
+/* a link on its own line is a 44 px target on touch screens (C03) */
+@media (pointer: coarse) {
+  .sp-aside .u-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+.sp-aside .sp-h3 {
+  margin-bottom: 4px;
+}
+
+/* ---------- Start: the purchase funnel ---------- */
+.sp-stepper {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0 0 clamp(28px, 4vw, 44px);
+  padding: 0;
+}
+.sp-stepper li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.sp-stepper li[aria-current='step'],
+.sp-stepper li.is-done {
+  color: var(--fg);
+}
+.sp-stepper-n {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line-strong) inset;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.sp-stepper li[aria-current='step'] .sp-stepper-n {
+  background: var(--button-bg);
+  color: var(--button-fg);
+  box-shadow: none;
+}
+.sp-step-head {
+  margin-bottom: 4px;
+}
+.sp-step-head:focus {
+  outline: none;
+}
+.sp-step-head:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.sp-pick-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 22px 18px;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.sp-pick {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px transparent inset;
+  transition: box-shadow 300ms var(--ease-ui);
+}
+/* the hidden radio lies over the whole card, so a tap anywhere on it is a tap on the radio */
+.sp-pick input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sp-pick:has(input:checked) {
+  box-shadow: 0 0 0 2px var(--accent) inset;
+}
+.sp-pick:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.sp-pick-name {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.sp-pick-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--fg-soft);
+}
+.sp-summary {
+  display: grid;
+  gap: 16px;
+  max-width: 44rem;
+}
+.sp-dl {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.sp-dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sp-dl dt {
+  font-weight: 600;
+  color: var(--fg-soft);
+}
+.sp-dl dd {
+  margin: 0;
+}
+.sp-note {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--line-strong) inset;
+  line-height: 1.5;
+}
+.sp-start-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+@media (max-width: 560px) {
+  .sp-dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+/* ---------- Partners: the way to the partners' portal ---------- */
+.sp-join {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+.sp-join-card {
+  gap: 14px;
+}
+.sp-join-card .sp-h3 {
+  margin: 0;
+}
+.sp-join-card .pill {
+  justify-self: start;
+  margin-top: 6px;
+}
+
+/* ---------- Playground ---------- */
+.pg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(32px, 5vw, 80px);
+  margin-top: clamp(36px, 5vw, 64px);
+}
+.pg-edit {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 28px;
+}
+.pg-edit > .sp-field,
+.pg-edit > .sp-set,
+.pg-edit > .cz-swatches,
+.pg-note {
+  width: 100%;
+  max-width: 32rem;
+}
+.pg-stage {
+  height: clamp(520px, 78vh, 820px);
+}
+/* narrow screens: the phone first, then the fields under it (as on a template's page), so a change shows at once */
+@media (max-width: 900px) {
+  .pg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-stage {
+    order: -1;
+    height: clamp(420px, 112vw, 600px);
+  }
+}
+
+/* ---------- occasions ---------- */
+.sp-occ-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: clamp(28px, 3vw, 44px) clamp(18px, 2.2vw, 30px);
+}
+.sp-occ {
+  display: grid;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.sp-occ:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 6px;
+}
+.sp-occ .mk-art {
+  transition: transform 600ms var(--ease-out-expo);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sp-occ:hover .mk-art {
+    transform: translateY(-6px);
+  }
+}
+.sp-occ-name {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.sp-occ-line {
+  color: var(--fg-soft);
+}
+.sp-occ-count {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.sp-all {
+  margin: clamp(40px, 5vw, 64px) 0 0;
+}

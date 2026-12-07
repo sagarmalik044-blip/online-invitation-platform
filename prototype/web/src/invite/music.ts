@@ -1,10 +1,13 @@
 /**
- * Invitation music made in the browser (FR-REN-10, FR-CUST-10): a tanpura-like drone and a santoor-like melody in a
- * raga's notes, played with the Web Audio API. Nothing is downloaded and no recording is used, so there is no
- * third-party licence to check; licensed recordings can join the library later as tracks of kind "file".
- * It starts only after a tap (browsers allow sound only after a user gesture), pauses while the page is hidden,
- * and its volume and timings come from the track's preset in the template pack (R-1).
+ * Invitation music (FR-REN-10, FR-CUST-10). A template's own tracks are made in the browser: a tanpura-like drone and
+ * a santoor-like melody in a raga's notes, played with the Web Audio API, so nothing is downloaded and no third-party
+ * licence applies. The platform's music library (music-library.json, FR-MED-10) adds recorded tracks of kind "file",
+ * CC0 or public domain, each with its manifest row; they stream as they play (nothing is fetched before the tap).
+ * Either starts only after a tap (browsers allow sound only after a user gesture), pauses while the page is hidden,
+ * and takes its volume and timings from the track (R-1).
  */
+import library from './music-library.json';
+
 export interface MusicPreset {
   /** the tonic's frequency in hertz (Sa) */
   sa: number;
@@ -28,13 +31,25 @@ export interface MusicPreset {
 export interface Track {
   id: string;
   name: Record<string, string>;
-  /** 'generated': played by this code from the preset */
+  /** 'generated': played by this code from the preset; 'file': a recording from the music library */
   kind: string;
   licence: string;
-  preset: MusicPreset;
+  preset?: MusicPreset;
+  /** a recording's address (kind 'file') */
+  src?: string;
+  /** a recording's loudness, 0 to 1 */
+  volume?: number;
 }
+/** what the invitation and the studio need of any track's player */
+export interface Player {
+  start(): void;
+  setMuted(m: boolean): void;
+  stop(): void;
+}
+/** the platform's recorded tracks (FR-MED-10), offered by every template after its own */
+export const LIBRARY = library.tracks as Track[];
 
-export class Music {
+export class Music implements Player {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   /** the hall's input: every note is sent here as well as straight out */
@@ -181,6 +196,82 @@ export class Music {
     }
   }
 }
+
+/**
+ * A recorded track (kind 'file'): an audio element that loops, streams as it plays (nothing preloaded), fades in,
+ * mutes with a short fade and pauses while the page is hidden.
+ */
+class FilePlayer implements Player {
+  private a: HTMLAudioElement | null = null;
+  private fade = 0;
+  private muted = false;
+  private onVis = () => {
+    const a = this.a;
+    if (!a) return;
+    if (document.hidden) a.pause();
+    else if (!this.muted) void a.play().catch(() => {});
+  };
+  constructor(
+    private src: string,
+    private volume: number,
+  ) {}
+  start() {
+    if (this.a) return;
+    const a = new Audio();
+    a.preload = 'none';
+    a.loop = true;
+    a.volume = 0;
+    a.src = this.src;
+    this.a = a;
+    void a.play().catch(() => {});
+    this.ramp(this.volume, 2500);
+    document.addEventListener('visibilitychange', this.onVis);
+  }
+  private ramp(to: number, ms: number, then?: () => void) {
+    window.clearInterval(this.fade);
+    const a = this.a;
+    if (!a) return;
+    const from = a.volume;
+    const t0 = performance.now();
+    this.fade = window.setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      a.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+      if (k >= 1) {
+        window.clearInterval(this.fade);
+        then?.();
+      }
+    }, 50);
+  }
+  setMuted(m: boolean) {
+    this.muted = m;
+    const a = this.a;
+    if (!a) return;
+    if (m) this.ramp(0, 400, () => this.muted && a.pause());
+    else {
+      void a.play().catch(() => {});
+      this.ramp(this.volume, 400);
+    }
+  }
+  stop() {
+    window.clearInterval(this.fade);
+    document.removeEventListener('visibilitychange', this.onVis);
+    if (this.a) {
+      this.a.pause();
+      this.a.removeAttribute('src');
+      this.a.load();
+    }
+    this.a = null;
+  }
+}
+
+/** the player for a track: a recording, or the music made from a preset */
+export function playerFor(t: Track): Player | null {
+  if (t.kind === 'file' && t.src) return new FilePlayer(t.src, t.volume ?? 0.5);
+  return t.preset ? new Music(t.preset) : null;
+}
+
+/** every track a template offers: its own, then the platform's library */
+export const tracksFor = (own: Track[]): Track[] => [...own, ...LIBRARY];
 
 /** the track the event plays: the host's choice, the template's default, or none ("off") */
 export function trackFor(tracks: Track[], fallback: string, choice: string | null): Track | null {

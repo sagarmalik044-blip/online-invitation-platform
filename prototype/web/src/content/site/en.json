@@ -1,0 +1,205 @@
+{
+  "_note": "Words of the marketing site's further pages (E03 to E07): About, How it works, the Playground, Pricing, FAQ, Contact, Start, Partners and the occasion pages. Loaded with those pages only (their own chunk), so the homepage keeps its first-load budget. Same shape in every language. No amount is written here: amounts come from admin (R-1).",
+  "common": {
+    "toTemplates": "See the templates",
+    "start": "Start your invitation",
+    "required": "Please fill this in.",
+    "choose": "Please choose one.",
+    "emailBad": "Please write a valid email address.",
+    "protoForm": "Prototype: this form sends nothing. In the product it reaches our team and you get a reference by email.",
+    "sent": "Thank you. In the product this would now reach our team; nothing was sent from this prototype."
+  },
+  "about": {
+    "eyebrow": "Our approach",
+    "title": "An invitation that knows each guest",
+    "lead": "InvitationHub turns one design into a personal invitation website for every guest: their name, their language and only the functions they are invited to, opened from a link in WhatsApp or any app.",
+    "principlesTitle": "What we hold to",
+    "principles": [
+      { "t": "Every guest by name", "d": "Each guest gets their own link, and the invitation greets them by name, in the script of their language." },
+      { "t": "Their language, one tap away", "d": "Guests switch the language with one tap; the hosts write once and see each language before sending." },
+      { "t": "Only their functions", "d": "A guest invited to the wedding and the reception sees just those two, with their own times and venues." },
+      { "t": "Everything in one place", "d": "Replies per function, blessings, shagun notes and photos come back to the hosts' studio." },
+      { "t": "Your money stays yours", "d": "Shagun goes from the guest's own UPI app straight to the hosts' UPI ID; InvitationHub never holds it and takes no fee on gifts." },
+      { "t": "Designs for every family", "d": "The website stays neutral; each template carries the art of its own tradition, made original for InvitationHub." }
+    ],
+    "neverTitle": "What we never do",
+    "never": [
+      "Send messages from your WhatsApp, Instagram or Facebook account on our own",
+      "Hold gift money, or keep a share of it",
+      "Show invented ratings, numbers or countdowns",
+      "Sell or share your guests' details"
+    ]
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "title": "From a template to every guest's phone",
+    "lead": "Six steps, all from your phone or your computer. Guests need no app and no login.",
+    "steps": [
+      { "t": "Choose a template", "d": "Browse by occasion and language, try a guest's name on the live preview, then buy the one you like." },
+      { "t": "Make it yours", "d": "In the studio, write the names, functions, venues and your words, in every language you need; the preview follows as you type." },
+      { "t": "Add your guests", "d": "Type them in or bring a CSV or Excel list; tick which functions each guest is invited to." },
+      { "t": "Send the personal links", "d": "A tap queue opens WhatsApp with each guest's message and link ready; Instagram, Messenger and email work too." },
+      { "t": "Follow the replies", "d": "See who is coming to each function, approve blessings, note shagun as it arrives, and remind those who have not replied." },
+      { "t": "After the event", "d": "Guests who took part see your thank-you; their photos stay with you when you buy the download." }
+    ]
+  },
+  "playground": {
+    "eyebrow": "Playground",
+    "title": "Try an invitation on yourself",
+    "lead": "Write a name, pick an occasion and the colours: this is how the first screen greets a guest.",
+    "nameLabel": "A guest's name",
+    "nameHint": "The invitation greets each guest by name.",
+    "occasionLabel": "Occasion",
+    "colourLabel": "Colours",
+    "note": "A sample card with sample names. Each template's own pages show its full live preview.",
+    "cta": "Find a template like this"
+  },
+  "pricing": {
+    "eyebrow": "Pricing",
+    "title": "Pay for the design, not for your guests",
+    "lead": "One purchase covers one event with all its functions. Every amount on this page is set by InvitationHub's admin and appears once the marketplace is connected; nothing here is invented.",
+    "colItem": "What",
+    "colCovers": "What it covers",
+    "colPrice": "Price",
+    "priceValue": "Set by InvitationHub (shown once prices are connected)",
+    "rows": [
+      { "item": "A template", "covers": "One event with all its functions, for unlimited guests at launch, with free edits until the guest links expire." },
+      { "item": "The guests' photos", "covers": "The download of every photo guests add to your event, one amount for the whole event, including photos added later." }
+    ],
+    "freeTitle": "Always included",
+    "free": [
+      "A personal link for every guest, sent from your own WhatsApp, Instagram, Messenger or email",
+      "Replies per function, reminders and blessings",
+      "Shagun from the guest's UPI app straight to yours, with no fee on gifts",
+      "Your guests' languages, with a one-tap switch"
+    ],
+    "notesTitle": "Good to know",
+    "notes": [
+      "Coupons are checked by the server at checkout.",
+      "Every purchase comes with a GST invoice by email.",
+      "The refund policy is linked from admin."
+    ]
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Questions, answered",
+    "groups": [
+      {
+        "t": "For hosts",
+        "items": [
+          { "q": "What does one purchase cover?", "a": "One event with all its functions (for example haldi, mehndi, wedding and reception), for unlimited guests at launch, with free edits until the guest links expire." },
+          { "q": "Can each guest see only some functions?", "a": "Yes. You tick the functions for each guest, and their invitation shows only those, with their own times and venues." },
+          { "q": "How do I send the invitations?", "a": "The studio's tap queue opens WhatsApp with each guest's message and personal link ready; you tap send. Instagram, Messenger and email work too. We never send from your accounts on our own." },
+          { "q": "Can I import my guest list?", "a": "Yes, from a CSV or Excel file. Every row is checked first, duplicates are flagged, and nothing is added until you approve it." }
+        ]
+      },
+      {
+        "t": "For guests",
+        "items": [
+          { "q": "Do guests need an app or an account?", "a": "No. Each guest opens their own link in the phone's browser or inside WhatsApp, and replies without logging in." },
+          { "q": "Can guests read it in their language?", "a": "Yes. The invitation opens in the guest's language and a one-tap switch changes it." }
+        ]
+      },
+      {
+        "t": "Shagun and payments",
+        "items": [
+          { "q": "How does shagun work?", "a": "Guests send shagun from their own UPI app straight to your UPI ID and may note it on the invitation. InvitationHub never holds the money and takes no fee on gifts." },
+          { "q": "How do I pay for a template?", "a": "At checkout, by UPI, card or netbanking through our payment partner. You get a GST invoice by email." }
+        ]
+      },
+      {
+        "t": "Photos and privacy",
+        "items": [
+          { "q": "What happens to the guests' photos?", "a": "Guests can add photos to your event; each is checked at upload and can be reported. You see them locked until you buy the download for the whole event." },
+          { "q": "Who can see my invitation?", "a": "By default only the guests with a personal link. You can add a shared link, with a passcode if you like." },
+          { "q": "Can I delete my data?", "a": "Yes. You can download everything kept for you, and ask for your account and data to be deleted after a short grace period." }
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Talk to us",
+    "lead": "A question about an invitation, a payment, your data or something that looks wrong: write to us and we reply by email.",
+    "name": "Your name",
+    "email": "Email",
+    "topic": "About",
+    "topics": {
+      "help": "Help with an invitation",
+      "payment": "A payment or a refund",
+      "privacy": "Privacy or your data",
+      "report": "A problem or abuse",
+      "other": "Something else"
+    },
+    "message": "Message",
+    "send": "Send",
+    "supportTitle": "Support",
+    "grievance": "Grievance officer: details from admin"
+  },
+  "start": {
+    "eyebrow": "Start",
+    "title": "Start your invitation",
+    "lead": "Three steps: choose a design, add your names and date, then pay. Everything else you customise in the studio.",
+    "steps": ["Choose a design", "Names and date", "Pay"],
+    "stepOf": "Step {n} of {total}",
+    "occasion": "Occasion",
+    "all": "All",
+    "chooseHint": "Designs marked Live demo can be bought in this prototype.",
+    "nameA": "First name on the invitation",
+    "nameB": "Second name (if any)",
+    "date": "Date of the main function",
+    "prefillNote": "These fill your invitation; you can change everything in the studio.",
+    "back": "Back",
+    "next": "Next",
+    "summary": "Your order",
+    "design": "Design",
+    "names": "Names",
+    "dateLabel": "Date",
+    "covers": "One purchase covers",
+    "coversValue": "One event with all its functions, for unlimited guests at launch, with free edits until the guest links expire.",
+    "colPrice": "Price",
+    "priceValue": "Set by InvitationHub (shown once prices are connected)",
+    "fromInvite": "You came from an invitation: any reward InvitationHub runs for guests is applied by the server at checkout.",
+    "pay": "Continue to checkout",
+    "notLive": "This design's checkout opens once the marketplace is connected. In this prototype, designs marked Live demo can be bought.",
+    "seeLive": "Choose a live design"
+  },
+  "partners": {
+    "eyebrow": "Partners",
+    "title": "Share InvitationHub and earn",
+    "lead": "Anyone can be a partner: creators, planners, studios, or a friend of a host. Sign up on the partners' portal and get your own code and link at once.",
+    "points": [
+      "Sign up in about a minute, with email or Facebook; social handles are optional",
+      "Your code, link and QR at once, with no approval wait",
+      "A commission on purchases made through your link or code, once their refund window has passed",
+      "PAN and bank details are asked only at your first payout"
+    ],
+    "signupTitle": "Become a partner",
+    "signupNote": "On the partners' portal. No documents at sign-up.",
+    "signup": "Sign up as a partner",
+    "loginTitle": "Already a partner?",
+    "login": "Partners login",
+    "portalAt": "The partners' portal: {host}",
+    "rules": "Buying with your own code or link earns no commission, and a refunded purchase earns none."
+  },
+  "occasion": {
+    "eyebrow": "Occasion",
+    "indexEyebrow": "Occasions",
+    "indexTitle": "Every occasion, its own designs",
+    "indexLead": "Choose the occasion: its page shows its designs and leads to the full list with search and filters.",
+    "leads": {
+      "wedding": "Every function of the wedding in one invitation, each guest seeing their own.",
+      "engagement": "Announce the ring moment with a card each guest opens by name.",
+      "birthday": "From a first birthday to a big one, an invitation the whole gang can reply to.",
+      "babyShower": "A gentle invitation to welcome the little one, with replies in one place.",
+      "housewarming": "Invite family and friends to bless the new home.",
+      "anniversary": "Celebrate the years together with an invitation that greets every guest.",
+      "festival": "A festive evening with family and friends, in every guest's language."
+    },
+    "count": "{n} designs",
+    "countOne": "1 design",
+    "all": "Search and filter all {occasion} templates",
+    "missingTitle": "This occasion is not here",
+    "missingBack": "See all templates"
+  }
+}

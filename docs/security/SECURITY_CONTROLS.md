@@ -15,7 +15,7 @@
 | ID | Control | Owner | Verify |
 |---|---|---|---|
 | SC-01 | Only `api` and `worker` hold database credentials. Frontends use the typed API client (ADR-001). | 02 | dependency-cruiser rule; infrastructure review |
-| SC-02 | **Cookie-less guest host.** Guest runtime on `invite.invitationhub.store` sets no cookies; the only cookie it receives is the host viewer hint (`Domain=invitationhub.store`, HMAC-signed, HttpOnly, no privilege; ADR-002 Amendment 6, L-27). Website and portal sessions use `__Host-` host-only cookies; state changes need own-origin `Origin` plus a CSRF token; CORS own-origin only; no dangling DNS. Portals on the separate domain `invitationhub.site`. | 02 / 04 | Config test; cookie-scope test; DNS audit |
+| SC-02 | **Cookie-less guest host.** Guest runtime on `invite.invitationhub.store` sets no cookies; the only cookie it receives is the host viewer hint (`Domain=invitationhub.store`, HMAC-signed, HttpOnly, no privilege; ADR-002 Amendment 6, L-27). Website and portal sessions use `__Host-` host-only cookies; state changes need own-origin `Origin` plus a CSRF token; CORS own-origin only; no dangling DNS. Portals on the separate domain `invitationhub.site`. | 02 / 04 | Config test; cookie-scope test; a forged or missing viewer hint changes nothing but the locked gallery view (A04-10, A04-11); DNS audit |
 | SC-03 | Module boundary: `ai` cannot import money modules. Only `payments`, `orders`, `commissions`, `payouts` and `ledger` write ledger tables (database grants). | 02 / 06 | CI boundary check; grant test |
 
 ## V2 Authentication / V3 Session
@@ -164,6 +164,7 @@ Defaults are proposals; the admin changes them. Host links and sending are never
 | SC-104 | **Payout controls.** AUTO or MANUAL mode (maker-checker to change). AUTO pays only when every automated check passes and the amount is within per-payout and daily caps; anything else goes to the manual queue. Each payout carries an immutable, SHA-256-hashed proof bundle referenced by its ledger journal. | 08 | Payment suite |
 | SC-105 | **Just-in-time influencer verification.** At the first payout: PAN check, bank/UPI holder name, PAN-bank name match, duplicate PAN/bank, self-referral. Auto-approve only when names match and every fraud check passes; otherwise the Mismatch tab (SC-26). | 08 / 05 | Tests |
 | SC-106 | **Influencer bank/UPI change**: step-up, re-verification, 72 h payout freeze, notifications to the previous channels. | 08 / 05 | Tests |
+| SC-107 | **Web push keys (L-30).** The VAPID private key lives in the secrets manager, never in config or the client, is rotated with the other secrets, and only the notifications worker reads it. A push carries only the notice text (no guest names, photos or links with tokens); a subscription is deleted when the push service reports it gone and with the account. | 05 / 10 | Secret scan; payload test; subscription clean-up test |
 
 ## Penetration test plan
 

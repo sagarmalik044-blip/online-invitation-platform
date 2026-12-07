@@ -1,0 +1,21 @@
+{
+  "_note": "The platform's music library (L-5, FR-MED-10; the admin's /music page in the product: tracks, licence references, licence-check status). Recorded tracks of kind 'file', each with its licence and its row in ASSET-MANIFEST.md; every template offers them after its own tracks. src: the file in public/; volume: 0 to 1 (phones may ignore it; muting still works). Only CC0 or public domain recordings (L-40). Downloaded 2026-12-07 under L-40.",
+  "tracks": [
+    {
+      "id": "kiravani-veena",
+      "name": {
+        "en": "Veena: raga Kiravani (recorded)",
+        "hi": "वीणा: राग कीरवाणी (रिकॉर्डिंग)",
+        "mr": "वीणा: राग कीरवाणी (ध्वनिमुद्रण)",
+        "gu": "વીણા: રાગ કીરવાણી (રેકોર્ડિંગ)",
+        "bn": "বীণা: রাগ কীরবাণী (রেকর্ডিং)",
+        "ta": "வீணை: கீரவாணி ராகம் (பதிவு)",
+        "te": "వీణ: కీరవాణి రాగం (రికార్డింగ్)"
+      },
+      "kind": "file",
+      "src": "/music/kiravani-veena-l-ramakrishnan-64kb.mp3",
+      "volume": 0.55,
+      "licence": "CC0 (public domain dedication): L. Ramakrishnan, veena, 2004; archive.org/details/LR_kIravANI; ASSET-MANIFEST.md row 30"
+    }
+  ]
+}

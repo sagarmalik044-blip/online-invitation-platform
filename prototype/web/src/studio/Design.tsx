@@ -1,16 +1,17 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import config from './config.json';
 import inviteConfig from '../invite/config.json';
-import { isMapLink, linkClosesAt, PACKS, sectionOrder, TZ_OFFSET, type EventData, type EventItem, type FamilyMember, type Lang, type Overrides, type StoryItem } from '../invite/model';
-import { Music, type Track } from '../invite/music';
+import { isMapLink, LANG_INFO, LANGS, linkClosesAt, locale, PACKS, sectionOrder, TZ_OFFSET, type EventData, type EventItem, type FamilyMember, type Lang, type Overrides, type StoryItem } from '../invite/model';
+import { playerFor, tracksFor, type Player, type Track } from '../invite/music';
 import { newId, normalisePhone, PASS_RE, shrinkPhoto, UPI_RE } from './store';
 import { Field, Group, t, Text, useWords } from './ui';
 
 type Update = (fn: (d: EventData) => EventData) => void;
 type Side = 'groom' | 'bride';
 
-const hiOf = (d: EventData): Overrides => d.i18n.hi ?? {};
-const withHi = (d: EventData, fn: (o: Overrides) => Overrides): EventData => ({ ...d, i18n: { ...d.i18n, hi: fn(hiOf(d)) } });
+/** the host's words in a language other than the event's main one (B7: any of the event's languages) */
+const ovOf = (d: EventData, l: Lang): Overrides => d.i18n[l] ?? {};
+const withOv = (d: EventData, l: Lang, fn: (o: Overrides) => Overrides): EventData => ({ ...d, i18n: { ...d.i18n, [l]: fn(ovOf(d, l)) } });
 /** "2027-02-12T10:00:00+05:30" for a date-and-time input, and back (the event's time zone, India) */
 const toLocalInput = (iso: string) => (iso ? iso.slice(0, 16) : '');
 const fromLocalInput = (v: string) => (v ? `${v}:00${TZ_OFFSET}` : '');
@@ -111,7 +112,7 @@ function SectionsPanel({ ev, update, ui }: { ev: EventData; update: Update; ui: 
                   <i key={c} style={{ background: c }} />
                 ))}
               </span>
-              <span>{v.name[ui]}</span>
+              <span>{(v.name as Partial<Record<Lang, string>>)[ui] ?? v.name.en}</span>
             </label>
           ))}
         </div>
@@ -139,9 +140,10 @@ function SectionsPanel({ ev, update, ui }: { ev: EventData; update: Update; ui: 
 function MusicPicker({ ev, update, ui }: { ev: EventData; update: Update; ui: Lang }) {
   const w = useWords();
   const pack = PACKS[ev.template]!;
-  const tracks = pack.music.tracks as Track[];
+  // the template's own tracks, then the platform's recorded library (FR-MED-10)
+  const tracks = tracksFor(pack.music.tracks as Track[]);
   const [playing, setPlaying] = useState<string | null>(null);
-  const player = useRef<Music | null>(null);
+  const player = useRef<Player | null>(null);
   useEffect(() => () => player.current?.stop(), []);
   const play = (t: Track) => {
     player.current?.stop();
@@ -150,8 +152,8 @@ function MusicPicker({ ev, update, ui }: { ev: EventData; update: Update; ui: La
       setPlaying(null);
       return;
     }
-    player.current = new Music(t.preset);
-    player.current.start();
+    player.current = playerFor(t);
+    player.current?.start();
     setPlaying(t.id);
   };
   const choice = ev.music ?? pack.music.default;
@@ -165,6 +167,12 @@ function MusicPicker({ ev, update, ui }: { ev: EventData; update: Update; ui: La
             <span>
               {t.name[ui] ?? t.name.en}
               {t.id === pack.music.default && <span className="st-muted st-small"> · {w.musicDefault}</span>}
+              {t.kind === 'file' && (
+                <>
+                  <br />
+                  <span className="st-muted st-small">{t.licence}</span>
+                </>
+              )}
             </span>
           </label>
           <button type="button" className="st-btn st-btn--tiny" aria-pressed={playing === t.id} onClick={() => play(t)}>
@@ -197,7 +205,7 @@ function Preview({ ev, ui, owned }: { ev: EventData; ui: Lang; owned: boolean })
   const [scale, setScale] = useState(1);
   const ids = ev.events.map((e) => e.id);
   const chosen = fns?.filter((id) => ids.includes(id)) ?? null;
-  const q = new URLSearchParams({ preview: '1', lang });
+  const q = new URLSearchParams({ preview: '1', lang: ev.langs.includes(lang) ? lang : (ev.langs[0] ?? 'en') });
   if (chosen) q.set('fx', chosen.join(','));
   if (name.trim()) q.set('name', name.trim());
   // a watermark on the invitation until the template is bought (FR-MKT-09)
@@ -242,9 +250,12 @@ function Preview({ ev, ui, owned }: { ev: EventData; ui: Lang; owned: boolean })
           <Text label={w.previewName} value={name} onChange={setName} max={60} />
           <Field label={w.previewLang}>
             {(id) => (
-              <select id={id} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
-                <option value="en">{w.langEn}</option>
-                <option value="hi">{w.langHi}</option>
+              <select id={id} value={ev.langs.includes(lang) ? lang : (ev.langs[0] ?? 'en')} onChange={(e) => setLang(e.target.value as Lang)}>
+                {ev.langs.map((l) => (
+                  <option key={l} value={l} lang={l}>
+                    {LANG_INFO[l].endonym}
+                  </option>
+                ))}
               </select>
             )}
           </Field>
@@ -282,6 +293,13 @@ function Preview({ ev, ui, owned }: { ev: EventData; ui: Lang; owned: boolean })
         <a className="st-link" href={tabUrl} target="_blank" rel="noopener">
           {w.openTab}
         </a>
+        {/* the template formats (L-39 design prototypes, B9): the same draft as a printable card, and with the 3D layer */}
+        <a className="st-link" href={`${tabUrl}&format=card`} target="_blank" rel="noopener">
+          {w.fmtCard}
+        </a>
+        <a className="st-link" href={`${tabUrl}&fx=3d`} target="_blank" rel="noopener">
+          {w.fmt3d}
+        </a>
       </div>
     </div>
   );
@@ -290,20 +308,23 @@ function Preview({ ev, ui, owned }: { ev: EventData; ui: Lang; owned: boolean })
 /** Every field of the event, in English or in Hindi (Hindi falls back to English while empty). */
 function Fields({ ev, update, ui }: { ev: EventData; update: Update; ui: Lang }) {
   const w = useWords();
-  const [L, setL] = useState<Lang>('en');
-  const hi = hiOf(ev);
-  const en = L === 'en';
+  // the main language's words are the event's own fields; every other language of the event is an override (B7)
+  const main = ev.langs[0] ?? 'en';
+  const [chosenL, setL] = useState<Lang>(main);
+  const L = ev.langs.includes(chosenL) ? chosenL : main;
+  const hi = ovOf(ev, L);
+  const en = L === main;
 
   const person = (side: Side, key: 'name' | 'fullName' | 'parents') => ({
     value: en ? ev[side][key] : (hi[side]?.[key] as string | undefined) ?? '',
     placeholder: en ? undefined : ev[side][key],
     onChange: (v: string) =>
-      update((d) => (en ? { ...d, [side]: { ...d[side], [key]: v } } : withHi(d, (o) => ({ ...o, [side]: { ...(o[side] ?? {}), [key]: v } })))),
+      update((d) => (en ? { ...d, [side]: { ...d[side], [key]: v } } : withOv(d, L, (o) => ({ ...o, [side]: { ...(o[side] ?? {}), [key]: v } })))),
   });
   const top = (key: 'families' | 'city') => ({
     value: en ? ev[key] : hi[key] ?? '',
     placeholder: en ? undefined : ev[key],
-    onChange: (v: string) => update((d) => (en ? { ...d, [key]: v } : withHi(d, (o) => ({ ...o, [key]: v })))),
+    onChange: (v: string) => update((d) => (en ? { ...d, [key]: v } : withOv(d, L, (o) => ({ ...o, [key]: v })))),
   });
 
   return (
@@ -311,14 +332,14 @@ function Fields({ ev, update, ui }: { ev: EventData; update: Update; ui: Lang })
       <div className="st-writing" role="group" aria-label={w.writingIn}>
         <span>{w.writingIn}</span>
         <div className="st-seg">
-          {(['en', 'hi'] as const).map((l) => (
+          {ev.langs.map((l) => (
             <button key={l} type="button" aria-pressed={L === l} className="st-seg-btn" lang={l} onClick={() => setL(l)}>
-              {l === 'en' ? w.langEn : w.langHi}
+              {LANG_INFO[l].endonym}
             </button>
           ))}
         </div>
       </div>
-      {!en && <p className="st-note">{w.hiHelp}</p>}
+      {!en && <p className="st-note">{t(w.langHelp, { lang: LANG_INFO[L].endonym, main: LANG_INFO[main].endonym })}</p>}
 
       <Group title={w.gCouple} open>
         <div className="st-grid2">
@@ -339,20 +360,20 @@ function Fields({ ev, update, ui }: { ev: EventData; update: Update; ui: Lang })
 
       <Group title={w.gFamilies} count={ev.familyMembers.groom.length + ev.familyMembers.bride.length}>
         {(['groom', 'bride'] as const).map((side) => (
-          <FamilySide key={side} side={side} ev={ev} update={update} en={en} />
+          <FamilySide key={side} side={side} ev={ev} update={update} en={en} L={L} />
         ))}
       </Group>
 
       <Group title={w.gStory} count={ev.story.length}>
-        <StoryList ev={ev} update={update} en={en} />
+        <StoryList ev={ev} update={update} en={en} L={L} />
       </Group>
 
       <Group title={w.gFunctions} count={ev.events.length} open>
-        <FunctionsList ev={ev} update={update} en={en} />
+        <FunctionsList ev={ev} update={update} en={en} L={L} />
       </Group>
 
       <Group title={w.gVenues} count={ev.venues.length}>
-        <VenuesList ev={ev} update={update} en={en} />
+        <VenuesList ev={ev} update={update} en={en} L={L} />
       </Group>
 
       <Group title={w.gPhotos} count={ev.gallery.length + (ev.groom.photo ? 1 : 0) + (ev.bride.photo ? 1 : 0)}>
@@ -374,7 +395,7 @@ function Fields({ ev, update, ui }: { ev: EventData; update: Update; ui: Lang })
       )}
 
       <Group title={w.gContacts} count={ev.contacts.length}>
-        <ContactsList ev={ev} update={update} en={en} />
+        <ContactsList ev={ev} update={update} en={en} L={L} />
       </Group>
 
       <Group title={w.gSettings}>
@@ -398,6 +419,27 @@ function Fields({ ev, update, ui }: { ev: EventData; update: Update; ui: Lang })
                 />
               )}
             </Field>
+            <fieldset className="st-fieldset st-checks">
+              <legend>{w.invLangs}</legend>
+              <p className="st-hint">{w.invLangsHint}</p>
+              {LANGS.map((l) => {
+                const on = ev.langs.includes(l);
+                const isMain = l === main;
+                return (
+                  <label key={l} className="st-check">
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      disabled={isMain}
+                      onChange={(e) => update((x) => ({ ...x, langs: e.target.checked ? [...x.langs, l] : x.langs.filter((y) => y !== l) }))}
+                    />
+                    <span lang={l}>{LANG_INFO[l].endonym}</span>
+                    {isMain && <span className="st-muted"> · {w.mainLang}</span>}
+                    {LANG_INFO[l].review === 'native' && <span className="st-tag st-tag--sent"> {w.reviewPending}</span>}
+                  </label>
+                );
+              })}
+            </fieldset>
             <fieldset className="st-fieldset">
               <legend>{w.privacy}</legend>
               {(['links', 'public', 'passcode'] as const).map((pv) => (
@@ -418,7 +460,7 @@ function Fields({ ev, update, ui }: { ev: EventData; update: Update; ui: Lang })
               />
             )}
             {Number.isFinite(linkClosesAt(ev, inviteConfig.linkLifetimeHours)) && (
-              <p className="st-note">{t(w.linksClose, { date: new Date(linkClosesAt(ev, inviteConfig.linkLifetimeHours)).toLocaleString(ui === 'hi' ? 'hi-IN' : 'en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }) })}</p>
+              <p className="st-note">{t(w.linksClose, { date: new Date(linkClosesAt(ev, inviteConfig.linkLifetimeHours)).toLocaleString(locale(ui), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }) })}</p>
             )}
           </>
         )}
@@ -427,9 +469,9 @@ function Fields({ ev, update, ui }: { ev: EventData; update: Update; ui: Lang })
           hint={w.thankYouHint}
           multiline
           wide
-          value={en ? ev.thankYou : hiOf(ev).thankYou ?? ''}
+          value={en ? ev.thankYou : ovOf(ev, L).thankYou ?? ''}
           placeholder={en ? undefined : ev.thankYou}
-          onChange={(v) => update((d) => (en ? { ...d, thankYou: v } : withHi(d, (o) => ({ ...o, thankYou: v }))))}
+          onChange={(v) => update((d) => (en ? { ...d, thankYou: v } : withOv(d, L, (o) => ({ ...o, thankYou: v }))))}
           max={400}
         />
       </Group>
@@ -437,15 +479,15 @@ function Fields({ ev, update, ui }: { ev: EventData; update: Update; ui: Lang })
   );
 }
 
-function FamilySide({ side, ev, update, en }: { side: Side; ev: EventData; update: Update; en: boolean }) {
+function FamilySide({ side, ev, update, en, L }: { side: Side; ev: EventData; update: Update; en: boolean; L: Lang }) {
   const w = useWords();
   const list = ev.familyMembers[side];
-  const over = hiOf(ev).familyMembers?.[side] ?? [];
+  const over = ovOf(ev, L).familyMembers?.[side] ?? [];
   const set = (i: number, key: keyof FamilyMember, v: string) =>
     update((d) =>
       en
         ? { ...d, familyMembers: { ...d.familyMembers, [side]: d.familyMembers[side].map((m, k) => (k === i ? { ...m, [key]: v } : m)) } }
-        : withHi(d, (o) => {
+        : withOv(d, L, (o) => {
             const cur = [...(o.familyMembers?.[side] ?? [])];
             while (cur.length <= i) cur.push({});
             cur[i] = { ...cur[i], [key]: v };
@@ -456,7 +498,7 @@ function FamilySide({ side, ev, update, en }: { side: Side; ev: EventData; updat
     update((d) => {
       const next = { ...d, familyMembers: { ...d.familyMembers, [side]: d.familyMembers[side].filter((_, k) => k !== i) } };
       // keep the Hindi words lined up with the English list
-      return withHi(next, (o) => (o.familyMembers?.[side] ? { ...o, familyMembers: { ...o.familyMembers, [side]: o.familyMembers[side]!.filter((_, k) => k !== i) } } : o));
+      return withOv(next, L, (o) => (o.familyMembers?.[side] ? { ...o, familyMembers: { ...o.familyMembers, [side]: o.familyMembers[side]!.filter((_, k) => k !== i) } } : o));
     });
   return (
     <div className="st-sub">
@@ -486,14 +528,14 @@ function FamilySide({ side, ev, update, en }: { side: Side; ev: EventData; updat
 }
 
 /** the love story's moments (L-38): when, a title, a few lines and a photo, in order */
-function StoryList({ ev, update, en }: { ev: EventData; update: Update; en: boolean }) {
+function StoryList({ ev, update, en, L }: { ev: EventData; update: Update; en: boolean; L: Lang }) {
   const w = useWords();
-  const over = hiOf(ev).story ?? {};
+  const over = ovOf(ev, L).story ?? {};
   const set = (id: string, patch: Partial<StoryItem>) =>
     update((d) =>
       en || 'photo' in patch
         ? { ...d, story: d.story.map((s) => (s.id === id ? { ...s, ...patch } : s)) }
-        : withHi(d, (o) => ({ ...o, story: { ...(o.story ?? {}), [id]: { ...(o.story?.[id] ?? {}), ...patch } } })),
+        : withOv(d, L, (o) => ({ ...o, story: { ...(o.story ?? {}), [id]: { ...(o.story?.[id] ?? {}), ...patch } } })),
     );
   const move = (i: number, by: number) =>
     update((d) => {
@@ -506,7 +548,7 @@ function StoryList({ ev, update, en }: { ev: EventData; update: Update; en: bool
   const remove = (id: string) =>
     update((d) => {
       const next = { ...d, story: d.story.filter((s) => s.id !== id) };
-      return withHi(next, (o) => {
+      return withOv(next, L, (o) => {
         if (!o.story?.[id]) return o;
         const rest = { ...o.story };
         delete rest[id];
@@ -570,21 +612,21 @@ function StoryList({ ev, update, en }: { ev: EventData; update: Update; en: bool
   );
 }
 
-function FunctionsList({ ev, update, en }: { ev: EventData; update: Update; en: boolean }) {
+function FunctionsList({ ev, update, en, L }: { ev: EventData; update: Update; en: boolean; L: Lang }) {
   const w = useWords();
   const pack = PACKS[ev.template]!;
-  const over = hiOf(ev).events ?? {};
+  const over = ovOf(ev, L).events ?? {};
   const setFn = (id: string, patch: Partial<EventItem>) =>
     update((d) =>
       en
         ? { ...d, events: d.events.map((e) => (e.id === id ? { ...e, ...patch } : e)) }
-        : withHi(d, (o) => ({ ...o, events: { ...(o.events ?? {}), [id]: { ...(o.events?.[id] ?? {}), ...patch } } })),
+        : withOv(d, L, (o) => ({ ...o, events: { ...(o.events ?? {}), [id]: { ...(o.events?.[id] ?? {}), ...patch } } })),
     );
   const remove = (id: string) =>
     update((d) => {
       const events = d.events.filter((e) => e.id !== id);
       const next = { ...d, events, main: d.main === id ? events[0]?.id ?? '' : d.main };
-      return withHi(next, (o) => {
+      return withOv(next, L, (o) => {
         if (!o.events?.[id]) return o;
         const rest = { ...o.events };
         delete rest[id];
@@ -657,15 +699,15 @@ function FunctionsList({ ev, update, en }: { ev: EventData; update: Update; en: 
   );
 }
 
-function VenuesList({ ev, update, en }: { ev: EventData; update: Update; en: boolean }) {
+function VenuesList({ ev, update, en, L }: { ev: EventData; update: Update; en: boolean; L: Lang }) {
   const w = useWords();
-  const over = hiOf(ev).venues ?? {};
+  const over = ovOf(ev, L).venues ?? {};
   const [blocked, setBlocked] = useState<string | null>(null);
   const setV = (id: string, key: 'name' | 'address' | 'map', v: string) =>
     update((d) =>
       en
         ? { ...d, venues: d.venues.map((x) => (x.id === id ? { ...x, [key]: v } : x)) }
-        : withHi(d, (o) => ({ ...o, venues: { ...(o.venues ?? {}), [id]: { ...(o.venues?.[id] ?? {}), [key]: v } } })),
+        : withOv(d, L, (o) => ({ ...o, venues: { ...(o.venues ?? {}), [id]: { ...(o.venues?.[id] ?? {}), [key]: v } } })),
     );
   return (
     <div className="st-cards">
@@ -797,15 +839,15 @@ function Photos({ ev, update }: { ev: EventData; update: Update }) {
   );
 }
 
-function ContactsList({ ev, update, en }: { ev: EventData; update: Update; en: boolean }) {
+function ContactsList({ ev, update, en, L }: { ev: EventData; update: Update; en: boolean; L: Lang }) {
   const w = useWords();
-  const over = hiOf(ev).contacts ?? {};
+  const over = ovOf(ev, L).contacts ?? {};
   const bad = useMemo(() => new Set(ev.contacts.filter((c) => normalisePhone(c.phone) === null).map((c) => c.id)), [ev.contacts]);
   const setC = (id: string, key: 'name' | 'role' | 'phone', v: string) =>
     update((d) =>
       en || key === 'phone'
         ? { ...d, contacts: d.contacts.map((c) => (c.id === id ? { ...c, [key]: v } : c)) }
-        : withHi(d, (o) => ({ ...o, contacts: { ...(o.contacts ?? {}), [id]: { ...(o.contacts?.[id] ?? {}), [key]: v } } })),
+        : withOv(d, L, (o) => ({ ...o, contacts: { ...(o.contacts ?? {}), [id]: { ...(o.contacts?.[id] ?? {}), [key]: v } } })),
     );
   return (
     <div className="st-cards">

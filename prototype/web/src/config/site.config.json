@@ -130,6 +130,8 @@
     "holdVh": { "name": 35, "invite": 460, "rings": 165, "occasions": 245 },
     "flightVh": 75,
     "flightWipe": { "invite": [0.02, 0.5] },
+    "_copyUntil_note": "copyUntil: the point of a hero's hold (0..1) after which its words leave, so the scene has the screen. The invitation story's guest walks to the venue after the hands beat (story.beats.hands 0.5), and its arch and figure then cross the words on every screen size (scene-check D01, 2026-12-06): the words show for the phone, chat and opening beats only.",
+    "copyUntil": { "invite": 0.52 },
     "exitVh": 95,
     "frame": { "insetPx": 28, "insetMobilePx": 12, "radiusPx": 30 },
     "_heroFrame_note": "Owner decision L-36 (reference B03): hero one's 3D scene sits in an inset frame under its title and scrolls away with the page (its block, one screen tall, moves 1:1 with the scroll until it has left, through hero one's short hold, holdVh.name, and on into the flight to hero two), while the full-width scene rises from below showing the flight's start. sidePx: the frame's inset from both sides (reference 64 at 1280 wide; sideMobilePx up to mobileMaxPx wide); bottomPx: the row under the frame (scroll hint); radiusPx: corner radius; settleSec: at the end of the opening the full-screen scene settles into the frame over this time. enabled false keeps the full-bleed pinned hero one. wordFill and wordHeightFill: the 3D name takes at most these shares of the frame's width and height (the audit's A2-02: it was cut by the frame at 768 and 320 px wide; a phone turned sideways has a short frame).",
@@ -277,9 +279,9 @@
       "yaw": 0
     },
     "pointer": {
-      "_note": "How fast the 3D scene follows the pointer (rates per second; lower is slower). Tuned to the reference's measured scene response (about 1.46 s to 63 percent, motion-audit.md row 33; 2026-11-18: 2.6 and 1.95 gave 0.82 s on the screenshot measure, 1.46 and 1.1 gave 0.98 s, 0.95 and 0.72 gave 1.15 to 1.33 s, 0.8 and 0.6 gave 1.37 to 1.44 s with the full-screen hero one and 1.18 to 1.38 s inside its frame, L-36; slower rates did not move that measure, which takes its end value from a 2.6 s window the slow response has not finished in); the pointer only tilts, attracts and lights (L-31).",
-      "tiltLambda": 0.8,
-      "glowLambda": 0.6
+      "_note": "How fast the 3D scene follows the pointer (rates per second; lower is slower). Tuned to the reference's measured scene response (about 1.46 s to 63 percent, motion-audit.md row 33; 2026-11-18: 2.6 and 1.95 gave 0.82 s on the screenshot measure, 1.46 and 1.1 gave 0.98 s, 0.95 and 0.72 gave 1.15 to 1.33 s, 0.8 and 0.6 gave 1.37 to 1.44 s with the full-screen hero one and 1.18 to 1.38 s inside its frame, L-36; slower rates did not move that measure, which takes its end value from a 2.6 s window the slow response has not finished in); the pointer only tilts, attracts and lights (L-31). 2026-12-07: 0.65 and 0.5 (the framed hero measured 1.12 s with 0.8 and 0.6, against 1.46 s on the reference, B04 U5).",
+      "tiltLambda": 0.65,
+      "glowLambda": 0.5
     }
   },
   "opening": {
@@ -287,8 +289,9 @@
     "beatMs": 3900,
     "staticHoldMs": 900,
     "counter": {
-      "_note": "Reference B02: while the page loads the counter stays low (at most loadingCap, never ahead of the real work); its whole run, from the first 1 to 100 at the lock, follows the reference's measured course (curve: [share of the run, counter share], joined by straight lines: a low plateau, a fast rise, then a slow last 3 percent, which always takes tailMs and ends at the lock; the digits' roll makes the visible last 3 percent about 70 ms shorter than tailMs). The run starts during loading, so when loading took longer than plateauEnd of the run the course up to 97 is fitted into the time left. rollMs: one digit's roll; stepMs: the counter moves in steps this far apart (the digits roll once per step, as on the reference), 0 = continuously.",
-      "loadingCap": 0.02,
+      "_note": "Reference B02 (2026-12-07: loadingCap 0.06, the top of the reference's low plateau, and leadMs: the course is read leadMs ahead before the last 3 percent, because the digits take rollMs to land and stepMs to move, which put the visible curve about 0.1 of the run behind the reference, RMSE 0.149): while the page loads the counter stays low (at most loadingCap, never ahead of the real work); its whole run, from the first 1 to 100 at the lock, follows the reference's measured course (curve: [share of the run, counter share], joined by straight lines: a low plateau, a fast rise, then a slow last 3 percent, which always takes tailMs and ends at the lock; the digits' roll makes the visible last 3 percent about 70 ms shorter than tailMs). The run starts during loading, so when loading took longer than plateauEnd of the run the course up to 97 is fitted into the time left. rollMs: one digit's roll; stepMs: the counter moves in steps this far apart (the digits roll once per step, as on the reference), 0 = continuously.",
+      "loadingCap": 0.06,
+      "leadMs": 360,
       "plateauEnd": 0.3,
       "tailMs": 640,
       "curve": [[0, 0.01], [0.05, 0.03], [0.1, 0.04], [0.2, 0.05], [0.3, 0.06], [0.35, 0.16], [0.4, 0.23], [0.45, 0.41], [0.5, 0.64], [0.55, 0.77], [0.65, 0.82], [0.7, 0.86], [0.8, 0.88], [0.855, 0.97], [0.9, 0.99], [1, 1]],
@@ -346,10 +349,17 @@
     "_note": "Placeholder: the real support address comes from admin.",
     "supportEmail": "support@invitationhub.example"
   },
-  "_company_note": "Footer company links (WIREFRAMES §1 footer: company, cookie preferences, partners login). route: a page of this site; url: an address from admin (empty: shown as a placeholder).",
+  "_company_note": "Footer company links (WIREFRAMES §1 footer: company, cookie preferences, partners login). route: a page of this site (its label is the page's name in content nav unless footer.company has its own); url: an address (empty: shown as a placeholder until admin sets it). Partners login leads to the partners' portal, whose address is decided (OD-11: partners.invitationhub.site); in this prototype that is the portal page of this build (partnersPortal).",
+  "_partnersPortal_note": "The partners' portal (OD-11: partners.invitationhub.site, shown as productHost; L-12 and L-14: anyone signs up at once and gets a code, a link and a QR, with PAN and bank details only at the first payout; WIREFRAMES §13, §14, §20, §21). In this prototype it is the portal page of this build (portal/, B11): signupUrl and loginUrl.",
+  "partnersPortal": { "productHost": "partners.invitationhub.site", "signupUrl": "/portal/?signup=1", "loginUrl": "/portal/" },
   "company": [
     { "id": "about", "route": "about", "url": "" },
-    { "id": "partners", "route": "", "url": "" },
+    { "id": "how", "route": "how", "url": "" },
+    { "id": "pricing", "route": "pricing", "url": "" },
+    { "id": "faq", "route": "faq", "url": "" },
+    { "id": "contact", "route": "contact", "url": "" },
+    { "id": "partnersPage", "route": "partners", "url": "" },
+    { "id": "partners", "route": "", "url": "/portal/" },
     { "id": "cookies", "route": "", "url": "" }
   ],
   "social": [
@@ -363,16 +373,39 @@
     { "id": "refunds", "url": "" },
     { "id": "grievance", "url": "" }
   ],
+  "_routes_note": "The site's pages (E02 to E07). A page under a route (a template under templates, an occasion under occasions) belongs to that route. Every route has its name in content nav and its colours in themes.json sections (<route>Page). continueChain: the page each page's keep-scrolling bar opens (by route path).",
   "routes": {
     "home": "/",
     "templates": "/templates",
-    "about": "/about"
+    "about": "/about",
+    "how": "/how-it-works",
+    "playground": "/playground",
+    "pricing": "/pricing",
+    "faq": "/faq",
+    "contact": "/contact",
+    "start": "/start",
+    "partners": "/partners",
+    "occasions": "/occasions"
   },
   "continueChain": {
     "/": "templates",
     "/templates": "about",
-    "/about": "home"
+    "/about": "how",
+    "/how-it-works": "playground",
+    "/playground": "pricing",
+    "/pricing": "faq",
+    "/faq": "contact",
+    "/contact": "home",
+    "/start": "templates",
+    "/partners": "home",
+    "/occasions": "templates"
   },
+  "_menu_note": "The menu's smaller second list of pages (route keys), under the main links.",
+  "menuMore": ["how", "pricing", "faq", "contact"],
+  "_start_note": "The /start purchase funnel (FRONTEND_ARCHITECTURE §2.1, ADR-018 §5): twoNameOccasions are the occasions whose invitations carry two names, so the second name is asked for, not optional.",
+  "start": { "twoNameOccasions": ["wedding", "engagement", "anniversary"] },
+  "_referralPath_note": "A partner's link is <referralPath>/<code> (FRONTEND_ARCHITECTURE §2.1, FR-INF-05): it records the click and opens the page given by ?to= (a page of this site), else the homepage. Keep it the same as tryBase in src/portal/config.json.",
+  "referralPath": "/r",
   "templatesPage": {
     "_note": "Templates marketplace and template detail (E02; WIREFRAMES sections 2 and 3). pageSize: cards shown before \"show more\" (more load on their own when the button comes into view, except on the static tier). sort: the orders offered (featured = the catalogue's own order; never a popularity order without real data). similar: other designs of the same occasion on a detail page. devices: the preview frames on a detail page. The page loads on demand (its own chunk) so the homepage keeps its budget; links to it fetch it on hover or focus.",
     "pageSize": 12,

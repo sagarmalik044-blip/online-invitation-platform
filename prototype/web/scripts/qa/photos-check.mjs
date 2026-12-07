@@ -179,11 +179,12 @@ const exp = await s.evaluate(() => ({ text: document.querySelector('.st-exports 
 ok('an expired link cannot be used; a new download can be prepared', exp.text.includes('the link has expired') && exp.disabled === true && exp.again, exp.text.replace(/\s+/g, ' ').slice(0, 100));
 
 // the Hindi studio words for the same view
-await s.getByRole('button', { name: 'हिन्दी' }).click();
-await sleep(400);
+// the interface language is a list of the studio's languages (B7)
+await s.getByRole('combobox', { name: 'Interface language' }).selectOption('hi');
+await sleep(600);
 const hi = await s.evaluate(() => document.querySelector('.st-photos-sec h3')?.textContent + ' | ' + (document.querySelector('.st-photos-sec .st-tag--replied')?.textContent ?? ''));
 ok('the same view in Hindi', /[ऀ-ॿ]/.test(hi) && hi.includes('टेस्ट भुगतान'), hi);
-await s.getByRole('button', { name: 'English' }).click().catch(() => {});
+await s.getByRole('combobox', { name: 'इंटरफ़ेस की भाषा' }).selectOption('en').catch(() => {});
 
 await b.close();
 ok('no script errors', errors.length === 0, errors.length ? errors.slice(0, 3).join(' | ') : 'none');

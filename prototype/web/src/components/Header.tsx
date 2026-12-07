@@ -195,6 +195,10 @@ export function Header() {
                 data-magnetic=""
                 aria-expanded={open}
                 aria-controls="site-menu"
+                // the label holds the word on screen ("Open menu" holds "Menu", "Close menu" holds "Close"; the same in
+                // Hindi), as WCAG 2.5.3 asks; it is needed because phones show only the icon. The word parked out of
+                // view is hidden once its roll ends (index.css .menu-label), so it is not counted as shown (axe
+                // label-content-name-mismatch, F02, 2026-12-07)
                 aria-label={open ? c.a11y.menuClose : c.a11y.menuOpen}
                 onPointerEnter={setFillOrigin}
                 onClick={() => setOpen((o) => !o)}

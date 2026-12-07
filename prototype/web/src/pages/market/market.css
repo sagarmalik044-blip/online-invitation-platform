@@ -127,8 +127,11 @@
   font-size: 0.875rem;
   transition: background-color 240ms var(--ease-ui);
 }
-.mk-chip:hover {
-  background: color-mix(in srgb, var(--fg) 10%, var(--raised));
+/* hover looks only where a pointer can hover, so none sticks after a tap (C03) */
+@media (hover: hover) and (pointer: fine) {
+  .mk-chip:hover {
+    background: color-mix(in srgb, var(--fg) 10%, var(--raised));
+  }
 }
 .mk-chip:focus-visible,
 .mk-clear:focus-visible {

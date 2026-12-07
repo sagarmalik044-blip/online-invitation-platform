@@ -400,8 +400,9 @@ export class Stage {
 
   /** draw only the thread (the journey has left the screen) at document scroll `y` */
   setRibbonOnly(on: boolean, y: number) {
-    // the frame-time governor measures the journey's load; it starts afresh when the journey comes back
-    if (this.ribbonOnly && !on) this.governor.reset();
+    // the frame-time governor measures the scene's load, the journey's or the thread's; when the journey (the heavier
+    // of the two) comes back it skips the first frames and its headroom starts afresh, while time over budget counts on
+    if (this.ribbonOnly && !on) this.governor.pause();
     this.ribbonOnly = on;
     this.pageY = y;
   }
@@ -440,14 +441,107 @@ export class Stage {
         p.cam.set(portrait ? 0 : -0.3, 0.15, z + 12.5 * k);
         p.target.set(portrait ? 0 : -1.15, portrait ? 0.5 : 0.1, z);
       } else {
-        // the focal keepsake sits in the free upper half; the words own the lower part of the frame
-        p.obj.set(0, portrait ? 1.6 : 0.95, z);
+        // the focal keepsake sits in the free upper half; the words own the lower part of the frame. Its bounds stay
+        // clear of the words (scene-check D01, 2026-12-07): the ring box, the heart and the sparkle reached the words
+        // block at the bottom right, the balloon's string the title at the bottom left. So on landscape screens it
+        // sits a little higher than the middle and left of centre, further left as the screen gets less wide (the
+        // words block starts at about 60 % of a 1024 px screen, at 62 % of a 1280 px one). On short landscape screens
+        // (as the CSS media query: landscape, at most 500 px tall) the words take the right half, so the keepsakes
+        // move into the left half
+        const short = !portrait && this.h <= 500;
+        const left = 0.07 + Math.min(0.1, Math.max(0, (1.6 - aspect) * 0.25));
+        p.obj.set(portrait ? 0 : short ? -0.24 * this.heroVisW : -left * this.heroVisW, portrait ? 2.15 : short ? 0.5 : 1.42, z);
+        // on portrait screens the words stack under the keepsakes: the tall ones (the rose's stem, the balloon's
+        // ribbon) reached the words, so the keepsakes are set a little smaller there; on short landscape screens too,
+        // where the arc of small keepsakes reached the words' column
+        this.occ?.group.scale.setScalar(portrait || short ? 0.82 : 1);
         p.cam.set(0, 1.7, z + 14 * k);
         p.target.set(0, portrait ? 0.5 : 0.25, z);
       }
       p.camEnd.copy(p.cam);
       p.targetEnd.copy(p.target);
     });
+  }
+
+  /**
+   * For the QA scripts (`__ihMeasure.stage()`, src/app/measure.ts): the materials in the scene (A04: metals without
+   * emissive light, reflections from the environment), how the wordmark is built (A07) and where each hero's object
+   * lies on screen, as the projected corners of its bounding box (D01, D04: objects against the copy). Read only.
+   */
+  inspect() {
+    const mats: { type: string; metalness: number | null; roughness: number | null; emissive: string | null; emissiveIntensity: number | null; envMapIntensity: number | null }[] = [];
+    const seen = new Set<THREE.Material>();
+    this.scene.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+        if (!m || seen.has(m)) continue;
+        seen.add(m);
+        const s = m as THREE.MeshStandardMaterial;
+        mats.push({
+          type: m.type,
+          metalness: typeof s.metalness === 'number' ? s.metalness : null,
+          roughness: typeof s.roughness === 'number' ? s.roughness : null,
+          emissive: s.emissive ? s.emissive.getHexString() : null,
+          emissiveIntensity: typeof s.emissiveIntensity === 'number' ? s.emissiveIntensity : null,
+          envMapIntensity: typeof s.envMapIntensity === 'number' ? s.envMapIntensity : null,
+        });
+      }
+    });
+    const cv = this.renderer.domElement.getBoundingClientRect();
+    const box = new THREE.Box3();
+    const p = new THREE.Vector3();
+    this.camera.updateMatrixWorld();
+    const rect = (o: THREE.Object3D) => {
+      o.updateMatrixWorld(true);
+      box.setFromObject(o);
+      if (box.isEmpty()) return null;
+      let x0 = Infinity;
+      let y0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      let behind = 0;
+      for (let i = 0; i < 8; i++) {
+        p.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(this.camera);
+        if (p.z > 1) behind++;
+        const x = cv.left + ((p.x + 1) / 2) * cv.width;
+        const y = cv.top + ((1 - p.y) / 2) * cv.height;
+        x0 = Math.min(x0, x);
+        y0 = Math.min(y0, y);
+        x1 = Math.max(x1, x);
+        y1 = Math.max(y1, y);
+      }
+      return { x0: Math.round(x0), y0: Math.round(y0), x1: Math.round(x1), y1: Math.round(y1), behind };
+    };
+    // a hero's own objects: the visible children of its group, going down through groups that hold only one child
+    const partsOf = (h: THREE.Object3D) => {
+      let g = h;
+      for (let d = 0; d < 4; d++) {
+        const vis = g.children.filter((c) => c.visible);
+        if (vis.length !== 1) break;
+        g = vis[0]!;
+      }
+      return g.children.filter((c) => c.visible).map((c) => ({ name: c.name || c.type, rect: rect(c) }));
+    };
+    return {
+      quality: this.high ? 'high' : 'low',
+      dpr: this.dpr,
+      camera: this.camera.position.toArray().map((v) => Math.round(v * 100) / 100),
+      environment: !!this.scene.environment,
+      lost: this.lost,
+      materials: mats,
+      word: this.word ? { ...this.word.meta } : null,
+      // each hero's own objects (its group's visible children), so a test can use their bounds and not the group's
+      heroes: this.heroes.map((h) =>
+        h
+          ? {
+              visible: h.visible,
+              rect: h.visible ? rect(h) : null,
+              parts: h.visible ? partsOf(h) : [],
+            }
+          : null,
+      ),
+    };
   }
 
   setSize(w: number, h: number) {
@@ -467,10 +561,26 @@ export class Stage {
   setActive(a: boolean) {
     if (a === this.active) return;
     this.active = a;
-    if (a) this.governor.reset();
+    // back on screen: the gap and the first frames are not counted, the evidence gathered before is kept (C05)
+    if (a) this.governor.pause();
+  }
+
+  /** set by the QA scripts (`__ihMeasure.bloom`): the bloom stays as they set it, whatever the governor would do */
+  private qaBloomHeld = false;
+
+  /**
+   * For the QA scripts (A06: bloom only on true highlights): switch the bloom pass on or off and hold it there, so the
+   * same frame can be captured with and without it. Returns false on a tier without the post pass.
+   */
+  qaBloom(on: boolean): boolean {
+    if (!this.post) return false;
+    this.post.bloom = on;
+    this.qaBloomHeld = true;
+    return true;
   }
 
   private onGovernor(s: GovernorStep): boolean {
+    if (this.qaBloomHeld && (s === 'post-off' || s === 'post-on')) return false;
     if (s === 'post-off') {
       if (!this.post || !this.post.bloom) return false;
       this.post.bloom = false;
@@ -633,6 +743,10 @@ export class Stage {
       this.ribbon.setEnvRotation(-this.pny * 0.16, this.pnx * 0.42 + this.envYaw);
       // 3d-high's canvas has no antialiasing of its own: the thread goes through the post pass's multisampled target
       this.ribbon.render(this.renderer, this.pageY, this.post ? this.post.sceneRT : null);
+      // the thread is drawn by the same scene the governor watches (spec §4, and §7: one canvas, the governor applies
+      // to the combined scene); without these samples a weak device left the journey before its second step and kept
+      // 3d-low for a whole 20 s scroll at 6x CPU (register C05, 2026-12-07)
+      this.governor.sample(now);
       return;
     }
 

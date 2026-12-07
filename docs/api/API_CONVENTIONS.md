@@ -17,7 +17,7 @@ Owner: Agent 05 (with Agent 02 for contracts and Agent 10 for auth and rate limi
   - new response fields;
   - new enum values only where the contract marks the enum `extensible`.
 - **Breaking changes** go to `/v2`, with a deprecation window of at least 90 days for internal frontends and at least 180 days for any external consumer.
-- **Resource naming:** plural nouns, kebab-case, nested at most two levels (`/events/{eventId}/guests/{guestId}`). Actions that are not CRUD use a sub-resource verb: `POST /links/{linkId}/revoke`.
+- **Resource naming:** plural nouns, kebab-case, nested at most two levels (`/events/{eventId}/guests/{guestId}`). Actions that are not CRUD use a sub-resource verb: `POST /events/{eventId}/guests/{guestId}/link/revoke`.
 
 ## 2. Authentication per realm
 

@@ -162,7 +162,7 @@ A provider moved to DRAINING keeps its webhook endpoint, credentials and reconci
 
 ### 3.7 Readiness per provider (before ENABLED in production)
 
-Merchant KYC and website review; each payment method enabled; offer enrolment; live and test keys in the secret manager; webhook URL (`https://api.invitationhub.store/v1/webhooks/{provider}`), secret and IP allow-list; settlement bank verified; payout account funded and beneficiary validation tested (rails only); refund and chargeback contacts; contract tests green in sandbox; GST invoicing from the provider received; a health probe green from production.
+Merchant KYC and website review; each payment method enabled; offer enrolment; live and test keys in the secret manager; webhook URLs (`https://api.invitationhub.store/v1/webhooks/payments/{provider}`, and `/v1/webhooks/payouts/{provider}` for payouts), secret and IP allow-list; settlement bank verified; payout account funded and beneficiary validation tested (rails only); refund and chargeback contacts; contract tests green in sandbox; GST invoicing from the provider received; a health probe green from production.
 
 ## 4. Data model (owned by `payments`, `orders`, `promotions`, `gifts`, `commissions`, `influencers`, `payouts`, `ledger`)
 
@@ -231,7 +231,7 @@ sequenceDiagram
   API->>DB: insert payments(CREATED, provider=P, provider_order_id)
   API-->>C: checkoutParams (amount echoed for display only)
   C->>P: provider checkout (UPI / card / netbanking)
-  C->>API: POST /v1/payments/confirm {provider callback}
+  C->>API: POST /v1/orders/{orderId}/checkout-result {provider callback}
   API->>P: confirmCheckout + fetchPayment  -> status, amount, currency, order ref
   alt captured && amount, currency and order match
     API->>DB: tx: applyCapture -> payment CAPTURED, order PAID, journals (J-01, J-02 if attributed), invoice number, entitlement GRANTED, redemption CONSUMED, outbox(order.paid)
@@ -253,11 +253,11 @@ Rules:
 
 ### 5.3 Webhook processing
 
-One endpoint per provider, served only on the webhook host: `https://api.invitationhub.store/v1/webhooks/{cashfree|razorpay|payu}`.
+One endpoint per provider, served only on the webhook host: `https://api.invitationhub.store/v1/webhooks/payments/{provider}`, where `{provider}` is `cashfree`, `razorpay` or `payu`.
 
 ```mermaid
 flowchart LR
-  A[POST /v1/webhooks/:provider] --> B{provider ENABLED or DRAINING, and signature valid on raw body?}
+  A[POST /v1/webhooks/payments/:provider] --> B{provider ENABLED or DRAINING, and signature valid on raw body?}
   B -- no --> X[401, log + alert on spike]
   B -- yes --> C[INSERT webhook_events ON CONFLICT provider, provider_event_id DO NOTHING]
   C --> D[200 within 2 s]
@@ -322,12 +322,12 @@ sequenceDiagram
   participant UPI as Guest's UPI app
   participant H as Host dashboard
   G->>WEB: tap "Send shagun"
-  WEB->>API: GET /v1/guest-view/{token}/shagun -> {enabled, verifiedName, upiIdMasked, presets, qr}
+  WEB->>API: GET /v1/guest/{token}/shagun -> {enabled, verifiedName, upiIdMasked, presets, qr}
   Note over API: enabled only if event PUBLISHED, payee ACTIVE (verified, not cooling), event past gifting cool-down, event not stopped by admin
   WEB-->>G: "Goes to: <verified name>, verified" + "Pay with UPI app" (intent) + QR + "Copy UPI ID" + disclaimer
   G->>UPI: scan QR (another phone) or paste UPI ID; pays bank-to-bank
   G->>WEB: optional "I've sent shagun" {amount, blessing, displayName?, anonymous}
-  WEB->>API: POST /v1/guest-view/{token}/shagun (Turnstile, soft limits)
+  WEB->>API: POST /v1/guest/{token}/shagun (Turnstile, soft limits)
   API-->>WEB: shagun_ledger row DECLARED; post_gift_cta hook (growth)
   H->>API: host marks "received" / "not received" -> HOST_CONFIRMED | DISPUTED_BY_HOST
 ```

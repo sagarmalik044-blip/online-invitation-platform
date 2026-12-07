@@ -1,0 +1,49 @@
+{
+ "generated": "2026-12-07T08:24:51.371Z",
+ "results": [
+  {
+   "source": "script",
+   "at": "2026-12-07T08:24:51.371Z",
+   "id": "E08",
+   "check": "English and Hindi complete in every word file (same keys, no empty line, same placeholders)",
+   "value": "7 file pairs, 1975 English lines, all in Hindi",
+   "tolerance": "no key missing or extra, no empty line, no placeholder different",
+   "status": "PASS",
+   "evidence": "scripts/qa/languages-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:24:51.371Z",
+   "id": "E08",
+   "check": "the five further launch languages scaffolded on the marketing site: listed by their own names, shown as not yet available",
+   "value": "मराठीnot in this prototype yet (not yet) · ગુજરાતીnot in this prototype yet (not yet) · বাংলাnot in this prototype yet (not yet) · தமிழ்not in this prototype yet (not yet) · తెలుగుnot in this prototype yet (not yet)",
+   "tolerance": "all five, each by its endonym, disabled with its note, no dead link",
+   "status": "PASS",
+   "evidence": "scripts/qa/languages-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:24:51.371Z",
+   "id": "E08",
+   "check": "the five further languages complete in the invitation and the studio (B7)",
+   "value": "10 word files, same keys and placeholders as English, no empty line; offered in both",
+   "tolerance": "no key missing, no empty line, no placeholder different",
+   "status": "PASS",
+   "evidence": "scripts/qa/languages-check.mjs",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T08:24:51.371Z",
+   "id": "E08",
+   "check": "Hindi (and the five further languages) flagged for a native speaker's review",
+   "value": "15 word files say so; the language list marks hi, mr, gu, bn, ta, te for review",
+   "tolerance": "every such word file and the language list",
+   "status": "PASS",
+   "evidence": "scripts/qa/languages-check.mjs",
+   "note": ""
+  }
+ ]
+}

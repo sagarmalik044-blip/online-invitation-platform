@@ -271,8 +271,8 @@ The resolver returns a typed state. Every non-active state renders a designed pa
   After paying, the guest may tap "I've sent shagun" to declare an amount and message. That creates a **declared** entry that the host confirms in the shagun ledger (§10.4). Copy never says "payment successful" or "verified payment". During a payee-change cooling period or the new-event gifting cool-down, the panel renders whatever state the server returns.
 - **Photo upload with scan.** Every photo is scanned before it is accepted into the gallery (ADR-010 A2, ADR-019):
   1. The client checks type, size and dimensions first (images only; no other files or APKs). This is a fast fail, not the authority.
-  2. The photo goes by presigned PUT to quarantine. The tile shows "Checking photo…" until the scan result arrives by SSE, or polling up to 10 s; after that it says "Still checking; it will appear once approved".
-  3. Accepted photos follow the host's moderation setting (auto-approve or host approval).
+  2. The photo goes by presigned PUT to quarantine. The tile shows "Checking photo…" until the scan result arrives by SSE, or polling up to 10 s; after that it says "Still checking; it will appear once the check passes".
+  3. Accepted photos appear in the gallery at once; there is no host approval step (L-28). Every photo has a report button, and the uploader can delete their own.
   4. Rejected photos show the admin-managed message, by default "This content violates the rules and cannot be shared", with "I think this is a mistake" to appeal to the admin (`docs/ai/AI_ARCHITECTURE.md` §17).
   5. Uncertain results say "Your photo is being reviewed".
   6. A CSAM hash match shows the same generic rejection, with no appeal button and no further detail.
@@ -361,6 +361,7 @@ Practices:
 - RSC by default and `"use client"` only for islands.
 - `next/image` with AVIF/WebP derivatives from the worker and `sizes`.
 - Fonts with `display: swap` and per-script subsets.
+- Each language's UI strings are their own chunk: only the default language ships with the first load, and a page in another language waits for its strings before it renders (a page change waits under its cover; a link fetches them on hover or focus). Pages beyond the homepage load on demand the same way. The marketing prototype does both since 2026-12-06 (`prototype/web/src/app/i18n.ts`, `src/pages/chunks.ts`), which keeps the homepage inside its budget as the launch languages are added.
 - No global providers on guest routes. The language switcher and mute button together stay ≤ 5 KB gz. Turnstile loads only when a form opens.
 - Virtualise lists above 100 rows.
 - Use `React.memo` and selectors to avoid re-render storms in the studio.

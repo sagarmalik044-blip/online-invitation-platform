@@ -1,6 +1,7 @@
 // Touch targets on the phone profile: every visible control on Home (and the templates pages) under 44 px tall.
 // (C03, the audit's A2-09; 2026-12-03.) Checkboxes and radios inside a label are measured by their label.
-//   node scripts/qa/touch-targets.mjs   (from prototype/web, preview on 5174)
+//   node scripts/qa/touch-targets.mjs [path ...]   (from prototype/web, preview on 5174; default: Home and the
+//   templates pages; set MSYS_NO_PATHCONV=1 in Git Bash so the paths stay paths)
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -26,7 +27,8 @@ const list = () =>
       }),
   );
 const seen = new Set();
-for (const url of ['/', '/templates', '/templates/wedding-ivory-vows']) {
+const urls = process.argv.length > 2 ? process.argv.slice(2) : ['/', '/templates', '/templates/wedding-ivory-vows'];
+for (const url of urls) {
   await page.goto(`http://localhost:5174${url}`, { waitUntil: 'commit' });
   await page.waitForFunction(() => window.__ihMeasure && window.__ihMeasure.opening().phase === 'done', null, { timeout: 90000 });
   await sleep(1500);

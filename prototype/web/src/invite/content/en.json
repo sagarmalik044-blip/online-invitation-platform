@@ -173,5 +173,9 @@
   "passWrong": "That passcode is not right.",
   "passOpen": "Open the invitation",
   "nameNeeded": "Please write your name.",
-  "publicNote": "Opened from the event's shared link: your reply goes to the hosts with the name you write."
+  "publicNote": "Opened from the event's shared link: your reply goes to the hosts with the name you write.",
+  "cardTitle": "Printable card",
+  "cardPrint": "Print or save as PDF",
+  "cardNote": "A prototype of the printable card: in the print window, choose \"Save as PDF\" to keep it as a file.",
+  "cardScan": "Scan to open your invitation"
 }

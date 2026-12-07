@@ -46,7 +46,9 @@ export function useReveals(root: RefObject<HTMLElement | null>, tier: string, la
             type: 'lines',
             linesClass: 'rv-l',
             autoSplit: true,
-            aria: 'auto',
+            // lines keep whole words, so the text reads as written; 'auto' would name the element with an aria-label,
+            // which ARIA does not allow on a paragraph or a plain element (axe aria-prohibited-attr, F02)
+            aria: 'none',
             onSplit: (self) =>
               gsap.from(self.lines, {
                 y: ML.travelPx,
@@ -68,6 +70,8 @@ export function useReveals(root: RefObject<HTMLElement | null>, tier: string, la
             charsClass: 'ch',
             wordsClass: 'wd',
             autoSplit: true,
+            // letters split apart read as single letters, so the element keeps its words as an aria-label; that is
+            // allowed on the headings this is used on (data-rv="chars" goes on headings only)
             aria: 'auto',
             onSplit: (self) =>
               gsap.from(byChars ? self.chars : self.words, {

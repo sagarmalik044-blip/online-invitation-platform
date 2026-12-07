@@ -1,0 +1,76 @@
+{
+  "_note": "Sample records for the staff console prototype, so each journey can be walked without a server. Nothing here is a real person, event, bank, brand, price or payment: names are marked as samples, addresses use example.com, payment references are prototype references, and the gateway figures are a simulation that the console can change. package: what a designer's upload of a new template version holds, one font without a licence reference so the licence check has something to block (UJ-09.F2), and one QA case that fails until a fixed package is uploaded (UJ-09.F3). cases: risk cases as the Risk tab lists them (WIREFRAMES §16, §17). gateways: provider states, a simulated health reading and the routing by method (WIREFRAMES §19). people: accounts the support search finds (UJ-13).",
+  "package": {
+    "assets": [
+      { "id": "font-display", "kind": "font", "licence": "OFL-1.1, licence file in the package" },
+      { "id": "font-script", "kind": "font", "licence": "" },
+      { "id": "art-ground", "kind": "image", "licence": "Commissioned work, contract reference in the package" },
+      { "id": "music-default", "kind": "music", "licence": "CC0 1.0, licence page saved with the package" }
+    ],
+    "checks": ["schema", "assets", "budgets", "languages", "fallbacks", "contrast"],
+    "qaFail": { "area": "names", "lang": "ta", "case": "long" }
+  },
+  "cases": [
+    {
+      "id": "R-1042",
+      "band": "high",
+      "score": 91,
+      "subject": "Event \"Bank KYC Mela\" (sample)",
+      "hostAge": 3,
+      "openedAt": "10:42",
+      "signals": ["sensitiveName", "payeeMismatch", "reports", "velocity", "externalLink", "botScore"],
+      "evidence": [
+        { "kind": "sensitiveName", "at": "10:31", "v": { "match": "Bank", "list": "bank list v12" } },
+        { "kind": "payeeMismatch", "at": "10:35", "v": { "payee": "R K Traders (sample)", "host": "Sample Host R", "score": "0.22" } },
+        { "kind": "reports", "at": "10:41", "v": { "n": "2", "why": "phishing" } },
+        { "kind": "velocity", "at": "10:39", "v": { "n": "400", "min": "6", "p99": "60" } },
+        { "kind": "externalLink", "at": "10:33", "v": { "host": "short-link.example" } },
+        { "kind": "botScore", "at": "signup", "v": { "score": "12" } }
+      ],
+      "timeline": ["signup", "event", "payee", "links", "reports"],
+      "linked": { "accounts": 2, "similar": "R-0977", "similarity": "0.83" },
+      "phone": "+91 00000 00042"
+    },
+    {
+      "id": "R-1043",
+      "band": "medium",
+      "score": 58,
+      "subject": "Event \"Sample wedding of R and S\"",
+      "hostAge": 9,
+      "openedAt": "09:10",
+      "signals": ["newAccount", "externalLink"],
+      "evidence": [
+        { "kind": "newAccount", "at": "09:02", "v": { "days": "9" } },
+        { "kind": "externalLink", "at": "09:05", "v": { "host": "photos.example" } }
+      ],
+      "timeline": ["signup", "event", "links"],
+      "linked": { "accounts": 0, "similar": "", "similarity": "" },
+      "phone": "+91 00000 00043"
+    }
+  ],
+  "gateways": {
+    "providers": [
+      { "id": "cashfree", "name": "Cashfree", "state": "primary", "success": 98.6, "latencyS": 1.9, "webhook": "20 s" },
+      { "id": "razorpay", "name": "Razorpay", "state": "warm", "success": 98.1, "latencyS": 2.2, "webhook": "3 min" },
+      { "id": "payu", "name": "PayU", "state": "off", "needsQuote": true }
+    ],
+    "methods": { "upi": "cashfree", "cards": "cashfree", "netbanking": "razorpay", "wallets": "razorpay" }
+  },
+  "people": [
+    {
+      "email": "host.sample@example.com",
+      "name": "Sample Host A",
+      "events": [{ "id": "EV-0001", "title": "Sample engagement", "state": "live" }],
+      "orders": [{ "ref": "IH-T-1001", "what": "template", "state": "paid", "gateway": "cashfree" }]
+    },
+    {
+      "email": "second.host@example.com",
+      "name": "Sample Host B",
+      "events": [{ "id": "EV-0002", "title": "Sample housewarming", "state": "ended" }],
+      "orders": [
+        { "ref": "IH-T-1002", "what": "template", "state": "paid", "gateway": "razorpay" },
+        { "ref": "IH-P-1003", "what": "photos", "state": "paid", "gateway": "cashfree" }
+      ]
+    }
+  ]
+}

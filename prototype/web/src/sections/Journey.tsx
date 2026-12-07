@@ -34,6 +34,8 @@ const hideWords = (words: HTMLElement[], pct: number = HW.travelPct) => gsap.set
 
 /** beat starts of the story hero, for the ticks on its rail mark */
 const STORY_BEATS = Object.values(config.story.beats).filter((b) => b > 0);
+/** per hero: the point of its hold after which its words leave (config journey.copyUntil) */
+const COPY_UNTIL = (config.journey as { copyUntil?: Record<string, number> }).copyUntil ?? {};
 
 /** hero one in an inset frame that scrolls away with the page (owner decision L-36, config `journey.heroFrame`) */
 const HF = config.journey.heroFrame;
@@ -190,7 +192,9 @@ export function Journey() {
             mask: 'lines',
             linesClass: 'sl',
             autoSplit: true,
-            aria: 'auto',
+            // whole words stay inside each line, so the paragraph reads as written; 'auto' would put an aria-label on
+            // the <p>, which ARIA does not allow on a paragraph (axe aria-prohibited-attr, F02, 2026-12-07)
+            aria: 'none',
             // a re-split (fonts loaded, width changed) keeps each line where its block currently is
             onSplit: (self) => {
               gsap.set(self.lines, { yPercent: i === activeRef.value ? 0 : 110 });
@@ -253,6 +257,9 @@ export function Journey() {
       let a = journey.hero;
       if (journey.flight > 0) a = journey.flight < 0.38 ? journey.hero : journey.flight > 0.62 ? journey.hero + 1 : -1;
       if (journey.exit > 0.3) a = -1;
+      // a hero whose scene takes the whole screen late in its hold lets its words go (config journey.copyUntil)
+      const until = a >= 0 ? COPY_UNTIL[journey.heroes[a] ?? ''] : undefined;
+      if (until !== undefined && (journey.u[a] ?? 0) >= until) a = -1;
       if (a !== active) {
         if (active >= 0) leave(active);
         if (a >= 0) enter(a);
@@ -372,7 +379,9 @@ export function Journey() {
           <Tag className="jr-title t-display" id={`jr-title-${id}`}>
             <span className="mask ln">
               <span className="ln-i">{cp.titleA}</span>
-            </span>
+            </span>{' '}
+            {/* the space keeps the two lines apart as words (find in page, copy, the heading's text; F01 found
+                "greetevery"); between two blocks it takes no room */}
             <span className="mask ln">
               <span className="ln-i">
                 {cp.titleB} <span className="t-accent">{cp.titleAccent}</span>
@@ -548,8 +557,10 @@ export function Journey() {
             <div ref={quadRef} className="ps-quad">
               <PhoneScreen ref={screenRef} />
             </div>
-            {/* an untransformed copy of the opened invitation: the stage draws the far beats' WebGL screen from it */}
-            <div className="ps-snap" data-ps-snap="">
+            {/* an untransformed copy of the opened invitation: the stage draws the far beats' WebGL screen from it. It is
+                laid out off screen and never seen, so assistive technology and the keyboard skip it (a second copy of
+                the phone's words, found by the layout check C04, 2026-12-07) */}
+            <div className="ps-snap" data-ps-snap="" aria-hidden="true" inert>
               <PhoneScreen state="open" />
             </div>
           </>

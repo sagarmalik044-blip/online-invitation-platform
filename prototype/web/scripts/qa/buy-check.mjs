@@ -95,11 +95,13 @@ await s.goto(`${B}/studio/?home=1`, { waitUntil: 'networkidle' });
 const home = await s.locator('.st-owned').innerText();
 ok('"My templates" lists it with its version and what it covers', home.includes('Rajmahal') && home.includes('Version 1') && home.includes('one event with all its functions') && /TP-[A-Z0-9]{6}/.test(home), home.replace(/\s+/g, ' ').slice(0, 140));
 await s.screenshot({ path: path.join(out, 'buy-3-home.png') });
-await s.getByRole('button', { name: 'हिन्दी' }).click();
-await sleep(200);
+// the interface language is a list of the studio's languages (B7)
+await s.getByRole('combobox', { name: 'Interface language' }).selectOption('hi');
+await sleep(400);
 const hiTitle = await s.textContent('h1');
 ok('"My templates" in Hindi', hiTitle === 'मेरे टेम्पलेट', hiTitle);
-await s.getByRole('button', { name: 'English' }).click();
+await s.getByRole('combobox', { name: 'इंटरफ़ेस की भाषा' }).selectOption('en');
+await sleep(300);
 
 // the studio after buying: no note, no watermark, publishing works
 await s.getByRole('link', { name: 'Customise now' }).click();

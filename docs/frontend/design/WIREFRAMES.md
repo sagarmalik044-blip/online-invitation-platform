@@ -238,16 +238,22 @@ Other channels: [Share sheet] [Copy link] [Download QR sheet (PDF)]
 ```
 Guest: masonry grid (watermarked previews) · ♥ like (name shown on long-press "Liked by …")
  [Upload photos] → picker (images only) → per-file progress → "Checking photo…"
-   ✓ accepted  → "Waiting for host approval" chip (if the host requires approval)
+   ✓ accepted  → in the gallery at once (no host approval, L-28)
    … uncertain → "Your photo is being reviewed"
    ✕ rejected  → "This content violates the rules and cannot be shared."
                  [I think this is a mistake] → appeal sent to the admin
- Lightbox: swipe, like, [Report]. No download/save affordance; context menu suppressed on img.
+ Lightbox: swipe, like, [Report]; [Delete my photo] on the guest's own photos (L-28). No comments (L-29).
+ No download/save affordance; context menu suppressed on img.
  Reported photo → hidden for everyone pending review (admin toggle, default on).
  gallery_brand hook slot below the grid (if on), with real-data social proof only.
-Host (dashboard): tabs (Pending 12)(Approved)(Removed) · bulk approve/remove ·
- settings: visibility (guests only / link holders) · uploads (on/off/approval) ·
- [Buy photo downloads] → pack quote (server) → checkout
+Host (dashboard): locked view until bought (L-25): photo count · blurred tiles · price tag (admin) ·
+ [Unlock and download all] → server quote → checkout → unlocked grid · [Remove] per photo ·
+ prepared zip with an expiring link and a download log ·
+ settings: visibility (guests only / link holders) · uploads (on/off) · notices per channel
+Host on a guest link of their own event (viewer hint, L-27): the gallery shows the same locked view.
+Notices (L-26, L-30): badge on the dashboard ("Guests added 12 photos to your event's memories") ·
+ notice list · email · web push: [Notify me on this device] asks the browser only after this tap;
+ on iPhone the button explains "Add to Home Screen first".
 ```
 
 ## 10. Admin dashboard (`admin.`)

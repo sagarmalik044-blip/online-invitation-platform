@@ -1,0 +1,27 @@
+{
+ "generated": "2026-12-07T07:19:51.601Z",
+ "results": [
+  {
+   "source": "script",
+   "at": "2026-12-07T07:01:00.471Z",
+   "id": "C04",
+   "check": "Home at 12 sizes from 320 to 1920 px, portrait and landscape, English and Hindi: no sideways scroll, no text past an edge or clipped, no overlapping words, the header whole",
+   "value": "24 runs (exit 0); captures in C:\\Users\\sagar\\AppData\\Local\\Temp\\ih-audit-captures\\layout; 24 sizes' clipped text read again; 17 sizes' text past the edge read again",
+   "tolerance": "24 runs, no finding (screen-reader-only text excepted; text a clipping ancestor hides completely, and a carousel card cut by its own sideways-scrolling row, are not findings; text past the edge is judged at rest, 3 s after the scroll)",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c04)",
+   "note": "the break test's edge list counts hidden text (its line 44 against its line 39); read again: en-320x568 27 hidden by a clipping ancestor, 10 cut by a sideways-scrolling row, 0 only while moving into place; en-375x667 34 hidden by a clipping ancestor, 14 cut by a sideways-scrolling row, 0 only while moving into place; en-390x844 23 hidden by a clipping ancestor, 14 cut by a sideways-scrolling row, 0 only while moving into place; en-412x915 14 hidden by a clipping ancestor, 14 cut by a sideways-scrolling row, 0 only while moving into place; en-568x320 46 hidden by a clipping ancestor, 3 cut by a sideways-scrolling row, 0 only while moving into place; en-844x390 15 hidden by a clipping ancestor, 5 cut by a sideways-scrolling row, 0 only while moving into place; en-915x412 15 hidden by a clipping ancestor, 8 cut by a sideways-scrolling row, 0 only while moving into place; en-1280x800 5 hidden by a clipping ancestor, 3 cut by a sideways-scrolling row, 0 only while moving into place; hi-320x568 62 hidden by a clipping ancestor, 11 cut by a sideways-scrolling row, 0 only while moving into place; hi-375x667 36 hidden by a clipping ancestor, 12 cut by a sideways-scrolling row, 0 only while moving into place; hi-390x844 38 hidden by a clipping ancestor, 11 cut by a sideways-scrolling row, 0 only while moving into place; hi-412x915 14 hidden by a clipping ancestor, 11 cut by a sideways-scrolling row, 0 only while moving into place; hi-568x320 48 hidden by a clipping ancestor, 5 cut by a sideways-scrolling row, 0 only while moving into place; hi-844x390 15 hidden by a clipping ancestor, 5 cut by a sideways-scrolling row, 0 only while moving into place; hi-915x412 11 hidden by a clipping ancestor, 7 cut by a sideways-scrolling row, 0 only while moving into place; hi-1280x800 8 hidden by a clipping ancestor, 6 cut by a sideways-scrolling row, 0 only while moving into place; hi-1440x900 2 hidden by a clipping ancestor, 3 cut by a sideways-scrolling row, 0 only while moving into place"
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T07:19:51.601Z",
+   "id": "C04",
+   "check": "every further page (templates, a template, About to the occasions) at the same 12 sizes: no sideways scroll, no text past an edge",
+   "value": "156 page loads",
+   "tolerance": "no finding",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c04)",
+   "note": ""
+  }
+ ]
+}

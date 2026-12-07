@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import config from './config.json';
 import { KEYS, writeJSON } from '../invite/storage';
-import type { EventData, Lang, Published, StudioGuest } from '../invite/model';
+import { LANG_INFO, type EventData, type Lang, type Published, type StudioGuest } from '../invite/model';
 import { guestMessage, guestViews, linkFor, newToken, publicLinkFor, readMessages, whatsAppUrl, type Messages } from './store';
 import { Dialog, t, when, useWords } from './ui';
 import { QrCode } from '../invite/QrCode';
@@ -60,7 +60,10 @@ export function Send({
   const missing = queue.filter((v) => !handle(v.guest)?.trim()).length;
   const total = queue.length + done.size;
   const cur = queue[0]?.guest;
-  const template = (g: StudioGuest) => (mode === 'remind' ? messages[g.lang].remind : messages[g.lang].invite);
+  // the guest's language's messages: the host's own, else the default in that language, else English (B7)
+  const defaults = w.msgDefault as Partial<Messages>;
+  const msgOf = (l: Lang) => (messages as Partial<Messages>)[l] ?? defaults[l] ?? defaults.en!;
+  const template = (g: StudioGuest) => (mode === 'remind' ? msgOf(g.lang).remind : msgOf(g.lang).invite);
   const msg = cur ? guestMessage(shown, cur, template(cur)) : '';
 
   const mark = (g: StudioGuest, shared: number | null, reminded?: number | null) =>
@@ -193,7 +196,9 @@ export function Send({
             <p className="st-queue-who">
               <strong>{cur.name}</strong>
               {cur.group && <span className="st-muted"> · {cur.group}</span>}
-              <span className="st-tag">{cur.lang === 'hi' ? w.langHi : w.langEn}</span>
+              <span className="st-tag" lang={cur.lang}>
+                {LANG_INFO[cur.lang]?.endonym ?? cur.lang}
+              </span>
             </p>
             <p className="st-queue-msg" lang={cur.lang}>
               {msg}
@@ -326,6 +331,7 @@ export function Send({
       {sheet && <QrSheet ev={shown} guests={guests} ui={ui} onClose={() => setSheet(false)} />}
       {editMsgs && (
         <MessagesDialog
+          langs={shown.langs}
           value={messages}
           defaults={w.msgDefault as Messages}
           onClose={() => setEditMsgs(false)}
@@ -395,20 +401,22 @@ function QrSheet({ ev, guests, ui, onClose }: { ev: EventData; guests: StudioGue
 }
 
 /** the invitation and reminder messages, per language (FR-INV-07: editable per language) */
-function MessagesDialog({ value, defaults, onClose, onSave }: { value: Messages; defaults: Messages; onClose: () => void; onSave: (m: Messages) => void }) {
+function MessagesDialog({ langs, value, defaults, onClose, onSave }: { langs: Lang[]; value: Messages; defaults: Messages; onClose: () => void; onSave: (m: Messages) => void }) {
   const w = useWords();
   const [m, setM] = useState<Messages>(value);
-  const set = (l: Lang, k: 'invite' | 'remind', v: string) => setM({ ...m, [l]: { ...m[l], [k]: v } });
+  // a language added to the invitation later starts from its default messages
+  const of = (l: Lang) => (m as Partial<Messages>)[l] ?? (defaults as Partial<Messages>)[l] ?? defaults.en;
+  const set = (l: Lang, k: 'invite' | 'remind', v: string) => setM({ ...m, [l]: { ...of(l), [k]: v } });
   return (
     <Dialog title={w.messages} onClose={onClose} wide>
       <p className="st-hint">{w.msgHelp}</p>
-      {(['en', 'hi'] as const).map((l) => (
+      {langs.map((l) => (
         <div key={l} className="st-msgs" lang={l}>
-          <h3 className="st-h3">{l === 'en' ? w.langEn : w.langHi}</h3>
+          <h3 className="st-h3">{LANG_INFO[l].endonym}</h3>
           {(['invite', 'remind'] as const).map((k) => (
             <label key={k} className="st-field st-field--wide">
               <span>{k === 'invite' ? w.msgInvite : w.msgRemind}</span>
-              <textarea rows={3} maxLength={600} value={m[l][k]} onChange={(e) => set(l, k, e.target.value)} />
+              <textarea rows={3} maxLength={600} value={of(l)[k]} onChange={(e) => set(l, k, e.target.value)} />
             </label>
           ))}
         </div>

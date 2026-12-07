@@ -1,0 +1,144 @@
+/* The partners' portal prototype (B11): the studio's interface kit (studio.css) plus these few rules. */
+.pt-main {
+  padding-bottom: 64px;
+}
+.pt-fb {
+  width: 100%;
+}
+.pt-or {
+  margin: 4px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.pt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pt-row input {
+  flex: 1 1 220px;
+}
+.pt-share {
+  display: grid;
+  gap: 18px;
+  margin: 12px 0;
+}
+.pt-code {
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.pt-link {
+  word-break: break-all;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9375rem;
+}
+.pt-qr-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+.pt-qr {
+  width: 168px;
+  height: 168px;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--line2);
+}
+.pt-qr--small {
+  width: 132px;
+  height: 132px;
+  margin: 8px 0;
+}
+.pt-panel {
+  padding-top: 20px;
+}
+.pt-panel:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.pt-tiles {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.pt-tiles li {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line) inset;
+}
+.pt-tile-v {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pt-tile-l {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.pt-captions {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.pt-captions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--line) inset;
+}
+.pt-captions p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+.pt-rules,
+.pt-states {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+.pt-states {
+  list-style: none;
+  padding-left: 0;
+}
+.pt-verify {
+  margin-top: 16px;
+}
+/* the three results of the verification, one style, told apart by the colour of their edge and its word */
+.pt-state {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border-left: 4px solid var(--line2);
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line) inset;
+}
+.pt-state--ok {
+  border-left-color: var(--green);
+}
+.pt-state--warn {
+  border-left-color: var(--gold);
+}
+.pt-state--bad {
+  border-left-color: var(--red);
+}
+@media (pointer: coarse) {
+  .pt-main .st-btn--small,
+  .pt-main .st-link {
+    min-height: 44px;
+  }
+}

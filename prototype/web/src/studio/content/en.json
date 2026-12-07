@@ -110,7 +110,7 @@
   "approvalHost": "Show after I approve each one",
   "approvalAuto": "Show at once (I can hide any)",
   "music": "Music",
-  "musicHelp": "Made in the browser from the template's settings: nothing is downloaded and no outside licence applies. Guests hear it after they tap to open, and can mute it.",
+  "musicHelp": "The template's own tracks are made in the browser: nothing is downloaded and no outside licence applies. Recorded tracks come from the music library, each CC0 or public domain with its licence shown; they stream as they play. Guests hear the music after they tap to open, and can mute it.",
   "musicDefault": "the template's choice",
   "musicOffChoice": "No music",
   "play": "Play",
@@ -206,6 +206,10 @@
   "coPriceV": "Set by InvitationHub (shown here once prices are connected)",
   "coTax": "GST",
   "coTaxV": "Shown on the invoice",
+  "coYours": "Your invitation",
+  "coFrom": "You came from an invitation: any reward InvitationHub runs for guests is applied by the server at checkout.",
+  "prefillDone": "Your names and date are in your invitation.",
+  "prefillKept": "You already have an invitation in progress, so it was left as it is: change the names and date there.",
   "coCoupon": "Coupon code",
   "coCouponNote": "Coupons are checked by the server in the product.",
   "coTest": "Test payment: this prototype takes no money. In the product the payment page opens here, the photos unlock only after the payment is verified, and the GST invoice comes by email.",
@@ -450,6 +454,26 @@
     "hi": {
       "invite": "नमस्ते {name} जी! {couple} अपने विवाह ({date}) में आपको सादर आमंत्रित करते हैं। आपका निमंत्रण: {link}",
       "remind": "नमस्ते {name} जी, {couple} की ओर से विनम्र स्मरण: कृपया बताएँ कि क्या आप {date} को हमारे साथ होंगे। आपका निमंत्रण: {link}"
+    },
+    "mr": {
+      "invite": "नमस्कार {name} जी! {couple} आपल्याला {date} रोजी होणाऱ्या त्यांच्या विवाहासाठी आनंदाने आमंत्रित करत आहेत. आपले निमंत्रण: {link}",
+      "remind": "नमस्कार {name} जी, {couple} यांच्याकडून नम्र आठवण: {date} रोजी आपण येऊ शकाल का, ते कृपया कळवा. आपले निमंत्रण: {link}"
+    },
+    "gu": {
+      "invite": "નમસ્તે {name} જી! {couple} આપને {date}ના રોજ તેમના લગ્નમાં ઉમળકાભેર આમંત્રિત કરે છે. આપનું આમંત્રણ: {link}",
+      "remind": "નમસ્તે {name} જી, {couple} તરફથી નમ્ર યાદ: {date}ના રોજ આપ પધારી શકશો કે નહીં તે કૃપા કરી જણાવો. આપનું આમંત્રણ: {link}"
+    },
+    "bn": {
+      "invite": "নমস্কার {name}! {couple} আনন্দের সঙ্গে আপনাকে {date} তারিখে তাঁদের বিবাহে আমন্ত্রণ জানাচ্ছেন। আপনার আমন্ত্রণ: {link}",
+      "remind": "নমস্কার {name}, {couple}-এর পক্ষ থেকে বিনীত স্মরণ: {date} তারিখে আপনি আসতে পারবেন কি না, অনুগ্রহ করে জানান। আপনার আমন্ত্রণ: {link}"
+    },
+    "ta": {
+      "invite": "வணக்கம் {name}! {date} அன்று நடைபெறும் தங்கள் திருமணத்திற்கு {couple} உங்களை மகிழ்ச்சியுடன் அழைக்கிறார்கள். உங்கள் அழைப்பிதழ்: {link}",
+      "remind": "வணக்கம் {name}, {couple} அவர்களிடமிருந்து ஒரு அன்பான நினைவூட்டல்: {date} அன்று நீங்கள் வர இயலுமா என்று தயவுசெய்து தெரிவியுங்கள். உங்கள் அழைப்பிதழ்: {link}"
+    },
+    "te": {
+      "invite": "నమస్తే {name} గారు! {date}న జరిగే తమ వివాహానికి {couple} మిమ్మల్ని ఆనందంగా ఆహ్వానిస్తున్నారు. మీ ఆహ్వానం: {link}",
+      "remind": "నమస్తే {name} గారు, {couple} నుండి ఒక వినయపూర్వక గుర్తు: {date}న మీరు రాగలరో లేదో దయచేసి తెలియజేయండి. మీ ఆహ్వానం: {link}"
     }
   },
   "allLinks": "Every guest's link",
@@ -503,5 +527,13 @@
   "tagHidden": "hidden",
   "tagWaiting": "waiting for you",
   "noBlessings": "No blessings yet.",
-  "exportReplies": "Download the replies"
+  "exportReplies": "Download the replies",
+  "uiLang": "Interface language",
+  "langHelp": "Write the {lang} words here. An empty field shows the {main} words. Dates, venues and pictures are shared by every language.",
+  "invLangs": "Languages of the invitation",
+  "invLangsHint": "Guests read the invitation in their own language and can switch to any language ticked here. The main language is the one you write first.",
+  "mainLang": "main language",
+  "reviewPending": "words await a native speaker's review",
+  "fmtCard": "Printable card (prototype)",
+  "fmt3d": "With the 3D layer (prototype)"
 }

@@ -12,6 +12,7 @@ import { initTheme } from './theme/theme';
 import { initMotion } from './engine/motion';
 import { App } from './App';
 import { installMeasure } from './app/measure';
+import { langFromPath, loadLang } from './app/i18n';
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 initTheme();
@@ -23,10 +24,16 @@ bindPointer();
 (window as unknown as { __ihSampler: FrameSampler }).__ihSampler = new FrameSampler();
 installMeasure();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </StrictMode>,
-);
+const render = () =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </StrictMode>,
+  );
+// a page in another language than the default renders once its words are here (i18n.ts), so it never shows the
+// default language's words first
+const words = loadLang(langFromPath(window.location.pathname));
+if (words) words.then(render, render);
+else render();

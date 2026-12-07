@@ -15,6 +15,10 @@
 # --- 1. paths -------------------------------------------------------------------------
 paths docs/devops/HOSTING_COMPARISON.md ^db\.(m7g\.large|r7g\.xlarge)\.md$  # names of pages on an external pricing site (source S21), not repository files
 paths docs/deployment/RELEASE_PROCESS.md ^CHANGELOG\.md$  # generated per deployable by the release job, not a document of this repository
+paths prototype/web/AUDIT-PHASE-2.md ^SCORECARD-builder\.md$  # the auditor's renamed copy of the builder's scorecard in its frozen temporary folder (the file's line 3), a historical audit record, not a repository file
+
+# --- 2. ids ---------------------------------------------------------------------------
+ids docs/product/PROPOSED_ADDITIONS.md ^(FR-EVT-05|BR-81)$  # withdrawn proposals K-07 and K-08 name the IDs they would have used; the rows say WITHDRAWN
 
 # --- 3. api ---------------------------------------------------------------------------
 # (none)
@@ -23,6 +27,8 @@ paths docs/deployment/RELEASE_PROCESS.md ^CHANGELOG\.md$  # generated per deploy
 schema docs/api/ENDPOINT_CATALOGUE_R1.md ^state:ACTIVE\|REVOKED\|SUPERSEDED\|ENDED\|SUSPENDED$  # resolver response state: ENDED is computed live from the link lifetime and SUSPENDED comes from the event, so the list is wider than the stored LinkStatus enum by design
 
 # --- 5. numbers (heuristic) -----------------------------------------------------------
+numbers prototype/web/ASSET-MANIFEST.md ^NFR-PF-05\b  # measured sizes of the template's art next to the limit they are compared with, not a restatement of the limit
+numbers prototype/web/L38-GAP-LIST.md ^NFR-PF-05\b  # the measured page weight before and after the fix, next to the limit it is compared with
 numbers docs/database/OPERATIONS.md ^NFR-LT-0[2-6] \d+ ms$  # database-time sub-budgets inside the end-to-end NFR targets, not restatements of them
 numbers docs/devops/HOSTING_COMPARISON.md ^NFR-RC-01 2 min, 5 min$  # worst-case provider PITR figures compared against the NFR, not the NFR target
 numbers docs/testing/ACCEPTANCE_MATRIX_R1.md ^NFR-PF-03 300 ms$  # the quote-API latency on that row is NFR-LT-04 (300 ms), not part of NFR-PF-03

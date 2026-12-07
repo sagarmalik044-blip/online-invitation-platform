@@ -2,13 +2,19 @@
 
 Owner: Agent 03 (tokens, specification). Agent 04 implements in `packages/ui`.
 
-- Status: **Proposed**, revised in T-029 (2026-11-10)
-- Date: 2026-11-08
-- Baseline: Bible §10; ADR-015, ADR-018, ADR-019, ADR-020; owner decisions OD-10a, L-1..L-20; NFR-A11Y (WCAG 2.2 AA).
+- Status: **v1, written down from what is built** (task B12 of `prototype/web/PHASE-4-PLAN.md`, L-40; T-030), 2026-12-07. Revised in T-029 (2026-11-10); first drafted 2026-11-08.
+- Baseline: Bible §10; ADR-015, ADR-018, ADR-019, ADR-020; owner decisions OD-10a, L-1..L-20, L-31, L-33 to L-37 (the look), L-34b (the final colour look); NFR-A11Y (WCAG 2.2 AA).
+- Source of truth for every value in sections 2 to 5: the prototype's config files (`prototype/web/src/config/themes.json` for colour, `site.config.json` for motion) and style sheets (`src/index.css`, `src/studio/studio.css`). This document records them; when the two disagree, the config file wins and this document is corrected (R-1).
 
 ## 1. Direction
 
-The visual direction comes from the approved vision only: premium, modern, elegant, high-quality typography, smooth scrolling and sophisticated but restrained motion (master prompt §3.2). Agent 03 sets the final palette and typography in Phase 4. **The colour and type values in sections 2 and 3 are placeholders and carry no requirement.**
+The visual direction comes from the approved vision: premium, modern, elegant, high-quality typography, smooth scrolling and sophisticated but restrained motion (master prompt §3.2). The owner chose the look on the built prototype, not on paper:
+
+- **L-31:** the marketing site's design rules (faith-neutral, gather never scatter, cursor-origin colour wipes).
+- **L-33 to L-37:** the reference-matched build (measured motion, the four-hero journey, the framed first hero, menu cards).
+- **L-34 and L-34b:** colour as saturated pairs, one deep ground and one bright glow per hero and occasion (the "Colour Fan" look, the default). The four earlier looks stay in the file for comparison only.
+
+The values in sections 2 to 5 are the built ones. The product (`packages/ui`) compiles the same tokens.
 
 Principles:
 
@@ -21,140 +27,155 @@ Principles:
 
 ## 2. Colour tokens
 
-> **Placeholder values.** They carry no requirement and will be replaced by the Phase 4 design work. Only the contrast rules below are binding.
+One file holds every colour: `src/config/themes.json` (R-1: data, not code). CSS variables and the 3D uniforms are both generated from it; the default look ships on first load and the others load only when a visitor picks one (`vite.config.ts`, `splitThemes`).
 
-All pairs listed as "text" were measured against WCAG 2.x relative luminance (script output kept in the T-014 working notes).
+Binding rules (checked on every change):
 
-- Body text needs ≥ 4.5:1.
-- Large text (≥ 24 px, or 18.66 px bold) and UI boundaries need ≥ 3:1.
+- Body text needs ≥ 4.5:1; large text (≥ 24 px, or 18.66 px bold), focus rings and control boundaries need ≥ 3:1 (`scripts/check-contrast.mjs`, every pair of every look).
+- The same pairs keep the same minimum when seen with protanopia, deuteranopia and tritanopia (Machado, Oliveira and Fernandes 2009, full severity; `scripts/qa/colour-blind.mjs`). Added 2026-12-07; 550 pairs pass.
+- Colour never carries meaning alone: states and bands also carry a word and a shape (risk bands ▲ ◆ ●, the verification results, the publishing steps).
 
-### 2.1 Light theme (default)
+### 2.1 Surfaces of the default look ("Colour Fan", `fan`)
 
-| Token | Hex | Use | Contrast (on `surface` #F6F0E4) |
-|---|---|---|---|
-| `surface` | #F6F0E4 | Page background | n/a |
-| `surface-raised` | #FBF7EF | Cards, sheets | n/a |
-| `surface-sunken` | #EFE5D3 | Wells, table stripes | n/a |
-| `text` | #1D1812 | Primary text | 15.5:1 |
-| `text-soft` | #4C4338 | Secondary text | 8.5:1 |
-| `text-muted` | **#655A4C** (replaces `ink-faint` #7A6E5F, 4.38:1, which fails) | Captions, meta | 5.9:1 (5.4:1 on sunken) |
-| `accent` | #C7462D | **Decorative and large text only** (4.26:1) | 4.26:1, large text only |
-| `accent-text` | **#A93A24** | Links, small accent text, primary button fill | 5.6:1 (white on it: 6.3:1) |
-| `accent-strong` | #9E3320 | Hover/pressed | 6.3:1 |
-| `gold` | #E7A23A | Decorative fills, 3D/foil highlights, never text | n/a |
-| `gold-text` | **#8A5A12** | Gold-toned text and badges | 5.2:1 |
-| `indigo` | #2A3550 | Focus ring, info emphasis | 10.7:1 |
-| `sage-text` | #5C644C | Tertiary accent text | 5.5:1 |
-| `border` | #D9CCB8 | Hairline dividers (decorative, not a boundary) | 1.4:1 |
-| `border-strong` | **#857560** | Input and control boundaries (needs 3:1) | 3.9:1 (3.6:1 on sunken) |
-| `success` | #2F6B3A | Success text and icons | 5.6:1 |
-| `danger` | #A32B1F | Error text and icons | 6.3:1 |
-| `info` | #2E4A7D | Info text | 7.7:1 |
-| `focus` | #2A3550 | 2 px focus ring plus 2 px offset in `surface` | 10.7:1 |
+A surface is the ground of a section or page and the colours that sit on it. `sections` in the file maps each section and page to a surface (for example intro → light, featured → emerald, footer → wine, menu → plum).
 
-### 2.2 Dark theme (new; follows `prefers-color-scheme`, user override in settings)
+| Surface | `bg` | `raised` | `fg` | `fgSoft` | `fgMuted` | `accent` | `lineStrong` | Button (`buttonBg` / `buttonFg`) | `focus` |
+|---|---|---|---|---|---|---|---|---|---|
+| dark (deep navy) | #021440 | #0A2257 | #FFF6EA | #EADBD0 | #B9A9B3 | #F3BF07 | #7383B3 | #F3BF07 / #02143F | #F3BF07 |
+| light (honey-dawn ivory) | #FFF4E6 | #FFFAF2 | #2A0A24 | #4F2A47 | #6E4A65 | #8A3A00 | #8C7660 | #3F0D37 / #FFF4E6 | #3F0D37 |
+| wine (royal maroon, the footer) | #2A0103 | #3B0306 | #FFF1E6 | #F0CFC2 | #C99A90 | #FF8A5C | #A06A66 | #FF8A5C / #2A0103 | #FF8A5C |
+| plum (midnight plum) | #3F0D37 | #4D1544 | #FFF2E2 | #F0D9C8 | #CDB0B8 | #ECBD77 | #A27C98 | #ECBD77 / #3F0D37 | #ECBD77 |
+| emerald | #0F3236 | #164249 | #F4FFEA | #D3E6D5 | #A8C3B2 | #BEF188 | #6FA39A | #BEF188 / #0F3236 | #BEF188 |
+| blue (royal blue) | #0A3BB8 | #1146C8 | #F6FFE6 | #DDE6FF | #D0DBF0 | #CBF01A | #A9BCF2 | #CBF01A / #0A2A85 | #CBF01A |
+| honey | #ECBD77 | #F3CC90 | #3F0D37 | #55204B | #653058 | #3F0D37 | #7E4F3E | #3F0D37 / #ECBD77 | #3F0D37 |
 
-| Token | Hex | Contrast (on `surface` #16120E) |
+`line` (hairlines, decorative) and `glow` / `glowHover` (the cursor-reactive light) complete each surface. The brand tokens (`brand`: gold, gold deep, rose, pearl, wine, the metals, velvet, silk and the story colours) colour the 3D scene and the invitation story, never text.
+
+### 2.2 Hero and occasion worlds (colour pairs, L-34a)
+
+Each hero and occasion has one pair: a deep `center` (the pool of light), an `edge`, a bright `accent` and its `light` tint. The words, lines, button and focus ring on that world are derived from the pair by `scripts/palette/pair-text.mjs` and kept in the world's `text` block; every derived ratio is the lowest of normal vision and the three colour-blind simulations.
+
+| World | `center` | `edge` | `accent` | `light` | Surface |
+|---|---|---|---|---|---|
+| opening | #0D0418 | #000000 | #ECBD77 | #FFF0D8 | dark |
+| name | #3F0D37 | #0E020C | #ECBD77 | #FFF0D8 | dark |
+| invite (the story) | #0B2A6B | #010616 | #F3BF07 | #FFF3CF | dark |
+| rings | #1C5056 | #031012 | #BEF188 | #F2FFE6 | dark |
+| wedding | #7A0A10 | #160103 | #FF9A72 | #FFE6DC | dark |
+| engagement | #4A1242 | #10030E | #ECBD77 | #FFF0D8 | dark |
+| birthday | #0A3FC2 | #020C33 | #CBF01A | #F4FFD6 | dark |
+| baby shower | #F6D9A8 | #E6BF84 | #833700 | #FFF6E6 | light |
+| housewarming | #1F5A47 | #04140F | #BEF188 | #F2FFE6 | dark |
+| anniversary | #6A0A16 | #140104 | #ECBD77 | #FFF0D8 | dark |
+| festival | #B0060F | #2A0103 | #F4E01C | #FFF6CC | dark |
+
+On 2026-12-07 the colour-blind rule moved three accents by the smallest step that keeps small text at 4.5:1 in every vision: wedding #FF8A5C → #FF9A72, baby shower #8A3A00 → #833700, festival #F3DE0F → #F4E01C; and the blue surface's `fgMuted` #C2CEF4 → #D0DBF0. The owner can reverse these in the file.
+
+### 2.3 Product interface kit (the studio, the partners' portal, the staff console)
+
+The host's studio and Website B share one quiet kit (`src/studio/studio.css`, plus `src/portal/portal.css` and `src/portal/admin/admin.css`): ornament belongs to invitations, not to dashboards.
+
+| Token | Hex | Use |
 |---|---|---|
-| `surface` | #16120E | n/a |
-| `surface-raised` | #211B15 | n/a |
-| `surface-sunken` | #0F0C09 | n/a |
-| `text` | #F6F0E4 | 16.4:1 |
-| `text-soft` | #D8CDBB | 11.9:1 |
-| `text-muted` | #AFA28E | 7.4:1 |
-| `accent-text` | #F08A6F | 7.6:1 |
-| `accent` | #E36A50 | 5.7:1 |
-| `gold` / `gold-text` | #E7A23A | 8.5:1 (gold is legible on dark) |
-| `border-strong` | #7D6F5E | 3.8:1 (3.5:1 on raised) |
-| `success` / `danger` / `info` | #7FC48B / #FF8A7A / #9DB7E8 | 9.0 / 8.1 / 9.2 |
-| `focus` | #E7A23A | 8.5:1 |
+| `--paper` | #F7F1E8 | Page ground |
+| `--panel` | #FFFDF8 | Cards, tiles |
+| `--card` | #FDF7EE | Inner cards |
+| `--ink` | #2A0A12 | Text |
+| `--muted` | #64474E | Secondary text |
+| `--line` / `--line2` | #E6D8C4 / #CDB898 | Hairlines / control boundaries |
+| `--maroon` | #5A0F1E | Primary buttons, current step |
+| `--gold` | #C9A24A | Accents, never text |
+| `--green` / `--red` | #1A6B45 / #A3242F | Success / error text and edges |
+| `--wa` | #157A46 | The WhatsApp send button |
 
-Primary button: light theme `accent-text` fill with white label (6.3:1); dark theme `gold` fill with `surface` label (8.5:1).
-
-### 2.3 Template themes
+### 2.4 Template themes
 
 Each template manifest declares its own palette as `--t-*` variables. Validation at template upload (ADR-003 publishing gate) **rejects** a palette whose text/background pairs fail AA. The guest page chrome (RSVP sheet, gift sheet, privacy footer) always uses system tokens, so those controls stay accessible whatever the template.
 
 ## 3. Typography
 
-> **Placeholder values**, to be replaced by the Phase 4 design work. Only the script coverage and size rules are binding.
+All fonts are SIL Open Font Licence 1.1, installed from Fontsource packages (npm) and served by the site itself (no font CDN).
 
-| Role | Latin | Devanagari pairing | Notes |
+| Role | Latin | Indic scripts | Built as |
 |---|---|---|---|
-| Display | Fraunces (variable, opsz) | Tiro Devanagari Hindi or Noto Serif Devanagari | Italic vermilion accent kept for headlines |
-| UI / body | Manrope (variable) | Noto Sans Devanagari or Mukta | Body 16/24 |
-| Data / mono | IBM Plex Mono | n/a | Used sparingly: codes, amounts in tables. Never below 12 px. |
+| Display and body | Bricolage Grotesque (variable, `opsz` axis) | Noto Sans Devanagari (variable) for Hindi and Marathi | `--font-display`, `--font-body` |
+| Accent words | Instrument Serif, italic | Noto Sans Devanagari (no italic: Devanagari is never slanted) | `--font-serif`, `.t-accent` |
+| Product interface (studio, portal, console) | Bricolage Grotesque for text; Cormorant Garamond 600 for page headings (`.st-h2`, the invitation's own serif) | Noto Sans Devanagari for both | the kit's `font-family` |
+| Invitation templates | Each template declares its own; the pilot Rajmahal: Cormorant Garamond (display), Pinyon Script (script), Marcellus SC (caps) | Tiro Devanagari Hindi | the pack's `fonts` (`--f-display`, `--f-script`, `--f-caps`) |
 
-**Launch scripts** follow the seven launch languages (OD-10): Latin (English), Devanagari (Hindi, Marathi), Gujarati, Bengali, Tamil and Telugu. Noto families give the baseline coverage, and the template manifest declares its own fonts per language. Further scripts are added as data when the admin adds a language.
+**Launch scripts** follow the seven launch languages (OD-10): Latin (English), Devanagari (Hindi, Marathi), Gujarati, Bengali, Tamil and Telugu. Hindi is built on every surface; the five further languages are built in the invitation and the studio (B7, 2026-12-07) and listed as not yet available on the marketing site. Faces: the product interface adds Noto Sans Gujarati, Bengali, Tamil and Telugu (variable) to its stacks; the invitation template declares a face per language (`fonts.lang`: Tiro Devanagari Hindi, Tiro Devanagari Marathi for Marathi's own forms such as `ळ`, and Noto Sans for the other four). The words of every language except English were drafted without a native speaker and wait for one (`src/config/languages.json`, `review`). A script's font loads only when that language is on the page. Further scripts are added as data when the admin adds a language (`src/config/languages.json`).
 
-- Marathi uses Devanagari with Marathi-specific forms (for example `ळ`); the font must cover them.
-- Tamil and Telugu labels run longer than English; components must wrap rather than truncate names.
-- Every language name in the language switcher is shown in its own script (endonym) with the matching font.
+- Tamil and Telugu labels run longer than English; components wrap rather than truncate names.
+- Every language name in the language switcher is shown in its own script (endonym) with the matching font and a `lang` attribute.
 
-### Scale
+### Scale (built)
 
-Fluid type with `clamp()`. Minimum sizes apply at a 320 px viewport.
+Fluid type with `clamp()`; the values below are the built ones (`src/index.css`).
 
-| Token | Mobile → desktop | Line height |
-|---|---|---|
-| `caption` | 12 → 13 px | 1.4 |
-| `body-sm` | 14 → 14 px | 1.5 |
-| `body` | 16 → 17 px | 1.55 |
-| `lead` | 18 → 21 px | 1.5 |
-| `h4` | 18 → 22 px | 1.3 |
-| `h3` | 22 → 28 px | 1.2 |
-| `h2` | 28 → 44 px | 1.1 |
-| `h1` | 36 → 72 px | 1.0 |
-| `display` | 44 → 128 px | 0.92 |
+| Token | Size | Line height | Notes |
+|---|---|---|---|
+| `.t-eyebrow` | 0.75rem (12 px), letter-spacing 0.16em, uppercase, weight 560 | n/a | Section labels; Hindi is set at 0.9375rem with no uppercase and 0.01em tracking |
+| body | 1rem (16 px) | 1.55 | The minimum body size on a phone |
+| `.t-lead` | clamp(1.0625rem, 0.95rem + 0.45vw, 1.3125rem) (17 → 21 px) | 1.55 | Lead paragraphs |
+| hero subline (`.jr-sub`) | clamp(1rem, 0.95rem + 0.25vw, 1.125rem) | 1.6 | Under each hero title |
+| hero title (`.jr-title`) | clamp(2.5rem, 5.6vw, 6.2rem) (40 → 99 px); Hindi clamp(2rem, 4.2vw, 4.4rem) | 0.98 | Words rise from line masks (§5) |
+| `.t-display` | set per use; weight 540, letter-spacing −0.03em, `opsz` 96 | 0.98 | The opening name, hero and section titles |
+| footer closing line (`.ft-big`) | clamp(2.4rem, 6vw, 6rem) | 0.98 | Two masked lines |
+| product interface | 13 to 16 px text; `.st-h2` 24 px (Hindi 20 px), `.st-h3` 15 px bold | 1.2 to 1.5 | Never below 12 px |
 
 Rules:
 
-- No arbitrary `text-[Npx]` classes. Lint blocks them in `apps/*`.
-- Uppercase eyebrow labels: `caption` with letter-spacing 0.08em, minimum 12 px.
-- Devanagari gets about 10% more line height than Latin at the same size, and its own `font-size-adjust` to match the x-height.
+- No one-off sizes in components: sizes come from the type classes above or their `clamp()` tokens (in `packages/ui`, lint blocks arbitrary `text-[Npx]` classes).
+- Devanagari gets its own sizes where Latin's would be too tall (hero titles, the eyebrow) and more line height, and its lines may wrap where Latin's stay on one line.
+- A heading split into masked lines keeps a space between the lines in its text (find in page, copying, the accessible name).
 
 ### Loading
 
-- `next/font` with `display: swap`.
-- Only `display` and `body` fonts are preloaded on marketing routes. The guest runtime preloads only the template's fonts.
-- Each script is subset per language (for example Devanagari for Hindi and Marathi), and per-template subsets are generated at publish time. A script's font loads only when that script is on the page.
+- Fontsource packages bundled with the site: only the weights and axes used are imported (`opsz` for Bricolage, `wght` for Noto Sans Devanagari).
+- No font is preloaded; text shows in the fallback until the face arrives (`font-display: swap`). Hindi's words load on demand with the Hindi pages, which keeps the homepage's first-load JavaScript at 194.6 KB of its 200 KB budget.
+- The invitation (guest runtime) loads only its template's fonts. Each Fontsource face is split by script (`unicode-range`), so a script's font file downloads only when text in that script is on the page.
 
 ## 4. Space, grid, breakpoints, shape
 
-- **Spacing:** a 4 px base. Tokens `0, 1(4), 2(8), 3(12), 4(16), 5(20), 6(24), 8(32), 10(40), 12(48), 16(64), 20(80), 24(96), 32(128)`.
-- **Breakpoints:** `sm 480`, `md 768`, `lg 1024`, `xl 1280`, `2xl 1536`. Layouts are designed for 320 px through 2560 px (NFR-CP-03).
-- **Grid:** 4 columns on mobile (16 px gutters, 16 px margins), 8 on tablet, 12 on desktop (24 px gutters). Content max widths are 1280 px for marketing, 1440 px for dashboard and admin, and 720 px for reading.
-- **Radii:** `xs 2`, `sm 6` (inputs), `md 10` (cards), `lg 16` (sheets), `full` (pills, avatars). Marketing keeps sharp 2 px editorial edges. Interactive controls use 6 px so they read as tappable.
-- **Elevation:**
-  - `e0` flat with hairline;
-  - `e1` `0 1px 2px rgba(29,24,18,.08)`;
-  - `e2` `0 8px 24px -12px rgba(29,24,18,.25)`;
-  - `e3` `0 24px 64px -32px rgba(29,24,18,.45)`.
-  - In dark mode, elevation is expressed through lighter surfaces rather than shadows.
-- **Touch targets:** at least 44 × 44 px (WCAG 2.5.8 sets a 24 px floor; 44 is the house rule), with 8 px between targets.
+Built values (`src/index.css`, `src/studio/studio.css`):
+
+- **Gutter:** `--gutter: clamp(16px, 4vw, 56px)`; sections are padded `clamp(110px, 16vw, 220px)` top and bottom; content is at most 1320 px wide (`.container`); the header is 76 px tall (`--header-h`).
+- **Layouts** are checked at 12 sizes from 320 × 568 to 1920 × 1080, portrait and landscape, in English and Hindi (register row C04): no sideways scroll, no visible text past a screen edge, no overlapping words. Short landscape (height ≤ 500 px) and short portraits (≤ 760 px, ≤ 600 px) have their own rules.
+- **Shape:** pills are fully round (`border-radius: 999px`; 46 px tall, 54 px for the large pill); the product kit uses 10 to 12 px corners for cards and fields and 8 px for small items.
+- **Touch targets:** at least 44 × 44 px on a touch screen (house rule; WCAG 2.5.8 sets a 24 px floor), checked on every page (register row C03). Hover styles exist only under `@media (hover: hover) and (pointer: fine)`, so none sticks after a tap.
+
+For `packages/ui`, the spacing scale stays a 4 px base (`0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128`), the breakpoints `sm 480`, `md 768`, `lg 1024`, `xl 1280`, `2xl 1536`, and the content widths 1320 px (marketing), 1440 px (dashboards and admin) and 720 px (reading).
 
 ## 5. Motion tokens
 
-| Token | Duration | Easing | Use |
-|---|---|---|---|
-| `instant` | 80 ms | linear | Pressed states |
-| `quick` | 160 ms | `cubic-bezier(.2,0,0,1)` | Hover, toggles |
-| `base` | 240 ms | `cubic-bezier(.2,0,0,1)` | Menus, popovers, toasts |
-| `gentle` | 400 ms | `cubic-bezier(.16,1,.3,1)` | Sheets, dialogs, reveals |
-| `cinematic` | 800-1600 ms | `cubic-bezier(.65,0,.35,1)` | Hero and invitation open only |
-| `spring-soft` | spring(stiffness 170, damping 26) | n/a | Drag, card lift |
-| `attention-glow` | 2 pulses within ≤ 3 s, then stop | `cubic-bezier(.4,0,.2,1)` | Language switcher at the start of a visit only (FR-EXP-07). Never loops; stays under the 5 s limit of WCAG 2.2.2. Reduced motion: a static highlight ring for the same time, or nothing (admin setting). |
+Motion on the marketing site is matched to the measured reference (owner decisions L-33 to L-37; `qa/compare-desk-1x.md`); every value is in `site.config.json` (`motion`, `scroll`, `route`) and can be changed there.
+
+| Token | Built value | Use |
+|---|---|---|
+| `--ease-out-expo` | cubic-bezier(0.16, 1, 0.3, 1) | Reveals, fades |
+| `--ease-out-quart` | cubic-bezier(0.25, 1, 0.5, 1) | UI movement |
+| `--ease-in-out-quart` | cubic-bezier(0.76, 0, 0.24, 1) | Wipes, page changes |
+| `--ease-ui` | cubic-bezier(0.23, 1, 0.32, 1) | Buttons, menus |
+| `motion.heroWords` | each word rises 100 % of its height and un-tilts from 14.87°: y 0.969 s ease (0.25, 0.15, 0, 1), rotate 0.657 s ease (0.3, 0.15, 0, 0.95), stagger 0.05 s | Hero titles (reference T1) |
+| `motion.chars` | letters rise 118 % from 9.8°, 0.618 s, stagger 0.033 s (Devanagari: by word, 0.07 s) | Featured names (T2) |
+| `motion.lines` | lines rise 16 px, 0.951 s, stagger 0.05 s | Notes (T3) |
+| `motion.reveal` | fade 18 px over 0.95 s, stagger 0.07 s; items 40 px over 1.1 s; `expo.out` | Sections below the journey |
+| `scroll` | exponential smoothing at 12 per second; wheel steps capped at 200 px; arrows 12.9, page keys 11.2; touch glide 2.15 per second | Smooth scrolling (reference rows 13 to 17, 48 to 51) |
+| `route` | the destination's colour covers the screen from the pointer in 0.5 s, the page swaps under it, then a window opens in 0.32 s | Page changes (reference B09) |
+| attention glow | 2 pulses within 3 s, then stop | The language switcher at the start of a visit only (FR-EXP-07); a static ring or nothing under reduced motion |
 
 Rules:
 
 - Animate only `transform` and `opacity` (ADR-015). Never animate layout properties or filters.
 - One cinematic motion per viewport. UI motion never delays input: content is interactive at t = 0.
+- Text that waits below a mask sits on whole pixels (no soft text between device pixels; register row A05).
 - **Reduced motion** (`prefers-reduced-motion: reduce`) has an equivalent for every token:
+  - the site switches to the `static` tier: the heroes stacked and readable, no pin, no scrubbing, the same words (register row F01);
   - durations go to ≤ 80 ms or to an instant cross-fade;
   - parallax, scroll-linked transforms and autoplaying loops are off;
-  - 3D drops to the `2d` tier with static camera poses or the `static` tier (ADR-015);
   - opening an invitation becomes a fade.
 - Every animated sequence is time-based on delta time, never per-frame constants. See `INTERACTION_AND_3D_SPEC.md`.
+- A pause control stops all motion on the marketing site (WCAG 2.2.2).
 
 ## 6. Component inventory (`packages/ui`)
 
@@ -221,6 +242,27 @@ These follow every rule in the list above. Their behaviour is specified in `FRON
 | **CoHostManager**, **ReminderScheduler** (§10.2, §10.3) | Invite by email with permission checkboxes; presence line; reminder schedule within admin limits, with status per reminder. |
 | **BotCheck** (§4.10, §13) | Wraps Cloudflare Turnstile; loads on form open; accessible failure text with "Try again" and "Open in browser"; never blocks reading content. |
 
+### 6.2 Built in the prototype (v1)
+
+What exists today in `prototype/web`, with its check. The product builds these into `packages/ui` under the rules above.
+
+| Component (file) | What it is | Checked by |
+|---|---|---|
+| Header, Menu with cards, language switcher, look switcher, pause control (`src/components/`, `src/sections/`) | The marketing frame; menu cards in the honey and plum surfaces; endonyms; attention glow once | `keyboard.mjs`, `a11y-check.mjs`, `site.mjs` |
+| Opening (`src/components/Opening.tsx`) | The 3D name opening with its counter | harness row B02 |
+| Journey (`src/sections/Journey.tsx`, `Journey2D.tsx`, `StoryBoards.tsx`) | Four heroes in one pinned sequence; titles by word from masks; a rail; the occasions carousel; 2d and static tiers with the same words | harness rows B03, B06; `scene-check.mjs`; register F01 |
+| Pill button (`.pill`, `src/components/Micro.tsx`) | Fill from the pointer, rolling label, arrow | harness row B05 |
+| Section blocks (`src/sections/`) | Intro, featured, collections row, how it works, customise, personalise, gifts, FAQ, celebrate, start, footer | `e01.json`, `layout` (C04) |
+| Route wipe (`src/components/RouteTransition.tsx`) | Page change in the destination's colour from the pointer | harness row B09 |
+| Page shell (`src/pages/site/Shell.tsx`) | Hero, bands and the body surface of every further page | `site.mjs` |
+| Start funnel (`src/pages/site/Start.tsx`) | Three steps: design, names and date, summary | `site.mjs` |
+| Template card and detail (`src/pages/market/`) | Marketplace list and page, the live preview | `market.mjs` |
+| Studio kit (`src/studio/studio.css`, `st-*`) | Buttons, fields, tabs, tables, tags, dialogs, switches, checkout list | `studio-check.mjs`, `buy-check.mjs` |
+| QR code (`src/invite/QrCode.tsx`) | QR with a text alternative, printable sheet | `qr-check.mjs` |
+| Invitation sections (`src/invite/sections/`) | The guest's invitation website: gateway, story, functions, reply, shagun, photos, after the event | `features-check.mjs`, `photos-check.mjs` |
+| VerificationForm, earnings, share (`src/portal/Partner.tsx`) | The partners' portal | `portal-check.mjs` |
+| RiskCaseView, GatewaySwitchPanel, publishing stepper, price version form, flag table, approvals (`src/portal/admin/Admin.tsx`) | The staff console | `admin-check.mjs` |
+
 ## 7. Iconography and imagery
 
 - **Icons:** Lucide, at 1.5 px stroke, 20 and 24 px sizes. Decorative icons get `aria-hidden`.
@@ -229,5 +271,5 @@ These follow every rule in the list above. Their behaviour is specified in `FRON
 
 ## 8. Governance
 
-- Tokens live in `packages/ui/src/tokens/*.json` and are compiled to the Tailwind 4 `@theme` plus CSS variables. Changes go through Agent 03 review and visual regression.
+- Tokens live in `packages/ui/src/tokens/*.json` and are compiled to the Tailwind 4 `@theme` plus CSS variables. Changes go through Agent 03 review and visual regression. In the prototype the same tokens live in `src/config/themes.json` and `site.config.json` (admin-editable data, R-1); a colour change re-runs `scripts/palette/pair-text.mjs` for derived pair colours, then `scripts/check-contrast.mjs` and `scripts/qa/colour-blind.mjs`.
 - New components need a story, an axe pass and a review by 03 and 04. Module-specific styling must not go into `packages/ui`.

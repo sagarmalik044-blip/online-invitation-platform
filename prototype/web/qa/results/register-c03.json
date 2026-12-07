@@ -1,0 +1,38 @@
+{
+ "generated": "2026-12-06T20:20:50.949Z",
+ "results": [
+  {
+   "source": "script",
+   "at": "2026-12-06T20:20:44.379Z",
+   "id": "C03",
+   "check": "every control at least 44 px tall on a phone, read at rest",
+   "value": "14 pages",
+   "tolerance": "no control under 44 px tall (inline links in a sentence excepted)",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c03)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-06T20:20:50.640Z",
+   "id": "C03",
+   "check": "no tap flash on links and buttons",
+   "value": "all transparent",
+   "tolerance": "tap highlight transparent",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c03)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-06T20:20:50.949Z",
+   "id": "C03",
+   "check": "hover styles only under @media (hover: hover), so none sticks on a touch screen",
+   "value": "8 style sheets",
+   "tolerance": "no :hover rule outside a (hover: hover) media query",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c03)",
+   "note": ""
+  }
+ ]
+}

@@ -11,24 +11,39 @@ importers:
       '@fontsource-variable/bricolage-grotesque':
         specifier: 5.3.0
         version: 5.3.0
+      '@fontsource-variable/noto-sans-bengali':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource-variable/noto-sans-devanagari':
         specifier: 5.3.0
         version: 5.3.0
+      '@fontsource-variable/noto-sans-gujarati':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/noto-sans-tamil':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/noto-sans-telugu':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/cormorant-garamond':
-        specifier: ^5.3.0
+        specifier: 5.3.0
         version: 5.3.0
       '@fontsource/instrument-serif':
         specifier: 5.3.0
         version: 5.3.0
       '@fontsource/marcellus-sc':
-        specifier: ^5.3.0
+        specifier: 5.3.0
         version: 5.3.0
       '@fontsource/pinyon-script':
-        specifier: ^5.3.0
+        specifier: 5.3.0
         version: 5.3.0
       '@fontsource/tiro-devanagari-hindi':
-        specifier: ^5.3.0
+        specifier: 5.3.0
         version: 5.3.0
+      '@fontsource/tiro-devanagari-marathi':
+        specifier: 5.3.1
+        version: 5.3.1
       gsap:
         specifier: 3.15.1
         version: 3.15.1
@@ -66,6 +81,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: 6.3.0
         version: 6.3.0(vite@8.3.8(jiti@2.7.0))
+      axe-core:
+        specifier: 4.14.1
+        version: 4.14.1
       fontkit:
         specifier: 2.0.4
         version: 2.0.4
@@ -108,8 +126,20 @@ packages:
   '@fontsource-variable/bricolage-grotesque@5.3.0':
     resolution: {integrity: sha512-TLi9Q4hJjS2UvoTMRSS2nHu6c4R56lAw60NR9QYtVRCHn0XtsFpiEhNffZ8Glsoxu6wEEwLKBP8lb94J52PNBA==}
 
+  '@fontsource-variable/noto-sans-bengali@5.3.1':
+    resolution: {integrity: sha512-FuG9twjYlDO7PGkWYx72FgDUmDx1O7BnUdejlBxWFi3vEJYs/nkm8zFWnKRedhZZEcZQFeLsst7yRS7mxJ0QqA==}
+
   '@fontsource-variable/noto-sans-devanagari@5.3.0':
     resolution: {integrity: sha512-52XBcJS3jRvZ5ugFXJvdKgffXPYnN08LeodXkgCbepOdMKVRVTQu1yj071cq8S3zmUwT6w6XKKXRSQlQkwwNNg==}
+
+  '@fontsource-variable/noto-sans-gujarati@5.3.1':
+    resolution: {integrity: sha512-rTCy8yDftj1DVNVkjnn53WrD/8uGID/1R50szoEpGlCWXMp6DISyPjn/0QjGYE9ZF1zvf243NTa3y+GuGbvxXw==}
+
+  '@fontsource-variable/noto-sans-tamil@5.3.1':
+    resolution: {integrity: sha512-IShW2ZlFrjBB8vKvfre6Y/kQigbTJDy8r5xVb5UNIhzcH1DqSlBmzjvhoPB/ORcisVeDk6hdUGBsyypqnUsftg==}
+
+  '@fontsource-variable/noto-sans-telugu@5.3.1':
+    resolution: {integrity: sha512-6KKtX/y0NC8z9FqqE9oQdV53vCIxtfz8Vto+bdnCdVTmWKrHJDeyLMQwTNwkEtFh9tYzt4Wf9LhXp2OshH02kA==}
 
   '@fontsource/cormorant-garamond@5.3.0':
     resolution: {integrity: sha512-weuGsCirGVWBWqpt6YUp0yLThTe4G8YO45noq8wxeJCRvEpq5lFrxNMFSTxcyOyV5k5otzJ8guDzYegdYlcLMQ==}
@@ -125,6 +155,9 @@ packages:
 
   '@fontsource/tiro-devanagari-hindi@5.3.0':
     resolution: {integrity: sha512-nlREPH/UItPmrRg2RY4O/oQNBtbwAzKyHk3ZexW1b75p8YrjmhdiPWOg9rm6dyM5v8FnIR392BG3Fdhu3+wTkg==}
+
+  '@fontsource/tiro-devanagari-marathi@5.3.1':
+    resolution: {integrity: sha512-WXkG5ZtjlB4AZ+/b5DxEwY5F2EEqBfKYsX+EgC98Q34EFT+oQrLQGYDiQtoE008DQTWDvcwa/FkzjI+shTEUOA==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -393,6 +426,10 @@ packages:
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
+
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
 
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
@@ -720,7 +757,15 @@ snapshots:
 
   '@fontsource-variable/bricolage-grotesque@5.3.0': {}
 
+  '@fontsource-variable/noto-sans-bengali@5.3.1': {}
+
   '@fontsource-variable/noto-sans-devanagari@5.3.0': {}
+
+  '@fontsource-variable/noto-sans-gujarati@5.3.1': {}
+
+  '@fontsource-variable/noto-sans-tamil@5.3.1': {}
+
+  '@fontsource-variable/noto-sans-telugu@5.3.1': {}
 
   '@fontsource/cormorant-garamond@5.3.0': {}
 
@@ -731,6 +776,8 @@ snapshots:
   '@fontsource/pinyon-script@5.3.0': {}
 
   '@fontsource/tiro-devanagari-hindi@5.3.0': {}
+
+  '@fontsource/tiro-devanagari-marathi@5.3.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -918,6 +965,8 @@ snapshots:
       vite: 8.3.8(jiti@2.7.0)
 
   argparse@2.0.1: {}
+
+  axe-core@4.14.1: {}
 
   base64-js@1.5.1: {}
 

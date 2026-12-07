@@ -7,9 +7,7 @@ import { TLink } from '../components/TLink';
 import { useTransition } from '../components/RouteTransition';
 import { Arrow } from '../components/Arrow';
 import { useSurface } from '../theme/useSurface';
-import { isMarketPath } from '../pages/market/load';
-
-type RouteKey = keyof typeof config.routes;
+import { routeOf, type RouteKey } from '../app/routes';
 
 /**
  * "Keep scrolling to continue" (reference B11): the last screen of every page. Once the page is at its end,
@@ -27,8 +25,10 @@ export function KeepScrolling() {
   const zone = useRef<HTMLDivElement>(null);
   const fillEl = useRef<HTMLDivElement>(null);
   const chain = config.continueChain as Record<string, string>;
-  // a template's own page continues as the templates page does
-  const nextKey = (chain[bare] ?? (isMarketPath(bare) ? chain[config.routes.templates] : undefined) ?? 'home') as RouteKey;
+  // a page under a route continues as that route does (a template's page as the templates page, an occasion's page
+  // as the occasions page)
+  const own = routeOf(bare);
+  const nextKey = ((own ? chain[config.routes[own]] : undefined) ?? 'home') as RouteKey;
   const nextPath = to(config.routes[nextKey]);
   const nextName = c.nav[nextKey];
   const auto = tier !== 'static';

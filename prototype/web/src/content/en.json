@@ -42,7 +42,15 @@
   "nav": {
     "home": "Home",
     "templates": "Templates",
-    "about": "Our approach"
+    "about": "Our approach",
+    "how": "How it works",
+    "playground": "Playground",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "start": "Start",
+    "partners": "Partners",
+    "occasions": "Occasions"
   },
   "menu": {
     "looks": {"fan": "Colour Fan", "noir": "Noir Champagne", "atelier": "Emerald Atelier", "midnight": "Midnight Sapphire", "ivory": "Ivory Atelier"},
@@ -201,21 +209,6 @@
     "label": "Keep scrolling to continue",
     "next": "Next page",
     "go": "Go now"
-  },
-  "stub": {
-    "templates": {
-      "eyebrow": "Templates",
-      "title": "The template gallery is built next",
-      "body": "This page carries the same header, transitions and footer so you can judge how pages connect. The marketplace with search, filters and live previews arrives in a following prototype run.",
-      "occasion": "You came from: {name}"
-    },
-    "about": {
-      "eyebrow": "Our approach",
-      "title": "Our approach page is built next",
-      "body": "Here we will explain how an invitation reaches each guest by name, in their language, with RSVP, shagun and memories in one place.",
-      "occasion": ""
-    },
-    "back": "Back to home"
   },
   "transition": {
     "to": "Opening"

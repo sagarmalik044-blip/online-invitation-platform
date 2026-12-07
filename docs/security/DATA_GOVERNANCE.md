@@ -31,11 +31,11 @@ Role: **DF** = the platform is Data Fiduciary. **DP** = processor for a business
 | invitations (links) | Token hash and ciphertext, open events (time, coarse UA class, coarse geo) | Link delivery, host-facing tracking | Guest | DF | R-GUEST | none |
 | rsvp | Response, message | Host planning | Guest | DF | R-GUEST | none |
 | gifts | **Shagun ledger** (guest display name, declared amount, blessing, anonymous flag, host-confirmed flag); **host UPI payees** (UPI ID encrypted, verified name, cooling state) | Host's gift record; safe gifting | Guest, host | DF | **R-SHAGUN** (ledger) ⚖; UPI payees: account life + R-RISK for superseded IDs | Payout rail (UPI name lookup) |
-| media / social | Photos (faces, possibly children), uploader display name, likes, comments | Event gallery | Guests, uploaders, people depicted | DF ⚖ | **R-MEDIA** | Storage (R2), CSAM-hash service |
+| media / social | Photos (faces, possibly children; stored only as the lightly compressed upload, L-24), uploader display name, likes (no comments, L-29) | Event gallery | Guests, uploaders, people depicted | DF ⚖ | **R-MEDIA** | Storage (R2), CSAM-hash service |
 | trust-safety | `moderation_scans` (scan verdicts, hash-match flags), reports (reporter, category, text) | Safety, legal duty | Uploaders, reporters, people depicted | DF | R-UGC-PRES for removed content; scans 1 y | Classifier (via `ai`), CSAM-hash service |
 | risk | `risk_signals`, `risk_scores`, `risk_cases`, `risk_case_notes` (account and event IDs, velocity, UPI name match, link verdicts, bot score, report counts) | Fraud prevention and investigation | Hosts, influencers | DF (legitimate use ⚖ L-DP-15) | **R-RISK** | Cloudflare (bot score) |
 | ai | Uploaded import files, extracted rows | Guest import | Guests | DF | **R-AI-SRC**: 7 d | AI provider (zero retention) |
-| notifications | Recipient address, message log, delivery status, consent per message type, reminder schedules, thank-you dispatches | Send and prove consent | Guest, host | DF | R-LOG; consent records per §3 | Email provider |
+| notifications | Recipient address, message log, delivery status, consent per message type, reminder schedules, thank-you dispatches, host notices (in-app, email, web push) and web-push subscriptions (endpoint and keys, L-30) | Send and prove consent | Guest, host | DF | R-LOG; consent records per §3; a web-push subscription is deleted when the push service reports it gone, when the host turns web push off, and with the account | Email provider |
 | growth | Hook impressions and clicks (consented analytics), promo-page funnel events, host reward credits | Growth hooks and rewards | Visitors, hosts | DF | R-ANL; credits: account life | none |
 | orders / payments / ledger | Buyer name, email, billing state, GSTIN, provider IDs (no card data) | Sale, tax, accounting | Host, buyer | DF | **R-FIN** (pseudonymised after account deletion) | Cashfree, Razorpay, PayU (if enabled) |
 | influencers / payouts | Login identity, optional social handles, PAN (hashed, masked, encrypted), bank/UPI (tokens, masked), verification evidence, statements | Payouts, TDS | Influencer | DF | **R-KYC** / R-FIN | Cashfree Payouts, RazorpayX, PAN-verification provider |
@@ -79,7 +79,7 @@ Flagged events: birthday, baby announcement and naming ceremony by type, plus an
 | Children | **No profiling and no ads based on a child's data.** A child's name, age, birthday, photos and the event's child flag never enter analytics profiles, ad audiences, look-alike lists, growth targeting or pricing. Signals from flagged events ("attended a naming ceremony") are excluded from adult profiles and audiences too ⚖ (L-DP-11). |
 | Parental consent tick | At event creation the host ticks: "I am the child's parent or guardian (or have their consent) and I consent to the child's details and photos being used for this invitation." The tick, time, notice version and host identity are recorded, and responsibility is recorded with the parent. Whether this suffices as verifiable parental consent under Rule 10 ⚖ (L-DP-04). |
 | Guest pages | No third-party ads on any guest page. First-party growth hooks may appear but are never targeted with child data. |
-| Gallery | Defaults for flagged events: private to link holders, uploads need host approval, never indexed (BR-93). Upload-time scanning applies to every event (SC-80). |
+| Gallery | Defaults for flagged events: private to link holders, never indexed; host pre-approval was dropped for all events by L-28, and whether children's events keep a per-event approval toggle is an open owner question (BR-93). Upload-time scanning applies to every event (SC-80). |
 | Shagun | Payee is the adult host only (BR-48). |
 
 ## 5. Rights, export and deletion workflows
@@ -99,9 +99,9 @@ Flagged events: birthday, baby announcement and naming ceremony by type, plus an
 
 Erasure propagates to search indexes, caches (CDN purge) and the analytics `user_id` mapping. Each module acknowledges with `erasure.completed`; the request closes when all have.
 
-## 6. UGC trust and safety (photos, blessings, comments)
+## 6. UGC trust and safety (photos and blessings; no comments on photos, L-29)
 
-**Pipeline (L-19):** upload → quarantine → magic-byte check and re-encode (images only, SC-38) → ClamAV → **CSAM hash match** ⚖ → **image classifier** → reject with a message, or review queue, or accept → host moderation (BR-90) → published. Nothing is shown before the scan finishes.
+**Pipeline (L-19):** upload → quarantine → magic-byte check and re-encode with light compression (images only, SC-38; only the compressed photo is kept, L-24) → ClamAV → **CSAM hash match** ⚖ → **image classifier** → reject with a message, or review queue, or accept → published at once (no host approval, L-28; every photo has a report button, the uploader can delete it and the host can remove it). Nothing is shown before the scan finishes.
 
 | Trigger | SLA timer (IT Rules as amended 2026 ⚖ confirm sub-rules) | Action |
 |---|---|---|

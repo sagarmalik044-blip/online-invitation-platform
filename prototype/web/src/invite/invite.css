@@ -81,7 +81,7 @@ img {
   font-family: var(--f-caps);
   letter-spacing: 0.14em;
 }
-.lang-hi .ic-caps {
+.is-indic .ic-caps {
   letter-spacing: 0.02em;
 }
 .ic-h2 {
@@ -92,7 +92,7 @@ img {
   line-height: 1.15;
   color: var(--ivory);
 }
-.lang-hi .ic-h2 {
+.is-indic .ic-h2 {
   font-size: 34px;
 }
 .ic-sub {
@@ -191,6 +191,62 @@ img {
   font-family: var(--f-ui);
   font-size: 15px;
   text-decoration: none;
+}
+/* more than two languages (B7): the current one opens a list; one tap on a name applies it */
+.ic-langs {
+  position: relative;
+}
+.ic-langs > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.ic-langs > summary::-webkit-details-marker {
+  display: none;
+}
+.ic-langs > summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: 10px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.ic-langs[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.ic-langs ul {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 100%;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 16px;
+  border: 1px solid var(--gold);
+  background: var(--maroon-deep);
+}
+.ic-langs a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--ivory);
+  font-family: var(--f-ui);
+  font-size: 16px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ic-langs a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ic-langs a:hover {
+    background: color-mix(in srgb, var(--gold) 18%, transparent);
+  }
 }
 
 /* ---------- art stand-ins (until the art kit is in) ---------- */
@@ -494,7 +550,7 @@ img {
   cursor: pointer;
   animation: ic-breathe 2.6s ease-in-out infinite;
 }
-.lang-hi .ic-open {
+.is-indic .ic-open {
   font-family: var(--f-ui);
   letter-spacing: 0.04em;
 }
@@ -528,7 +584,7 @@ img {
   transform: translateX(-50%);
   transition: opacity 0.3s;
 }
-.lang-hi .ic-cover-dear {
+.is-indic .ic-cover-dear {
   font-family: var(--f-ui);
   letter-spacing: 0;
 }
@@ -570,7 +626,7 @@ img {
   letter-spacing: 0.08em;
   cursor: pointer;
 }
-.lang-hi .ic-quick-btn {
+.is-indic .ic-quick-btn {
   font-size: 15px;
   letter-spacing: 0;
 }
@@ -854,7 +910,7 @@ button.ic-link {
   line-height: 1.02;
   color: var(--ink);
 }
-.lang-hi .ic-hero-names {
+.is-indic .ic-hero-names {
   font-size: 50px;
   line-height: 1.3;
 }
@@ -916,7 +972,7 @@ button.ic-link {
   font-size: 40px;
   line-height: 1.15;
 }
-.lang-hi .ic-dear {
+.is-indic .ic-dear {
   font-size: 30px;
 }
 .ic-letter-p {
@@ -929,7 +985,7 @@ button.ic-link {
   font-size: 46px;
   line-height: 1.15;
 }
-.lang-hi .ic-letter-names {
+.is-indic .ic-letter-names {
   font-size: 34px;
 }
 .ic-letter-parents {
@@ -1108,7 +1164,7 @@ button.ic-link {
   font-size: 30px;
   line-height: 1.2;
 }
-.lang-hi .ic-person-name {
+.is-indic .ic-person-name {
   font-size: 22px;
 }
 .ic-person-line {
@@ -1174,7 +1230,7 @@ button.ic-link {
   font-size: 34px;
   line-height: 1.15;
 }
-.lang-hi .ic-story-title {
+.is-indic .ic-story-title {
   font-size: 26px;
   line-height: 1.4;
 }
@@ -1304,7 +1360,7 @@ button.ic-link {
   font-size: 40px;
   line-height: 1.15;
 }
-.lang-hi .ic-cer-name {
+.is-indic .ic-cer-name {
   font-size: 30px;
 }
 .ic-cer-when,
@@ -2160,7 +2216,7 @@ button.ic-link {
   font-size: 56px;
   line-height: 1.1;
 }
-.lang-hi .ic-finale-names {
+.is-indic .ic-finale-names {
   font-size: 40px;
 }
 .ic-finale-date {
@@ -2238,4 +2294,175 @@ button.ic-link {
 }
 .ic--still .ic-bar-btn.is-glow {
   animation: ic-ring 3s steps(1, end) 1;
+}
+
+/* ---------- the template formats (L-39 design prototypes, B9) ---------- */
+/* the 3D layer after the tap (`&fx=3d`): over the page, below the language bar and the music button, takes no input */
+.ic-3d {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* the printable card (`&format=card`): one A5 page; on screen it sits centred with its print button */
+.ic-cardwrap {
+  min-height: 100vh;
+  background: var(--maroon-deep);
+}
+.ic-cardpage {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px 12px 48px;
+}
+.ic-card-tools {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 148mm;
+  color: var(--ivory);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  text-align: center;
+}
+.ic-card-tools p {
+  margin: 0;
+}
+.ic-card {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2.2mm;
+  width: 148mm;
+  min-height: 210mm;
+  padding: 16mm 14mm 12mm;
+  background-color: var(--ivory);
+  background-size: cover;
+  background-position: center;
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+}
+.ic-card p {
+  margin: 0;
+}
+.ic-card-corner {
+  position: absolute;
+  width: 22mm;
+  height: 22mm;
+  object-fit: contain;
+}
+.ic-card-corner--tl {
+  top: 4mm;
+  left: 4mm;
+}
+.ic-card-corner--tr {
+  top: 4mm;
+  right: 4mm;
+  transform: scaleX(-1);
+}
+.ic-card-corner--br {
+  right: 4mm;
+  bottom: 4mm;
+  transform: scale(-1, -1);
+}
+.ic-card-corner--bl {
+  bottom: 4mm;
+  left: 4mm;
+  transform: scaleY(-1);
+}
+.ic-card-seal {
+  width: 20mm;
+  height: 20mm;
+  object-fit: contain;
+}
+.ic-card-k {
+  color: var(--maroon);
+  letter-spacing: 0.2em;
+}
+.ic-card-dear {
+  font-family: var(--f-display);
+  font-size: 15pt;
+  font-style: italic;
+}
+.ic-card-inv {
+  max-width: 100mm;
+  font-family: var(--f-display);
+  font-size: 11pt;
+  line-height: 1.45;
+}
+.ic-card-names {
+  margin: 2mm 0;
+  font-size: 30pt;
+  line-height: 1.2;
+  color: var(--maroon);
+}
+.is-indic .ic-card-names {
+  font-size: 24pt;
+}
+.ic-card-when,
+.ic-card-where {
+  font-family: var(--f-display);
+  font-size: 11.5pt;
+}
+.ic-card-when {
+  font-weight: 600;
+}
+.ic-card-fns {
+  margin-top: 2mm;
+}
+.ic-card-fns ul {
+  margin: 1mm 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--f-display);
+  font-size: 10.5pt;
+  line-height: 1.5;
+}
+.ic-card-qr {
+  display: grid;
+  justify-items: center;
+  gap: 1.5mm;
+  margin: auto 0 0;
+  padding-top: 4mm;
+}
+.ic-card-qr-code {
+  width: 26mm;
+  height: 26mm;
+}
+.ic-card-qr figcaption {
+  font-family: var(--f-display);
+  font-size: 9pt;
+}
+/* a named page, so only the card prints on A5 */
+@page card {
+  size: A5 portrait;
+  margin: 0;
+}
+@media print {
+  .ic-cardwrap {
+    min-height: 0;
+    background: none;
+  }
+  .ic-cardpage {
+    display: block;
+    padding: 0;
+  }
+  .ic-card-tools {
+    display: none;
+  }
+  .ic-card {
+    page: card;
+    width: 148mm;
+    height: 210mm;
+    min-height: 0;
+    overflow: hidden;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }

@@ -132,7 +132,9 @@ export function Featured() {
           wordsClass: 'wd',
           propIndex: true,
           autoSplit: true,
-          aria: 'auto',
+          // the visible name is hidden from assistive technology and a screen-reader copy beside it carries the words
+          // (below): 'auto' would put an aria-label on a plain <span>, which ARIA does not allow (axe, F02)
+          aria: 'none',
           onSplit: (self) => {
             const parts = byChars ? self.chars : self.words;
             (el.closest('.feat-row') as HTMLElement | null)?.style.setProperty('--n', String(parts.length));
@@ -156,7 +158,8 @@ export function Featured() {
             type: 'lines',
             linesClass: 'fl',
             autoSplit: true,
-            aria: 'auto',
+            // lines keep whole words, so the note reads as written (an aria-label is not allowed on a <p>; axe, F02)
+            aria: 'none',
             onSplit: (self) =>
               gsap.from(self.lines, {
                 y: ML.travelPx,
@@ -263,7 +266,12 @@ export function Featured() {
                     <span className="feat-arrow" aria-hidden="true">
                       <Arrow size={30} />
                     </span>
-                    <span className="feat-name">{name.name}</span>
+                    {/* the letters rise one by one (split into spans), so the visible name is hidden from screen
+                        readers and its words are read from the copy beside it, in every tier */}
+                    <span className="feat-name" aria-hidden="true">
+                      {name.name}
+                    </span>
+                    <span className="sr-only">{name.name}</span>
                     <span className="feat-line">{name.line}</span>
                   </span>
                   <span className="feat-tags">

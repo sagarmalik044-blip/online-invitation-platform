@@ -1,5 +1,5 @@
 {
-  "_note": "The invitation website's own words (every template), Hindi. Same keys as en.json.",
+  "_note": "The invitation website's own words (every template), Hindi. Same keys as en.json. Drafted without a native speaker: every line waits for a native Hindi speaker's review before release (G-AC8; register row E08).",
   "lang": "हिन्दी",
   "langSwitch": "English",
   "tapToOpen": "खोलने के लिए छुएँ",
@@ -173,5 +173,9 @@
   "passWrong": "यह पासकोड सही नहीं है।",
   "passOpen": "निमंत्रण खोलें",
   "nameNeeded": "कृपया अपना नाम लिखें।",
-  "publicNote": "समारोह के साझा लिंक से खोला गया: आपका जवाब आपके लिखे नाम के साथ मेज़बानों तक जाएगा।"
+  "publicNote": "समारोह के साझा लिंक से खोला गया: आपका जवाब आपके लिखे नाम के साथ मेज़बानों तक जाएगा।",
+  "cardTitle": "प्रिंट करने योग्य कार्ड",
+  "cardPrint": "प्रिंट करें या PDF के रूप में सहेजें",
+  "cardNote": "प्रिंट करने योग्य कार्ड का प्रोटोटाइप: फ़ाइल के रूप में रखने के लिए प्रिंट विंडो में \"Save as PDF\" चुनें।",
+  "cardScan": "अपना निमंत्रण खोलने के लिए स्कैन करें"
 }

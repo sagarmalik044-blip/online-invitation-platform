@@ -47,9 +47,17 @@
     "display": "'Cormorant Garamond', Georgia, serif",
     "script": "'Pinyon Script', 'Cormorant Garamond', cursive",
     "caps": "'Marcellus SC', Georgia, serif",
-    "hindi": "'Tiro Devanagari Hindi', 'Noto Sans Devanagari', serif",
-    "_ui_note": "The phone's own fonts, for the few words shown before the first tap in a script the gateway does not otherwise load (the language button, the Hindi tap button), so nothing extra is downloaded before the tap (NFR-PF-05).",
-    "ui": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', 'Nirmala UI', sans-serif"
+    "_lang_note": "The template's face for each language that is not in Latin letters (src/config/languages.json; B7): the display, script and caps roles all use it, since these scripts have no script or small-caps cut. Hindi and Marathi are Devanagari, each in Tiro's own cut (Marathi's forms differ); Gujarati, Bengali, Tamil and Telugu in Noto Sans (all OFL-1.1, from Fontsource). A language left out here falls back to Latin roles and the phone's fonts.",
+    "lang": {
+      "hi": "'Tiro Devanagari Hindi', 'Noto Sans Devanagari', serif",
+      "mr": "'Tiro Devanagari Marathi', 'Tiro Devanagari Hindi', 'Noto Sans Devanagari', serif",
+      "gu": "'Noto Sans Gujarati Variable', 'Noto Sans Gujarati', sans-serif",
+      "bn": "'Noto Sans Bengali Variable', 'Noto Sans Bengali', sans-serif",
+      "ta": "'Noto Sans Tamil Variable', 'Noto Sans Tamil', sans-serif",
+      "te": "'Noto Sans Telugu Variable', 'Noto Sans Telugu', sans-serif"
+    },
+    "_ui_note": "The phone's own fonts, for the few words shown before the first tap in a script the gateway does not otherwise load (the language button, the tap button in an Indic language), so nothing extra is downloaded before the tap (NFR-PF-05).",
+    "ui": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'Noto Sans Bengali', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Nirmala UI', sans-serif"
   },
   "art": {
     "coverWall": "/templates/rajmahal/01-cover-wall.webp",

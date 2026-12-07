@@ -1,32 +1,23 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { useParams } from 'react-router';
-import { AVAILABLE, config, contentFor, fill, useLang, type Content } from '../../app/i18n';
+import { AVAILABLE, config, contentFor, fill, loadLang, useLang } from '../../app/i18n';
 import { useTier } from '../../app/useTier';
 import { isRevealed, onReveal } from '../../app/boot';
 import { useSurface } from '../../theme/useSurface';
 import { TLink } from '../../components/TLink';
 import { Arrow } from '../../components/Arrow';
 import { CssPhone } from '../../sections/StoryBoards';
-import type { CardCopy } from '../../components/PhoneScreen';
 import { Footer } from '../../sections/Footer';
 import { KeepScrolling } from '../../sections/KeepScrolling';
 import { ITEMS, LANGS, SECTIONS, bySlug, paletteOf, type Item } from './catalogue';
-import { MarketCard, Poster, formatName, itemWords, occasionName } from './MarketCard';
+import { MarketCard, Poster, cardFor, formatName, itemWords, occasionName } from './MarketCard';
 import { useMarketWords, wordsFor, type MarketWords } from './words';
 
 const TP = config.templatesPage;
 type StyleKey = keyof MarketWords['catalogue']['styles'];
 type SectionKey = keyof MarketWords['catalogue']['sections'];
 type Device = 'phone' | 'desktop';
-
-/** The invitation words a design shows for its occasion, in a given language (Home's cards, then the pages' own). */
-function cardFor(k: Content, mk: MarketWords, occ: string): CardCopy {
-  if (occ === 'wedding') return k.story.card;
-  const cap = (k.capCards as unknown as Record<string, CardCopy | undefined>)[occ];
-  if (cap) return cap;
-  return (mk.catalogue.cards as unknown as Record<string, CardCopy | undefined>)[occ] ?? k.story.card;
-}
 
 /**
  * The address of a finished template's live demo (FR-MKT-04: the same renderer guests get): the sample event in the
@@ -98,6 +89,10 @@ function TemplateDetail({ item }: { item: Item }) {
   const [vi, setVi] = useState(0);
   const [still, setStill] = useState(() => tier === 'static' || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [asked, setAsked] = useState(false);
+  // the preview's language may differ from the page's: its words load on demand (i18n.ts) and the page re-renders
+  useEffect(() => {
+    void loadLang(plang);
+  }, [plang]);
   const pk = contentFor(plang);
   const card = cardFor(pk, wordsFor(plang), item.occasion);
   const guestName = guest.trim() || pk.story.guest;
@@ -172,7 +167,7 @@ function TemplateDetail({ item }: { item: Item }) {
               <span className="label">{d.back}</span>
             </TLink>
             <span aria-hidden="true">/</span>
-            <TLink to={`${to(config.routes.templates)}?occasion=${item.occasion}`} className="td-crumb">
+            <TLink to={to(`${config.routes.occasions}/${item.occasion}`)} className="td-crumb">
               {occ}
             </TLink>
           </nav>

@@ -38,7 +38,11 @@ export function initialDraft(): EventData {
   return { ...ev, id: newId('ev'), blessingApproval: 'host', blessings: [], gallery: [] };
 }
 
-export const readPublished = () => readJSON<Published | null>(KEYS.published, null);
+/** the latest published version, its event brought up to date (a version kept before a field existed, such as langs) */
+export const readPublished = (): Published | null => {
+  const p = readJSON<Published | null>(KEYS.published, null);
+  return p ? { ...p, event: upgradeEvent(p.event) } : null;
+};
 export const readHistory = () => readJSON<Revision[]>(KEYS.history, []);
 export const readGuests = () => readJSON<StudioGuest[]>(KEYS.guests, []);
 export const saveGuests = (g: StudioGuest[]) => writeJSON(KEYS.guests, g);

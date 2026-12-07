@@ -40,7 +40,7 @@ OD-01 to OD-16 come from Agent 01. Their impact and rationale are in `docs/produ
 | OD-10a | Language switcher | **DECIDED 2026-11-09:** sticky, always visible, one click, brief glow at the start of a visit, reduced-motion aware, admin-configurable | none |
 | OD-11 | Brand and domains | **DECIDED 2026-11-09:** InvitationHub; `invitationhub.store`, `invite.invitationhub.store`, `admin.invitationhub.site`, `partners.invitationhub.site`; link `https://invite.invitationhub.store/{event-slug}/{token}` | none |
 | OD-12 | Guest data retention and consent wording | **DECIDED (A-09, L-23):** 180 days after the event by default, admin-changeable within legal minimums; the wording needs lawyer review ⚖. **OD-12a (2026-11-11):** the shagun ledger is kept while the host account exists, with safeguards | none (wording: B-04) |
-| OD-13 | Video | **DECIDED 2026-11-09:** photos only at launch; video later | none |
+| OD-13 | Video | **DECIDED 2026-11-09:** photos only at launch; video later. **2026-12-06, L-39:** video invitations wanted as a template format, release open (L-39a); the gallery stays photos only | L-39a (owner) |
 | OD-14 | Sending channels (platform WhatsApp Business API) | **DECIDED (L-7):** tap queue (WhatsApp, Instagram DM, Messenger) + email auto-send at launch; platform WhatsApp API and SMS later, as admin toggles | none |
 | OD-15 | Template refund policy | **DECIDED (A-09, L-23):** 7 days if no guest link was sent; admin-changeable | none |
 | OD-16 | Support tooling | Integrate an external helpdesk; build only the unified customer view | Support (R2) |

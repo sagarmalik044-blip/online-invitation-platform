@@ -105,7 +105,8 @@ await p.goto(`${B}/invite/?g=q9mb4t&at=2027-03-01T10:00:00%2B05:30`, { waitUntil
 const noThanks = !(await p.$('.ic-thanks')) && !!(await p.$('.ic-promo'));
 ok('after the event: thank-you only for a guest who took part, then the promo page', !!thanks && noThanks, `Riya thanked: ${!!thanks}; Mr Mehta: promo only ${noThanks}`);
 const promo = await p.evaluate(() => ({ design: document.querySelector('.ic-promo-design a')?.getAttribute('href') ?? '', faq: document.querySelectorAll('.ic-promo-faq details').length, offer: !!document.querySelector('.ic-promo-offer'), all: document.querySelector('.ic-promo > a.ic-btn')?.getAttribute('href') }));
-ok('the promo page: this design with a link credited to the event, questions, no offer unless admin sets one', promo.design === '/templates/wedding-rajmahal?from=sample' && promo.faq === 3 && !promo.offer && promo.all === '/templates', JSON.stringify(promo));
+// the calls to action lead into the few-step purchase funnel (ADR-018 §5), this design chosen and the event credited
+ok('the promo page: this design with a link credited to the event, questions, no offer unless admin sets one', promo.design === '/start?template=wedding-rajmahal&ref=sample' && promo.faq === 3 && !promo.offer && promo.all === '/start', JSON.stringify(promo));
 
 // the shared link: a general greeting, a name needed to reply
 await open(p, `${B}/invite/?p=sample`);

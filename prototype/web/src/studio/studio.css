@@ -45,7 +45,8 @@ img {
   min-height: 100vh;
   background: var(--paper);
   color: var(--ink);
-  font-family: 'Bricolage Grotesque Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+  /* the launch scripts in their own faces (B7); a face downloads only for text in its script (unicode-range) */
+  font-family: 'Bricolage Grotesque Variable', 'Noto Sans Devanagari Variable', 'Noto Sans Gujarati Variable', 'Noto Sans Bengali Variable', 'Noto Sans Tamil Variable', 'Noto Sans Telugu Variable', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.5;
 }
@@ -55,14 +56,20 @@ img {
 }
 .st-h2 {
   margin: 0 0 6px;
-  font-family: 'Cormorant Garamond', 'Noto Sans Devanagari Variable', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Noto Sans Devanagari Variable', 'Noto Sans Gujarati Variable', 'Noto Sans Bengali Variable', 'Noto Sans Tamil Variable', 'Noto Sans Telugu Variable', Georgia, serif;
   font-size: 24px;
   font-weight: 600;
   line-height: 1.2;
   color: var(--maroon);
 }
-.lang-hi .st-h2 {
-  font-family: 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+/* page headings in an Indic interface language: the script's own face, a little smaller than the Latin serif */
+.lang-hi .st-h2,
+.lang-mr .st-h2,
+.lang-gu .st-h2,
+.lang-bn .st-h2,
+.lang-ta .st-h2,
+.lang-te .st-h2 {
+  font-family: 'Noto Sans Devanagari Variable', 'Noto Sans Gujarati Variable', 'Noto Sans Bengali Variable', 'Noto Sans Tamil Variable', 'Noto Sans Telugu Variable', system-ui, sans-serif;
   font-size: 20px;
 }
 .st-h3 {
@@ -141,8 +148,11 @@ img {
   white-space: nowrap;
   cursor: pointer;
 }
-.st-btn:hover:not(:disabled) {
-  border-color: var(--maroon);
+/* hover looks only where a pointer can hover, so none sticks after a tap (C03) */
+@media (hover: hover) and (pointer: fine) {
+  .st-btn:hover:not(:disabled) {
+    border-color: var(--maroon);
+  }
 }
 .st-btn:disabled {
   opacity: 0.45;
@@ -188,8 +198,10 @@ img {
   background: transparent;
   color: #fff8ec;
 }
-.st-btn--top:hover:not(:disabled) {
-  border-color: #fff8ec;
+@media (hover: hover) and (pointer: fine) {
+  .st-btn--top:hover:not(:disabled) {
+    border-color: #fff8ec;
+  }
 }
 @media (pointer: coarse) {
   .st-btn,
@@ -1302,7 +1314,7 @@ img {
 }
 .st-dialog-head h2 {
   margin: 0;
-  font-family: 'Cormorant Garamond', 'Noto Sans Devanagari Variable', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Noto Sans Devanagari Variable', 'Noto Sans Gujarati Variable', 'Noto Sans Bengali Variable', 'Noto Sans Tamil Variable', 'Noto Sans Telugu Variable', Georgia, serif;
   font-size: 22px;
   color: var(--maroon);
 }
@@ -1489,7 +1501,7 @@ img {
   gap: 4px;
 }
 .st-tpl-name {
-  font-family: 'Cormorant Garamond', 'Noto Sans Devanagari Variable', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Noto Sans Devanagari Variable', 'Noto Sans Gujarati Variable', 'Noto Sans Bengali Variable', 'Noto Sans Tamil Variable', 'Noto Sans Telugu Variable', Georgia, serif;
   font-size: 26px;
   line-height: 1.1;
   color: var(--maroon);

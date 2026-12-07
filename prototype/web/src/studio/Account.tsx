@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { KEYS, readJSON, removeKey, writeJSON } from '../invite/storage';
-import { PACKS, type Lang, type Memory, type Pack } from '../invite/model';
+import { locale, PACKS, type Lang, type Memory, type Pack } from '../invite/model';
 import { artUrl } from '../invite/Art';
 import config from './config.json';
-import { Dialog, STUDIO_WORDS, t, when, WordsCtx, useWords } from './ui';
+import { Dialog, STUDIO_WORDS, t, UiLangSelect, when, WordsCtx, useWords } from './ui';
+import { initialDraft } from './store';
+import { creditSale, creditSignup } from '../portal/attribution';
 
 /** the host signed in to buy (prototype: a name and an email kept in this browser; no password, nothing sent) */
 export interface Account {
@@ -18,6 +20,8 @@ export interface Entitlement {
   version: number;
   ref: string;
   at: number;
+  /** the event whose invitation the buyer came from (ADR-018 §5: the purchase is credited to it) */
+  from?: string;
 }
 export const readAccount = () => readJSON<Account | null>(KEYS.account, null);
 export const readEntitlements = () => readJSON<Entitlement[]>(KEYS.entitlements, []);
@@ -53,18 +57,14 @@ function Shell({ children, title }: { children: (ui: Lang) => ReactNode; title: 
             <a className="st-btn st-btn--top" href={config.account.homeUrl}>
               {w.myTemplates}
             </a>
-            <button
-              type="button"
-              className="st-btn st-btn--top"
-              lang={ui === 'en' ? 'hi' : 'en'}
-              onClick={() => {
-                const next: Lang = ui === 'en' ? 'hi' : 'en';
+            <UiLangSelect
+              ui={ui}
+              label={w.uiLang}
+              onChange={(next) => {
                 setUi(next);
                 writeJSON(KEYS.uiLang, next);
               }}
-            >
-              {w.uiSwitch}
-            </button>
+            />
           </div>
         </header>
         <p className="st-proto">{w.protoNote}</p>
@@ -87,6 +87,8 @@ function SignIn({ onDone }: { onDone: (a: Account) => void }) {
     if (!EMAIL_RE.test(email)) return setErr(w.signEmailBad);
     const a: Account = { name, email, at: Date.now() };
     writeJSON(KEYS.account, a);
+    // a host who came through a partner's link: the sign-up counts for the partner (FR-INF-06)
+    creditSignup(email);
     onDone(a);
   };
   return (
@@ -132,24 +134,73 @@ function TemplateCard({ pack, children }: { pack: Pack; children?: ReactNode }) 
   );
 }
 
+/** what the visitor chose in the /start funnel (names, the main function's date, the event they came from) */
+interface Chosen {
+  a: string;
+  b: string;
+  date: string;
+  ref: string;
+}
+function readChosen(): Chosen {
+  const q = new URLSearchParams(window.location.search);
+  const date = q.get('date') ?? '';
+  return {
+    a: (q.get('a') ?? '').trim().slice(0, 40),
+    b: (q.get('b') ?? '').trim().slice(0, 40),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(`${date}T00:00:00Z`)) ? date : '',
+    ref: (q.get('ref') ?? '').trim().slice(0, 64),
+  };
+}
+const DAY = 24 * 3600 * 1000;
+/** a date-time string moved by whole days, its time and offset kept ("2027-02-14T19:00:00+05:30") */
+const shiftDays = (s: string, days: number) => new Date(Date.parse(`${s.slice(0, 10)}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10) + s.slice(10);
+/**
+ * Fills a new invitation with the names and the date chosen in the funnel: the names, their initials, and every
+ * function moved by the same number of days so the main one falls on the date (the reply-by day too). An invitation
+ * already in progress on this device is left as it is (false).
+ */
+function prefillDraft(v: Chosen): boolean {
+  if (readJSON(KEYS.draft, null)) return false;
+  const ev = initialDraft();
+  ev.groom = { ...ev.groom, name: v.a, fullName: v.a, parents: '' };
+  if (v.b) ev.bride = { ...ev.bride, name: v.b, fullName: v.b, parents: '' };
+  ev.initials = [ev.groom.name, ev.bride.name].map((n) => n.trim().charAt(0).toUpperCase()).join(' ');
+  const main = ev.events.find((e) => e.id === ev.main) ?? ev.events[0];
+  if (v.date && main) {
+    const days = Math.round((Date.parse(`${v.date}T00:00:00Z`) - Date.parse(`${main.start.slice(0, 10)}T00:00:00Z`)) / DAY);
+    ev.events = ev.events.map((e) => ({ ...e, start: shiftDays(e.start, days) }));
+    if (ev.rsvpBy) ev.rsvpBy = shiftDays(ev.rsvpBy, days);
+  }
+  writeJSON(KEYS.draft, ev);
+  return true;
+}
+
 /**
  * Buying a template (UJ-01 steps 5 to 9, FR-MKT-07): sign in, the checkout with what one purchase covers (OD-01), the
  * price line from admin (no number until prices are connected), the tax line, a coupon field, and a clearly marked
  * test payment; then the template is in "My templates" and the studio opens. A template already bought is not
- * charged again (UJ-01.F6). In the product: a server quote, the gateway's payment page, a verified webhook, the
- * entitlement and a GST invoice by email.
+ * charged again (UJ-01.F6). From the /start funnel it also shows the names and date chosen there (they fill a new
+ * invitation) and whether the buyer came from an invitation (`ref`, kept with the purchase). In the product: a
+ * server quote, the gateway's payment page, a verified webhook, the entitlement and a GST invoice by email.
  */
 export function BuyFlow({ slug }: { slug: string }) {
   const pack = packBySlug(slug);
   const [account, setAccount] = useState<Account | null>(readAccount);
   const [bought, setBought] = useState<Entitlement | null>(null);
+  const [chosen] = useState(readChosen);
+  const [prefill, setPrefill] = useState<'done' | 'kept' | null>(null);
   const owned = pack ? readEntitlements().find((e) => e.template === pack.id) : undefined;
   const pay = () => {
     if (!pack) return;
-    const ent: Entitlement = { slug, template: pack.id, version: 1, ref: `${config.account.refPrefix}-${refCode()}`, at: Date.now() };
+    const ent: Entitlement = { slug, template: pack.id, version: 1, ref: `${config.account.refPrefix}-${refCode()}`, at: Date.now(), ...(chosen.ref ? { from: chosen.ref } : {}) };
     writeJSON(KEYS.entitlements, [...readEntitlements(), ent]);
+    // a buyer who came through a partner's link: the purchase is credited to the partner, frozen here (BR-23, BR-24)
+    if (account) creditSale(account.email, { kind: 'template', slug }, ent.ref);
+    if (chosen.a) setPrefill(prefillDraft(chosen) ? 'done' : 'kept');
     setBought(ent);
   };
+  const chosenDate = (ui: Lang) =>
+    chosen.date ? new Date(`${chosen.date}T00:00:00`).toLocaleDateString(locale(ui), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   return (
     <Shell title={(w) => w.buyTitle}>
       {(ui) => {
@@ -173,6 +224,11 @@ export function BuyFlow({ slug }: { slug: string }) {
               <TemplateCard pack={pack}>
                 <p className="st-tag st-tag--replied">{t(w.boughtRef, { ref: bought.ref })}</p>
               </TemplateCard>
+              {prefill && (
+                <p className={prefill === 'done' ? 'st-note' : 'st-warn'} role="status">
+                  {prefill === 'done' ? w.prefillDone : w.prefillKept}
+                </p>
+              )}
               <p className="st-hint">{w.boughtNext}</p>
               <p className="st-btns">
                 <a className="st-btn st-btn--primary" href={config.account.editorUrl}>
@@ -209,6 +265,12 @@ export function BuyFlow({ slug }: { slug: string }) {
             <p className="st-muted">{t(w.signedInAs, { name: account.name })}</p>
             <TemplateCard pack={pack} />
             <dl className="st-checkout">
+              {chosen.a && (
+                <div>
+                  <dt>{w.coYours}</dt>
+                  <dd>{[[chosen.a, chosen.b].filter(Boolean).join(' & '), chosenDate(ui)].filter(Boolean).join(' · ')}</dd>
+                </div>
+              )}
               <div>
                 <dt>{w.coCovers}</dt>
                 <dd>{w.coCoversV}</dd>
@@ -229,6 +291,7 @@ export function BuyFlow({ slug }: { slug: string }) {
             <p id="st-buy-coupon" className="st-hint">
               {w.coCouponNote}
             </p>
+            {chosen.ref && <p className="st-hint st-from">{w.coFrom}</p>}
             <p className="st-note">{w.buyTest}</p>
             <p className="st-btns">
               <a className="st-btn" href={config.account.templatesUrl}>

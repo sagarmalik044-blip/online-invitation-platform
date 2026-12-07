@@ -49,5 +49,12 @@ export function installMeasure() {
     opening: () => ({ phase: opening.phase, beat: opening.endAt, readyAt: timing.ready, doneAt: timing.done, skipped: opening.skipped }),
     /** live scroll triggers (a page change must not leave the old page's behind) */
     triggers: () => ScrollTrigger.getAll().length,
+    /** the 3D scene as the QA scripts read it (Stage.inspect); null on a tier without the scene */
+    stage: () => stageRef.current?.inspect() ?? null,
+    /** switch the 3D bloom pass on or off and hold it (A06); false on a tier without it */
+    bloom: (on: boolean) => stageRef.current?.qaBloom(on) ?? false,
   };
 }
+
+/** the stage on screen, set by StageHost, for `__ihMeasure.stage()` (typed loosely: the stage is a lazy chunk) */
+export const stageRef: { current: { inspect: () => unknown; qaBloom: (on: boolean) => boolean } | null } = { current: null };

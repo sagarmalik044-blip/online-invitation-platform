@@ -5,13 +5,21 @@ import en from './content/en.json';
 import hi from './content/hi.json';
 import { KEYS, readJSON } from './storage';
 import inviteConfig from './config.json';
+import languages from '../config/languages.json';
 
 /** A template pack (owner decision L-38): palette, fonts, art, sections and motion, all data (R-1). */
 export type Pack = typeof rajmahal;
 export type ArtKey = keyof Pack['art'];
 export type Words = typeof en;
-export type Lang = 'en' | 'hi';
-export const LANGS: Lang[] = ['en', 'hi'];
+/** the launch languages (OD-10); which of them the invitation offers is data (src/config/languages.json) */
+export type Lang = 'en' | 'hi' | 'mr' | 'gu' | 'bn' | 'ta' | 'te';
+export type LangInfo = (typeof languages.languages)[number] & { code: Lang };
+export const LANG_INFO = Object.fromEntries(languages.languages.map((l) => [l.code, l])) as Record<Lang, LangInfo>;
+export const LANGS = languages.languages.filter((l) => l.invite).map((l) => l.code as Lang);
+/** the languages an event offers when its host has not chosen (the events kept before B7) */
+export const DEFAULT_LANGS: Lang[] = ['en', 'hi'];
+/** a language written in an Indic script: its own type rules and the template's face for it */
+export const isIndic = (l: Lang) => LANG_INFO[l]?.script !== 'Latn';
 
 export interface Person {
   name: string;
@@ -109,6 +117,8 @@ export interface EventData {
   passcode: string;
   /** the host's order of the sections (empty: the template's order) */
   order: string[];
+  /** the languages the invitation offers, the main one first (FR-EXP-05; B7); the guest's language is one of them */
+  langs: Lang[];
   i18n: Partial<Record<Lang, Overrides>>;
 }
 
@@ -117,7 +127,8 @@ export interface EventData {
  * browser in the prototype, so older ones must keep working).
  */
 export function upgradeEvent(e: EventData): EventData {
-  return { ...e, story: e.story ?? [], rsvpBy: e.rsvpBy ?? '', thankYou: e.thankYou ?? '', lifetimeHours: e.lifetimeHours ?? null, guestUploads: e.guestUploads ?? true, privacy: e.privacy ?? 'links', passcode: e.passcode ?? '', order: e.order ?? [] };
+  const langs = (e.langs ?? DEFAULT_LANGS).filter((l) => LANGS.includes(l));
+  return { ...e, story: e.story ?? [], rsvpBy: e.rsvpBy ?? '', thankYou: e.thankYou ?? '', lifetimeHours: e.lifetimeHours ?? null, guestUploads: e.guestUploads ?? true, privacy: e.privacy ?? 'links', passcode: e.passcode ?? '', order: e.order ?? [], langs: langs.length ? langs : DEFAULT_LANGS };
 }
 export interface Guest {
   token: string;
@@ -220,8 +231,31 @@ export interface Memory {
 }
 
 export const PACKS: Record<string, Pack> = { rajmahal };
-export const WORDS: Record<Lang, Words> = { en, hi: hi as Words };
-export const SAMPLE_EVENT = sampleEvent as EventData;
+/**
+ * The guest-facing words per language. English and Hindi ship with the page; the others are fetched before the page
+ * draws (`loadWords`, from main.tsx), so a guest downloads only their own language. Until then a language reads
+ * English, never nothing.
+ */
+export const WORDS: Record<Lang, Words> = { en, hi: hi as Words, mr: en, gu: en, bn: en, ta: en, te: en };
+const LOADERS: Partial<Record<Lang, () => Promise<{ default: unknown }>>> = {
+  mr: () => import('./content/mr.json'),
+  gu: () => import('./content/gu.json'),
+  bn: () => import('./content/bn.json'),
+  ta: () => import('./content/ta.json'),
+  te: () => import('./content/te.json'),
+};
+const loaded = new Set<Lang>(['en', 'hi']);
+export async function loadWords(lang: Lang): Promise<void> {
+  const load = LOADERS[lang];
+  if (!load || loaded.has(lang)) return;
+  try {
+    WORDS[lang] = { ...en, ...((await load()).default as Partial<Words>) };
+    loaded.add(lang);
+  } catch {
+    /* offline or blocked: the page reads English */
+  }
+}
+export const SAMPLE_EVENT = upgradeEvent(sampleEvent as unknown as EventData);
 const SAMPLE_GUESTS = sampleGuests.guests as Guest[];
 
 const merge = <T extends object>(base: T, o?: Partial<T>): T => {
@@ -339,7 +373,11 @@ export function tookPart(token: string, eventId: string): boolean {
   return readJSON<Memory[]>(KEYS.memories(eventId), []).some((m) => m.token === token || m.likes.some((l) => l.token === token));
 }
 
-const pickLang = (want: string | null, fallback: Lang): Lang => (want === 'hi' || want === 'en' ? want : fallback);
+/** the language asked for in the address, if the event offers it; else the guest's own, else the event's main one */
+const pickLang = (want: string | null, fallback: Lang, offered: Lang[] = DEFAULT_LANGS): Lang => {
+  if (want && offered.includes(want as Lang)) return want as Lang;
+  return offered.includes(fallback) ? fallback : (offered[0] ?? 'en');
+};
 
 /** `&demo=1` on a preview: the marketplace's live demo (FR-MKT-04), the sample event and never this browser's draft */
 export const isDemo = (search: string) => new URLSearchParams(search).get('demo') === '1';
@@ -371,7 +409,7 @@ function findLink(search: string): LinkState {
   if (pub) {
     const published = readJSON<Published | null>(KEYS.published, null);
     const event = published?.event.id === pub ? upgradeEvent(published.event) : SAMPLE_EVENT.id === pub ? SAMPLE_EVENT : null;
-    const lang = pickLang(q.get('lang'), 'en');
+    const lang = pickLang(q.get('lang'), event?.langs[0] ?? 'en', event?.langs);
     if (!event) return { kind: 'unpublished', lang };
     if (event.privacy === 'links') return { kind: 'private', lang };
     if (event.privacy === 'passcode' && !passed(event.id)) return { kind: 'passcode', event, lang };
@@ -380,7 +418,7 @@ function findLink(search: string): LinkState {
   }
   if (q.get('preview') === '1') {
     const event = isDemo(search) ? SAMPLE_EVENT : upgradeEvent(readJSON<EventData | null>(KEYS.draft, null) ?? SAMPLE_EVENT);
-    const lang = pickLang(q.get('lang'), 'en');
+    const lang = pickLang(q.get('lang'), event.langs[0] ?? 'en', event.langs);
     const fx = q.get('fx');
     const name = q.get('name')?.trim() || WORDS[lang].previewGuest;
     const guest: Guest = { token: 'preview', name, lang, events: fx ? fx.split(',') : event.events.map((e) => e.id), party: 2 };
@@ -389,15 +427,16 @@ function findLink(search: string): LinkState {
   const list = readJSON<StudioGuest[]>(KEYS.guests, []);
   const mine = token ? list.find((g) => g.token === token) : undefined;
   if (mine) {
-    const lang = pickLang(q.get('lang'), mine.lang);
     const pub = readJSON<Published | null>(KEYS.published, null);
-    if (!pub) return { kind: 'unpublished', lang };
-    return { kind: 'ok', event: upgradeEvent(pub.event), guest: mine, lang, source: 'studio', version: pub.version };
+    const event = pub ? upgradeEvent(pub.event) : null;
+    const lang = pickLang(q.get('lang'), mine.lang, event?.langs);
+    if (!pub || !event) return { kind: 'unpublished', lang };
+    return { kind: 'ok', event, guest: mine, lang, source: 'studio', version: pub.version };
   }
   const was = token ? list.find((g) => g.revoked.includes(token)) : undefined;
-  if (was) return { kind: 'revoked', lang: pickLang(q.get('lang'), was.lang) };
+  if (was) return { kind: 'revoked', lang: pickLang(q.get('lang'), was.lang, LANGS) };
   const guest = SAMPLE_GUESTS.find((g) => g.token === token) ?? SAMPLE_GUESTS[0]!;
-  return { kind: 'ok', event: SAMPLE_EVENT, guest, lang: pickLang(q.get('lang'), guest.lang), source: 'sample', version: null };
+  return { kind: 'ok', event: SAMPLE_EVENT, guest, lang: pickLang(q.get('lang'), guest.lang, SAMPLE_EVENT.langs), source: 'sample', version: null };
 }
 
 /** A reply as stored; replies kept before 2026-12-06 had one yes/no for every function. */
@@ -411,7 +450,7 @@ export function readReply(token: string, events: string[]): Reply | null {
 /** `{name}` placeholders filled from `vals` */
 export const fill = (s: string, vals: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(vals[k] ?? ''));
 
-const locale = (lang: Lang) => (lang === 'hi' ? 'hi-IN' : 'en-IN');
+export const locale = (lang: Lang) => LANG_INFO[lang]?.locale ?? 'en-IN';
 /** the event's time zone (FR-EVT-01); the prototype's events are in India */
 export const TZ = 'Asia/Kolkata';
 export const TZ_OFFSET = '+05:30';

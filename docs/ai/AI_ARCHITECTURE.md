@@ -164,12 +164,12 @@ Dedupe runs within the batch and against the event's existing guests.
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /v1/imports/{batchId}` | `{ status, counts{ready, review, invalid, duplicate}, mapping, issues[] }` |
-| `GET /v1/imports/{batchId}/rows?filter=&cursor=` | Rows with `values`, `confidence`, `source` and `issues[]` |
-| `PATCH /v1/imports/{batchId}/rows/{rowId}` | Host edits. The edit is re-validated, and confidence becomes `host_confirmed`. |
-| `POST /v1/imports/{batchId}/merge` | `{ keepRowId, mergeRowId, fieldChoices }` |
-| `POST /v1/imports/{batchId}/commit` | `{ rowIds \| 'all_ready', attestation: true, idempotencyKey }`. Runs one transaction in `modules/guests` with a unique check on `(event_id, phone_e164)`, and returns created and skipped counts. |
-| `POST /v1/imports/{batchId}/discard` | Deletes staging rows and the source file |
+| `GET /v1/events/{eventId}/imports/{batchId}` | `{ status, counts{ready, review, invalid, duplicate}, mapping, issues[] }` |
+| `GET /v1/events/{eventId}/imports/{batchId}/rows?filter=&cursor=` | Rows with `values`, `confidence`, `source` and `issues[]` |
+| `PATCH /v1/events/{eventId}/imports/{batchId}/rows/{rowId}` | Host edits. The edit is re-validated, and confidence becomes `host_confirmed`. |
+| `POST /v1/events/{eventId}/imports/{batchId}/rows/{rowId}/resolve-duplicate` | `{ action: keep_both \| merge_into:{guestId} \| skip }` (the endpoint catalogue's form, T-038 a; it replaces an earlier merge call) |
+| `POST /v1/events/{eventId}/imports/{batchId}/commit` | `{ rowIds \| 'all_ready', attestation: true, idempotencyKey }`. Runs one transaction in `modules/guests` with a unique check on `(event_id, phone_e164)`, and returns created and skipped counts. |
+| `POST /v1/events/{eventId}/imports/{batchId}/discard` | Deletes staging rows and the source file |
 
 Batch states: `uploaded → parsing → needs_mapping → extracting → ready_for_review → committing → committed | discarded | failed | expired (7 days)`.
 
@@ -240,7 +240,7 @@ presigned PUT → quarantine
   3 CSAM perceptual-hash match against an industry hash list ⚖  ── match → BLOCK (17.4)
   4 classifier moderate.image on a downscaled copy                 ── scores per class
   5 decision = thresholds(scores, threshold_version, event flags)
-       ACCEPT  → originals → host moderation setting (auto-approve or approval)
+       ACCEPT  → the lightly compressed photo is kept (L-24) → in the gallery at once (no host approval, L-28)
        REVIEW  → held; admin review queue; uploader sees "being reviewed"
        REJECT  → uploader sees the rejection message; appeal available
   6 write moderation_scans {media_id, model_id, model_version, threshold_version,

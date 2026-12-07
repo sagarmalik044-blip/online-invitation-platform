@@ -86,6 +86,7 @@ Legend:
 11. The sticky language switcher stays visible while scrolling and is not hidden behind the WebView's top bar.
 12. Turnstile completes on RSVP and report without a visible failure; if it fails, the retry path works.
 13. Facebook in-app browser and Messenger specifically: the page opens from a post, a comment, a group and a Messenger chat; Facebook Login inside the Facebook app works or hands off to the browser; email login always works.
+14. Host notices by web push (L-30), on the host's own devices: Chrome, Edge and Firefox on desktop and Android ask for permission only after the host taps "Notify me on this device"; Safari on macOS likewise; on iPhone and iPad web push works only from the Home Screen app (iOS 16.4 or later) and the button says so; in in-app browsers web push is not offered, and the in-app badge and the email still arrive.
 
 ## 5. Link-preview (unfurl) checks
 

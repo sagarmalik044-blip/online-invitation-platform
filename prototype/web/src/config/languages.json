@@ -1,0 +1,12 @@
+{
+  "_note": "The launch languages of the invitation and the studio (OD-10, FR-EXP-05; FRONTEND_ARCHITECTURE §6: languages are data, the `languages` table in the product, added and switched by admin with no deploy). code: the language; endonym: its own name in its own script, shown in every language switcher; locale: dates and numbers (Intl); script: ISO 15924, which decides the template's font for the language (the pack's fonts.lang) and the Indic type rules (larger line height, no letter-spacing, the script font before the tap); invite and studio: whether the guest's invitation and the host's studio offer it; review: 'native' when the words were drafted without a native speaker and wait for one (Hindi, register row E08; and B7, 2026-12-07: Marathi, Gujarati, Bengali, Tamil and Telugu); every such word file carries the same note. The marketing site keeps its own list in site.config.json `languages` (English and Hindi available).",
+  "languages": [
+    { "code": "en", "endonym": "English", "locale": "en-IN", "script": "Latn", "invite": true, "studio": true, "review": "" },
+    { "code": "hi", "endonym": "हिन्दी", "locale": "hi-IN", "script": "Deva", "invite": true, "studio": true, "review": "native" },
+    { "code": "mr", "endonym": "मराठी", "locale": "mr-IN", "script": "Deva", "invite": true, "studio": true, "review": "native" },
+    { "code": "gu", "endonym": "ગુજરાતી", "locale": "gu-IN", "script": "Gujr", "invite": true, "studio": true, "review": "native" },
+    { "code": "bn", "endonym": "বাংলা", "locale": "bn-IN", "script": "Beng", "invite": true, "studio": true, "review": "native" },
+    { "code": "ta", "endonym": "தமிழ்", "locale": "ta-IN", "script": "Taml", "invite": true, "studio": true, "review": "native" },
+    { "code": "te", "endonym": "తెలుగు", "locale": "te-IN", "script": "Telu", "invite": true, "studio": true, "review": "native" }
+  ]
+}

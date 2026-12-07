@@ -313,11 +313,11 @@ sequenceDiagram
   H->>A: POST /v1/events/{id}/imports {fileName, size, type}
   A-->>H: {batchId, presigned PUT}
   H->>S: upload to quarantine
-  H->>A: POST /imports/{batchId}/start
+  H->>A: POST /events/{eventId}/imports/{batchId}/start
   WK->>WK: scan → deterministic parse (CSV/XLSX) or AI extract (PDF/image, flagged) → libphonenumber E.164 → dedupe (in batch + existing) → import_rows {status, issues, confidence}
   WK-->>H: import.ready_for_review
   H->>A: PATCH rows / merge duplicates / exclude
-  H->>A: POST /imports/{batchId}/commit + Idempotency-Key
+  H->>A: POST /events/{eventId}/imports/{batchId}/commit + Idempotency-Key
   A->>A: ONE TX: insert guests (unique event_id+phone_e164), mark batch COMMITTED, outbox(guest.imported)
   WK->>WK: localization.transliterate (names into the invitation's script)
   WK->>S: delete source file (ADR-009: on commit or after 7 days)

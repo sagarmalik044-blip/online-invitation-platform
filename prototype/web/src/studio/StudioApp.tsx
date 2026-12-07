@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import config from './config.json';
 import { KEYS, readJSON, writeJSON } from '../invite/storage';
-import { PACKS, type EventData, type Lang, type Memory, type Published, type StudioGuest } from '../invite/model';
+import { PACKS, upgradeEvent, type EventData, type Lang, type Memory, type Published, type StudioGuest } from '../invite/model';
 import { buyUrl, owns } from './Account';
 import { changedGroups, guestViews, initialDraft, keepRevision, publish, readGuests, readHistory, readPublished, saveGuests, validate, type Revision } from './store';
-import { ago, Dialog, STUDIO_WORDS, t, when, WordsCtx, type StudioWords } from './ui';
+import { ago, Dialog, STUDIO_WORDS, t, UiLangSelect, when, WordsCtx, type StudioWords } from './ui';
 import { Design } from './Design';
 import { Guests } from './Guests';
 import { Send } from './Send';
@@ -200,18 +200,14 @@ export function StudioApp() {
             <button type="button" className="st-btn st-btn--gold" onClick={() => setDialog('publish')}>
               {w.publish}
             </button>
-            <button
-              type="button"
-              className="st-btn st-btn--top"
-              lang={ui === 'en' ? 'hi' : 'en'}
-              onClick={() => {
-                const next: Lang = ui === 'en' ? 'hi' : 'en';
+            <UiLangSelect
+              ui={ui}
+              label={w.uiLang}
+              onChange={(next) => {
                 setUi(next);
                 writeJSON(KEYS.uiLang, next);
               }}
-            >
-              {w.uiSwitch}
-            </button>
+            />
           </div>
         </header>
         <p className="st-proto">{w.protoNote}</p>
@@ -264,7 +260,8 @@ export function StudioApp() {
             onClose={() => setDialog(null)}
             onRestore={(r) => {
               keepRevision(evRef.current, 'draft');
-              update(() => structuredClone(r.event));
+              // a revision kept before a field existed (such as langs) is brought up to date
+              update(() => upgradeEvent(structuredClone(r.event)));
               setDialog(null);
               setToast(w.restored);
             }}

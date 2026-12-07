@@ -67,11 +67,13 @@ export default defineConfig({
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 2600,
-    // three pages: the marketing site; a guest's invitation website (owner decision L-38), which loads none of the
-    // marketing site's code (guests open it from WhatsApp, often in an in-app browser); and the host's studio after
-    // the purchase (customise, guest list, sending, replies), which loads none of it either
+    // five pages: the marketing site; a guest's invitation website (owner decision L-38), which loads none of the
+    // marketing site's code (guests open it from WhatsApp, often in an in-app browser); the host's studio after the
+    // purchase (customise, guest list, sending, replies), which loads none of it either; and Website B's two realms
+    // (in the product partners.invitationhub.site and admin.invitationhub.site, one build): the partners' portal (B11)
+    // and the staff console (B10)
     rollupOptions: {
-      input: { main: 'index.html', invite: 'invite/index.html', studio: 'studio/index.html' },
+      input: { main: 'index.html', invite: 'invite/index.html', studio: 'studio/index.html', portal: 'portal/index.html', admin: 'admin/index.html' },
     },
   },
 });

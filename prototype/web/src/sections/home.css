@@ -42,6 +42,10 @@
   max-width: 30rem;
   margin-top: clamp(28px, 4vw, 48px);
 }
+.caps-field {
+  display: grid;
+  gap: 8px;
+}
 .caps-label {
   font-weight: 600;
   font-size: 0.9375rem;

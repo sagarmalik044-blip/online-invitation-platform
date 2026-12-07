@@ -232,5 +232,11 @@ const search = (page) => page.evaluate(() => location.search);
 console.log('errors', JSON.stringify(errs.slice(0, 10)));
 ok('no script errors or warnings', errs.length === 0, errs.length);
 fs.writeFileSync(path.join(out, 'market-check.json'), JSON.stringify({ R, errs }, null, 1));
+// the register's row E02 (templates marketplace and detail), for scripts/scorecard.mjs
+{
+  const at = new Date().toISOString();
+  const results = R.map((r) => ({ source: 'script', at, id: 'E02', check: r.name, value: String(r.value), tolerance: 'as the check states', status: r.pass ? 'PASS' : 'FAIL', evidence: 'scripts/qa/market.mjs', note: '' }));
+  fs.writeFileSync(path.join(WEB, 'qa/results/market.json'), JSON.stringify({ generated: at, results }, null, 1) + '\n');
+}
 console.log(`passed ${R.filter((r) => r.pass).length} of ${R.length}`);
 await browser.close();

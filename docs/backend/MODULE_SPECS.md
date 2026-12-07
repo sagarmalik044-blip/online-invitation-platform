@@ -23,8 +23,9 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
   - **Google sign-in** is implemented behind an admin toggle, off at launch.
   - **Phone OTP** is not used at launch and has no endpoint in the R1 contract. It stays an adapter slot behind an admin toggle; switching it on needs a DLT-registered SMS provider and an additive contract change.
   - Staff realm unchanged: mandatory TOTP or passkey.
-- **Interface:** `signUp`, `signIn`, `signInMagicLink`, `signInSocial(provider)`, `signOut`, `getSession`, `revokeSessions(userId)`, `enabledMethods(realm)`, `verifyHuman(token, action)` (Turnstile siteverify; used by auth and by rsvp, trust-safety and partner sign-up), `startMfaEnrollment`, `verifyMfa`, `stepUp`, `issueServiceToken` (internal).
-- **Owns:** `auth_accounts` (includes linked Facebook/Google identities), `auth_sessions`, `auth_verifications`, `mfa_factors`, `login_attempts`.
+- **Interface:** `signUp`, `signIn`, `signInMagicLink`, `signInSocial(provider)`, `signOut`, `getSession`, `revokeSessions(userId)`, `enabledMethods(realm)`, `verifyHuman(token, action)` (Turnstile siteverify; used by auth and by rsvp, trust-safety and partner sign-up), `startMfaEnrollment`, `verifyMfa`, `stepUp`, `issueServiceToken` (internal), `setViewerHint(userId)` and `clearViewerHint()` (L-27).
+- **Viewer hint (L-27, ADR-002 Amendment 6):** at a host's sign-in this module sets one privilege-free, HMAC-signed, first-party cookie with `Domain=invitationhub.store`, so a guest link of the host's own event can show the locked gallery view; it carries no session and grants nothing (downloads are sold and served only on `invitationhub.store` against the real session). It is cleared at sign-out. `invite.invitationhub.store` sets no cookies and guests get none.
+- **Owns:** `auth_account` (includes linked Facebook/Google identities), `auth_session`, `auth_verification`, `auth_two_factor` (Better Auth storage; staff second factor). Failed sign-ins count in the rate limiter and `audit_log` (no table).
 - **Events:** → `user.signed_up` (with `method`), `user.signed_in`, `user.password_changed`, `session.revoked`, `auth.bot_check_failed` (risk signal).
 - **Policies:** self only; `staff:auth.manage` (super_admin) for staff MFA resets; `staff:auth.methods` (admin + step-up) to switch login methods.
 - **Config:** login methods per realm (toggles), Turnstile mode per form and outage behaviour, session TTLs per realm, lockout thresholds, password policy, breached-password API toggle. Turnstile and OAuth secrets come from the secrets manager.
@@ -187,16 +188,19 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
 
 ### 14. media (05, security review by 10) — R1, photos only
 - **Responsibility:**
-  - Photo uploads (presign → quarantine), ingest pipeline, derivatives, host moderation states, signed delivery on `media.invitationhub.store`, access logging. **Photos only** at launch; video tables and the video pipeline stay behind the `media.video` flag (OD-13, ADR-010 Amendment 1).
+  - Photo uploads (presign → quarantine), ingest pipeline, derivatives, signed delivery on `media.invitationhub.store`, access logging. **Photos only** at launch; video tables and the video pipeline stay behind the `media.video` flag (OD-13, ADR-010 Amendment 1).
+  - **Compression at upload (L-24):** every photo is compressed lightly, to about the level Instagram uses, and only the compressed photo is stored, so it is also what a host downloads; no camera original is kept. Size and quality are admin settings (`media.compression.*`, R-1).
   - Every upload passes the **upload-time moderation scan** (trust-safety) before it is accepted. Nudity or violating content is rejected with the message "this content violates the rules and cannot be shared" (a translation key).
+  - **No host approval (L-28):** a photo that passes the scan shows in the guest gallery at once. Every photo has a report button (trust-safety); the uploader can delete their own photo; the host can remove a photo (FR-MED-06).
+  - **Locked for the host (L-25, L-27):** the host's view of the guests' photos shows the count, the price tag from admin and the download control, with the photos locked until the event's download is bought (media-sales). The same locked view shows on a guest link of the host's own event when the viewer hint is present (setting `gallery.lock_for_host_on_guest_link`).
   - **Music library** (L-5): copyright-free tracks with licence references, template default music, and the host's music choice per event. Guests get a mute button in a bottom corner.
   - Reports, takedowns, SLA timers and preservation belong to **trust-safety** (§14a).
-- **Interface:** `presignUpload`, `ingest(objectKey)` (job), `finalize(mediaItemId)` (job, after an `ALLOW` scan), `uploadStatus(mediaItemId)` (includes the rejection message key), `listGallery`, `signForViewer`, `moderate`, `remove`, `exportZip` (for media-sales), `listMusic(filter)`, `addMusicTrack` (staff), `retireMusicTrack` (staff), `setTemplateDefaultMusic(templateVersionId, trackId)` (staff), `getEventMusic(eventId)`, `setEventMusic(eventId, trackId | templateDefault)`, `guestMusic(token)`.
-- **Owns:** `media_items`, `media_derivatives`, `media_moderation`, `media_access_log`, `music_tracks` (with licence references), `template_music_defaults`, `event_music`.
+- **Interface:** `presignUpload`, `ingest(objectKey)` (job), `finalize(mediaItemId)` (job, after an `ALLOW` scan), `uploadStatus(mediaItemId)` (includes the rejection message key), `listGallery(viewer)` (the guest gallery, or the host's locked view until the download is bought), `signForViewer`, `remove` (host or uploader), `exportZip` (for media-sales), `listMusic(filter)`, `addMusicTrack` (staff), `retireMusicTrack` (staff), `setTemplateDefaultMusic(templateVersionId, trackId)` (staff), `getEventMusic(eventId)`, `setEventMusic(eventId, trackId | templateDefault)`, `guestMusic(token)`.
+- **Owns:** `media_items`, `media_derivatives`, `media_moderation_actions` (scan outcomes, staff review, hide on report, takedown, uploader self-delete and host removal; no host approval, L-28), `media_access_log`, `music_tracks` (with licence references), `template_music_defaults`, `event_music`.
 - **Events:** → `media.uploaded`, `media.ready`, `media.rejected` (reason `CONTENT_POLICY`, `MALWARE` or `TYPE`), `media.removed`, `music.track_retired`; ← `moderation.scan_completed`, `event.archived`, `privacy.erasure_requested`, `takedown.ordered` (hide or remove the item, including basis `REPORT_PENDING_REVIEW` → `HIDDEN_REPORTED`), `takedown.lifted`, `licence.expiring`.
 - **Calls:** L1, events, invitations (guest capability check), trust-safety (`scanUpload` only), templates (read: licence status for music).
-- **Policies:** upload needs a guest capability and the host setting; host moderation (co-host with `gallery.moderate`); the uploader can delete its own items; `staff:music.manage` (designer, admin).
-- **Config:** size caps, quotas, signed URL TTL (5 minutes), watermark settings, music defaults (mute-button position, default volume).
+- **Policies:** upload needs a guest capability and the host setting; the host (or a co-host with `gallery.moderate`) can remove a photo, never approve one (L-28); the uploader can delete its own items; `staff:music.manage` (designer, admin).
+- **Config:** size caps, quotas, compression size and quality (`media.compression.*`; a proposal for the start values, open question of T-037 wave 1: the longest side 2,048 px at quality 0.85, which is light as L-24 asks; admin confirms or changes them, and guests only ever get the previews), signed URL TTL (5 minutes), watermark settings, `gallery.lock_for_host_on_guest_link`, music defaults (mute-button position, default volume).
 - **Failure modes:**
   - Scan failure → the item stays quarantined.
   - On a CSAM match, `scanUpload` returns `BLOCK`, so the item is never stored in `originals`; trust-safety handles preservation and reporting.
@@ -205,7 +209,7 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
 
 ### 14a. trust-safety (05, security review by 10) — R1
 - **Responsibility:**
-  - Content reports for any target: invitation page (MR-16), photo, comment, blessing. A report button sits on every invitation and every photo.
+  - Content reports for any target: invitation page (MR-16), photo, blessing (no comments on photos, L-29). A report button sits on every invitation and every photo (L-28).
   - Reported photos are **hidden pending review by default** (admin-switchable), through `takedown.ordered` with basis `REPORT_PENDING_REVIEW`.
   - Takedown decisions and lifting.
   - Moderation SLA timers per IT Rules 2021 + 2026 amendment: **3 h** for government/court orders, **2 h** for specified content (NCII/nudity/impersonation), **36 h** for urgent complaints, **7 days** for grievances.
@@ -214,7 +218,7 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
   - **Link check** for external links in invitation text (allow-list and safety check).
   - Law-enforcement request workflow and the grievance-officer queue, with automatic complaint intake.
 - **Interface:** `submitReport(target, reason, reporter)`, `listQueue(filter)` (staff), `decide(reportId, action, reason)`, `orderTakedown(target, basis, deadline)`, `liftTakedown`, `scanUpload(objectRef)` → `ALLOW|REVIEW|BLOCK` (writes `moderation_scans`), `checkLink(url)` → `ALLOWED|BLOCKED`, `preserve(target, basis)`, `releasePreservation` (after 180 days, or when the legal hold ends), `slaStatus(reportId)`.
-- **Owns:** `content_reports`, `takedowns`, `preservation_vault`, `moderation_scans`.
+- **Owns:** `content_reports`, `takedown_actions`, `takedown_preservations` (the 180-day vault), `moderation_scans`.
 - **Events:** → `content.reported`, `takedown.ordered`, `takedown.lifted`, `moderation.scan_completed`, `trust_safety.sla_breach_imminent`, `trust_safety.csam_detected` (incident; no host visibility).
 - **Calls:** L1 (audit, privacy, features, auth for `verifyHuman`) and `ai` (`classifyImage` only). It **never calls media, social, rsvp or invitations**, which act on `takedown.*` and `moderation.*` events, so the graph stays acyclic.
 - **Policies:** anyone with access to the target (guest token, public link, host) can report, behind Turnstile; `staff:trust_safety.handle` (support, admin); law-enforcement and CSAM items are restricted to admin + step-up.
@@ -225,12 +229,12 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
 - **Scope:** R1 (invitation and photo reports, upload scan, takedowns, preservation vault, full SLA set).
 
 ### 15. social (05)
-- **Responsibility:** likes (with display name) and comments on photos.
-- **Interface:** `like`, `unlike`, `listLikes`, `comment`, `moderateComment`.
-- **Owns:** `media_likes`, `media_comments`.
-- **Events:** → `media.liked`, `comment.submitted`.
-- **Policies:** guest capability; host moderation.
-- **Config:** comments on/off per event; feature flag.
+- **Responsibility:** likes on photos, one per guest, with the likers' display names. **No comments on photos (L-29):** comments came from the build prompt, not from the owner, and were removed.
+- **Interface:** `like`, `unlike`, `listLikes`.
+- **Owns:** `media_likes`.
+- **Events:** → `media.liked`.
+- **Policies:** guest capability; a like is removed with the photo or the guest's data.
+- **Config:** likes on with the gallery; feature flag.
 - **Failure modes:** none special.
 - **Scope:** R1 with the photo gallery, behind its flag.
 
@@ -240,14 +244,16 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
   - **Email auto-send** (`email_auto`) for guests who have an email address. Only a per-email one-click unsubscribe is honoured; there is no guest opt-out list (L-11).
   - The platform **never sends automatically from a host's personal WhatsApp, Instagram or Facebook account**. The platform WhatsApp Business API and SMS (TRAI DLT) are later options behind admin toggles.
   - **RSVP reminders** (L-20): schedules per event; the platform prepares reminder batches for non-responders, sent by the host's tap queue or by email.
-  - **Thank-you and memories** (L-4): only for guests who interacted (shagun, photo upload, social features). Always shown on the page; sent by email (or platform WhatsApp, once enabled) only if the guest consented to that message type.
+  - **Thank-you and memories** (L-4): only for guests who interacted (shagun declared, a photo added or liked, a blessing). Always shown on the page; sent by email (or platform WhatsApp, once enabled) only if the guest consented to that message type.
+  - **Host notices (L-26, L-30):** when guests add photos the host is told, with truthful wording (L-8, for example "someone sent your event memories; download to see them"), on three channels at launch: **in-app** (a badge and a notice list on the dashboard, FR-NTF-05), **email** (FR-NTF-01) and **web push** (FR-NTF-08). Bursts are coalesced into one notice per admin-set window (`notifications.coalesce_window`, a `platform_settings` key; proposed start 30 minutes); each channel is an admin toggle and a host preference. Web push asks for the browser's permission only after a host action; on iPhone it works only once the site is added to the Home Screen.
   - Message templates per language, delivery status, host digests, co-host invite emails, staff alerts.
-- **Interface:** `createShareBatch` (tap queue), `nextTapItem(batchId)`, `markSent`, `autoSendEmail(eventId, guestIds)`, `sendEmail` (enqueues), `sendTemplate(channel)` (later channels), `setReminderSchedule`, `planReminders(now)` (job), `planThankYou(eventId)` (job), `dispatchThankYou(dispatchId)` (job), `notifyStaff(alert)`, `handleDeliveryEvent`, `listShareBatch`.
-- **Owns:** `message_templates`, `share_batches`, `share_items`, `outbound_messages`, `delivery_events`, `reminder_schedules`, `thank_you_dispatches`.
-- **Events:** → `message.sent`, `message.delivered`, `message.failed`, `message.bounced`, `reminder.batch_prepared`, `thank_you.dispatched`; ← `rsvp.submitted` (host digest), `order.paid` (receipt), `user.signed_up` (verification), `cohost.invited`, `event.ended` (thank-you planning), `gift.declared`, `media.uploaded`, `media.liked`, `comment.submitted`, `blessing.submitted` (interaction markers for thank-you), `risk.case_opened`, `influencer.verification_mismatch`, `payout.verification_required`, `provider.failover_started`.
+- **Interface:** `createShareBatch` (tap queue), `nextTapItem(batchId)`, `markSent`, `autoSendEmail(eventId, guestIds)`, `sendEmail` (enqueues), `sendTemplate(channel)` (later channels), `setReminderSchedule`, `planReminders(now)` (job), `planThankYou(eventId)` (job), `dispatchThankYou(dispatchId)` (job), `notifyStaff(alert)`, `handleDeliveryEvent`, `listShareBatch`, `noticeHost(eventId, kind)` (coalesced), `listNotices(userId)`, `markNoticesSeen(userId)`, `subscribePush(subscription)`, `unsubscribePush(endpoint)`, `setNoticePreferences(userId, prefs)`.
+- **Owns:** `message_templates`, `share_batches`, `share_messages` (each message of a share batch with its delivery state), `notifications` (the host's notices and their channel), `push_subscriptions` (web push), `reminder_schedules`, `thank_you_dispatches`.
+- **Host notice preferences (open design question of T-037 wave 1, proposal 2026-12-06):** a `notice_preferences jsonb` column on `users` (per notice kind, per channel: on or off), defaulting to the admin's channel toggles; Agent 06 confirms or replaces it when the schema is built in Phase 5. Admin routes for the new settings keys (`gallery.lock_for_host_on_guest_link`, `media.compression.*`, `notifications.*`) are the generic platform-settings routes of the admin module (`platform_settings`, versioned), not new endpoints.
+- **Events:** → `message.sent`, `message.delivered`, `message.failed`, `message.bounced`, `reminder.batch_prepared`, `thank_you.dispatched`; ← `rsvp.submitted` (host digest), `order.paid` (receipt), `user.signed_up` (verification), `cohost.invited`, `event.ended` (thank-you planning), `gift.declared`, `media.uploaded` (also the host notice, coalesced), `media.liked`, `blessing.submitted` (interaction markers for thank-you), `risk.case_opened`, `influencer.verification_mismatch`, `payout.verification_required`, `provider.failover_started`.
 - **Calls:** L1 (privacy for consent and suppression), events, guests, invitations, rsvp (read: non-responders).
 - **Policies:** the host (or a co-host with `links.share`) sends only for its own events; every platform-originated message checks `privacy.hasMessageConsent` and, for email, `privacy.isSuppressed`.
-- **Config:** tap-queue auto-advance, reminder offsets and caps (admin bounds; the host chooses within them), thank-you delay after the event, message templates (translation keys), channel toggles.
+- **Config:** tap-queue auto-advance, reminder offsets and caps (admin bounds; the host chooses within them), thank-you delay after the event, message templates (translation keys), channel toggles (in-app, email, web push), `notifications.coalesce_window`, VAPID keys for web push (from the secrets manager, never in config).
 - **Failure modes:** provider down → retry with backoff, then DLQ; never silent.
 - **Scope:** R1 (tap queue, email auto-send, reminders, thank-you). Platform WhatsApp API and SMS: later options.
 
@@ -377,7 +383,7 @@ Physical table shapes are owned by Agent 06 (`docs/database/`). This file define
 - **Scope:** R1.
 
 ### 24. media-sales (08) — R1, photo downloads
-- **Responsibility:** photo download products and quotes, purchases, entitlement to exports. The platform sells as principal and keeps the revenue: **no host or uploader share, no royalties** (OD-07). The influencer share for referred hosts is handled by `commissions`.
+- **Responsibility:** photo download products and quotes, purchases, entitlement to exports. One flat price per event, set by admin, whatever the photo count (OD-08a); photos added after the purchase are included (uploads close with the link, BR-72); buying unlocks the host's locked view (L-25). The platform sells as principal and keeps the revenue: **no host or uploader share, no royalties** (OD-07). The influencer share for referred hosts is handled by `commissions`.
 - **Interface:** `quoteDownload`, `createPurchase` (via orders), `onPaid` (grants the entitlement and starts the export), `listPurchases`.
 - **Owns:** `media_download_purchases`, `media_download_purchase_items` (no revenue-share table: OD-07 removed it in T-029).
 - **Events:** → `media_purchase.paid`; ← `order.paid`, `order.refunded`.
@@ -500,48 +506,87 @@ Adapters live in `packages/core/src/adapters/<port>/`. The provider for each por
 
 ## Table ownership index (for Agent 06)
 
+Regenerated 2026-12-06 from the catalogue in `docs/database/DATA_MODEL.md` (T-038 a): every table named here is catalogued, and every catalogued table has one module. Names the earlier index used are listed under "Earlier names in this index" below with what became of them.
+
 | Module | Tables |
 |---|---|
-| auth | `auth_*`, `mfa_factors`, `login_attempts` |
-| users | `users`, `user_preferences`, `staff_roles`, `export_jobs`, `deletion_requests` |
+| auth | `auth_session`, `auth_account`, `auth_verification`, `auth_two_factor` (Better Auth storage, the staff second factor included) |
+| users | `users`, `staff_role_grants` |
 | tenants | `tenants`, `workspaces`, `memberships`, `membership_invites` |
-| audit | `audit_log`, `access_log` |
+| audit | `audit_log`, `audit_log_fin` (technical table, raw SQL) |
 | features | `feature_flags`, `flag_versions` |
-| entitlements | `entitlements`, `quota_usage` |
-| privacy | `privacy_notices`, `consents`, `suppression_list`, `privacy_requests`, `retention_classes` |
+| entitlements | `entitlements` |
+| privacy | `privacy_notices`, `consent_records`, `suppression_entries`, `rights_requests` (export and deletion requests, UJ-12), `retention_runs`, `host_import_attestations` |
 | localization | `languages`, `translation_entries`, `name_transliterations` |
-| templates | `templates`, `template_versions`, `template_categories`, `template_assets`, `asset_licences`, `template_qa_runs`, `collections` |
-| events | `events`, `ceremonies`, `link_lifetime` |
-| customization | `invitations`, `invitation_drafts`, `invitation_revisions`, `invitation_versions`, `invitation_assets` |
+| templates | `templates`, `template_versions`, `template_categories`, `template_category_links`, `template_assets`, `licenses`, `template_qa_runs`, `template_qa_findings` |
+| events | `event_types`, `events`, `event_slug_history`, `venues`, `ceremonies` |
+| customization | `invitations`, `invitation_drafts`, `invitation_versions` |
 | guests | `guests`, `guest_groups`, `guest_ceremony_access`, `import_batches`, `import_rows` |
-| invitations | `guest_links`, `link_events`, `public_links` |
-| rsvp | `rsvps`, `rsvp_history`, `blessings` |
-| media | `media_items`, `media_derivatives`, `media_moderation`, `media_access_log`, `music_tracks`, `template_music_defaults`, `event_music` |
-| trust-safety | `content_reports`, `takedowns`, `preservation_vault`, `moderation_scans` |
-| social | `media_likes`, `media_comments` |
-| notifications | `message_templates`, `share_batches`, `share_items`, `outbound_messages`, `delivery_events`, `reminder_schedules`, `thank_you_dispatches` |
-| ai | `ai_jobs`, `ai_usage`, `ai_prompt_versions`, `ai_eval_runs` |
-| influencers | `influencers`, `influencer_social_profiles`, `influencer_agreement_acceptances`, `influencer_verifications`, `verification_evidence`, `collab_campaigns`, `collab_submissions` |
+| invitations | `guest_links`, `link_events`, `guest_link_stats` |
+| rsvp | `rsvps`, `blessings` |
+| media | `media_items`, `media_derivatives`, `media_moderation_actions`, `media_access_log`, `music_tracks`, `template_music_defaults`, `event_music` |
+| trust-safety | `content_reports`, `takedown_actions`, `takedown_preservations`, `moderation_scans` |
+| social | `media_likes` (likes only, L-29) |
+| notifications | `message_templates`, `share_batches`, `share_messages`, `notifications`, `push_subscriptions`, `reminder_schedules`, `thank_you_dispatches` |
+| ai | `ai_usage` |
+| influencers | `influencers`, `influencer_social_profiles`, `influencer_verifications`, `verification_evidence`, `collab_campaigns`, `collab_submissions` |
 | growth | `growth_hooks`, `growth_hook_variants`, `growth_experiments`, `promo_pages`, `promo_page_blocks`, `host_reward_credits` |
-| promotions | `products`, `product_prices`, `promotions`, `promotion_versions`, `coupons`, `redemptions`, `quotes` |
-| orders | `orders`, `order_items`, `order_status_history`, `invoices`, `invoice_counters`, `refund_requests` |
+| promotions | `products`, `product_prices`, `price_scopes`, `scoped_prices`, `bundle_items`, `campaigns`, `promotions`, `promotion_scopes`, `promotion_usage`, `coupons`, `redemptions` |
+| orders | `orders`, `order_items`, `invoices`, `credit_notes`, `tax_rules_gst`, `invoice_number_counters` (technical table, raw SQL) |
 | payments | `payments`, `payment_attempts`, `webhook_events`, `refunds`, `reconciliation_runs`, `reconciliation_items`, `provider_configs`, `routing_rules`, `provider_health` |
 | ledger | `ledger_accounts`, `ledger_journals`, `ledger_entries`, `account_daily_balances` |
-| gifts | `host_upi_payees`, `shagun_ledger` (`gifting_settings`, `gift_status_history`: reconcile with `DATA_MODEL.md` in T-038 a) |
+| gifts | `host_upi_payees`, `shagun_ledger` |
 | media-sales | `media_download_purchases`, `media_download_purchase_items` |
-| affiliates | `referral_links`, `referral_clicks`, `attributions` |
-| commissions | `commission_agreements`, `commission_agreement_versions`, `commissions`, `commission_adjustments` |
-| payouts | `payout_requests`, `payouts`, `payout_items`, `tds_records`, `payee_bank_refs`, `payout_fee_rules` |
-| analytics | `analytics_events`, `analytics_rollups_*`, `event_catalogue` |
-| seo | `seo_pages`, `seo_redirects`, `seo_snapshots`, `broken_links` |
-| admin | `admin_saved_views` |
-| support | `support_tickets_ref`, `support_notes` |
+| affiliates | `referral_links`, `referral_clicks`, `attributions`, `attribution_touches` (technical table, raw SQL) |
+| commissions | `commission_agreements`, `commissions`, `commission_adjustments` |
+| payouts | `payees`, `payout_requests`, `payouts`, `payout_items`, `payout_fee_rules`, `tax_rules_tds`, `payee_tds_ledger` |
+| analytics | `analytics_events` and the daily rollup tables (rollup_..._daily in DATA_MODEL.md §11), in the separate analytics database (ADR-012 Amendment 1) |
+| seo | `seo_pages`, `seo_page_versions`, `redirects`, `search_console_snapshots` |
+| admin | `platform_settings`, `platform_setting_versions` |
+| support | `support_case_links` |
 | risk | `risk_signals`, `risk_scores`, `risk_cases`, `risk_case_notes`, `soft_limit_rules` |
-| kernel | `idempotency_keys`, `outbox`, `processed_events`, `job_heartbeats`, `*_status_history` (owned by the entity's module) |
+| kernel | `idempotency_keys`, `outbox_events`, `processed_events` |
 
 `tax_rules` is owned by **payouts** (TDS) and **orders** (GST) as separate tables: `tax_rules_gst` (orders) and `tax_rules_tds` (payouts). This avoids a shared table.
 
 **Renamed or superseded in T-029:** `gifts` → `shagun_ledger`; `influencer_social_accounts` → `influencer_social_profiles`.
+
+### Earlier names in this index (T-038 a, 2026-12-06)
+
+The earlier index named tables from the design notes that the catalogue names differently or does not model. Where the row says "not modelled", nothing is lost: the need is met as written, or the decision is in Phase 5. Agent 06 checks these against `DATA_MODEL.md` when the schema is built.
+
+| Earlier name | Module | What it is now |
+|---|---|---|
+| `mfa_factors` | auth | kept in `auth_two_factor` (Better Auth) |
+| `login_attempts` | auth | not a table: failed sign-ins count in the rate limiter (Redis) and `audit_log`; not modelled (Phase 5 decides) |
+| `staff_roles` | users | renamed `staff_role_grants` |
+| `user_preferences` | users | not modelled yet: where the host's notification channel preferences live is an open T-037 design question (proposal in T-037 wave 2) |
+| `export_jobs`, `deletion_requests` | users | one table, `rights_requests` (privacy), covers export and deletion requests (UJ-12) |
+| `access_log` | audit | the only access log is `media_access_log` (media) |
+| `quota_usage` | entitlements | not modelled: quotas are read from `entitlements` and `platform_settings` |
+| `consents`, `suppression_list`, `privacy_requests`, `retention_classes` | privacy | renamed `consent_records`, `suppression_entries`, `rights_requests`; retention classes are the `Ret.` column of the catalogue, and `retention_runs` records the runs |
+| `asset_licences` | templates | renamed `licenses` |
+| `collections` | templates | not modelled: collections are categories (`template_categories`, `template_category_links`) |
+| `link_lifetime` | events | not a table: a setting in `platform_settings` with the event's own hours on `events` (FR-INV-13) |
+| `invitation_revisions`, `invitation_assets` | customization | revisions are `invitation_drafts` and `invitation_versions`; the host's pictures are `media_items` |
+| `public_links` | invitations | not modelled separately: the event's shared link (FR-INV-10) is decided in Phase 5 with `guest_links` |
+| `rsvp_history` | rsvp | not modelled: changes to a reply are kept in `audit_log` |
+| `media_moderation` | media | renamed `media_moderation_actions` |
+| `takedowns`, `preservation_vault` | trust-safety | renamed `takedown_actions`, `takedown_preservations` |
+| `media_comments` | social | removed: no comments on photos (L-29) |
+| `share_items`, `outbound_messages`, `delivery_events` | notifications | `share_messages` holds each message of a share batch and its delivery state |
+| `ai_jobs`, `ai_prompt_versions`, `ai_eval_runs` | ai | not modelled yet: AI jobs run on the queue; prompt versions and evaluation runs are decided with `docs/ai/AI_EVALUATION.md` in Phase 5 |
+| `influencer_agreement_acceptances` | influencers | acceptances are recorded with `commission_agreements` (commissions) |
+| `promotion_versions`, `quotes` | promotions | not modelled: a quote is computed by the server and not stored; promotion changes are kept in `audit_log` |
+| `order_status_history`, `refund_requests`, `invoice_counters` | orders | status history in `audit_log`; refunds are `refunds` (payments); `invoice_counters` is `invoice_number_counters` |
+| `gifting_settings`, `gift_status_history` | gifts | settings live in `platform_settings`; the status of a shagun entry is a column of `shagun_ledger`, its changes in `audit_log` |
+| `commission_agreement_versions` | commissions | not modelled: agreement versions are rows of `commission_agreements` |
+| `payee_bank_refs`, `tds_records` | payouts | renamed `payees`, `payee_tds_ledger` |
+| `analytics_rollups_*`, `event_catalogue` | analytics | `rollup_*_daily`; the event catalogue is code and documentation (ADR-012), not a table |
+| `seo_redirects`, `seo_snapshots`, `broken_links` | seo | `redirects`, `search_console_snapshots`; broken links are found by a job and not stored (not modelled) |
+| `admin_saved_views` | admin | not modelled (R2) |
+| `support_tickets_ref`, `support_notes` | support | `support_case_links`; notes live in the external helpdesk (OD-16) |
+| `outbox`, `job_heartbeats`, `*_status_history` | kernel | `outbox_events`; job health comes from the queue; status history is kept in `audit_log` (no separate tables in the catalogue) |
 
 **Removed in T-029:** `royalty_accruals` and the `royalty.accrued` event; the media-owner share in `revenue_share_rules`; `media_owner` payables and royalty TDS (OD-07); `privacy.guest_removal_requested`, `privacy.requestGuestRemoval` and `guests.applyRemoval` (guest opt-out not built, L-11); the gifting-feature entitlement (no gift fee, OD-04).
 

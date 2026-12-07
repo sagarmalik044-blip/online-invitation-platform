@@ -4,7 +4,7 @@ Rewritten 2026-12-03 at the end of the session that re-verified Phase 2, ran the
 
 ## 0. Paste this into the new chat
 
-> InvitationHub ka kaam continue karo. Pehle `CONTEXT_CHECKPOINT.md` aur `prototype/web/NEXT_SESSION.md` poori padho, git state confirm karo, phir NEXT_SESSION.md ke section 3 ke kram se kaam karo: Rajmahal pilot template (L-38), host ka studio (`/studio/`) aur marketplace ka live demo ban chuke hain (`prototype/web/L38-GAP-LIST.md` mein kya bana aur kya baki hai); template section abhi incomplete hai (L-39), use main baad mein corrections ke saath uthaunga; tab tak `prototype/web/PHASE-4-PLAN.md` (L-40: Phase 1 se 4 tak kuch baki na rahe) ke kram se kaam karo; agla kaam wahan "pending" wali pehli row hai. Downloads L-40 ke niyam se (bharosemand source, licence, audit, virus scan). Rules wahi hain jo NEXT_SESSION.md section 1 mein likhe hain.
+> InvitationHub ka kaam continue karo. Pehle `CONTEXT_CHECKPOINT.md`, `prototype/web/NEXT_SESSION.md` (section 2 ka "Update 2026-12-07" pehle) aur `prototype/web/PHASE-1-4-REPORT.md` poori padho, git state confirm karo. Phase 1 se 4 ka kaam (L-40, `prototype/web/PHASE-4-PLAN.md`) ho chuka hai aur uncommitted hai; ab owner ke faisle aur owner-only items report ke section 4 mein hain, ek-ek karke poochho. Template section abhi incomplete hai (L-39), owner baad mein corrections denge. Commit tabhi jab main kahun. Rules wahi hain jo NEXT_SESSION.md section 1 mein likhe hain.
 
 Open the new session in the worktree `.claude/worktrees/invitationhub-marketing-prototype-d523db` if you can: the work is there (§2), and its `.claude/launch.json` then serves the right build.
 
@@ -20,6 +20,8 @@ Open the new session in the worktree `.claude/worktrees/invitationhub-marketing-
 - Project rules: R-1 nothing hard-coded (config and content files); L-31 faith-neutral main site, gather never scatter; read the whole file before editing (grep sweeps are paused); never print or commit `.env`, secrets or `*.db`; keep the owner's personal details private.
 
 ## 2. Where things stand (2026-12-03, late evening; L-38 and git lines updated 2026-12-06)
+
+**Update 2026-12-07 (read first).** The whole tracker `PHASE-4-PLAN.md` (L-40) is worked through and nothing of it is committed: the branch is `b0a567e` plus uncommitted changes (C1, the partners' link and `/start`, B7 to B13, the register work, the docs). What was done, the checks on the final build, the recommendations applied and every item only the owner can close: **`PHASE-1-4-REPORT.md`**. New pages: `/admin/` (staff console), `/portal/` (partners), the invitation's `&format=card` and `&fx=3d`. New checks (add them to any regression): `admin-check.mjs`, `lang-check.mjs`, `languages-check.mjs` (E08), `formats-check.mjs`, `music-check.mjs`, `inapp-check.mjs`, `portal-check.mjs`, `colour-blind.mjs` (run by `checks.mjs`), `register.mjs` (parts a10, c01, c03, c04, c05, f01), `a11y-check.mjs` (F02), `scene-check.mjs`. Defects found and fixed in this work: `DEFECT-REGISTER.md` P4-01 to P4-08 (P4-07 and P4-08 are measuring notes for the owner). Lessons: never build while a measuring run walks pages; never rebuild a file from the last commit's text (uncommitted work is lost).
 
 **Git.**
 - `main` = `64582b7` (Home complete, E01 second batch).
@@ -103,6 +105,9 @@ Open the new session in the worktree `.claude/worktrees/invitationhub-marketing-
 
 - **JSON files written by `JSON.stringify` lose their compact layout** (`rajmahal.json` and `src/invite/config.json` keep arrays and small objects on one line): insert lines as text there, or the whole file shows as changed (happened 2026-12-06, restored from git). The content files (`content/*.json`) are in `JSON.stringify` layout already.
 - **`String.prototype.replace` turns `$$` in the replacement into `$`** (`page.$$eval` became `page.$eval`, 2026-12-06): edit code from scripts with `split(a).join(b)`. After editing a check script run `node --check` on it.
+- **In Git Bash a heredoc turns `\\` into `\`** (a table cell in `AI_ARCHITECTURE.md` lost its pipe escapes this way, 2026-12-06; `'\r\n'` in a script became a real line break): write any script that holds a backslash with the Write tool, not with a heredoc. Committed documents have Windows line endings in this checkout: a script that edits them normalises to `\n` and writes back what it found.
+- **The homepage budget and languages** (2026-12-06): only English's words ship with the first load; every other language is a loader in `LOADERS` (`src/app/i18n.ts`). A new language added as a static import would put its whole word file on the homepage. New pages go in a lazy chunk (`src/pages/chunks.ts`).
+- **Touch-target readings taken while a section is still revealing** can read under 44 px (a 44 px pill read 43.x mid-animation, 2026-12-06): re-measure at rest before changing a size.
 - **Things drawn outside the studio's root** (portals to `document.body`) need the `st` class to get the studio's colours and type.
 
 **Rules the checks enforce.**

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { composeInvitation, fill, isDemo, PACKS, passKey, readReply, reducedMotion, resolveLink, SAMPLE_EVENT, stillAsked, upgradeEvent, WORDS, type EventData, type Lang, type LinkState, type Pack, type Reply } from './model';
+import { composeInvitation, fill, isDemo, isIndic, LANG_INFO, PACKS, passKey, readReply, reducedMotion, resolveLink, SAMPLE_EVENT, stillAsked, upgradeEvent, WORDS, type EventData, type Lang, type LinkState, type Pack, type Reply } from './model';
 import { KEYS, readJSON, removeKey, writeJSON } from './storage';
 import { artUrl } from './Art';
-import { Music, trackFor, type Track } from './music';
+import { playerFor, trackFor, tracksFor, type Player, type Track } from './music';
 import inviteConfig from './config.json';
 
 /** the guest's mute choice, for this visit (FR-REN-10) */
@@ -28,6 +28,8 @@ import { Ceremonies, Gallery, Venues } from './sections/Events';
 import { Blessings, Contacts, Finale, Rsvp, Shagun } from './sections/Respond';
 import { Footer, InAppHint, QuickBar } from './sections/Extras';
 import { Memories } from './sections/Memories';
+import { Card } from './formats/Card';
+import { canLayer3D } from './formats/can3d';
 
 /** Fades and lifts each `[data-rv]` block in once, as it comes into view (all at once with reduced motion). */
 function useReveals(root: React.RefObject<HTMLElement | null>) {
@@ -57,6 +59,8 @@ function useReveals(root: React.RefObject<HTMLElement | null>) {
 /** the template's palette, fonts and timings as custom properties */
 function packVars(pack: Pack, palette: Pack['palette'], lang: Lang): CSSProperties {
   const P = palette;
+  // a language not in Latin letters reads in the template's face for its script, in every role (B7)
+  const lf = (pack.fonts.lang as Partial<Record<Lang, string>>)[lang];
   return {
     '--maroon': P.maroon,
     '--maroon-deep': P.maroonDeep,
@@ -70,9 +74,9 @@ function packVars(pack: Pack, palette: Pack['palette'], lang: Lang): CSSProperti
     '--ink': P.ink,
     '--rose': P.rose,
     '--night': P.night,
-    '--f-display': lang === 'hi' ? pack.fonts.hindi : pack.fonts.display,
-    '--f-script': lang === 'hi' ? pack.fonts.hindi : pack.fonts.script,
-    '--f-caps': lang === 'hi' ? pack.fonts.hindi : pack.fonts.caps,
+    '--f-display': lf ?? pack.fonts.display,
+    '--f-script': lf ?? pack.fonts.script,
+    '--f-caps': lf ?? pack.fonts.caps,
     '--f-seal': pack.fonts.caps,
     '--f-ui': pack.fonts.ui,
     '--reveal-sec': `${pack.motion.revealSec}s`,
@@ -91,7 +95,7 @@ function LinkPage({ kind, lang, children }: { kind: 'revoked' | 'unpublished' | 
     document.title = title;
   }, [lang, title]);
   return (
-    <div className={`ic lang-${lang} ic-linkpage`} style={packVars(pack, pack.palette, lang)}>
+    <div className={`ic lang-${lang}${isIndic(lang) ? ' is-indic' : ''} ic-linkpage`} style={packVars(pack, pack.palette, lang)}>
       <main className="ic-linkpage-in">
         <span className="ic-linkpage-seal" aria-hidden="true">
           {artUrl(pack, 'seal') && <img src={artUrl(pack, 'seal')!} alt="" />}
@@ -149,7 +153,19 @@ export function InviteApp() {
       </LinkPage>
     );
   if (link.kind !== 'ok') return <LinkPage kind={link.kind} lang={link.lang} />;
+  // the printable card format (L-39 design prototype, B9)
+  if (new URLSearchParams(window.location.search).get('format') === 'card') return <CardPage link={link} />;
   return <Invitation link={link} />;
+}
+
+/** the card format in the template's palette and fonts, for this guest in their language */
+function CardPage({ link }: { link: Extract<LinkState, { kind: 'ok' }> }) {
+  const inv = useMemo(() => composeInvitation(link.event, link.guest, link.lang, link.source), [link]);
+  return (
+    <div className={`ic lang-${inv.lang}${isIndic(inv.lang) ? ' is-indic' : ''} ic-cardwrap`} style={packVars(inv.pack, inv.palette, inv.lang)}>
+      <Card inv={inv} />
+    </div>
+  );
 }
 
 /** the passcode on the event's shared link (FR-EVT-04); the host gave it with the link */
@@ -200,10 +216,11 @@ function Ended({ link }: { link: Extract<LinkState, { kind: 'ended' }> }) {
   // the page about InvitationHub (FR-EXP-09): this invitation's design with a link to it, credited to this event
   const P = inviteConfig.promo;
   const hero = artUrl(pack, 'heroPalace');
-  const designHref = pack.marketSlug ? `${fill(P.designUrl, { slug: pack.marketSlug })}?${P.attribution}=${encodeURIComponent(link.event.id)}` : inviteConfig.promoUrl;
-  const offer = P.offer.code ? P.offer.text[lang] : '';
+  const designBase = fill(P.designUrl, { slug: pack.marketSlug ?? '' });
+  const designHref = pack.marketSlug ? `${designBase}${designBase.includes('?') ? '&' : '?'}${P.attribution}=${encodeURIComponent(link.event.id)}` : inviteConfig.promoUrl;
+  const offer = P.offer.code ? ((P.offer.text as Partial<Record<Lang, string>>)[lang] ?? P.offer.text.en) : '';
   return (
-    <div className={`ic lang-${lang} ic-ended`} style={packVars(pack, inv.palette, lang)}>
+    <div className={`ic lang-${lang}${isIndic(lang) ? ' is-indic' : ''} ic-ended`} style={packVars(pack, inv.palette, lang)}>
       <main>
         {link.thanks && (
           <section className="ic-sec ic-thanks" aria-labelledby="ic-thanks-t">
@@ -318,16 +335,27 @@ function Invitation({ link }: { link: Extract<LinkState, { kind: 'ok' }> }) {
   useReveals(root);
 
   // music starts at the tap that opens the gateway (FR-REN-10); the guest's mute choice lasts for the visit
-  const track = trackFor(pack.music.tracks as Track[], pack.music.default, inv.music);
-  const music = useRef<Music | null>(null);
+  const track = trackFor(tracksFor(pack.music.tracks as Track[]), pack.music.default, inv.music);
+  const music = useRef<Player | null>(null);
   const [muted, setMuted] = useState(() => readSession(MUTE_KEY) === '1');
   const startMusic = () => {
     if (!track || music.current) return;
-    music.current = new Music(track.preset);
-    music.current.start();
-    if (muted) music.current.setMuted(true);
+    music.current = playerFor(track);
+    music.current?.start();
+    if (muted) music.current?.setMuted(true);
   };
   useEffect(() => () => music.current?.stop(), []);
+  // the 3D layer after the tap (L-39 design prototype, B9; `&fx=3d`), loaded only then and only where it can run
+  const fx3d = new URLSearchParams(window.location.search).get('fx') === '3d';
+  const stop3d = useRef<(() => void) | null>(null);
+  useEffect(() => () => stop3d.current?.(), []);
+  const start3d = () => {
+    if (!fx3d || stop3d.current) return;
+    if (!canLayer3D()) return;
+    void import('./formats/layer3d').then((m) => {
+      if (!stop3d.current && root.current) stop3d.current = m.startLayer3D(root.current, inv.palette);
+    });
+  };
   const toggleMute = () => {
     const m = !muted;
     setMuted(m);
@@ -353,11 +381,17 @@ function Invitation({ link }: { link: Extract<LinkState, { kind: 'ok' }> }) {
   const hero = artUrl(pack, 'heroPalace');
   // data saver on: no falling petals and no swaying garland (FR-REN-05, FR-EXP-03)
   const lite = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-  const otherLang = lang === 'hi' ? 'en' : 'hi';
+  // the languages this event offers (FR-EXP-07): two make a single toggle, more a list where one tap applies
+  const offered = link.event.langs.length ? link.event.langs : [lang];
+  const otherLang = offered.find((l) => l !== lang) ?? lang;
   const q = new URLSearchParams(window.location.search);
   const watermark = inv.source === 'preview' && q.get('wm') === '1';
-  q.set('lang', otherLang);
   q.delete('open');
+  const hrefFor = (l: Lang) => {
+    const x = new URLSearchParams(q);
+    x.set('lang', l);
+    return `?${x.toString()}`;
+  };
 
   const SECTIONS: Record<string, ReactNode> = {
     cover: null,
@@ -380,7 +414,7 @@ function Invitation({ link }: { link: Extract<LinkState, { kind: 'ok' }> }) {
   };
 
   return (
-    <div ref={root} className={`ic ic--${pack.id} lang-${lang}${lite ? ' ic--lite' : ''}${stillAsked() ? ' ic--still' : ''}`} style={packVars(pack, inv.palette, lang)}>
+    <div ref={root} className={`ic ic--${pack.id} lang-${lang}${isIndic(lang) ? ' is-indic' : ''}${lite ? ' ic--lite' : ''}${stillAsked() ? ' ic--still' : ''}`} style={packVars(pack, inv.palette, lang)}>
       {/* on a wide screen the invitation is a phone-width column; the hero art, blurred, fills the sides */}
       <div className="ic-backdrop" aria-hidden="true" style={hero ? { backgroundImage: `url("${hero}")` } : undefined} />
       {coverUp && (
@@ -389,6 +423,7 @@ function Invitation({ link }: { link: Extract<LinkState, { kind: 'ok' }> }) {
           onOpened={() => {
             setOpened(true);
             startMusic();
+            start3d();
           }}
           onGone={() => setCoverUp(false)}
         />
@@ -405,12 +440,35 @@ function Invitation({ link }: { link: Extract<LinkState, { kind: 'ok' }> }) {
           </svg>
         </button>
       )}
-      <nav className="ic-bar" aria-label={words.lang} inert={coverUp}>
-        {/* a short glow when the invitation opens, so the guest sees the language can change (FR-EXP-07) */}
-        <a className={`ic-bar-btn${opened && !startOpen ? ' is-glow' : ''}`} href={`?${q.toString()}`} lang={otherLang}>
-          {words.langSwitch}
-        </a>
-      </nav>
+      {offered.length > 1 && (
+        <nav className="ic-bar" aria-label={words.lang} inert={coverUp}>
+          {/* a short glow when the invitation opens, so the guest sees the language can change (FR-EXP-07); each
+              language's name in its own script (its endonym) */}
+          {offered.length === 2 ? (
+            <a className={`ic-bar-btn${opened && !startOpen ? ' is-glow' : ''}`} href={hrefFor(otherLang)} lang={otherLang} hrefLang={otherLang}>
+              {LANG_INFO[otherLang].endonym}
+            </a>
+          ) : (
+            <details className="ic-langs">
+              <summary className={`ic-bar-btn${opened && !startOpen ? ' is-glow' : ''}`}>
+                <span lang={lang}>{LANG_INFO[lang].endonym}</span>
+                <span className="sr-only"> · {words.lang}</span>
+              </summary>
+              <ul>
+                {offered
+                  .filter((l) => l !== lang)
+                  .map((l) => (
+                    <li key={l}>
+                      <a href={hrefFor(l)} lang={l} hrefLang={l}>
+                        {LANG_INFO[l].endonym}
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </details>
+          )}
+        </nav>
+      )}
       {/* the sections behind the closed gateway are built at the tap, so the guest's phone downloads only the gateway
           before it (NFR-PF-05: at most 600 KB before the first tap) */}
       <main inert={coverUp}>
@@ -423,7 +481,7 @@ function Invitation({ link }: { link: Extract<LinkState, { kind: 'ok' }> }) {
       </main>
       {opened && !coverUp && <QuickBar inv={inv} />}
       {opened && !coverUp && inv.source !== 'preview' && <InAppHint inv={inv} />}
-      <Petals inv={inv} run={opened && !startOpen && !lite} />
+      <Petals inv={inv} run={opened && !startOpen && !lite && !fx3d} />
       {/* the studio's preview of a template not bought yet (`&wm=1`, FR-MKT-09); in the product the server sends
           watermarked pictures to anyone without the purchase */}
       {watermark && (

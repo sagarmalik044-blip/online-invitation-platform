@@ -10,7 +10,6 @@ import { TLink } from '../components/TLink';
 
 type LegalId = keyof ReturnType<typeof useLang>['c']['footer']['legal'];
 type SocialId = keyof ReturnType<typeof useLang>['c']['footer']['social'];
-type CompanyId = keyof ReturnType<typeof useLang>['c']['footer']['company'];
 type RouteId = keyof typeof config.routes;
 
 /**
@@ -27,7 +26,9 @@ export function Footer() {
     if (tier === 'static' || !root.current) return;
     const ctx = gsap.context(() => {
       gsap.from(root.current!.querySelectorAll('.ft-big .ln-i'), {
-        yPercent: 112,
+        // 112 % of the line's height, in whole pixels: text never sits between device pixels, even while it waits
+        // below its mask (A05; 112 % of an 87 px line put it at 97.44 px)
+        y: (_i: number, el: HTMLElement) => Math.round(el.offsetHeight * 1.12),
         rotate: 3,
         duration: 1.1,
         ease: 'expo.out',
@@ -63,7 +64,8 @@ export function Footer() {
         <p className="ft-big t-display">
           <span className="mask ln">
             <span className="ln-i">{c.footer.bigA}</span>
-          </span>
+          </span>{' '}
+          {/* keeps the two lines apart as words in the text (find in page, copy); takes no room between blocks */}
           <span className="mask ln">
             <span className="ln-i">
               <span className="t-accent">{c.footer.bigAccent}</span> {c.footer.bigB}
@@ -94,7 +96,8 @@ export function Footer() {
             <h3>{c.footer.companyTitle}</h3>
             <ul>
               {config.company.map((l) => {
-                const label = c.footer.company[l.id as CompanyId];
+                // a page's own name unless the footer words give this link one (config `_company_note`)
+                const label = (c.footer.company as Partial<Record<string, string>>)[l.id] ?? (l.route ? c.nav[l.route as RouteId] : l.id);
                 return (
                   <li key={l.id}>
                     {l.route ? (

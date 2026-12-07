@@ -1,0 +1,195 @@
+/* The staff console prototype (B10): the studio's interface kit and the portal's rules, plus these. */
+.ad-skip {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 50;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--maroon);
+  color: #fff;
+}
+.ad-skip:focus {
+  top: 8px;
+}
+.ad-as {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+.ad-as select {
+  min-height: 44px;
+}
+.ad-tabs {
+  flex-wrap: wrap;
+}
+.ad-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ad-asof {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.ad-kpis {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px 16px;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.ad-list {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 12px;
+  padding: 0;
+}
+.ad-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--line) inset;
+}
+.ad-list > li > p {
+  flex: 1 1 280px;
+  margin: 0;
+}
+.ad-approvals {
+  margin-top: 20px;
+}
+.ad-card {
+  margin: 14px 0;
+}
+.ad-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 12px;
+}
+.ad-search .st-field {
+  flex: 1 1 280px;
+}
+.ad-search .st-btn {
+  margin-top: 26px;
+}
+/* the publishing steps: done, now, later; the current step is also told by aria-current and its weight */
+.ad-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.ad-steps li {
+  counter-increment: step;
+  padding: 6px 12px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--line2) inset;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.ad-steps li::before {
+  content: counter(step) '. ';
+}
+.ad-steps li.is-done {
+  color: var(--green);
+}
+.ad-steps li.is-done::after {
+  content: ' ✓';
+}
+.ad-steps li.is-now {
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--maroon) inset;
+}
+.ad-checks {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.ad-checks li {
+  padding: 6px 10px;
+  border-left: 4px solid var(--line2);
+}
+.ad-checks li.is-ok {
+  border-left-color: var(--green);
+}
+.ad-checks li.is-bad {
+  border-left-color: var(--red);
+  font-weight: 600;
+}
+.ad-banner {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line2) inset;
+  font-weight: 600;
+}
+/* a risk band is a word and a shape first; the colour only repeats them */
+.ad-band {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-weight: 700;
+}
+.ad-band--high {
+  color: var(--red);
+}
+.ad-band--medium {
+  color: #7a5200;
+}
+.ad-band--low {
+  color: var(--green);
+}
+.ad-evidence {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 12px;
+  padding-left: 22px;
+}
+.ad-confirm {
+  margin: 12px 0;
+}
+.ad-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.ad-gws {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.ad-gw {
+  border-left: 4px solid var(--line2);
+}
+.ad-gw--primary {
+  border-left-color: var(--green);
+}
+.ad-gw--killed {
+  border-left-color: var(--red);
+}
+.ad-gw p {
+  margin: 6px 0 10px;
+}
+@media (pointer: coarse) {
+  .ad .st-btn--small {
+    min-height: 44px;
+  }
+}

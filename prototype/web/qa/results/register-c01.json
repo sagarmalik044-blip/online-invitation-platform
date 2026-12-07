@@ -1,0 +1,17 @@
+{
+ "generated": "2026-12-06T19:33:17.681Z",
+ "results": [
+  {
+   "source": "script",
+   "at": "2026-12-06T19:33:17.681Z",
+   "id": "C01",
+   "check": "the reference's touch behaviours documented with measurements from a touch-emulated session",
+   "value": "2026-11-17T15:55:06.947Z on ANGLE (Intel, Intel(R) Iris(R) Xe Graphi: M1 tap feedback 1, M2 finger follow (four flick speeds) 4, M3 momentum (decay, glide, settle) 24, menu under touch 66, M4 carousel snap 0, wipe origin at the touch point 0",
+   "tolerance": "each M group measured on the reference",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (c01)",
+   "partial": true,
+   "note": "not in the recording: M4 carousel snap, wipe origin at the touch point"
+  }
+ ]
+}

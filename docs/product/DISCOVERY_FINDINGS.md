@@ -43,7 +43,7 @@ Decisions are tracked in [PROPOSED_ADDITIONS.md](PROPOSED_ADDITIONS.md).
 
 | ID | Missing requirement | Why it matters | Outcome |
 |---|---|---|---|
-| MR-01 | Video invitations | Large share of Indian e-invite demand is video for WhatsApp status | **DEFERRED** (OD-13, S-02): later option; renderer stays capability-tiered |
+| MR-01 | Video invitations | Large share of Indian e-invite demand is video for WhatsApp status | **WANTED** (L-39, 2026-12-06; earlier DEFERRED by OD-13, S-02): release open (L-39a); renderer stays capability-tiered |
 | MR-02 | Per-guest link preview (Open Graph) cards | WhatsApp preview is the first thing a guest sees; crawlers do not run JS | **APPROVED** R1 with admin-managed brand line (S-03): FR-INV-05 |
 | MR-03 | WhatsApp/Instagram/Facebook in-app browser compatibility | Most guest opens happen in WebViews with quirks (autoplay, downloads, UPI intents, cookies) | **APPROVED** R1, incl. Facebook and Telegram (S-04): FR-INV-12, NFR-CP-02 |
 | MR-04 | Multi-ceremony events with per-guest access | Core to Indian weddings | **APPROVED for R1** (S-05, L-2): FR-EVT-03, FR-GST-09, FR-RSVP-03, FR-REN-09 |
@@ -141,7 +141,7 @@ Full list in [BRD.md §7](BRD.md). Highest:
 
 | Item | Applies? | Where handled |
 |---|---|---|
-| Video invitations | Later option | MR-01, OD-13 |
+| Video invitations | Wanted, release open (L-39a) | MR-01, OD-13, L-39 |
 | Per-guest Open Graph cards | Yes, R1 | MR-02, FR-INV-05 |
 | In-app browser compatibility | Yes, R1 | MR-03, FR-INV-12, NFR-CP-02 |
 | Multi-ceremony per-guest access | Yes, R1 | MR-04, FR-EVT-03, FR-REN-09 |

@@ -5,6 +5,7 @@ import config from './config.json';
 import { newId } from './store';
 import { Dialog, Field, t, when, useWords } from './ui';
 import { dataUrlBytes, makeZip } from './zip';
+import { creditSale } from '../portal/attribution';
 
 /** the host's purchase of the event's photo download (FR-DL-01); a test payment in the prototype */
 interface Purchase {
@@ -61,6 +62,8 @@ export function GuestPhotos({ ev, ui, tick, onToast }: { ev: EventData; ui: Lang
   const buy = () => {
     const p: Purchase = { ref: `${C.refPrefix}-${refCode()}`, at: Date.now(), test: true };
     writeJSON(KEYS.photoPurchase(ev.id), p);
+    // a host referred by a partner: the photo download counts for the partner too (BR-111)
+    creditSale(readJSON<{ email: string } | null>(KEYS.account, null)?.email ?? '', { kind: 'photos', slug: ev.id }, p.ref);
     setPurchase(p);
     setBuying(false);
     onToast(t(w.unlockedToast, { ref: p.ref }));

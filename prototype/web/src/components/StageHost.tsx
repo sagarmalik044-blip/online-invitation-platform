@@ -12,6 +12,7 @@ import { config, useLang } from '../app/i18n';
 import { getThemeId, subscribeTheme } from '../theme/theme';
 import { setStageLost } from '../app/stageStatus';
 import { warmOverlay } from '../app/phoneScreen';
+import { stageRef } from '../app/measure';
 
 /** the screen warm-up may hold the loader at most this long; it then finishes during the beat */
 const SCREEN_WARM_MAX_MS = 3000;
@@ -71,6 +72,7 @@ export function StageHost({ tier }: { tier: Extract<Tier, '3d-high' | '3d-low'> 
         },
       });
       stage.current = s;
+      stageRef.current = s;
       await s.init();
       if (cancelled) {
         s.dispose();
@@ -188,6 +190,7 @@ export function StageHost({ tier }: { tier: Extract<Tier, '3d-high' | '3d-low'> 
       cleanupExtra();
       stage.current?.dispose();
       stage.current = null;
+      stageRef.current = null;
       setStageLost(false);
     };
     // theme and tier rebuild the scene (rare); language only redraws the card

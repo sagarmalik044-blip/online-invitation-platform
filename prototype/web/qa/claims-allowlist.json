@@ -2,6 +2,16 @@
   "note": "Each allowed hit of the F04 content scan, with its source. Reviewed entries only; anything new fails the check until it is reviewed.",
   "allow": [
     {
+      "match": "colPrice: Price",
+      "reason": "the heading of the price column on the pricing page; its only value reads \"Set by InvitationHub (shown once prices are connected)\"",
+      "source": "MASTER_PROMPT_NEXT_SESSION E06 (pricing page, admin placeholders, no invented numbers); prices from admin, R-1"
+    },
+    {
+      "match": "priceValue: Set by InvitationHub (shown once prices are connected)",
+      "reason": "says the amount comes from admin once prices are connected; no number, no offer",
+      "source": "MASTER_PROMPT_NEXT_SESSION E06; prices from admin, R-1"
+    },
+    {
       "match": "priceNote: Price shown from admin",
       "reason": "R-1 wording: prices come from the admin; no number, no offer",
       "source": "OWNER_DECISIONS R-1; MASTER_PROMPT section 2 rule 3"

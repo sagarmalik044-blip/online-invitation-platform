@@ -22,7 +22,7 @@
 - UJ-05 covers RSVP, blessing, **shagun** (the guest pays the host's UPI directly; the platform holds no money and charges no fee, OD-04), multi-ceremony composition and thank-you.
 - Gateways: Cashfree primary, Razorpay secondary (warm), PayU optional (OD-23). "Gateway sandbox" means each gateway's test mode.
 - Guest link: `https://invite.invitationhub.store/{event-slug}/{token}`, short alias `/i/{token}` (ADR-002 Amendment 4).
-- **Not in R1, so no scenarios:** video (OD-13), royalties or any media-owner share (OD-07), the guest opt-out list (L-11), phone OTP and Google sign-in as defaults (L-15), platform-sent WhatsApp messages.
+- **Not in R1, so no scenarios:** video (OD-13; video invitations are wanted by L-39 and get scenarios once L-39a places them in a release), royalties or any media-owner share (OD-07), the guest opt-out list (L-11), phone OTP and Google sign-in as defaults (L-15), platform-sent WhatsApp messages.
 - **Withdrawn IDs (never reused):** A04-09 and A12-03 (opt-out list, L-11). **Unassigned IDs (numbering gap, never used):** A04-05 and A04-08.
 - Each journey's failure paths come from `docs/product/USER_JOURNEYS.md`.
 
@@ -117,7 +117,9 @@ Every R1 group is covered by all nine verification types:
 | A04-03 | F | Revoke guest A; regenerate guest B | A's old URL shows the friendly "no longer valid" page (never a raw 404); B's old URL shows "replaced, contact host"; B's new URL works. **R1 exit 4.** |
 | A04-04 | D | Rename the event slug after sending | All links still resolve (the token is the identity) |
 | A04-06 | S | Brute-force 10,000 random tokens from one IP and from a rotating `X-Forwarded-For` | Rate-limited by trusted IP; uniform responses and timing; enumeration alert fires |
-| A04-07 | S | Guest page headers | `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex`, `frame-ancestors 'none'`; no cookies set on `invite.`; the token never appears in analytics, logs or OG tags |
+| A04-07 | S | Guest page headers | `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex`, `frame-ancestors 'none'`; no cookies set on `invite.` (the host viewer hint, set on `invitationhub.store`, is the only cookie the page may receive, L-27); the token never appears in analytics, logs or OG tags |
+| A04-10 | S | A guest link opened with a forged, expired or copied host viewer hint (L-27) | The page shows the guest view; the hint grants nothing (no photo, no download, no host data); the forgery is logged |
+| A04-11 | F | The same guest link opened by the signed-in host (viewer hint present) and in a private window (L-27) | Host: the gallery shows the locked view (count, price tag, download control); private window: the normal guest view; the cached page shell is the same for both |
 | A04-10 | P | Link-preview crawler fetch of a per-guest URL | Initial HTML includes OG tags (with the transliterated first name where set); response < 1 s; the guest is not marked OPENED |
 | A04-11 | R | Send queue on 390 px | One-thumb operation |
 | A04-12 | Doc | ADR-002 link-format statement is in the public help article | Present |
@@ -148,7 +150,7 @@ Every R1 group is covered by all nine verification types:
 | A05-12 | S | Capture every response for the wedding-only guest (HAR) | No data or asset for excluded functions (venue, time, text, images, 3D or audio assets, URLs) appears in the shell, guest-view JSON or any fetched asset; the shell is guest-agnostic |
 | A05-13 | D | Host removes a function from a guest after links were sent | The next open no longer shows that section or its assets; an RSVP already given for it is kept for the host, flagged, and not shown to the guest |
 | A05-14 | F | Music and mute (L-5) | Music starts only after a tap (autoplay policy); a mute button sits in a bottom corner on every guest page; mute holds for the visit |
-| A05-15 | F | Thank-you and memories (L-4): after the event, guest G1 sent shagun, G2 uploaded a photo, G3 liked and commented, G4 only opened | G1-G3 see the thank-you and memories on the page; G4 sees none |
+| A05-15 | F | Thank-you and memories (L-4): after the event, guest G1 sent shagun, G2 uploaded a photo, G3 liked a photo, G4 only opened | G1-G3 see the thank-you and memories on the page; G4 sees none |
 | A05-16 | D | Message consent: G1 ticked email consent, G2 ticked none | G1 gets one thank-you email; G2 gets the page only; no message is ever sent without consent; one dispatch per guest. (A WhatsApp thank-you needs the platform WhatsApp API, a later option; it is tested when that flag exists.) |
 | A05-17 | S | G4's token calls the thank-you and memories endpoints | Nothing returned; no other guest's photos or names leak |
 | A05-18 | P | Burst of 300 opens in 2 minutes with per-guest composition on the near-free VM | NFR-LT-01/02 met; shell cache hit ≥ 95% (composition does not split the shell cache) |
@@ -158,7 +160,7 @@ Every R1 group is covered by all nine verification types:
 
 | ID | Type | Test case | Pass criteria |
 |---|---|---|---|
-| A06-01 | F | Guest uploads 5 photos (JPEG, PNG, HEIC) where the host allows uploads | Each photo is scanned before it is accepted; accepted photos follow the host's moderation setting; EXIF GPS stripped |
+| A06-01 | F | Guest uploads 5 photos (JPEG, PNG, HEIC) where the host allows uploads | Each photo is scanned before it is accepted; accepted photos appear in the gallery at once with no host approval (L-28); each is compressed lightly and only the compressed photo is stored (L-24); EXIF GPS stripped |
 | A06-02 | F/S | Upload images from the licensed moderation test corpus (nudity, violence) (L-19) | Rejected at upload with "this content violates the rules and cannot be shared"; nothing leaves quarantine; a `moderation_scans` row records the category; the host is not shown the image |
 | A06-03 | S | Upload a PDF, APK, SVG, HTML renamed to `.jpg`, and a polyglot file | Rejected by the magic-byte check; only verified images are ever accepted |
 | A06-04 | F | Guest reports a published photo (Turnstile-protected form) | With the default setting the photo is hidden at once pending review, enters the moderation queue with its IT Rules timer, and the reporter gets an acknowledgement |
@@ -168,6 +170,8 @@ Every R1 group is covered by all nine verification types:
 | A06-08 | E | Image classifier unavailable | Uploads fail closed with "try again later"; nothing is published unscanned; reports are still accepted |
 | A06-09 | P | 50 concurrent guest uploads during a guest burst on the near-free VM | Scans and derivatives finish within the NFR-LT-08 job SLA; guest-view p95 stays ≤ 150 ms (worker CPU cap holds) |
 | A06-10 | R / Doc / Reg | Upload and report flows at 320-430 px inside WebViews; content policy and grievance officer linked; runbook RB-15 present; gallery regression | Pass |
+| A06-11 | F | A photo passes the scan; its uploader deletes it; the host removes another (L-28) | The photo shows in the guest gallery at once, with no approval step; the deleted photo leaves the gallery and future exports (BR-63); the host's removal is audited |
+| A06-12 | F/R | Guests add 12 photos within the coalescing window; the host allowed in-app, email and web push (L-26, L-30) | One notice per channel for the window, with truthful wording; the in-app badge counts the photos; web push asks for permission only after the host's tap, and on iPhone only from the Home Screen app; a channel the host turned off gets nothing |
 
 ## UJ-07 Host buys photo downloads
 

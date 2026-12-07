@@ -1,0 +1,13 @@
+{
+  "_note": "Settings of the partners' portal prototype (R-1: change here, not in code; admin settings in the product). productHost: the portal's address (OD-11). linkBase: a partner's referral link in the product (FRONTEND_ARCHITECTURE §2.1, /r/[code]); tryBase: the same link on this prototype, which records the click and opens the page (to: a page of the site). siteUrl and partnersPage: the marketing site and its partners page. code: a new partner's code is the letters of their first name (at most `letters`) and `extra` random characters, so two codes never clash. attributionDays: BR-20 (from the last click; per agreement in the product; PROPOSED). refundWindowDays: BR-30 and BR-08 (a commission is pending until it passes; PROPOSED). passwordMin: the shortest password at sign-up. agreementVersion: the partner terms accepted at sign-up (FR-INF-03; versioned by admin). Rates, tax, the transfer fee and the minimum payout come from admin and the law; none is set in this prototype, so no amount is shown.",
+  "productHost": "partners.invitationhub.site",
+  "linkBase": "https://invitationhub.store/r/{code}",
+  "tryBase": "/r/{code}",
+  "siteUrl": "/",
+  "partnersPage": "/partners",
+  "code": { "letters": 8, "extra": 2 },
+  "attributionDays": 30,
+  "refundWindowDays": 7,
+  "passwordMin": 8,
+  "agreementVersion": "v1 (prototype)"
+}

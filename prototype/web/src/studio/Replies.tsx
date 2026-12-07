@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { KEYS, readJSON, writeJSON } from '../invite/storage';
-import type { EventData, Lang, Memory, Reply, StudioGuest } from '../invite/model';
+import { locale, type EventData, type Lang, type Memory, type Reply, type StudioGuest } from '../invite/model';
 import { countReplies, downloadCsv, guestViews, ledger, markShagun, plainName } from './store';
 import { t, when, useWords } from './ui';
 import { GuestPhotos } from './Photos';
@@ -41,7 +41,7 @@ export function Replies({ ev, guests, ui, tick, onToast }: { ev: EventData; gues
     })
     .filter(Boolean)
     .join(' · ');
-  const inr = (n: number) => new Intl.NumberFormat(ui === 'hi' ? 'hi-IN' : 'en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+  const inr = (n: number) => new Intl.NumberFormat(locale(ui), { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
   const declaredSum = rows.reduce((s2, r) => s2 + r.d.amount, 0);
   const confirmed = rows.filter((r) => r.d.status === 'confirmed');
   const confirmedSum = confirmed.reduce((s2, r) => s2 + r.d.amount, 0);

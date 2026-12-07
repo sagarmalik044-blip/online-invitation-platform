@@ -1,0 +1,82 @@
+{
+ "generated": "2026-12-07T01:08:49.714Z",
+ "results": [
+  {
+   "source": "script",
+   "at": "2026-12-07T01:08:10.409Z",
+   "id": "F01",
+   "check": "3d-low: the same words as 3d-high (headings, hero titles and lines)",
+   "value": "36 texts, tier 3d-low",
+   "tolerance": "nothing missing; no script error",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (f01)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T01:08:10.410Z",
+   "id": "F01",
+   "check": "2d: the same words as 3d-high (headings, hero titles and lines)",
+   "value": "36 texts, tier 2d",
+   "tolerance": "nothing missing; no script error",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (f01)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T01:08:10.410Z",
+   "id": "F01",
+   "check": "static: the same words as 3d-high (headings, hero titles and lines)",
+   "value": "36 texts, tier static",
+   "tolerance": "nothing missing; no script error",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (f01)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T01:08:10.411Z",
+   "id": "F01",
+   "check": "reduced motion: the same words as 3d-high (headings, hero titles and lines)",
+   "value": "36 texts, tier static",
+   "tolerance": "nothing missing; no script error",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (f01)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T01:08:17.148Z",
+   "id": "F01",
+   "check": "WebGL cannot start: the page falls back to 2d with the same words",
+   "value": "tier 2d; 0 missing; 0 errors",
+   "tolerance": "2d tier; nothing missing; no script error",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (f01)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T01:08:49.713Z",
+   "id": "F01",
+   "check": "context lost during the journey: the 2d layer shows at once",
+   "value": "2d visible after 116 ms; 1.5 s later 2d true",
+   "tolerance": "2d visible within 500 ms and still after 1.5 s",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (f01)",
+   "note": ""
+  },
+  {
+   "source": "script",
+   "at": "2026-12-07T01:08:49.714Z",
+   "id": "F01",
+   "check": "restored once; a second loss keeps 2d",
+   "value": "after restore canvas true; after a second loss tier 2d",
+   "tolerance": "the 3D scene back after a restore; 2d after the second loss",
+   "status": "PASS",
+   "evidence": "scripts/qa/register.mjs (f01)",
+   "note": ""
+  }
+ ]
+}

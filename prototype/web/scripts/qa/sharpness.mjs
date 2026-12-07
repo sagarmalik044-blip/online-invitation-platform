@@ -82,6 +82,38 @@ for (const profile of ['desk-1x', 'desk-2x']) {
     }
     return n;
   }, dpr);
+  // A06, bloom only on true highlights: the same frame without the bloom pass, with it, and without it again (the two
+  // frames without it give the noise of the scene's own slow motion). Pixels are ranked by their brightness without
+  // the bloom: the darkest 90 % must gain no more than that noise (no haze), and the gain must sit on the brightest 1 %.
+  if (profile === 'desk-1x' && (await page.evaluate(() => window.__ihMeasure.bloom(false)))) {
+    const grab = async (on) => {
+      await page.evaluate((v) => window.__ihMeasure.bloom(v), on);
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+      return lum(PNG.sync.read(await page.screenshot()));
+    };
+    const off1 = await grab(false);
+    const on = await grab(true);
+    const off2 = await grab(false);
+    await page.evaluate(() => window.__ihMeasure.bloom(true));
+    const order = Array.from(off1.keys()).sort((a, b) => off1[a] - off1[b]);
+    const n = order.length;
+    const dark = order.slice(0, Math.floor(n * 0.9));
+    const top = order.slice(Math.floor(n * 0.99));
+    const mean = (ix, f) => ix.reduce((s, i) => s + f(i), 0) / ix.length;
+    const p99 = (ix, f) => {
+      const v = ix.map(f).sort((a, b) => a - b);
+      return v[Math.floor(0.99 * (v.length - 1))];
+    };
+    const gain = (i) => on[i] - off1[i];
+    const noise = (i) => Math.abs(off2[i] - off1[i]);
+    res[profile].bloom = {
+      darkGain: +mean(dark, gain).toFixed(2),
+      darkNoise: +mean(dark, noise).toFixed(2),
+      darkGainP99: +p99(dark, gain).toFixed(1),
+      darkNoiseP99: +p99(dark, noise).toFixed(1),
+      topGain: +mean(top, gain).toFixed(2),
+    };
+  }
   await context.close();
 }
 await browser.close();
@@ -94,8 +126,14 @@ const results = [
   { id: 'A05', check: 'no CSS blur or backdrop blur in the stylesheets', value: `${blurs.length} blur filters`, tolerance: '0', status: blurs.length ? 'FAIL' : 'PASS', source: 'script', evidence: 'scripts/qa/sharpness.mjs', note: blurs.slice(0, 3).join('; ') },
   { id: 'A05', check: 'DOM text on integer device pixels (hero 1, DPR 1 and 2)', value: `${res['desk-1x'].fractionalTextTransforms} and ${res['desk-2x'].fractionalTextTransforms} text elements at fractional offsets`, tolerance: '0', status: res['desk-1x'].fractionalTextTransforms + res['desk-2x'].fractionalTextTransforms ? 'FAIL' : 'PASS', source: 'script', evidence: 'scripts/qa/sharpness.mjs' },
   { id: 'A05', check: 'edge sharpness (variance of the Laplacian) against the sharpest earlier build', value: `name ${res['desk-1x'].nameLapVar} / ${res['desk-2x'].nameLapVar}, text ${res['desk-1x'].textLapVar} / ${res['desk-2x'].textLapVar} (DPR 1 / 2)`, tolerance: 'not below the recorded baseline', status: 'BLOCKED', source: 'script', evidence: 'qa/metrics/sharpness.json', note: 'no capture of an earlier build is available to compare; these numbers become the baseline' },
-  { id: 'A06', check: 'black point of the dark ground (1st percentile luminance, hero 1)', value: `${res['desk-1x'].groundP01} / ${res['desk-2x'].groundP01} (median ${res['desk-1x'].groundP50})`, tolerance: '1st percentile at most 24 of 255 on dark worlds (no grey haze)', status: res['desk-1x'].groundP01 <= 24 && res['desk-2x'].groundP01 <= 24 ? 'PASS' : 'FAIL', source: 'script', evidence: 'scripts/qa/sharpness.mjs', partial: true },
+  // partial while the bloom half of the row (below) could not be measured
+  { id: 'A06', check: 'black point of the dark ground (1st percentile luminance, hero 1)', value: `${res['desk-1x'].groundP01} / ${res['desk-2x'].groundP01} (median ${res['desk-1x'].groundP50})`, tolerance: '1st percentile at most 24 of 255 on dark worlds (no grey haze)', status: res['desk-1x'].groundP01 <= 24 && res['desk-2x'].groundP01 <= 24 ? 'PASS' : 'FAIL', source: 'script', evidence: 'scripts/qa/sharpness.mjs', ...(res['desk-1x'].bloom ? {} : { partial: true }) },
 ];
+const B = res['desk-1x'].bloom;
+if (B) {
+  const ok = B.darkGain <= B.darkNoise + 1 && B.darkGainP99 <= B.darkNoiseP99 + 6 && B.topGain > B.darkGain;
+  results.push({ id: 'A06', check: 'bloom only on true highlights (hero 1, the same frame with and without the bloom pass)', value: `darkest 90 %: gain ${B.darkGain} (noise ${B.darkNoise}), 99th percentile ${B.darkGainP99} (noise ${B.darkNoiseP99}); brightest 1 %: gain ${B.topGain}`, tolerance: 'the darkest 90 % of pixels gain at most the frame noise + 1 level on average and + 6 levels at the 99th percentile; the brightest 1 % gain more', status: ok ? 'PASS' : 'FAIL', source: 'script', evidence: 'scripts/qa/sharpness.mjs; __ihMeasure.bloom' });
+}
 fs.mkdirSync(path.join(ROOT, 'qa/results'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'qa/results/sharpness.json'), JSON.stringify({ generated: new Date().toISOString(), results }, null, 1));
 fs.writeFileSync(path.join(ROOT, 'qa/metrics/sharpness.json'), JSON.stringify({ generated: new Date().toISOString(), theme: args.theme || 'atelier', res }, null, 1));

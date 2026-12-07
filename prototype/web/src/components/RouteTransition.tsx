@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, type Location } from 'react-router';
 import { gsap } from 'gsap';
-import { barePath, config, contentFor, langFromPath, useLang } from '../app/i18n';
+import { barePath, config, contentFor, langFromPath, loadLang, useLang } from '../app/i18n';
 import { ScrollTrigger, lockScroll, scrollToTop } from '../engine/scroll';
 import { useTier } from '../app/useTier';
 import { wipeOrigin } from '../engine/pointer';
@@ -10,7 +10,8 @@ import { Monogram, Wordmark } from './Logo';
 import { bandMask, bandOpacity, discMask, edgeTint, featherFor } from '../engine/wipe';
 import { cubicBezier } from '../engine/ease';
 import { pageLeave } from '../app/pageLeave';
-import { isMarketPath, loadMarket } from '../pages/market/load';
+import { routeOf } from '../app/routes';
+import { chunkFor } from '../pages/chunks';
 
 interface Ctx {
   go: (to: string) => void;
@@ -21,8 +22,6 @@ interface Ctx {
 }
 const TransitionCtx = createContext<Ctx>({ go: () => {}, location: null, blank: false });
 export const useTransition = () => useContext(TransitionCtx);
-
-const NAMES: Record<string, 'home' | 'templates' | 'about'> = { '/': 'home', '/templates': 'templates', '/about': 'about' };
 
 /** the card window's growth: slow while it is small, then fast, as the reference's reveal (config `route.window.ease`) */
 const windowEase = cubicBezier(config.route.window.ease);
@@ -183,12 +182,15 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         scrollToTop(false);
         return;
       }
-      // the page's name and colours from its path alone (a query such as ?occasion= or a template's own page keeps
-      // the templates page's pair; before, a query left the cover on the dark surface)
+      // the page's name and colours from its path alone (a query such as ?occasion= keeps the page's pair, and a page
+      // under a route takes that route's: a template's page the templates page's, an occasion's the occasions')
       const bare = barePath(to.split(/[?#]/)[0] ?? to);
-      const name = NAMES[bare] ?? (isMarketPath(bare) ? 'templates' : undefined);
-      // a page that loads on demand: fetched now, and the swap under the cover waits for it (`gate` below)
-      const ready = isMarketPath(bare) ? loadMarket() : null;
+      const name = routeOf(bare);
+      // a page or a language that loads on demand: fetched now, and the swap under the cover waits for both (`gate`
+      // below)
+      const page = chunkFor(bare);
+      const words = loadLang(langFromPath(to));
+      const ready = page && words ? Promise.all([page, words]) : (page ?? words);
       setDest(name ? contentFor(langFromPath(to)).nav[name] : '');
       pending.current = to;
       const fresh = s.mode === 'idle';

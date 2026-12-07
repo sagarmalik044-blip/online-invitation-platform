@@ -39,7 +39,9 @@ const rel = (p) => path.relative(ROOT, p).replace(/\\/g, '/');
   for (const f of files) {
     const nameHit = [...strong, ...contentOnly].some((re) => re.test(path.basename(f)));
     if (nameHit) hits.push(`${rel(f)} (file name)`);
-    if (/\.(png|jpe?g|webp|avif|ktx2|glb|hdr|exr|woff2?)$/i.test(f)) continue;
+    // binary files are not read as text (their names are, above); audio joined the list with the music library
+    // (2026-12-07): an MP3's bytes read as text matched "om" by chance
+    if (/\.(png|jpe?g|webp|avif|ktx2|glb|hdr|exr|woff2?|mp3|ogg|m4a|wav|flac)$/i.test(f)) continue;
     const lines = fs.readFileSync(f, 'utf8').split('\n');
     const terms = isContent(f) ? [...strong, ...contentOnly] : strong;
     // alt text and aria labels inside components are user-facing too
@@ -63,7 +65,12 @@ const rel = (p) => path.relative(ROOT, p).replace(/\\/g, '/');
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-contrast.mjs')], { encoding: 'utf8' });
   const lines = (r.stdout || '').split('\n').filter((l) => /^(ok|FAIL)/.test(l));
   const fails = lines.filter((l) => l.startsWith('FAIL')).length;
-  add({ id: 'A03', check: 'WCAG AA contrast of every pair in src/config/themes.json', value: `${lines.length - fails}/${lines.length} pairs pass`, tolerance: '0 failures', status: fails ? 'FAIL' : 'PASS', partial: true, evidence: 'scripts/check-contrast.mjs', note: 'covers every theme in the file: surfaces, hero worlds and, for themes built in colour pairs (fan, L-34a), each hero\'s own words, button, focus ring and control lines; a colour-blind check is still to do' });
+  // the colour-blind part: the same pairs seen with protanopia, deuteranopia and tritanopia (writes its own
+  // qa/results/colour-blind.json rows); the row stays partial until all three pass
+  const cb = spawnSync(process.execPath, [path.join(ROOT, 'scripts/qa/colour-blind.mjs')], { encoding: 'utf8', cwd: ROOT });
+  const cbLines = (cb.stdout || '').split('\n').filter((l) => /^(PASS|FAIL)/.test(l));
+  const cbOk = cb.status === 0 && cbLines.length === 3 && cbLines.every((l) => l.startsWith('PASS'));
+  add({ id: 'A03', check: 'WCAG AA contrast of every pair in src/config/themes.json', value: `${lines.length - fails}/${lines.length} pairs pass; colour-blind simulation ${cbOk ? 'passes' : 'does not pass'} (${cbLines.map((l) => l.split(':')[0].trim()).join(', ')})`, tolerance: '0 failures', status: fails ? 'FAIL' : 'PASS', partial: !cbOk, evidence: 'scripts/check-contrast.mjs, scripts/qa/colour-blind.mjs', note: `covers every theme in the file: surfaces, hero worlds and, for themes built in colour pairs (fan, L-34a), each hero's own words, button, focus ring and control lines${cbOk ? '; the same pairs also pass with protanopia, deuteranopia and tritanopia (Machado 2009, full severity)' : '; the colour-blind check does not pass yet'}` });
 }
 
 // ---------------------------------------------------------------- F04 claims and numbers in user-facing content

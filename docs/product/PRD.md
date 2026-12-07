@@ -146,7 +146,7 @@ Extended affiliate suite (tiers, leaderboards, bonuses, marketing kit; OD-26; th
 Multi-tenant white-label (planners/agencies), custom domains, external designer marketplace, post-event memories book, ML fraud scoring on top of the rules, additional markets/currencies.
 
 ### Later options (built only on a new owner decision)
-Video invitations and video in the gallery (OD-13); platform WhatsApp Business API and SMS sending (L-7); gift earning methods (G2, ⚖); guest opt-out list (L-11; revisit before ~13 May 2027 or any platform-sent bulk messaging); subscriptions (OD-02).
+Video in the gallery (OD-13); video invitations, now wanted by the owner with their release open (L-39, L-39a); platform WhatsApp Business API and SMS sending (L-7); gift earning methods (G2, ⚖); guest opt-out list (L-11; revisit before ~13 May 2027 or any platform-sent bulk messaging); subscriptions (OD-02).
 
 ## 6. Explicitly out of scope (all phases unless the owner adds them)
 
@@ -165,7 +165,7 @@ Video invitations and video in the gallery (OD-13); platform WhatsApp Business A
 | OOS-11 | Native mobile apps | Not requested; responsive web + PWA covers guests |
 | OOS-12 | Seating plans, rooms/transport logistics | Not requested |
 | OOS-13 | Legal/tax advice to hosts (e.g., gift taxability) | Platform is not an advisor |
-| OOS-14 | **Video** invitations and video in the gallery at launch | OD-13: photos only; later option behind a flag |
+| OOS-14 | **Video** in the gallery at launch; video invitations until their release is decided | OD-13: gallery photos only, later option behind a flag; video invitations wanted by L-39 (2026-12-06), release open (L-39a) |
 | OOS-15 | **Guest opt-out / suppression list** as a built feature | L-11: not built now; revisit before ~13 May 2027 or any platform-sent bulk messaging. Consent per message type is still captured |
 | OOS-16 | **Gift earnings** of any kind (gift fee, % commission, guest platform fee) at launch | OD-04: deferred until after scale, with counsel ⚖ |
 | OOS-17 | **Platform WhatsApp Business API** (and SMS) sending | L-7: a later option |

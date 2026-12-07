@@ -1,6 +1,6 @@
 import { useMemo, useState, type ChangeEvent } from 'react';
 import config from './config.json';
-import type { EventData, Lang, StudioGuest } from '../invite/model';
+import { LANG_INFO, LANGS, type EventData, type Lang, type StudioGuest } from '../invite/model';
 import { downloadCsv, guestViews, linkFor, newId, newToken, normalisePhone, parseCsv, type GuestStatus } from './store';
 import { Dialog, Field, t, Text, when, useWords } from './ui';
 import { toHindi } from './translit';
@@ -16,6 +16,16 @@ interface ImportBatch {
 }
 
 type SetGuests = (g: StudioGuest[]) => void;
+
+/** a language cell of an imported file: a code, a language's own name, or the start of its English name (B7) */
+const LANG_NAMES: [string, Lang][] = [['english', 'en'], ['hindi', 'hi'], ['हिंदी', 'hi'], ['marathi', 'mr'], ['gujarati', 'gu'], ['bengali', 'bn'], ['bangla', 'bn'], ['tamil', 'ta'], ['telugu', 'te']];
+export function langFrom(v: string): Lang {
+  const s = v.trim().toLowerCase();
+  if ((LANGS as string[]).includes(s)) return s as Lang;
+  const own = LANGS.find((l) => LANG_INFO[l].endonym.toLowerCase() === s);
+  if (own) return own;
+  return LANG_NAMES.find(([k]) => s.length >= 3 && (s === k || s.startsWith(k.slice(0, 3))))?.[1] ?? 'en';
+}
 const STATUSES: GuestStatus[] = ['new', 'sent', 'opened', 'replied'];
 
 /**
@@ -282,7 +292,9 @@ export function Guests({ ev, guests, setGuests, ui, tick, onToast }: { ev: Event
                       </td>
                       <td data-label={w.colPhone}>{g.phone || '—'}</td>
                       <td data-label={w.colGroup}>{g.group || '—'}</td>
-                      <td data-label={w.colLang}>{g.lang === 'hi' ? w.langHi : w.langEn}</td>
+                      <td data-label={w.colLang} lang={g.lang}>
+                        {LANG_INFO[g.lang]?.endonym ?? g.lang}
+                      </td>
                       <td data-label={w.colFns}>
                         <span className="st-chips">
                           {g.events.map((id) => (
@@ -372,7 +384,7 @@ function GuestDialog({
 }) {
   const w = useWords();
   const [g, setG] = useState<StudioGuest>(
-    () => guest ?? { id: newId('g'), token: newToken(), name: '', nameHi: '', phone: '', group: '', lang: ui, events: ev.events.map((e) => e.id), party: 1, shared: null, revoked: [] },
+    () => guest ?? { id: newId('g'), token: newToken(), name: '', nameHi: '', phone: '', group: '', lang: ev.langs.includes(ui) ? ui : (ev.langs[0] ?? 'en'), events: ev.events.map((e) => e.id), party: 1, shared: null, revoked: [] },
   );
   const [tried, setTried] = useState(false);
   const phone = normalisePhone(g.phone);
@@ -418,8 +430,12 @@ function GuestDialog({
         <Field label={w.gLang}>
           {(id) => (
             <select id={id} value={g.lang} onChange={(e) => setG({ ...g, lang: e.target.value as Lang })}>
-              <option value="en">{w.langEn}</option>
-              <option value="hi">{w.langHi}</option>
+              {/* the invitation's languages (and the guest's own, if the host has since switched it off) */}
+              {[...new Set([...ev.langs, g.lang])].map((l) => (
+                <option key={l} value={l} lang={l}>
+                  {LANG_INFO[l].endonym}
+                </option>
+              ))}
             </select>
           )}
         </Field>
@@ -567,14 +583,14 @@ function ImportDialog({ ev, guests, onClose, onAdd }: { ev: EventData; guests: S
       .map((r, i) => ({ r, n: i + 2 }))
       .filter(({ r }) => r.some((c) => (c ?? '').trim()));
     const list: Row[] = filled.map(({ r, n }) => {
-      const lang = cell(r, 'lang').toLowerCase();
+      const lang = langFrom(cell(r, 'lang'));
       const fnsCell = cell(r, 'fns');
       return {
         n,
         name: cell(r, 'name'),
         phoneRaw: cell(r, 'phone'),
         group: cell(r, 'group'),
-        lang: lang === 'hi' || lang.startsWith('hin') || lang === 'हिन्दी' || lang === 'हिंदी' ? 'hi' : 'en',
+        lang,
         party: Math.min(config.partyMax, Math.max(1, Number(cell(r, 'party')) || 1)),
         fns: map.fns >= 0 && fnsCell ? matchFns(fnsCell) : ev.events.map((e) => e.id),
         include: true,
