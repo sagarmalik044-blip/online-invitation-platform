@@ -9,7 +9,9 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
 
 - **Repo:** `C:\Users\sagar\Downloads\New folder` · branch `main` @ `70c89ea` ·
   `claude/invitationhub-marketing-prototype-d523db` at the same commit (`70c89ea`) · **no remote**.
-- **Bots:** ih-chief, ih-quality, ih-architect, ih-site, ih-qa (more when the work needs them).
+- **Bots (9):** ih-chief (orchestrator) · ih-quality (gate) · ih-architect (baseline) · ih-site (marketing/3D) ·
+  ih-qa (checks) · ih-db (data layer) · ih-api (backend) · ih-devops (build/release) · ih-templates (invitation art).
+  Each has a SOUL, an `AGENT_ACCESS/` file and its own journal; all compress at 75 %.
 - **Board:** `invitationhub` (Hermes Kanban), default workdir = the repo.
 - **S0 state check, 2026-12-08 (card t_1b9ac66a), all measured fresh:**
   - `pnpm --dir prototype/web build` → **PASS**, exit 0 (`tsc -b && vite build`, `✓ built in 969ms`),
@@ -66,6 +68,11 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
   was asked on 2026-12-08.
 - **F-006 (2026-12-08)** `.hermes.md` at the repo root is written by the team and is **untracked** until
   the owner gives the commit word.
+- **F-008 (2026-12-08)** The team starts with 9 profiles, all cloned from `default`, all on `deepseek-flash`,
+  all with `compression.threshold: 0.75`. Only ih-chief, ih-quality and ih-architect carry the `kanban`
+  toolset; workers get `kanban_*` only when dispatched.
+- **F-009 (2026-12-08)** One gateway (default profile, PID-level multiplexer) runs the dispatcher for every
+  profile. Never start `hermes kanban daemon` or a second dispatcher.
 - **F-007 (2026-12-08)** The old line in `prototype/web/NEXT_SESSION.md` — "koi doosra agent, subagent ya
   workflow mat chalao" (2026-11-18) — belongs to the single-agent era. The owner's handover of 2026-12-08
   replaces it with this team; inside a card a bot still works alone (no nested subagents) unless the owner
