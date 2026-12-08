@@ -5,16 +5,37 @@ Every bot reads this file at session start and before every merge request.
 a wrong entry is never deleted, it is marked superseded with the date and the correct fact.
 This file is a project file, not a chat summary: if it disagrees with the repo files, the files win.
 
-## Now  (rewritten by ih-chief, last update 2026-12-08 by ih-chief)
+## Now  (rewritten by ih-chief, last update 2026-12-08 13:49 UTC, card t_1b9ac66a)
 
 - **Repo:** `C:\Users\sagar\Downloads\New folder` · branch `main` @ `70c89ea` ·
-  `claude/invitationhub-marketing-prototype-d523db` at the same commit · **no remote**.
+  `claude/invitationhub-marketing-prototype-d523db` at the same commit (`70c89ea`) · **no remote**.
 - **Bots:** ih-chief, ih-quality, ih-architect, ih-site, ih-qa (more when the work needs them).
 - **Board:** `invitationhub` (Hermes Kanban), default workdir = the repo.
-- **Where we are:** Phases 1–4 are a checked prototype. Scorecard **77.8 % (158/203), P0 24/33**,
-  no NOT-RUN row. Marketing site, invitation `/invite/` (Rajmahal, INCOMPLETE by L-39), host studio,
-  `/admin/`, `/portal/` all exist. **No server code yet.**
-- **In progress:** none — the board was created on 2026-12-08 and starts with the state-verification card.
+- **S0 state check, 2026-12-08 (card t_1b9ac66a), all measured fresh:**
+  - `pnpm --dir prototype/web build` → **PASS**, exit 0 (`tsc -b && vite build`, `✓ built in 969ms`),
+    run in the d523db worktree (the main checkout has no `node_modules`).
+  - `node scripts/qa/checks.mjs` → **10/10 PASS**, exit 0; homepage first-load JavaScript **198.0 KB / 200**;
+    it rebuilt `dist/` as designed.
+  - **Preview: already live and left running — PID 35876**, `http://localhost:5174/` (`node.exe`, listens on
+    `[::1]:5174`). `/`, `/invite/`, `/studio/`, `/admin/`, `/portal/` all **HTTP 200** before and after the
+    checks build; the server returns exactly the worktree's `prototype/web/dist/index.html`
+    (sha256 `20a53a40…f89`). This run did **not** start it (it is the predecessor's preview) and must not
+    kill or restart it (HANDOVER §2: never stop a process you did not start, never take its port).
+- **Where we are:** Phases 1–4 are a checked prototype. Scorecard **77.8 % (158/203), P0 24/33**
+  (from `SCORECARD.md`; **not** re-measured on 2026-12-08), no NOT-RUN row. Marketing site, invitation
+  `/invite/` (Rajmahal, INCOMPLETE by L-39), host studio, `/admin/`, `/portal/` all exist.
+  **No server code yet.**
+- **Drift found 2026-12-08 (vs `CONTEXT_CHECKPOINT.md` §1.2 and `NEXT_SESSION.md` §2):**
+  - HEAD is two commits above the commit both files call the top one ("Record the merge of the Phases 1 to 4
+    work into main", `55936be`): `6c1d8d2` "Add the handover of the project to Hermes Agent" and `70c89ea`
+    "Rewrite the Hermes handover's team talk and memory…" (both 2026-12-08). The two documents need that
+    recorded; the files themselves are otherwise accurate.
+  - Main checkout is not "clean": 24 ` D` deletions under `.opencode/skills/` and untracked `CLAUDE.md` +
+    `token-saving-mods/` (not ours — F-005, owner was asked) and untracked `.hermes.md` (ours — F-006).
+  - An extra worktree `vercel-agent-browser-setup-8df066` exists; `NEXT_SESSION.md` §2 does not list it.
+  - Running the required check modified `prototype/web/qa/results/checks.json` and `colour-blind.json` in
+    the d523db worktree only (evidence of the run; uncommitted; main checkout untouched).
+- **In progress:** none.
 - **Blocked:** nothing yet.
 - **Waiting on the owner:** the model-API spending limit; L-39 templates corrections + L-39a formats +
   art 21–23; P2-02 governor speed; measuring methods A2-13/A2-17/A2-10/P4-09 and notes P4-07/08/12;
