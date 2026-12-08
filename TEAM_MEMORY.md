@@ -49,6 +49,20 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
 
 ## Lasting facts  (append-only)
 
+- **F-010 (2026-12-08, owner)** Cost is not the optimisation target. The bots work as long as the quality
+  needs; the scorecard must reach **100 %** on evidence from real testing tools, never by weakening a check.
+  Spend is reported (daily figure, weekly summary) but no cap is imposed by the team; only the owner caps it.
+- **F-011 (2026-12-08, owner)** Skills, connectors and plugins are to be used **when the work needs them**,
+  from authorised sources, without asking each time — but never installed speculatively, and never a
+  `HERMES_*` env var or a hand-edited config for something a supported command already does.
+- **F-012 (2026-12-08, owner)** The `.opencode/skills/` deletions in the working tree are the owner's own.
+  They may be committed, but **only in a commit the owner asked for**. Every commit still needs his word first.
+- **F-013 (2026-12-08)** Kanban worktrees cannot live outside the repo (`worktree:<path>` must be inside a
+  git repo). Worktrees are created by hand with `git worktree add` outside the checkout and the card is
+  given `--workspace dir:<that path>`; `prototype/web/node_modules`, `harness-ref/` and `art-inbox/` are
+  prepared there before the card starts.
+
+
 - **F-001 (2026-12-08)** Files beat memory. Chat, summaries and bot memory are never the source of truth;
   `CONTEXT_CHECKPOINT.md`, `MASTER_BUILD_BIBLE.md`, `OWNER_DECISIONS.md`, `docs/decisions/ADR-*` and the
   code are.
