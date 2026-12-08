@@ -1,0 +1,23 @@
+server: PostgreSQL 17.12 | user=app_api db=ih_rls_spike port=5432
+PROVE 2 (cross-tenant read attempts)
+(a) no context: findMany() rows      = 0
+(a) no context: raw SELECT (no WHERE) = [{"n":0}]
+PASS  (a) findMany() without context returns 0 rows: got 0, expected 0
+PASS  (a) raw SELECT without WHERE returns 0 rows: got 0, expected 0
+(b) tenant A context: findMany() (no filter)            = 3 rows; ids: (see detail below)
+(b) tenant A context: findMany({where:{tenantId: B}})   = 0 rows
+(b) tenant A context: raw SELECT count(*) no WHERE      = 3
+(b) tenant A context: raw SELECT WHERE tenant_id = B     = 0
+(b) tenant A context: raw distribution                   = 11111111=3
+PASS  (b) findMany() returns only tenant A rows: got 3, expected 3
+PASS  (b) cross-tenant findMany returns 0 rows: got 0, expected 0
+PASS  (b) raw SELECT without WHERE returns only tenant A: got 3, expected 3
+PASS  (b) raw SELECT for tenant B returns 0 rows: got 0, expected 0
+PASS  (b) raw distribution is tenant A only: got 1, expected 1
+(c) control table, same context: rows = 5 tenants = 2
+(c) superuser (app_dev) raw distribution = 11111111=3,22222222=2
+PASS  (c) unprotected table leaks both tenants (test can fail): got [5,2], expected [5,2]
+PASS  (c) superuser sees 3 + 2 rows across both tenants: got [2,3], expected [2,3]
+raw distribution helper as app_api, no context: (none)
+
+PROVE 2 (cross-tenant read attempts): all assertions passed

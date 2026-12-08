@@ -1,0 +1,4275 @@
+// =============================================================================
+//  InvitationHub database schema - canonical Prisma 7 schema for packages/db.
+//  Status: complete translation of the draft (139 models, 140 enums), card
+//  t_5b17a8be (M1). NO MIGRATION YET: the first migration (foundation tables,
+//  then expand/contract) is P5-04.
+//
+//  Source of truth: this file is a faithful translation of
+//  docs/database/schema.draft.prisma (baseline v1.0 + T-036/T-037), which is
+//  itself catalogued by docs/database/DATA_MODEL.md. 139 models = the 139 of
+//  the 143 catalogued tables that are modelled in Prisma; the 4 Better Auth
+//  tables (auth_session, auth_account, auth_verification, auth_two_factor) are
+//  intentionally NOT here - they come from the Better Auth CLI in Phase 5.
+//  TODO(Better Auth, P5-08): generate the four auth_* tables with the Better
+//  Auth CLI and merge them into this file; do not hand-write them.
+//
+//  Translation rules applied to the draft (nothing else changed):
+//   - Model names, fields, types, attributes, relations, enums and every
+//     @@map are exactly the draft's. No table renamed, no column dropped.
+//   - Every field whose Prisma name is camelCase gets @map("<snake_case>"), so
+//     the database columns use the final snake_case names from
+//     docs/database/sql/ledger_and_rls.draft.sql and DATA_MODEL.md. Fields
+//     already single lower-case words (id, name, kind, status, ...) need no
+//     @map: their column name is the field name.
+//   - Verbatim comments from the draft are kept; they cite the owner decisions
+//     (OD-*, L-*, ADR-*) behind each table and guard.
+//   - Better Auth storage is external to this file, and analytics_events /
+//     referral_clicks belong to the separate analytics instance
+//     (ADR-012 Amendment 1) - both notes are in the draft and kept below.
+//
+//  What Prisma cannot express lives in docs/database/sql/ledger_and_rls.draft.sql
+//  (append-only triggers, balanced journals, exclusion constraints, partial
+//  unique indexes, RLS policies, partitioning, gap-free invoice numbers, CHECKs).
+//  Those SQL objects are added in a later card as hand-edited migrations; this
+//  file creates no migration and connects to no database.
+//
+//  Guard: node packages/db/scripts/verify-schema-parity.mjs
+// =============================================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  // Connection URL lives in prisma.config.ts (Prisma 7). Never put it in the repo.
+}
+
+// ----------------------------------------------------------------------------- enums
+
+enum TenantKind {
+  PLATFORM
+  BUSINESS
+}
+
+enum WorkspaceKind {
+  PERSONAL
+  TEAM
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_DELETION
+  DELETED
+}
+
+enum WorkspaceRole {
+  OWNER
+  CO_HOST
+  VIEWER
+}
+
+enum StaffRole {
+  SUPER_ADMIN
+  ADMIN
+  FINANCE
+  MARKETING
+  SUPPORT
+  TEMPLATE_DESIGNER
+}
+
+enum TemplateStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  UNPUBLISHED
+  ARCHIVED
+}
+
+enum TemplateVersionStatus {
+  DRAFT
+  VALIDATING
+  QA
+  APPROVED
+  PUBLISHED
+  RETIRED
+}
+
+enum AssetKind {
+  IMAGE
+  FONT
+  AUDIO
+  MODEL_GLB
+  PREVIEW_IMAGE
+  PREVIEW_VIDEO
+}
+
+// Exactly two revenue streams at launch (OD-02b): template purchases and photo downloads.
+// Add-ons (guest cap, no watermark) are entitlements granted by a template purchase.
+enum ProductKind {
+  TEMPLATE_LICENSE
+  MEDIA_DOWNLOAD
+  BUNDLE // pricing toolkit: combo offers (bundle_items)
+}
+
+enum PromotionSource {
+  COUPON
+  PROMO
+  REFERRAL
+  INFLUENCER
+  CAMPAIGN
+  AUTOMATIC
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+enum PromotionStatus {
+  DRAFT
+  PENDING_APPROVAL
+  ACTIVE
+  PAUSED
+  EXPIRED
+}
+
+enum RedemptionStatus {
+  RESERVED
+  CONSUMED
+  RELEASED
+}
+
+enum OrderStatus {
+  DRAFT
+  PENDING_PAYMENT
+  PAID
+  PART_REFUNDED
+  REFUNDED
+  CANCELLED
+  EXPIRED
+}
+
+enum EntitlementKind {
+  TEMPLATE_LICENSE
+  GUEST_CAP
+  NO_WATERMARK
+  MEDIA_DOWNLOAD
+  PREMIUM_FEATURE
+}
+
+enum EntitlementStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+// OD-23: Cashfree primary, Razorpay secondary (warm), PayU optional (signed 0% quote only).
+// Payouts: Cashfree Payouts, RazorpayX as fallback (ADR-020).
+enum PaymentProvider {
+  RAZORPAY
+  CASHFREE
+  PAYU
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  PART_REFUNDED
+  REFUNDED
+}
+
+enum WebhookProcessingStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  FAILED
+  QUARANTINED
+}
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+// No royalty owner (OD-07) and no host account: the platform never holds gift money (OD-04).
+enum LedgerOwnerType {
+  PLATFORM
+  INFLUENCER
+}
+
+enum LedgerSide {
+  DEBIT
+  CREDIT
+}
+
+enum JournalType {
+  ORDER_CAPTURE
+  REFUND
+  GATEWAY_FEE
+  COMMISSION_ACCRUAL
+  COMMISSION_REVERSAL
+  PAYOUT
+  TDS
+  SETTLEMENT
+  ADJUSTMENT
+  INFLUENCER_BONUS_ACCRUAL // collab campaign reward (collab_submissions)
+  PAYOUT_TRANSFER_FEE // ₹3-5 transfer fee recovered from the influencer's payout (L-13)
+  // No gift journal types: shagun is never platform money (OD-04). CHECK in SQL §1.
+}
+
+// Taxonomies (event types, template categories) are reference tables, not enums (T-020).
+// Enums below are state machines or closed technical sets that code branches on.
+enum TaxonomyStatus {
+  ACTIVE
+  RETIRED
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  ENDED
+  ARCHIVED
+  SUSPENDED
+}
+
+// No OPTED_OUT state: the guest opt-out list is not built (L-11).
+enum GuestStatus {
+  ACTIVE
+  REMOVED
+}
+
+enum GuestSource {
+  MANUAL
+  CSV
+  XLSX
+  AI_IMPORT
+  OPEN_RSVP
+}
+
+enum GuestGroupKind {
+  HOUSEHOLD
+  CUSTOM
+}
+
+enum LinkKind {
+  GUEST
+  GROUP
+  PUBLIC
+}
+
+// Link lifetime is not a stored status: it is computed at request time from the event day
+// end and the live setting (L-1, ADR-018), so a setting change applies to existing events.
+enum LinkStatus {
+  ACTIVE
+  REVOKED
+  SUPERSEDED
+}
+
+enum LinkEventType {
+  CREATED
+  SHARED
+  DELIVERED
+  OPENED_FIRST
+  OPENED
+  RSVP_SUBMITTED
+  REVOKED
+  EXPIRED_OPEN
+  PREVIEW_FETCHED
+}
+
+enum RsvpResponse {
+  ATTENDING
+  DECLINED
+  MAYBE
+}
+
+enum ModerationVisibility {
+  PENDING
+  APPROVED
+  HIDDEN
+  REMOVED
+}
+
+enum Channel {
+  WHATSAPP
+  SMS
+  EMAIL
+  SHARE_SHEET
+  COPY_LINK
+  QR
+  INSTAGRAM_DM // tap queue (L-7)
+  MESSENGER // tap queue (L-7)
+}
+
+enum ShareMode {
+  ASSISTED
+  API
+}
+
+enum ShareMessageStatus {
+  QUEUED
+  OPENED_IN_APP
+  HOST_MARKED_SENT
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  SUPPRESSED
+}
+
+enum MessageCategory {
+  UTILITY
+  MARKETING
+  AUTHENTICATION
+  TRANSACTIONAL
+}
+
+// Technical deliverability suppression only. Consent withdrawal is a consent_records row;
+// a guest opt-out list is not built (L-11).
+enum SuppressionReason {
+  BOUNCE
+  COMPLAINT
+  ADMIN
+}
+
+enum NoticeAudience {
+  HOST
+  GUEST
+  INFLUENCER
+  UPLOADER
+  VISITOR
+}
+
+enum ConsentSubjectKind {
+  USER
+  GUEST
+  VISITOR
+  INFLUENCER
+}
+
+enum ConsentPurpose {
+  ACCOUNT
+  EVENT_DELIVERY
+  ANALYTICS
+  MARKETING
+  AI_PROCESSING
+  GALLERY_UPLOAD
+  PLATFORM_WHATSAPP
+  PARENTAL_CONSENT_CHILD
+  THANK_YOU_MESSAGE // L-4: thank-you / memories by WhatsApp or email
+  ADS_PROFILING // L-9: adults only; never on a child's data
+}
+
+enum ConsentAction {
+  GRANT
+  WITHDRAW
+}
+
+enum ConsentSource {
+  UI
+  CONSENT_MANAGER
+  HOST_ATTESTATION
+}
+
+enum FlagType {
+  BOOLEAN
+  VARIANT
+  NUMBER
+}
+
+enum FlagVersionStatus {
+  DRAFT
+  PUBLISHED
+  SUPERSEDED
+}
+
+enum IdempotencyStatus {
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+enum ImportSourceKind {
+  CSV
+  XLSX
+  PDF
+  IMAGE
+  PASTE
+}
+
+enum ImportBatchStatus {
+  UPLOADED
+  PARSING
+  AI_PROCESSING
+  READY_FOR_REVIEW
+  COMMITTED
+  REJECTED
+  EXPIRED
+  FAILED
+  UNDONE
+}
+
+enum ImportRowDecision {
+  PENDING
+  ACCEPT
+  EDIT
+  SKIP
+  MERGE
+}
+
+enum AnalyticsSource {
+  CLIENT
+  SERVER
+}
+
+enum ActorKind {
+  USER
+  STAFF
+  GUEST_TOKEN
+  INFLUENCER
+  SYSTEM
+}
+
+// ----------------------------------------------------------------------------- T-029 enums (launch modules)
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+enum SettingValueType {
+  BOOLEAN
+  INTEGER
+  STRING
+  JSON
+}
+
+enum RuleStatus {
+  DRAFT
+  ACTIVE
+  RETIRED
+}
+
+// growth (ADR-018)
+enum GrowthStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum ExperimentStatus {
+  DRAFT
+  RUNNING
+  STOPPED
+  CONCLUDED
+}
+
+enum PromoPageKind {
+  POST_EVENT // served on a guest URL after the link lifetime (L-1)
+  CAMPAIGN
+}
+
+enum PromoBlockKind {
+  HERO
+  BENEFITS
+  OFFER // bound to a real promotion; any countdown uses that promotion's ends_at (L-8)
+  TEMPLATE_CAROUSEL
+  TESTIMONIAL // real and consented only
+  FAQ
+  CTA
+}
+
+// Closed-loop credit: there is deliberately no WITHDRAW or CASH_OUT kind.
+enum RewardCreditKind {
+  GRANT
+  REDEEM
+  EXPIRE
+  REVERSE
+}
+
+// risk (ADR-019)
+enum RiskSubjectType {
+  USER
+  EVENT
+  INFLUENCER
+}
+
+enum RiskSignalKind {
+  ACCOUNT_AGE
+  LINK_VELOCITY
+  GUEST_VELOCITY
+  SENSITIVE_NAME
+  UPI_NAME_MISMATCH
+  EXTERNAL_LINK
+  CONTENT_REPORT
+  BOT_SCORE
+  SOFT_LIMIT
+  FRAUD_SIMILARITY
+}
+
+enum RiskBand {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RiskCaseStatus {
+  OPEN
+  INVESTIGATING
+  ACTIONED
+  DISMISSED
+  CLOSED
+}
+
+// The only action is an admin stop through events.suspend. The system never stops an event.
+enum RiskCaseAction {
+  NONE
+  EVENT_SUSPENDED
+}
+
+enum SoftLimitClass {
+  BOT_SPEED
+  UNUSUAL_ACTIVITY
+}
+
+enum SoftLimitAction {
+  RAISE_SCORE
+  ALERT_ADMIN
+  RATE_LIMIT // allowed only for BOT_SPEED rules (CHECK in SQL)
+}
+
+// trust-safety
+enum ScanKind {
+  IMAGE_CLASSIFIER
+  CSAM_HASH
+}
+
+enum ScanVerdict {
+  PASS
+  REJECT
+  NEEDS_REVIEW
+  CSAM_MATCH
+  ERROR
+}
+
+// influencers + payouts (ADR-020)
+enum InfluencerVerificationStatus {
+  NOT_REQUIRED
+  PENDING
+  AUTO_APPROVED
+  MISMATCH
+  APPROVED
+  REJECTED
+}
+
+enum PayoutDestinationKind {
+  BANK_ACCOUNT
+  UPI
+}
+
+enum VerificationCheckKind {
+  PAN_VALIDITY
+  PAN_NAME
+  BANK_ACCOUNT_NAME
+  UPI_NAME
+  PAN_BANK_NAME_MATCH
+  DUPLICATE_PAN
+  DUPLICATE_DESTINATION
+  SELF_REFERRAL
+  FRAUD_SCREEN
+}
+
+enum CheckResult {
+  PASS
+  FAIL
+  INCONCLUSIVE
+  ERROR
+}
+
+enum CollabCampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+enum CollabSubmissionStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  REWARDED
+  REVERSED
+}
+
+enum PayoutMethod {
+  UPI
+  IMPS
+  NEFT
+}
+
+enum FeeBearer {
+  PAYEE
+  PLATFORM
+}
+
+// localization
+enum LanguageStatus {
+  ACTIVE
+  HIDDEN
+  RETIRED
+}
+
+enum TextDirection {
+  LTR
+  RTL
+}
+
+enum TranslationStatus {
+  DRAFT
+  MACHINE
+  REVIEWED
+  PUBLISHED
+  RETIRED
+}
+
+enum TranslationOrigin {
+  HUMAN
+  AI
+  IMPORT
+}
+
+enum TransliterationMethod {
+  AI
+  DICTIONARY
+  HOST_OVERRIDE
+}
+
+// media: music (L-5)
+enum MusicTrackStatus {
+  PENDING_CHECK
+  APPROVED
+  BLOCKED
+  RETIRED
+}
+
+enum EventMusicSource {
+  TEMPLATE_DEFAULT
+  HOST_CHOICE
+  NONE
+}
+
+// notifications
+enum ReminderKind {
+  RSVP_REMINDER
+  EVENT_REMINDER
+}
+
+enum ReminderAudience {
+  NOT_RESPONDED
+  MAYBE
+  ATTENDING
+  ALL_INVITED
+}
+
+enum ReminderDelivery {
+  TAP_QUEUE // host sends from their own apps; the platform never sends from a host account
+  EMAIL_AUTO
+}
+
+enum ReminderStatus {
+  SCHEDULED
+  RUNNING
+  DONE
+  CANCELLED
+}
+
+enum ThankYouTrigger {
+  SHAGUN_DECLARED
+  PHOTO_UPLOADED
+  BLESSING
+  SOCIAL_INTERACTION
+}
+
+enum ThankYouChannel {
+  ON_PAGE
+  EMAIL
+  WHATSAPP // behind a flag until the platform WhatsApp API is approved
+}
+
+enum DispatchStatus {
+  PENDING
+  SHOWN
+  SENT
+  DELIVERED
+  FAILED
+  SKIPPED_NO_CONSENT
+}
+
+// payments: providers and routing (OD-23, R-2)
+enum ProviderRole {
+  PRIMARY
+  SECONDARY
+  OPTIONAL
+}
+
+enum ProviderState {
+  ACTIVE
+  WARM_STANDBY
+  DISABLED
+  KILLED // one-person kill switch; review due within 24 h
+}
+
+enum RoutingPurpose {
+  CHECKOUT
+  PAYOUT
+}
+
+enum PaymentMethodClass {
+  UPI
+  CARD
+  NETBANKING
+  WALLET
+  ANY
+}
+
+enum ProviderHealthStatus {
+  HEALTHY
+  DEGRADED
+  DOWN
+}
+
+enum HealthSource {
+  SYNTHETIC_PROBE
+  LIVE_TRAFFIC
+  PROVIDER_STATUS
+}
+
+// gifts (OD-04)
+enum ShagunConfirmation {
+  UNCONFIRMED
+  RECEIVED
+  NOT_RECEIVED
+}
+
+enum HostUpiPayeeStatus {
+  PENDING_VERIFICATION
+  COOLING
+  ACTIVE
+  SUPERSEDED
+  DISABLED
+}
+
+// ----------------------------------------------------------------------------- identity & tenancy
+
+model Tenant {
+  id        String     @id @db.Uuid
+  slug      String     @unique @db.Citext
+  name      String
+  kind      TenantKind
+  status    String     @default("ACTIVE") // enum in final schema
+  branding  Json?
+  createdAt DateTime   @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt DateTime   @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  @@map("tenants")
+}
+
+model Workspace {
+  id          String        @id @db.Uuid
+  tenantId    String        @db.Uuid @map("tenant_id")
+  kind        WorkspaceKind
+  name        String
+  ownerUserId String        @db.Uuid @map("owner_user_id")
+  createdAt   DateTime      @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(6) @map("updated_at")
+  deletedAt   DateTime?     @db.Timestamptz(6) @map("deleted_at")
+
+  owner         User               @relation("WorkspaceOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  memberships   Membership[]
+  events        Event[]
+  orders        Order[]
+  entitlements  Entitlement[]
+  upiPayees     HostUpiPayee[]
+  rewardCredits HostRewardCredit[]
+  invites       MembershipInvite[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, ownerUserId])
+  @@map("workspaces")
+}
+
+model User {
+  id              String     @id @db.Uuid
+  tenantId        String     @db.Uuid @map("tenant_id") // home tenant
+  email           String     @unique @db.Citext
+  emailVerifiedAt DateTime?  @db.Timestamptz(6) @map("email_verified_at")
+  phoneE164       String?    @unique @map("phone_e164")
+  name            String
+  imageUrl        String? @map("image_url")
+  locale          String     @default("en-IN")
+  status          UserStatus @default(ACTIVE)
+  pseudonymisedAt DateTime?  @db.Timestamptz(6) @map("pseudonymised_at")
+  createdAt       DateTime   @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt       DateTime   @updatedAt @db.Timestamptz(6) @map("updated_at")
+  deletedAt       DateTime?  @db.Timestamptz(6) @map("deleted_at")
+
+  ownedWorkspaces Workspace[]      @relation("WorkspaceOwner")
+  memberships     Membership[]
+  staffRoles      StaffRoleGrant[] @relation("StaffRoleHolder")
+  orders          Order[]
+  ownedEvents     Event[]          @relation("EventOwner")
+
+  influencer        Influencer?
+  notifications     Notification[]
+  pushSubscriptions PushSubscription[]
+  @@map("users")
+}
+
+model Membership {
+  id          String        @id @db.Uuid
+  tenantId    String        @db.Uuid @map("tenant_id")
+  workspaceId String        @db.Uuid @map("workspace_id")
+  userId      String        @db.Uuid @map("user_id")
+  role        WorkspaceRole
+  // Co-hosts at launch (L-20; MODULE_SPECS `tenants`): a CO_HOST row is scoped to one event
+  // and carries a permission set. Allowed: guests.view, guests.edit, content.edit,
+  // links.share, rsvp.view, shagun.view, gallery.moderate. Never billing, payouts, the UPI
+  // payee or ownership transfer (CHECK in SQL).
+  eventId     String?       @db.Uuid @map("event_id") // required when role = CO_HOST
+  permissions String[]
+  invitedBy   String?       @db.Uuid @map("invited_by")
+  revokedAt   DateTime?     @db.Timestamptz(6) @map("revoked_at")
+  createdAt   DateTime      @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  workspace Workspace @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     Event?    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  // UNIQUE (workspace_id, user_id, event_id) NULLS NOT DISTINCT WHERE revoked_at IS NULL -> raw SQL
+  @@index([workspaceId, userId])
+  @@index([eventId])
+  @@map("memberships")
+}
+
+// Co-host invitation (MODULE_SPECS `tenants`). The invite token is a capability: only its
+// SHA-256 is stored. Accepting creates a CO_HOST membership with the invited permissions.
+model MembershipInvite {
+  id               String       @id @db.Uuid
+  tenantId         String       @db.Uuid @map("tenant_id")
+  workspaceId      String       @db.Uuid @map("workspace_id")
+  eventId          String       @db.Uuid @map("event_id")
+  inviteeEmail     String       @db.Citext @map("invitee_email")
+  role             WorkspaceRole @default(CO_HOST)
+  permissions      String[] // same allow-list as memberships.permissions
+  tokenHash        Bytes        @unique @map("token_hash") // SHA-256 of the invite token; the token itself is never stored
+  expiresAt        DateTime     @db.Timestamptz(6) @map("expires_at")
+  status           InviteStatus @default(PENDING)
+  invitedBy        String       @db.Uuid @map("invited_by")
+  acceptedByUserId String?      @db.Uuid @map("accepted_by_user_id")
+  acceptedAt       DateTime?    @db.Timestamptz(6) @map("accepted_at")
+  revokedBy        String?      @db.Uuid @map("revoked_by")
+  revokedAt        DateTime?    @db.Timestamptz(6) @map("revoked_at")
+  createdAt        DateTime     @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  workspace Workspace @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: Cascade)
+  event     Event     @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+
+  // partial UNIQUE (event_id, invitee_email) WHERE status = 'PENDING' -> raw SQL
+  @@index([eventId, status])
+  @@index([expiresAt])
+  @@map("membership_invites")
+}
+
+model StaffRoleGrant {
+  id        String    @id @db.Uuid
+  userId    String    @db.Uuid @map("user_id")
+  role      StaffRole
+  grantedBy String    @db.Uuid @map("granted_by")
+  grantedAt DateTime  @default(now()) @db.Timestamptz(6) @map("granted_at")
+  revokedAt DateTime? @db.Timestamptz(6) @map("revoked_at")
+  reason    String
+
+  user User @relation("StaffRoleHolder", fields: [userId], references: [id], onDelete: Restrict)
+
+  // partial unique (user_id, role) WHERE revoked_at IS NULL -> raw SQL
+  @@index([userId])
+  @@map("staff_role_grants")
+}
+
+// ----------------------------------------------------------------------------- catalogue
+
+// Reference table (taxonomy), owned by `templates`
+model TemplateCategory {
+  id          String         @id @db.Uuid
+  slug        String         @unique @db.Citext
+  nameI18n    Json @map("name_i18n") // { "en": "...", "hi": "..." }
+  parentId    String?        @db.Uuid @map("parent_id")
+  eventTypeId String?        @db.Uuid @map("event_type_id") // optional default mapping
+  sort        Int            @default(0)
+  status      TaxonomyStatus @default(ACTIVE)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  parent    TemplateCategory?      @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children  TemplateCategory[]     @relation("CategoryTree")
+  eventType EventType?             @relation(fields: [eventTypeId], references: [id], onDelete: Restrict)
+  links     TemplateCategoryLink[]
+
+  @@map("template_categories")
+}
+
+model Template {
+  id                 String         @id @db.Uuid
+  slug               String         @unique @db.Citext
+  status             TemplateStatus @default(DRAFT)
+  currentVersionId   String?        @unique @db.Uuid @map("current_version_id")
+  isFeatured         Boolean        @default(false) @map("is_featured")
+  featuredRank       Int? @map("featured_rank")
+  editorialPick      Boolean        @default(false) @map("editorial_pick")
+  trendingScore      Int? @map("trending_score") // computed from real engagement (BR-95)
+  trendingComputedAt DateTime?      @db.Timestamptz(6) @map("trending_computed_at")
+  createdBy          String         @db.Uuid @map("created_by")
+  createdAt          DateTime       @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt          DateTime       @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  currentVersion TemplateVersion?       @relation("CurrentVersion", fields: [currentVersionId], references: [id], onDelete: Restrict)
+  versions       TemplateVersion[]      @relation("TemplateVersions")
+  categories     TemplateCategoryLink[]
+  product        Product?
+  invitations    Invitation[]
+  entitlements   Entitlement[]
+  promotionScopes PromotionScope[]
+
+  referralLinks  ReferralLink[]
+  commissionAgreements CommissionAgreement[]
+  @@index([status, featuredRank])
+  @@map("templates")
+}
+
+model TemplateCategoryLink {
+  templateId String @db.Uuid @map("template_id")
+  categoryId String @db.Uuid @map("category_id")
+
+  template Template         @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  category TemplateCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@id([templateId, categoryId])
+  @@map("template_category_links")
+}
+
+model TemplateVersion {
+  id              String                @id @db.Uuid
+  templateId      String                @db.Uuid @map("template_id")
+  semver          String
+  status          TemplateVersionStatus @default(DRAFT)
+  manifest        Json // validated against template-runtime manifest schema (ADR-003)
+  dataSchema      Json @map("data_schema") // JSON Schema for event data
+  languages       String[]
+  styles          String[]
+  tiers           String[] // "3d-high" | "3d-low" | "2d" | "static"
+  perfBudget      Json @map("perf_budget")
+  contentHash     String @map("content_hash")
+  patchCompatible Boolean               @default(false) @map("patch_compatible")
+  approvedBy      String?               @db.Uuid @map("approved_by")
+  publishedAt     DateTime?             @db.Timestamptz(6) @map("published_at")
+  createdAt       DateTime              @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  template            Template            @relation("TemplateVersions", fields: [templateId], references: [id], onDelete: Restrict)
+  currentOf           Template?           @relation("CurrentVersion")
+  assets              TemplateAsset[]
+  invitationDrafts    InvitationDraft[]
+  invitationVersions  InvitationVersion[]
+  purchasedIn         Entitlement[]
+  musicDefault        TemplateMusicDefault?
+  qaRuns              TemplateQaRun[]
+
+  @@unique([templateId, semver])
+  @@map("template_versions")
+}
+
+model TemplateAsset {
+  id                String    @id @db.Uuid
+  templateVersionId String    @db.Uuid @map("template_version_id")
+  kind              AssetKind
+  storageKey        String @map("storage_key")
+  contentHash       String @map("content_hash")
+  bytes             BigInt
+  mime              String
+  licenseId         String?   @db.Uuid @map("license_id") // NOT NULL for publishable kinds -> CHECK in SQL / publish gate
+
+  templateVersion TemplateVersion @relation(fields: [templateVersionId], references: [id], onDelete: Cascade)
+  license         License?        @relation(fields: [licenseId], references: [id], onDelete: Restrict)
+
+  @@unique([templateVersionId, storageKey])
+  @@map("template_assets")
+}
+
+model License {
+  id          String    @id @db.Uuid
+  source      String
+  termsUrl    String @map("terms_url")
+  allowedUse  String @map("allowed_use")
+  attribution String?
+  expiresAt   DateTime? @db.Timestamptz(6) @map("expires_at")
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  assets      TemplateAsset[]
+  musicTracks MusicTrack[]
+
+  @@index([expiresAt])
+  @@map("licenses")
+}
+
+// ----------------------------------------------------------------------------- products, prices, tax, promotions
+
+model Product {
+  id              String      @id @db.Uuid
+  kind            ProductKind
+  templateId      String?     @unique @db.Uuid @map("template_id")
+  entitlementCode String? @map("entitlement_code")
+  sacCode         String @map("sac_code") // CA to confirm (T-007 section 3)
+  status          String      @default("ACTIVE")
+  createdAt       DateTime    @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  template     Template?      @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  prices       ProductPrice[]
+  orderItems   OrderItem[]
+  scopedPrices ScopedPrice[]
+  bundleItems  BundleItem[]   @relation("BundleParent")
+  inBundles    BundleItem[]   @relation("BundleComponent")
+
+  @@map("products")
+}
+
+model ProductPrice {
+  id         String    @id @db.Uuid
+  productId  String    @db.Uuid @map("product_id")
+  currency   String    @db.Char(3)
+  version    Int
+  basePaise  BigInt @map("base_paise")
+  salePaise  BigInt? @map("sale_paise")
+  validFrom  DateTime  @db.Timestamptz(6) @map("valid_from")
+  validTo    DateTime? @db.Timestamptz(6) @map("valid_to")
+  createdBy  String    @db.Uuid @map("created_by")
+  reason     String
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  orderItems OrderItem[]
+
+  // CHECK sale_paise <= base_paise; EXCLUDE overlapping validity per (product_id, currency) -> raw SQL; rows immutable
+  @@unique([productId, currency, version])
+  @@index([productId, currency, validFrom])
+  @@map("product_prices")
+}
+
+// ADR-008 Amendment 1: GST rules owned by `orders`; TDS rules (tax_rules_tds) owned by `payouts` (R3).
+model TaxRuleGst {
+  id             String    @id @db.Uuid
+  code           String // e.g. GST_DIGITAL_18
+  sectionRef     String @map("section_ref")
+  rateBps        Int @map("rate_bps")
+  sacCode        String @map("sac_code")
+  version        Int
+  validFrom      DateTime  @db.Timestamptz(6) @map("valid_from")
+  validTo        DateTime? @db.Timestamptz(6) @map("valid_to")
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  orderItems OrderItem[]
+
+  @@unique([code, version])
+  @@map("tax_rules_gst")
+}
+
+model Campaign {
+  id          String    @id @db.Uuid
+  name        String
+  startsAt    DateTime  @db.Timestamptz(6) @map("starts_at")
+  endsAt      DateTime? @db.Timestamptz(6) @map("ends_at")
+  ownerUserId String    @db.Uuid @map("owner_user_id")
+  status      String    @default("ACTIVE")
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  promotions Promotion[]
+
+  referralLinks        ReferralLink[]
+  commissionAgreements CommissionAgreement[]
+  @@map("campaigns")
+}
+
+model Promotion {
+  id                String          @id @db.Uuid
+  tenantId          String          @db.Uuid @map("tenant_id")
+  source            PromotionSource
+  discountType      DiscountType @map("discount_type")
+  valueBps          Int? @map("value_bps")
+  valuePaise        BigInt? @map("value_paise")
+  maxDiscountPaise  BigInt? @map("max_discount_paise")
+  minOrderPaise     BigInt? @map("min_order_paise")
+  startsAt          DateTime        @db.Timestamptz(6) @map("starts_at")
+  endsAt            DateTime?       @db.Timestamptz(6) @map("ends_at")
+  globalLimit       Int? @map("global_limit")
+  perUserLimit      Int? @map("per_user_limit")
+  firstPurchaseOnly Boolean         @default(false) @map("first_purchase_only")
+  campaignId        String?         @db.Uuid @map("campaign_id")
+  influencerId      String?         @db.Uuid @map("influencer_id") // FK to influencers (influencer program is R1)
+  status            PromotionStatus @default(DRAFT)
+  version           Int             @default(1)
+  createdBy         String          @db.Uuid @map("created_by")
+  approvedBy        String?         @db.Uuid @map("approved_by")
+  createdAt         DateTime        @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  campaign    Campaign?        @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  scopes      PromotionScope[]
+  usage       PromotionUsage?
+  coupons     Coupon[]
+  redemptions Redemption[]
+  orderItems  OrderItem[]
+  growthHooks GrowthHook[]
+  promoBlocks PromoPageBlock[]
+
+  // CHECK (discount_type = 'PERCENT') = (value_bps IS NOT NULL AND value_paise IS NULL) -> raw SQL
+  @@index([tenantId, status, startsAt])
+  @@map("promotions")
+}
+
+model PromotionScope {
+  id          String  @id @db.Uuid
+  tenantId    String  @db.Uuid @map("tenant_id")
+  promotionId String  @db.Uuid @map("promotion_id")
+  templateId  String? @db.Uuid @map("template_id")
+  categoryId  String? @db.Uuid @map("category_id") // CHECK exactly one of template_id/category_id -> raw SQL
+
+  promotion Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  template  Template? @relation(fields: [templateId], references: [id], onDelete: Restrict)
+
+  @@index([promotionId])
+  @@map("promotion_scopes")
+}
+
+model PromotionUsage {
+  promotionId   String @id @db.Uuid @map("promotion_id")
+  tenantId      String @db.Uuid @map("tenant_id")
+  reservedCount Int    @default(0) @map("reserved_count")
+  consumedCount Int    @default(0) @map("consumed_count")
+
+  promotion Promotion @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+
+  @@map("promotion_usage")
+}
+
+model Coupon {
+  id          String   @id @db.Uuid
+  tenantId    String   @db.Uuid @map("tenant_id")
+  promotionId String   @db.Uuid @map("promotion_id")
+  code        String   @unique @db.Citext // CHECK format ^[A-Z0-9-]{4,20}$ -> raw SQL (BR-13)
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  promotion   Promotion    @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+  redemptions Redemption[]
+
+  @@map("coupons")
+}
+
+model Redemption {
+  id            String           @id @db.Uuid
+  tenantId      String           @db.Uuid @map("tenant_id")
+  promotionId   String           @db.Uuid @map("promotion_id")
+  couponId      String?          @db.Uuid @map("coupon_id")
+  userId        String           @db.Uuid @map("user_id")
+  orderId       String           @db.Uuid @map("order_id")
+  status        RedemptionStatus @default(RESERVED)
+  reservedUntil DateTime         @db.Timestamptz(6) @map("reserved_until")
+  consumedAt    DateTime?        @db.Timestamptz(6) @map("consumed_at")
+  createdAt     DateTime         @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  promotion Promotion @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+  coupon    Coupon?   @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  order     Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([promotionId, orderId])
+  @@index([promotionId, userId, status])
+  @@map("redemptions")
+}
+
+// ----------------------------------------------------------------------------- orders, invoices, entitlements
+
+model Order {
+  id             String      @id @db.Uuid
+  tenantId       String      @db.Uuid @map("tenant_id")
+  workspaceId    String      @db.Uuid @map("workspace_id")
+  userId         String      @db.Uuid @map("user_id")
+  eventId        String?     @db.Uuid @map("event_id")
+  status         OrderStatus @default(DRAFT)
+  currency       String      @db.Char(3)
+  subtotalPaise  BigInt @map("subtotal_paise")
+  discountPaise  BigInt      @default(0) @map("discount_paise")
+  taxPaise       BigInt      @default(0) @map("tax_paise")
+  totalPaise     BigInt @map("total_paise")
+  quoteExpiresAt DateTime    @db.Timestamptz(6) @map("quote_expires_at")
+  attributionId  String?     @db.Uuid @map("attribution_id") // copy of attributions.id, set in the same transaction; the FK is on attributions.order_id
+  idempotencyKey String @map("idempotency_key")
+  buyerStateCode String?     @db.Char(2) @map("buyer_state_code") // GST place of supply
+  buyerGstin     String? @map("buyer_gstin")
+  paidAt         DateTime?   @db.Timestamptz(6) @map("paid_at")
+  createdAt      DateTime    @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt      DateTime    @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  workspace   Workspace    @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: Restrict)
+  items       OrderItem[]
+  redemptions Redemption[]
+  payments    Payment[]
+  invoice     Invoice?
+  rewardGrants      HostRewardCredit[] @relation("RewardSourceOrder")
+  rewardRedemptions HostRewardCredit[] @relation("RewardRedeemOrder")
+
+  attribution      Attribution?
+  downloadPurchase MediaDownloadPurchase?
+  // CHECK total_paise = subtotal_paise - discount_paise + tax_paise AND all >= 0 -> raw SQL
+  @@unique([tenantId, id])
+  @@unique([userId, idempotencyKey])
+  @@index([tenantId, userId, createdAt])
+  @@index([status, quoteExpiresAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String  @id @db.Uuid
+  tenantId       String  @db.Uuid @map("tenant_id")
+  orderId        String  @db.Uuid @map("order_id")
+  productId      String  @db.Uuid @map("product_id")
+  productPriceId String  @db.Uuid @map("product_price_id")
+  quantity       Int     @default(1)
+  unitPaise      BigInt @map("unit_paise")
+  discountPaise  BigInt  @default(0) @map("discount_paise")
+  taxPaise       BigInt  @default(0) @map("tax_paise")
+  lineTotalPaise BigInt @map("line_total_paise")
+  promotionId    String? @db.Uuid @map("promotion_id")
+  taxRuleGstId   String? @db.Uuid @map("tax_rule_gst_id")
+
+  order        Order        @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: Restrict)
+  product      Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  productPrice ProductPrice @relation(fields: [productPriceId], references: [id], onDelete: Restrict)
+  promotion    Promotion?   @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+  taxRuleGst   TaxRuleGst?  @relation(fields: [taxRuleGstId], references: [id], onDelete: Restrict)
+  entitlement  Entitlement?
+
+  commissions  Commission[]
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model Invoice {
+  id             String   @id @db.Uuid
+  tenantId       String   @db.Uuid @map("tenant_id")
+  orderId        String   @unique @db.Uuid @map("order_id")
+  number         String   @unique // gap-free per financial year (sequence per FY in SQL)
+  sellerGstin    String @map("seller_gstin")
+  buyerStateCode String   @db.Char(2) @map("buyer_state_code")
+  sacCode        String @map("sac_code")
+  taxablePaise   BigInt @map("taxable_paise")
+  cgstPaise      BigInt   @default(0) @map("cgst_paise")
+  sgstPaise      BigInt   @default(0) @map("sgst_paise")
+  igstPaise      BigInt   @default(0) @map("igst_paise")
+  issuedAt       DateTime @db.Timestamptz(6) @map("issued_at")
+  pdfStorageKey  String? @map("pdf_storage_key")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  creditNotes CreditNote[]
+  @@map("invoices")
+}
+
+model Entitlement {
+  id                         String            @id @db.Uuid
+  tenantId                   String            @db.Uuid @map("tenant_id")
+  workspaceId                String            @db.Uuid @map("workspace_id")
+  userId                     String            @db.Uuid @map("user_id")
+  kind                       EntitlementKind
+  templateId                 String?           @db.Uuid @map("template_id")
+  purchasedTemplateVersionId String?           @db.Uuid @map("purchased_template_version_id") // BR-09
+  eventId                    String?           @db.Uuid @map("event_id") // OD-01 scope
+  limitValue                 Int? @map("limit_value")
+  sourceOrderItemId          String?           @unique @db.Uuid @map("source_order_item_id") // null only for admin grants (audited)
+  status                     EntitlementStatus @default(ACTIVE)
+  startsAt                   DateTime          @db.Timestamptz(6) @map("starts_at")
+  endsAt                     DateTime?         @db.Timestamptz(6) @map("ends_at")
+  revokedReason              String? @map("revoked_reason")
+  createdAt                  DateTime          @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  workspace                 Workspace        @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: Restrict)
+  template                  Template?        @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  purchasedTemplateVersion  TemplateVersion? @relation(fields: [purchasedTemplateVersionId], references: [id], onDelete: Restrict)
+  sourceOrderItem           OrderItem?       @relation(fields: [sourceOrderItemId], references: [id], onDelete: Restrict)
+  invitations               Invitation[]
+
+  @@index([tenantId, workspaceId, kind, status])
+  @@map("entitlements")
+}
+
+// ----------------------------------------------------------------------------- payments
+
+model Payment {
+  id              String          @id @db.Uuid
+  tenantId        String          @db.Uuid @map("tenant_id")
+  orderId         String          @db.Uuid @map("order_id") // orders only: no gift payments at launch (OD-04); refunds stay on this provider
+  provider        PaymentProvider
+  providerOrderId String @map("provider_order_id")
+  amountPaise     BigInt @map("amount_paise")
+  currency        String          @db.Char(3)
+  status          PaymentStatus   @default(CREATED)
+  capturedAt      DateTime?       @db.Timestamptz(6) @map("captured_at")
+  createdAt       DateTime        @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt       DateTime        @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  order    Order            @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  attempts PaymentAttempt[]
+  refunds  Refund[]
+
+  @@unique([provider, providerOrderId])
+  @@index([tenantId, orderId])
+  @@map("payments")
+}
+
+model PaymentAttempt {
+  id                String   @id @db.Uuid
+  tenantId          String   @db.Uuid @map("tenant_id") // C-9: RLS, as DATA_MODEL §4 states
+  paymentId         String   @db.Uuid @map("payment_id")
+  providerPaymentId String   @unique @map("provider_payment_id")
+  method            String?
+  status            String
+  errorCode         String? @map("error_code")
+  errorDescription  String? @map("error_description")
+  createdAt         DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, paymentId])
+  @@map("payment_attempts")
+}
+
+model WebhookEvent {
+  id               String                  @id @db.Uuid
+  provider         PaymentProvider
+  providerEventId  String @map("provider_event_id") // the provider's event ID header (Cashfree, Razorpay or PayU)
+  eventType        String @map("event_type")
+  signatureValid   Boolean @map("signature_valid")
+  payload          Json // minimised; no card data
+  payloadSha256    String @map("payload_sha256")
+  receivedAt       DateTime                @default(now()) @db.Timestamptz(6) @map("received_at")
+  processingStatus WebhookProcessingStatus @default(RECEIVED) @map("processing_status")
+  processedAt      DateTime?               @db.Timestamptz(6) @map("processed_at")
+  error            String?
+
+  @@unique([provider, providerEventId])
+  @@index([processingStatus, receivedAt])
+  @@map("webhook_events")
+}
+
+model Refund {
+  id               String       @id @db.Uuid
+  tenantId         String       @db.Uuid @map("tenant_id")
+  paymentId        String       @db.Uuid @map("payment_id")
+  amountPaise      BigInt @map("amount_paise")
+  reason           String
+  status           RefundStatus @default(REQUESTED)
+  providerRefundId String?      @unique @map("provider_refund_id")
+  idempotencyKey   String       @unique @map("idempotency_key")
+  requestedBy      String       @db.Uuid @map("requested_by")
+  approvedBy       String?      @db.Uuid @map("approved_by")
+  processedAt      DateTime?    @db.Timestamptz(6) @map("processed_at")
+  createdAt        DateTime     @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  creditNote CreditNote?
+  // trigger: sum(processed refunds) <= captured amount -> raw SQL
+  @@map("refunds")
+}
+
+// ----------------------------------------------------------------------------- ledger (append-only; triggers in SQL)
+
+model LedgerAccount {
+  id         String          @id @db.Uuid
+  code       String // GATEWAY_CLEARING, PLATFORM_REVENUE:templates, ...
+  ownerType  LedgerOwnerType @map("owner_type")
+  ownerId    String?         @db.Uuid @map("owner_id")
+  currency   String          @db.Char(3)
+  normalSide LedgerSide @map("normal_side")
+  createdAt  DateTime        @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  entries LedgerEntry[]
+
+  dailyBalances AccountDailyBalance[]
+  // UNIQUE (code, owner_type, owner_id, currency) NULLS NOT DISTINCT -> raw SQL
+  @@map("ledger_accounts")
+}
+
+model LedgerJournal {
+  id             String      @id @db.Uuid
+  type           JournalType
+  sourceType     String @map("source_type")
+  sourceId       String      @db.Uuid @map("source_id")
+  idempotencyKey String      @unique @map("idempotency_key")
+  occurredAt     DateTime    @db.Timestamptz(6) @map("occurred_at")
+  postedAt       DateTime    @default(now()) @db.Timestamptz(6) @map("posted_at")
+  memo           String?
+  createdBy      String?     @db.Uuid @map("created_by") // null = system
+
+  entries LedgerEntry[]
+
+  @@index([sourceType, sourceId])
+  @@map("ledger_journals")
+}
+
+model LedgerEntry {
+  id          String     @id @db.Uuid
+  journalId   String     @db.Uuid @map("journal_id")
+  accountId   String     @db.Uuid @map("account_id")
+  direction   LedgerSide
+  amountPaise BigInt @map("amount_paise") // CHECK > 0 -> raw SQL
+  currency    String     @db.Char(3)
+
+  journal LedgerJournal @relation(fields: [journalId], references: [id], onDelete: Restrict)
+  account LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([accountId, journalId])
+  @@index([journalId])
+  @@map("ledger_entries")
+}
+
+// ----------------------------------------------------------------------------- events & invitations
+
+// Reference table (taxonomy), owned by `events`. Seeded; admin-managed; never deleted (RETIRED instead).
+model EventType {
+  id                   String         @id @db.Uuid
+  slug                 String         @unique @db.Citext // wedding, birthday, anniversary, ...
+  nameI18n             Json @map("name_i18n")
+  parentId             String?        @db.Uuid @map("parent_id")
+  defaultFeaturesMinor Boolean        @default(false) @map("default_features_minor") // ADR-009: birthday/baby/naming pre-set the children flag
+  sort                 Int            @default(0)
+  status               TaxonomyStatus @default(ACTIVE)
+  createdAt            DateTime       @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  parent     EventType?         @relation("EventTypeTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children   EventType[]        @relation("EventTypeTree")
+  events     Event[]
+  categories TemplateCategory[]
+
+  @@map("event_types")
+}
+
+model Event {
+  id                String      @id @db.Uuid
+  tenantId          String      @db.Uuid @map("tenant_id")
+  workspaceId       String      @db.Uuid @map("workspace_id")
+  ownerUserId       String      @db.Uuid @map("owner_user_id")
+  slug              String      @db.Citext
+  title             String
+  eventTypeId       String      @db.Uuid @map("event_type_id")
+  featuresMinor     Boolean     @default(false) @map("features_minor") // ADR-009 children guard
+  timezone          String      @default("Asia/Kolkata")
+  startsAt          DateTime    @db.Timestamptz(6) @map("starts_at")
+  endsAt            DateTime?   @db.Timestamptz(6) @map("ends_at")
+  retentionAnchorAt DateTime?   @db.Timestamptz(6) @map("retention_anchor_at") // end of last ceremony
+  // L-1 / ADR-018: guest links stay live until (end of the local event day) + N hours, where
+  // N = this override, else the live setting events.link_lifetime_hours_after_event_day
+  // (default 24). Computed at request time by resolve_guest_link(); never stored.
+  linkLifetimeOverrideHours Int? @map("link_lifetime_override_hours")  // admin-only override; null = global setting
+  status            EventStatus @default(DRAFT)
+  language          String      @default("en")
+  lockVersion       Int         @default(0) @map("lock_version")
+  createdAt         DateTime    @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt         DateTime    @updatedAt @db.Timestamptz(6) @map("updated_at")
+  deletedAt         DateTime?   @db.Timestamptz(6) @map("deleted_at")
+
+  workspace   Workspace          @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: Restrict)
+  owner       User               @relation("EventOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  eventType   EventType          @relation(fields: [eventTypeId], references: [id], onDelete: Restrict)
+  slugHistory EventSlugHistory[]
+  venues      Venue[]
+  ceremonies  Ceremony[]
+  invitation  Invitation?
+  guestGroups GuestGroup[]
+  guests      Guest[]
+  links       GuestLink[]
+  rsvps       Rsvp[]
+  blessings   Blessing[]
+  shareBatches ShareBatch[]
+  importBatches ImportBatch[]
+  attestations HostImportAttestation[]
+  coHosts         Membership[]
+  coHostInvites   MembershipInvite[]
+  riskCases       RiskCase[]
+  moderationScans ModerationScan[]
+  transliterations NameTransliteration[]
+  music           EventMusic?
+  reminders       ReminderSchedule[]
+  thankYous       ThankYouDispatch[]
+  shagunEntries   ShagunLedgerEntry[]
+
+  mediaItems      MediaItem[]
+  downloadPurchases MediaDownloadPurchase[]
+  @@unique([tenantId, id])
+  @@unique([tenantId, slug])
+  @@index([tenantId, workspaceId, status])
+  @@map("events")
+}
+
+model EventSlugHistory {
+  id        String   @id @db.Uuid
+  tenantId  String   @db.Uuid @map("tenant_id")
+  eventId   String   @db.Uuid @map("event_id")
+  slug      String   @db.Citext
+  retiredAt DateTime @default(now()) @db.Timestamptz(6) @map("retired_at")
+
+  event Event @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, slug])
+  @@map("event_slug_history")
+}
+
+model Venue {
+  id            String    @id @db.Uuid
+  tenantId      String    @db.Uuid @map("tenant_id")
+  eventId       String    @db.Uuid @map("event_id")
+  name          String
+  address       String?
+  city          String?
+  googlePlaceId String? @map("google_place_id")
+  lat           Float? // Google-sourced coords refreshed within 30 days (Maps terms)
+  lng           Float?
+  geoSource     String? @map("geo_source") // HOST | GOOGLE
+  geoFetchedAt  DateTime? @db.Timestamptz(6) @map("geo_fetched_at")
+  mapsUrl       String? @map("maps_url") // CHECK ^https:// -> raw SQL
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+  deletedAt     DateTime? @db.Timestamptz(6) @map("deleted_at")
+
+  event      Event      @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  ceremonies Ceremony[]
+
+  @@unique([tenantId, id])
+  @@map("venues")
+}
+
+model Ceremony {
+  id        String    @id @db.Uuid
+  tenantId  String    @db.Uuid @map("tenant_id")
+  eventId   String    @db.Uuid @map("event_id")
+  name      String
+  kind      String?
+  startsAt  DateTime  @db.Timestamptz(6) @map("starts_at")
+  endsAt    DateTime? @db.Timestamptz(6) @map("ends_at")
+  venueId   String?   @db.Uuid @map("venue_id")
+  dressCode String? @map("dress_code")
+  sort      Int       @default(0)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+  deletedAt DateTime? @db.Timestamptz(6) @map("deleted_at")
+
+  event     Event                 @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  venue     Venue?                @relation(fields: [venueId], references: [id], onDelete: Restrict) // optional relations use a simple FK (Prisma: composite optional relations must have all-optional scalars); same-tenant check in service + nightly integrity job
+  access    GuestCeremonyAccess[] // per-guest function ticks at launch (L-2)
+  rsvps     Rsvp[]
+  reminders ReminderSchedule[]
+
+  @@unique([tenantId, id])
+  @@index([eventId, startsAt])
+  @@map("ceremonies")
+}
+
+model Invitation {
+  id                 String    @id @db.Uuid
+  tenantId           String    @db.Uuid @map("tenant_id")
+  eventId            String    @db.Uuid @map("event_id")
+  templateId         String    @db.Uuid @map("template_id")
+  entitlementId      String?   @db.Uuid @map("entitlement_id") // null for free templates
+  publishedVersionId String?   @unique @db.Uuid @map("published_version_id")
+  allowRsvp          Boolean   @default(true) @map("allow_rsvp")
+  allowBlessings     Boolean   @default(true) @map("allow_blessings")
+  allowGifts         Boolean   @default(false) @map("allow_gifts")
+  openRsvp           Boolean   @default(false) @map("open_rsvp")
+  rsvpDeadline       DateTime? @db.Timestamptz(6) @map("rsvp_deadline")
+  passcodeHash       String? @map("passcode_hash")
+  // link_expiry_days removed (T-029): the link lifetime is the live admin setting (L-1).
+  lockVersion        Int       @default(0) @map("lock_version")
+  createdAt          DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt          DateTime  @updatedAt @db.Timestamptz(6) @map("updated_at")
+  deletedAt          DateTime? @db.Timestamptz(6) @map("deleted_at")
+
+  event            Event               @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  template         Template            @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  entitlement      Entitlement?        @relation(fields: [entitlementId], references: [id], onDelete: Restrict)
+  publishedVersion InvitationVersion?  @relation("PublishedVersion", fields: [publishedVersionId], references: [id], onDelete: Restrict)
+  draft            InvitationDraft?
+  versions         InvitationVersion[] @relation("InvitationVersions")
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, eventId]) // required for the composite 1:1 with Event
+  @@unique([eventId])
+  @@map("invitations")
+}
+
+model InvitationDraft {
+  id                String   @id @db.Uuid
+  tenantId          String   @db.Uuid @map("tenant_id")
+  invitationId      String   @unique @db.Uuid @map("invitation_id")
+  baseVersionId     String?  @db.Uuid @map("base_version_id")
+  templateVersionId String   @db.Uuid @map("template_version_id")
+  content           Json // validated against template_versions.data_schema
+  lockVersion       Int      @default(0) @map("lock_version") // optimistic concurrency (If-Match)
+  updatedBy         String   @db.Uuid @map("updated_by")
+  updatedAt         DateTime @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  invitation      Invitation      @relation(fields: [tenantId, invitationId], references: [tenantId, id], onDelete: Cascade)
+  templateVersion TemplateVersion @relation(fields: [templateVersionId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, invitationId]) // required for the composite 1:1 with Invitation
+  @@map("invitation_drafts")
+}
+
+model InvitationVersion {
+  id                    String   @id @db.Uuid
+  tenantId              String   @db.Uuid @map("tenant_id")
+  invitationId          String   @db.Uuid @map("invitation_id")
+  versionNo             Int @map("version_no")
+  templateVersionId     String   @db.Uuid @map("template_version_id")
+  content               Json // immutable (trigger)
+  contentHash           String @map("content_hash")
+  publishedBy           String   @db.Uuid @map("published_by")
+  publishedAt           DateTime @db.Timestamptz(6) @map("published_at")
+  restoredFromVersionId String?  @db.Uuid @map("restored_from_version_id")
+
+  invitation      Invitation      @relation("InvitationVersions", fields: [tenantId, invitationId], references: [tenantId, id], onDelete: Restrict)
+  publishedOf     Invitation?     @relation("PublishedVersion")
+  templateVersion TemplateVersion @relation(fields: [templateVersionId], references: [id], onDelete: Restrict)
+  pinnedLinks     GuestLink[]
+
+  @@unique([tenantId, id])
+  @@unique([invitationId, versionNo])
+  @@map("invitation_versions")
+}
+
+// ----------------------------------------------------------------------------- guests, links, rsvp, blessings
+
+model GuestGroup {
+  id        String         @id @db.Uuid
+  tenantId  String         @db.Uuid @map("tenant_id")
+  eventId   String         @db.Uuid @map("event_id")
+  name      String
+  kind      GuestGroupKind @default(CUSTOM)
+  createdAt DateTime       @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  event  Event       @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  guests Guest[]
+  links  GuestLink[]
+
+  @@unique([tenantId, id])
+  @@unique([eventId, name])
+  @@map("guest_groups")
+}
+
+model Guest {
+  id              String      @id @db.Uuid
+  tenantId        String      @db.Uuid @map("tenant_id")
+  eventId         String      @db.Uuid @map("event_id")
+  groupId         String?     @db.Uuid @map("group_id")
+  firstName       String @map("first_name")
+  lastName        String? @map("last_name")
+  displayName     String @map("display_name")
+  salutation      String?
+  phoneE164       String? @map("phone_e164")
+  email           String?     @db.Citext
+  locale          String      @default("en")
+  tags            String[]
+  notes           String?
+  status          GuestStatus @default(ACTIVE)
+  source          GuestSource @default(MANUAL)
+  importBatchId   String?     @db.Uuid @map("import_batch_id")
+  minimisedAt     DateTime?   @db.Timestamptz(6) @map("minimised_at")
+  createdAt       DateTime    @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt       DateTime    @updatedAt @db.Timestamptz(6) @map("updated_at")
+  deletedAt       DateTime?   @db.Timestamptz(6) @map("deleted_at")
+
+  event          Event                 @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  group          GuestGroup?           @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  ceremonyAccess GuestCeremonyAccess[]
+  links          GuestLink[]
+  rsvps          Rsvp[]
+  blessings      Blessing[]
+  shareMessages  ShareMessage[]
+  transliterations NameTransliteration[]
+  thankYous      ThankYouDispatch[]
+  shagunEntries  ShagunLedgerEntry[]
+
+  mediaUploads   MediaItem[]
+  // partial UNIQUE (event_id, phone_e164) WHERE phone_e164 IS NOT NULL AND deleted_at IS NULL -> raw SQL
+  // trigram index on display_name -> raw SQL
+  @@unique([tenantId, id])
+  @@index([tenantId, eventId, status])
+  @@map("guests")
+}
+
+model GuestCeremonyAccess {
+  tenantId   String @db.Uuid @map("tenant_id")
+  guestId    String @db.Uuid @map("guest_id")
+  ceremonyId String @db.Uuid @map("ceremony_id")
+
+  guest    Guest    @relation(fields: [tenantId, guestId], references: [tenantId, id], onDelete: Cascade)
+  ceremony Ceremony @relation(fields: [tenantId, ceremonyId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([guestId, ceremonyId])
+  @@map("guest_ceremony_access")
+}
+
+model GuestLink {
+  id                        String     @id @db.Uuid
+  tenantId                  String     @db.Uuid @map("tenant_id")
+  eventId                   String     @db.Uuid @map("event_id")
+  guestId                   String?    @db.Uuid @map("guest_id") // SET NULL on guest erasure; row kept (BR-71)
+  groupId                   String?    @db.Uuid @map("group_id")
+  kind                      LinkKind   @default(GUEST)
+  tokenHash                 Bytes      @unique @map("token_hash") // SHA-256 of the 22-char base62 token string (one format, ADR-017)
+  tokenCiphertext           Bytes? @map("token_ciphertext") // AES-256-GCM, AAD = id; nulled on erasure
+  tokenKeyId                String? @map("token_key_id")
+  pinnedInvitationVersionId String     @db.Uuid @map("pinned_invitation_version_id")
+  status                    LinkStatus @default(ACTIVE)
+  // no expires_at: liveness is computed at request time (Event.linkLifetimeOverrideHours)
+  revokedAt                 DateTime?  @db.Timestamptz(6) @map("revoked_at")
+  revokedReason             String? @map("revoked_reason")
+  supersededById            String?    @db.Uuid @map("superseded_by_id")
+  createdBy                 String     @db.Uuid @map("created_by")
+  createdAt                 DateTime   @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  event          Event             @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  guest          Guest?            @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  group          GuestGroup?       @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  pinnedVersion  InvitationVersion @relation(fields: [tenantId, pinnedInvitationVersionId], references: [tenantId, id], onDelete: Restrict)
+  supersededBy   GuestLink?        @relation("LinkSupersession", fields: [supersededById], references: [id], onDelete: Restrict)
+  supersedes     GuestLink[]       @relation("LinkSupersession")
+  stats          GuestLinkStats?
+  shareMessages  ShareMessage[]
+  rsvps          Rsvp[]
+
+  // partial UNIQUE (guest_id) WHERE status = 'ACTIVE' AND kind = 'GUEST' -> raw SQL
+  @@index([eventId, status])
+  @@map("guest_links")
+}
+
+// Partitioned monthly by occurred_at (created in raw SQL; Prisma maps the parent)
+model LinkEvent {
+  id         String        @db.Uuid
+  occurredAt DateTime      @db.Timestamptz(6) @map("occurred_at")
+  tenantId   String        @db.Uuid @map("tenant_id")
+  linkId     String        @db.Uuid @map("link_id")
+  eventId    String        @db.Uuid @map("event_id")
+  guestId    String?       @db.Uuid @map("guest_id")
+  type       LinkEventType
+  channel    Channel?
+  isBot      Boolean       @default(false) @map("is_bot")
+  meta       Json?
+
+  // FKs intentionally omitted on the partitioned table (high volume); integrity by the writer + nightly check
+  @@id([occurredAt, id])
+  @@index([linkId, occurredAt])
+  @@map("link_events")
+}
+
+model GuestLinkStats {
+  linkId               String    @id @db.Uuid @map("link_id")
+  tenantId             String    @db.Uuid @map("tenant_id")
+  firstOpenedAt        DateTime? @db.Timestamptz(6) @map("first_opened_at")
+  lastOpenedAt         DateTime? @db.Timestamptz(6) @map("last_opened_at")
+  openCount            Int       @default(0) @map("open_count")
+  distinctSessionsDay  Int       @default(0) @map("distinct_sessions_day")
+  distinctSessionsDate DateTime? @db.Date @map("distinct_sessions_date")
+
+  link GuestLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@map("guest_link_stats")
+}
+
+model Rsvp {
+  id                 String       @id @db.Uuid
+  tenantId           String       @db.Uuid @map("tenant_id")
+  eventId            String       @db.Uuid @map("event_id")
+  guestId            String       @db.Uuid @map("guest_id")
+  ceremonyId         String?      @db.Uuid @map("ceremony_id") // null = whole event
+  response           RsvpResponse
+  message            String?
+  isCurrent          Boolean      @default(true) @map("is_current")
+  submittedViaLinkId String?      @db.Uuid @map("submitted_via_link_id")
+  createdAt          DateTime     @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  event         Event      @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  guest         Guest      @relation(fields: [tenantId, guestId], references: [tenantId, id], onDelete: Cascade)
+  ceremony      Ceremony?  @relation(fields: [ceremonyId], references: [id], onDelete: Restrict)
+  submittedVia  GuestLink? @relation(fields: [submittedViaLinkId], references: [id], onDelete: SetNull)
+
+  // partial UNIQUE (guest_id, ceremony_id) NULLS NOT DISTINCT WHERE is_current -> raw SQL
+  @@index([eventId, isCurrent, response])
+  @@map("rsvps")
+}
+
+// owner module: rsvp (matches docs/backend/MODULE_SPECS.md)
+model Blessing {
+  id                String               @id @db.Uuid
+  tenantId          String               @db.Uuid @map("tenant_id")
+  eventId           String               @db.Uuid @map("event_id")
+  guestId           String?              @db.Uuid @map("guest_id")
+  authorDisplayName String @map("author_display_name")
+  message           String // length CHECK in SQL
+  isAnonymous       Boolean              @default(false) @map("is_anonymous")
+  visibility        ModerationVisibility @default(PENDING) // BR-90
+  moderatedBy       String?              @db.Uuid @map("moderated_by")
+  moderatedAt       DateTime?            @db.Timestamptz(6) @map("moderated_at")
+  createdAt         DateTime             @default(now()) @db.Timestamptz(6) @map("created_at")
+  deletedAt         DateTime?            @db.Timestamptz(6) @map("deleted_at")
+
+  event Event  @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  guest Guest? @relation(fields: [guestId], references: [id], onDelete: SetNull)
+
+  @@index([eventId, visibility, createdAt])
+  @@map("blessings")
+}
+
+// ----------------------------------------------------------------------------- messaging, consent, privacy
+
+model MessageTemplate {
+  id                   String          @id @db.Uuid
+  tenantId             String?         @db.Uuid @map("tenant_id") // null = platform template
+  channel              Channel
+  name                 String
+  locale               String
+  version              Int
+  body                 String
+  category             MessageCategory
+  providerTemplateName String? @map("provider_template_name")
+  dltTemplateId        String? @map("dlt_template_id")
+  status               String          @default("ACTIVE")
+  createdAt            DateTime        @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  batches            ShareBatch[]
+  reminderSchedules  ReminderSchedule[]
+  thankYouDispatches ThankYouDispatch[]
+
+  @@unique([channel, name, locale, version])
+  @@map("message_templates")
+}
+
+model ShareBatch {
+  id                String    @id @db.Uuid
+  tenantId          String    @db.Uuid @map("tenant_id")
+  eventId           String    @db.Uuid @map("event_id")
+  channel           Channel
+  mode              ShareMode @default(ASSISTED)
+  messageTemplateId String?   @db.Uuid @map("message_template_id")
+  hostAttestedAt    DateTime  @db.Timestamptz(6) @map("host_attested_at") // ADR-006 safeguard
+  status            String    @default("OPEN")
+  createdBy         String    @db.Uuid @map("created_by")
+  createdAt         DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  event           Event            @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  messageTemplate MessageTemplate? @relation(fields: [messageTemplateId], references: [id], onDelete: Restrict)
+  messages        ShareMessage[]
+
+  @@index([eventId, createdAt])
+  @@map("share_batches")
+}
+
+model ShareMessage {
+  id                String             @id @db.Uuid
+  tenantId          String             @db.Uuid @map("tenant_id")
+  batchId           String             @db.Uuid @map("batch_id")
+  guestId           String?            @db.Uuid @map("guest_id")
+  linkId            String             @db.Uuid @map("link_id")
+  channel           Channel
+  status            ShareMessageStatus @default(QUEUED)
+  providerMessageId String?            @unique @map("provider_message_id")
+  errorCode         String? @map("error_code")
+  sentAt            DateTime?          @db.Timestamptz(6) @map("sent_at")
+  createdAt         DateTime           @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  batch ShareBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  guest Guest?     @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  link  GuestLink  @relation(fields: [linkId], references: [id], onDelete: Restrict)
+
+  @@unique([batchId, guestId])
+  @@map("share_messages")
+}
+
+model SuppressionEntry {
+  id           String            @id @db.Uuid
+  tenantId     String?           @db.Uuid @map("tenant_id") // null = global
+  contactHash  Bytes @map("contact_hash") // HMAC-SHA256(normalised phone/email, server pepper)
+  channel      Channel? // null = all channels
+  scopeEventId String?           @db.Uuid @map("scope_event_id")
+  reason       SuppressionReason
+  createdAt    DateTime          @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  // UNIQUE (contact_hash, channel, scope_event_id) NULLS NOT DISTINCT -> raw SQL
+  @@index([contactHash])
+  @@map("suppression_entries")
+}
+
+model PrivacyNotice {
+  id          String         @id @db.Uuid
+  audience    NoticeAudience
+  locale      String
+  version     Int
+  body        String
+  contentHash String @map("content_hash")
+  publishedAt DateTime       @db.Timestamptz(6) @map("published_at")
+
+  consents ConsentRecord[]
+
+  @@unique([audience, locale, version])
+  @@map("privacy_notices")
+}
+
+model ConsentRecord {
+  id                String             @id @db.Uuid
+  tenantId          String             @db.Uuid @map("tenant_id")
+  subjectKind       ConsentSubjectKind @map("subject_kind")
+  subjectRefHash    Bytes @map("subject_ref_hash")
+  purpose           ConsentPurpose
+  channel           Channel?
+  action            ConsentAction
+  noticeId          String?            @db.Uuid @map("notice_id")
+  source            ConsentSource
+  consentManagerRef String? @map("consent_manager_ref")
+  occurredAt        DateTime           @default(now()) @db.Timestamptz(6) @map("occurred_at")
+
+  notice             PrivacyNotice?     @relation(fields: [noticeId], references: [id], onDelete: Restrict)
+  thankYouDispatches ThankYouDispatch[]
+
+  // append-only (trigger)
+  @@index([subjectRefHash, purpose, occurredAt(sort: Desc)])
+  @@map("consent_records")
+}
+
+model HostImportAttestation {
+  id                 String   @id @db.Uuid
+  tenantId           String   @db.Uuid @map("tenant_id")
+  eventId            String   @db.Uuid @map("event_id")
+  userId             String   @db.Uuid @map("user_id")
+  importBatchId      String?  @unique @db.Uuid @map("import_batch_id")
+  attestationVersion Int @map("attestation_version")
+  attestedAt         DateTime @default(now()) @db.Timestamptz(6) @map("attested_at")
+
+  event       Event        @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  importBatch ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+
+  @@map("host_import_attestations")
+}
+
+// ----------------------------------------------------------------------------- platform plumbing
+
+// Partitioned monthly by occurred_at (raw SQL); append-only (trigger)
+model AuditLog {
+  id             String    @db.Uuid
+  occurredAt     DateTime  @db.Timestamptz(6) @map("occurred_at")
+  tenantId       String?   @db.Uuid @map("tenant_id")
+  actorKind      ActorKind @map("actor_kind")
+  actorId        String?   @db.Uuid @map("actor_id")
+  actorRole      String? @map("actor_role")
+  action         String
+  resourceType   String @map("resource_type")
+  resourceId     String? @map("resource_id")
+  before         Json?
+  after          Json? // redacted: no secrets, tokens or full PII
+  reason         String?
+  requestId      String? @map("request_id")
+  ipPrefixHash   Bytes? @map("ip_prefix_hash")
+  retentionClass String @map("retention_class") // AUDIT_FIN | LOG
+
+  @@id([occurredAt, id])
+  @@index([resourceType, resourceId, occurredAt])
+  @@index([actorId, occurredAt])
+  @@map("audit_log")
+}
+
+model FeatureFlag {
+  id                 String   @id @db.Uuid
+  key                String   @unique
+  type               FlagType
+  ownerModule        String @map("owner_module")
+  description        String
+  defaultValue       Json @map("default_value")
+  publishedVersionId String?  @unique @db.Uuid @map("published_version_id")
+  isKillSwitch       Boolean  @default(false) @map("is_kill_switch")
+  createdAt          DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  publishedVersion FlagVersion?  @relation("PublishedFlagVersion", fields: [publishedVersionId], references: [id], onDelete: Restrict)
+  versions         FlagVersion[] @relation("FlagVersions")
+
+  @@map("feature_flags")
+}
+
+model FlagVersion {
+  id          String            @id @db.Uuid
+  flagId      String            @db.Uuid @map("flag_id")
+  version     Int
+  rules       Json // targeting rules, validated by modules/features schema
+  status      FlagVersionStatus @default(DRAFT)
+  publishedBy String?           @db.Uuid @map("published_by")
+  publishedAt DateTime?         @db.Timestamptz(6) @map("published_at")
+  reason      String
+  createdAt   DateTime          @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  flag        FeatureFlag  @relation("FlagVersions", fields: [flagId], references: [id], onDelete: Restrict)
+  publishedOf FeatureFlag? @relation("PublishedFlagVersion")
+
+  @@unique([flagId, version])
+  @@map("flag_versions")
+}
+
+model OutboxEvent {
+  id            String    @id @db.Uuid // UUIDv7 gives publish order
+  tenantId      String?   @db.Uuid @map("tenant_id")
+  aggregateType String @map("aggregate_type")
+  aggregateId   String @map("aggregate_id")
+  eventType     String @map("event_type")
+  eventVersion  Int @map("event_version")
+  payload       Json
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+  publishedAt   DateTime? @db.Timestamptz(6) @map("published_at")
+  attempts      Int       @default(0)
+  lastError     String? @map("last_error")
+
+  // partial index (id) WHERE published_at IS NULL -> raw SQL
+  @@map("outbox_events")
+}
+
+model ProcessedEvent {
+  consumer    String
+  eventId     String   @db.Uuid @map("event_id")
+  processedAt DateTime @default(now()) @db.Timestamptz(6) @map("processed_at")
+
+  @@id([consumer, eventId])
+  @@map("processed_events")
+}
+
+model IdempotencyKey {
+  id             String            @id @db.Uuid
+  scope          String // e.g. "POST /v1/orders:user:<id>"
+  key            String
+  requestSha256  String @map("request_sha256")
+  status         IdempotencyStatus @default(IN_PROGRESS)
+  responseStatus Int? @map("response_status")
+  responseBody   Json? @map("response_body")
+  lockedUntil    DateTime?         @db.Timestamptz(6) @map("locked_until")
+  createdAt      DateTime          @default(now()) @db.Timestamptz(6) @map("created_at")
+  expiresAt      DateTime          @db.Timestamptz(6) @map("expires_at")
+
+  @@unique([scope, key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+model ImportBatch {
+  id               String            @id @db.Uuid
+  tenantId         String            @db.Uuid @map("tenant_id")
+  eventId          String            @db.Uuid @map("event_id")
+  createdBy        String            @db.Uuid @map("created_by")
+  sourceKind       ImportSourceKind @map("source_kind")
+  sourceStorageKey String? @map("source_storage_key")
+  sourceDeletedAt  DateTime?         @db.Timestamptz(6) @map("source_deleted_at")
+  status           ImportBatchStatus @default(UPLOADED)
+  rowCount         Int               @default(0) @map("row_count")
+  aiProvider       String? @map("ai_provider")
+  aiModel          String? @map("ai_model")
+  promptVersion    String? @map("prompt_version")
+  expiresAt        DateTime          @db.Timestamptz(6) @map("expires_at") // BR-64: 7 days
+  committedAt      DateTime?         @db.Timestamptz(6) @map("committed_at")
+  undoUntil        DateTime?         @db.Timestamptz(6) @map("undo_until") // BR-66
+  createdAt        DateTime          @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  event       Event                  @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  rows        ImportRow[]
+  attestation HostImportAttestation?
+
+  @@index([eventId, status])
+  @@index([expiresAt])
+  @@map("import_batches")
+}
+
+model ImportRow {
+  id                 String            @id @db.Uuid
+  batchId            String            @db.Uuid @map("batch_id")
+  rowNo              Int @map("row_no")
+  raw                Json
+  firstName          String? @map("first_name")
+  lastName           String? @map("last_name")
+  phoneRaw           String? @map("phone_raw")
+  phoneE164          String? @map("phone_e164")
+  email              String?
+  groupName          String? @map("group_name")
+  ceremonyNames      String[] @map("ceremony_names")
+  fieldConfidence    Json? @map("field_confidence") // { field: 0..1 }
+  issues             String[] // INVALID_PHONE, DUPLICATE_IN_FILE, DUPLICATE_EXISTING, MISSING_NAME, LOW_CONFIDENCE ...
+  duplicateOfGuestId String?           @db.Uuid @map("duplicate_of_guest_id")
+  duplicateOfRowId   String?           @db.Uuid @map("duplicate_of_row_id")
+  decision           ImportRowDecision @default(PENDING)
+  committedGuestId   String?           @db.Uuid @map("committed_guest_id")
+
+  batch ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, rowNo])
+  @@map("import_rows")
+}
+
+// ANALYTICS INSTANCE (ADR-012 Amendment 1): this model belongs to the separate analytics
+// schema/datasource (packages/db-analytics), NOT the OLTP database. Shown here for shape only.
+// Partitioned monthly by occurred_at (raw SQL). No raw IP column, by design.
+model AnalyticsEvent {
+  id              String          @db.Uuid
+  occurredAt      DateTime        @db.Timestamptz(6) @map("occurred_at")
+  receivedAt      DateTime        @default(now()) @db.Timestamptz(6) @map("received_at")
+  name            String
+  schemaVersion   Int @map("schema_version")
+  source          AnalyticsSource
+  anonId          String? @map("anon_id")
+  userId          String?         @db.Uuid @map("user_id")
+  tenantId        String?         @db.Uuid @map("tenant_id")
+  sessionId       String? @map("session_id")
+  props           Json // validated against the event catalogue
+  consentCategory String @map("consent_category")
+  geoCountry      String?         @db.Char(2) @map("geo_country")
+  geoRegion       String? @map("geo_region")
+  geoCity         String? @map("geo_city")
+  deviceClass     String? @map("device_class")
+  uaFamily        String? @map("ua_family")
+
+  @@id([occurredAt, id])
+  @@index([name, occurredAt])
+  @@map("analytics_events")
+}
+
+// =============================================================================
+//  T-029 LAUNCH TABLES (module contract: docs/orchestration/T-029_DECISION_DIGEST.md §2)
+// =============================================================================
+
+// ----------------------------------------------------------------------------- settings (kernel `features`; read live)
+
+// Admin settings read at request time (owner rule R-1). Each key is written only by its
+// owner module's admin service, with maker-checker when requiresApproval. Values are cached
+// for at most 60 s and invalidated by the `settings.changed` outbox event.
+// Seeded keys include events.link_lifetime_hours_after_event_day (24),
+// retention.guest_days_after_event (180), retention.analytics_raw_months (13): DATA_MODEL §11.
+model PlatformSetting {
+  id               String           @id @db.Uuid
+  key              String           @unique // dotted, e.g. events.link_lifetime_hours_after_event_day
+  ownerModule      String @map("owner_module")
+  valueType        SettingValueType @map("value_type")
+  value            Json // current effective value
+  defaultValue     Json @map("default_value")
+  minValue         Json? @map("min_value") // legal or safety floor (retention floors are ⚖); CHECK in SQL §9
+  maxValue         Json? @map("max_value")
+  legalBasis       String? @map("legal_basis") // why the bound exists, e.g. "DPDP Rule 8(3): logs >= 1 year"
+  requiresApproval Boolean          @default(true) @map("requires_approval")
+  applyDelayHours  Int              @default(0) @map("apply_delay_hours") // e.g. retention reductions wait for a notice period
+  version          Int              @default(1)
+  description      String
+  updatedBy        String?          @db.Uuid @map("updated_by")
+  approvedBy       String?          @db.Uuid @map("approved_by")
+  createdAt        DateTime         @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  versions PlatformSettingVersion[]
+
+  @@map("platform_settings")
+}
+
+// Append-only history; a pending change has effectiveAt in the future and is promoted by a job.
+model PlatformSettingVersion {
+  id          String   @id @db.Uuid
+  settingId   String   @db.Uuid @map("setting_id")
+  version     Int
+  value       Json
+  effectiveAt DateTime @db.Timestamptz(6) @map("effective_at")
+  changedBy   String   @db.Uuid @map("changed_by")
+  approvedBy  String?  @db.Uuid @map("approved_by") // CHECK approved_by <> changed_by (SQL)
+  reason      String
+  createdAt   DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  setting PlatformSetting @relation(fields: [settingId], references: [id], onDelete: Restrict)
+
+  @@unique([settingId, version])
+  @@index([effectiveAt])
+  @@map("platform_setting_versions")
+}
+
+// ----------------------------------------------------------------------------- growth (ADR-018; owner Agent 05, content Agent 09)
+
+model GrowthHook {
+  id                   String       @id @db.Uuid
+  key                  String       @unique @db.Citext
+  // Registered slot key, data not enum, so the admin can add placements (ADR-018). Seeded:
+  // preview_card_brand, post_rsvp_cta, post_gift_cta, footer_brand, gallery_brand, guest_offer
+  placement            String
+  status               GrowthStatus @default(DRAFT)
+  priority             Int          @default(0)
+  audienceRules        Json? @map("audience_rules") // event types, languages, device tier; never a child attribute (L-9)
+  startsAt             DateTime?    @db.Timestamptz(6) @map("starts_at")
+  endsAt               DateTime?    @db.Timestamptz(6) @map("ends_at")
+  socialProofMetric    String? @map("social_proof_metric") // analytics rollup metric key; real data only, never a typed number
+  offerPromotionId     String?      @db.Uuid @map("offer_promotion_id") // guest_offer: the real promotion behind the code
+  hostRewardPaise      BigInt? @map("host_reward_paise") // guest_offer: closed-loop credit per qualifying purchase
+  hostRewardExpiryDays Int? @map("host_reward_expiry_days")
+  version              Int          @default(1)
+  createdBy            String       @db.Uuid @map("created_by")
+  approvedBy           String?      @db.Uuid @map("approved_by")
+  createdAt            DateTime     @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt            DateTime     @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  offerPromotion Promotion?          @relation(fields: [offerPromotionId], references: [id], onDelete: Restrict)
+  variants       GrowthHookVariant[]
+  experiments    GrowthExperiment[]
+  rewardCredits  HostRewardCredit[]
+
+  // CHECK placement ~ '^[a-z][a-z0-9_]{2,40}$' -> raw SQL
+  @@index([placement, status])
+  @@map("growth_hooks")
+}
+
+model GrowthHookVariant {
+  id           String       @id @db.Uuid
+  hookId       String       @db.Uuid @map("hook_id")
+  languageCode String @map("language_code")
+  variantKey   String       @default("A") @map("variant_key")
+  copy         Json // headline, body, ctaLabel: validated per placement schema
+  ctaPath      String? @map("cta_path") // internal path only: CHECK cta_path ~ '^/' (no external links)
+  assetKey     String? @map("asset_key")
+  weightBps    Int          @default(10000) @map("weight_bps")
+  status       GrowthStatus @default(DRAFT)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  hook     GrowthHook @relation(fields: [hookId], references: [id], onDelete: Cascade)
+  language Language   @relation(fields: [languageCode], references: [code], onDelete: Restrict)
+
+  @@unique([hookId, languageCode, variantKey])
+  @@map("growth_hook_variants")
+}
+
+model GrowthExperiment {
+  id               String           @id @db.Uuid
+  key              String           @unique @db.Citext
+  hookId           String?          @db.Uuid @map("hook_id")
+  promoPageId      String?          @db.Uuid @map("promo_page_id") // CHECK exactly one of hook_id / promo_page_id
+  name             String
+  status           ExperimentStatus @default(DRAFT)
+  allocation       Json // { variantKey: weightBps }, sums to 10000
+  primaryMetric    String @map("primary_metric")
+  flagKey          String? @map("flag_key") // assignment through feature flags (ADR-012)
+  startsAt         DateTime?        @db.Timestamptz(6) @map("starts_at")
+  endsAt           DateTime?        @db.Timestamptz(6) @map("ends_at")
+  winnerVariantKey String? @map("winner_variant_key")
+  createdBy        String           @db.Uuid @map("created_by")
+  approvedBy       String?          @db.Uuid @map("approved_by")
+  createdAt        DateTime         @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  hook      GrowthHook? @relation(fields: [hookId], references: [id], onDelete: Restrict)
+  promoPage PromoPage?  @relation(fields: [promoPageId], references: [id], onDelete: Restrict)
+
+  // partial UNIQUE: one RUNNING experiment per hook and per promo page -> raw SQL
+  @@index([status])
+  @@map("growth_experiments")
+}
+
+model PromoPage {
+  id            String        @id @db.Uuid
+  key           String        @unique @db.Citext
+  kind          PromoPageKind
+  isDefault     Boolean       @default(false) @map("is_default") // partial UNIQUE (kind) WHERE is_default AND status = 'ACTIVE'
+  audienceRules Json? @map("audience_rules") // event type, language; children's events never profile the child
+  status        GrowthStatus  @default(DRAFT)
+  version       Int           @default(1)
+  publishedAt   DateTime?     @db.Timestamptz(6) @map("published_at")
+  createdBy     String        @db.Uuid @map("created_by")
+  approvedBy    String?       @db.Uuid @map("approved_by")
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  blocks      PromoPageBlock[]
+  experiments GrowthExperiment[]
+
+  @@map("promo_pages")
+}
+
+model PromoPageBlock {
+  id           String         @id @db.Uuid
+  promoPageId  String         @db.Uuid @map("promo_page_id")
+  languageCode String @map("language_code")
+  variantKey   String         @default("A") @map("variant_key")
+  sort         Int
+  kind         PromoBlockKind
+  content      Json // validated per block kind
+  promotionId  String?        @db.Uuid @map("promotion_id") // OFFER blocks: a real promotion; countdown = its ends_at
+  status       GrowthStatus   @default(DRAFT)
+  createdAt    DateTime       @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  promoPage PromoPage  @relation(fields: [promoPageId], references: [id], onDelete: Cascade)
+  language  Language   @relation(fields: [languageCode], references: [code], onDelete: Restrict)
+  promotion Promotion? @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+
+  // CHECK kind <> 'OFFER' OR promotion_id IS NOT NULL -> raw SQL
+  @@unique([promoPageId, languageCode, variantKey, sort])
+  @@map("promo_page_blocks")
+}
+
+// Closed-loop platform credit for the inviting host (GH-1). Never cash and never withdrawable:
+// no such kind exists. Append-only: a correction is a REVERSE row. ⚖ not PPI stored value.
+model HostRewardCredit {
+  id               String           @id @db.Uuid
+  tenantId         String           @db.Uuid @map("tenant_id")
+  workspaceId      String           @db.Uuid @map("workspace_id")
+  userId           String           @db.Uuid @map("user_id")
+  kind             RewardCreditKind
+  amountPaise      BigInt @map("amount_paise") // > 0; the sign comes from kind
+  currency         String           @default("INR") @db.Char(3)
+  sourceHookId     String?          @db.Uuid @map("source_hook_id")
+  sourceEventId    String?          @db.Uuid @map("source_event_id") // the event whose guest became a customer
+  sourceOrderId    String?          @db.Uuid @map("source_order_id") // GRANT: the guest's qualifying order
+  redeemedOrderId  String?          @db.Uuid @map("redeemed_order_id") // REDEEM: applied as an order discount
+  reversesCreditId String?          @db.Uuid @map("reverses_credit_id")
+  expiresAt        DateTime?        @db.Timestamptz(6) @map("expires_at")
+  idempotencyKey   String           @unique @map("idempotency_key")
+  createdAt        DateTime         @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  workspace     Workspace          @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: Restrict)
+  sourceHook    GrowthHook?        @relation(fields: [sourceHookId], references: [id], onDelete: Restrict)
+  sourceOrder   Order?             @relation("RewardSourceOrder", fields: [sourceOrderId], references: [id], onDelete: Restrict)
+  redeemedOrder Order?             @relation("RewardRedeemOrder", fields: [redeemedOrderId], references: [id], onDelete: Restrict)
+  reverses      HostRewardCredit?  @relation("RewardReversal", fields: [reversesCreditId], references: [id], onDelete: Restrict)
+  reversedBy    HostRewardCredit[] @relation("RewardReversal")
+
+  // CHECK amount_paise > 0; shape per kind; partial UNIQUE (source_order_id) WHERE kind = 'GRANT' -> raw SQL
+  @@index([tenantId, workspaceId, createdAt])
+  @@map("host_reward_credits")
+}
+
+// ----------------------------------------------------------------------------- risk (ADR-019; design Agent 10, implementation Agent 05)
+
+// Staff-only tables (restricted role). Hosts never see risk data.
+model RiskSignal {
+  id          String          @id @db.Uuid
+  tenantId    String?         @db.Uuid @map("tenant_id")
+  subjectType RiskSubjectType @map("subject_type")
+  subjectId   String          @db.Uuid @map("subject_id")
+  kind        RiskSignalKind
+  weight      Int // score points from the rule version used
+  ruleKey     String? @map("rule_key")
+  ruleVersion Int? @map("rule_version")
+  evidence    Json // minimal facts (counts, matched term ID, link domain); no message bodies
+  observedAt  DateTime        @db.Timestamptz(6) @map("observed_at")
+  createdAt   DateTime        @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  // append-only (trigger)
+  @@index([subjectType, subjectId, observedAt])
+  @@index([kind, observedAt])
+  @@map("risk_signals")
+}
+
+model RiskScore {
+  subjectType  RiskSubjectType @map("subject_type")
+  subjectId    String          @db.Uuid @map("subject_id")
+  tenantId     String?         @db.Uuid @map("tenant_id")
+  score        Int // 0..1000
+  band         RiskBand
+  modelVersion String @map("model_version") // rules version used
+  topSignalIds String[]        @db.Uuid @map("top_signal_ids")
+  computedAt   DateTime        @db.Timestamptz(6) @map("computed_at")
+
+  @@id([subjectType, subjectId])
+  @@index([band, computedAt])
+  @@map("risk_scores")
+}
+
+model RiskCase {
+  id                  String          @id @db.Uuid
+  tenantId            String?         @db.Uuid @map("tenant_id")
+  subjectType         RiskSubjectType @map("subject_type")
+  subjectId           String          @db.Uuid @map("subject_id")
+  eventId             String?         @db.Uuid @map("event_id")
+  status              RiskCaseStatus  @default(OPEN)
+  openedReason        String @map("opened_reason")
+  scoreAtOpen         Int @map("score_at_open")
+  bandAtOpen          RiskBand @map("band_at_open")
+  assignedTo          String?         @db.Uuid @map("assigned_to")
+  action              RiskCaseAction  @default(NONE)
+  actionBy            String?         @db.Uuid @map("action_by") // a human admin: CHECK action = 'NONE' OR action_by IS NOT NULL
+  actionAt            DateTime?       @db.Timestamptz(6) @map("action_at")
+  suspensionCommandId String?         @db.Uuid @map("suspension_command_id") // the events.suspend command
+  resolution          String?
+  closedBy            String?         @db.Uuid @map("closed_by")
+  closedAt            DateTime?       @db.Timestamptz(6) @map("closed_at")
+  createdAt           DateTime        @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt           DateTime        @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  event Event?         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  notes RiskCaseNote[]
+
+  // partial UNIQUE (subject_type, subject_id) WHERE status IN ('OPEN','INVESTIGATING') -> raw SQL
+  @@index([status, bandAtOpen, createdAt])
+  @@map("risk_cases")
+}
+
+model RiskCaseNote {
+  id        String   @id @db.Uuid
+  caseId    String   @db.Uuid @map("case_id")
+  authorId  String   @db.Uuid @map("author_id")
+  body      String
+  createdAt DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  riskCase RiskCase @relation(fields: [caseId], references: [id], onDelete: Restrict)
+
+  // append-only (trigger)
+  @@index([caseId, createdAt])
+  @@map("risk_case_notes")
+}
+
+// Versioned, admin-set thresholds (L-17). Only BOT_SPEED rules may rate-limit at once.
+model SoftLimitRule {
+  id                      String          @id @db.Uuid
+  key                     String // lower-case; CHECK format (text, not citext: used in a gist exclusion)
+  version                 Int
+  ruleClass               SoftLimitClass @map("rule_class")
+  metric                  String // links_created, guests_added, sends, uploads, reports_filed, ...
+  scope                   String // USER | EVENT | IP_PREFIX | DEVICE
+  windowSeconds           Int @map("window_seconds")
+  threshold               Int
+  action                  SoftLimitAction
+  scoreDelta              Int             @default(0) @map("score_delta")
+  appliesToAccountAgeDays Int? @map("applies_to_account_age_days") // only accounts younger than N days; null = all
+  status                  RuleStatus      @default(DRAFT)
+  validFrom               DateTime        @db.Timestamptz(6) @map("valid_from")
+  validTo                 DateTime?       @db.Timestamptz(6) @map("valid_to")
+  createdBy               String          @db.Uuid @map("created_by")
+  approvedBy              String?         @db.Uuid @map("approved_by")
+  reason                  String
+  createdAt               DateTime        @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  // CHECK action <> 'RATE_LIMIT' OR rule_class = 'BOT_SPEED'; EXCLUDE overlapping validity per key -> raw SQL
+  @@unique([key, version])
+  @@map("soft_limit_rules")
+}
+
+// ----------------------------------------------------------------------------- trust-safety: upload-time scan (L-19)
+
+model ModerationScan {
+  id              String      @id @db.Uuid
+  tenantId        String      @db.Uuid @map("tenant_id")
+  eventId         String      @db.Uuid @map("event_id")
+  mediaItemId     String      @db.Uuid @map("media_item_id")
+  scanner         ScanKind
+  provider        String // `ai` module image classifier, or the CSAM hash-list provider
+  modelVersion    String @map("model_version")
+  hashListVersion String? @map("hash_list_version")
+  verdict         ScanVerdict
+  categoryScores  Json? @map("category_scores") // { category: bps }; no image content
+  latencyMs       Int @map("latency_ms")
+  attempt         Int         @default(1)
+  scannedAt       DateTime    @default(now()) @db.Timestamptz(6) @map("scanned_at")
+
+  event Event @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+
+  mediaItem MediaItem @relation(fields: [tenantId, mediaItemId], references: [tenantId, id], onDelete: Restrict)
+  @@unique([mediaItemId, scanner, attempt])
+  @@index([verdict, scannedAt])
+  @@map("moderation_scans")
+}
+
+// ----------------------------------------------------------------------------- influencers + payouts (ADR-020; owners 05 / 08)
+
+model InfluencerSocialProfile {
+  id                String    @id @db.Uuid
+  tenantId          String    @db.Uuid @map("tenant_id")
+  influencerId      String    @db.Uuid @map("influencer_id")
+  platform          String // instagram | facebook | youtube | any other slug (optional at signup)
+  handle            String
+  handleNormalised  String    @db.Citext @map("handle_normalised")
+  url               String? // CHECK ^https://
+  isPrimary         Boolean   @default(false) @map("is_primary")
+  declaredFollowers Int? @map("declared_followers")
+  verifiedAt        DateTime? @db.Timestamptz(6) @map("verified_at")
+  createdAt         DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+  deletedAt         DateTime? @db.Timestamptz(6) @map("deleted_at")
+
+  influencer Influencer @relation(fields: [tenantId, influencerId], references: [tenantId, id], onDelete: Restrict)
+  // partial UNIQUE (platform, handle_normalised) WHERE deleted_at IS NULL -> raw SQL
+  @@index([influencerId])
+  @@map("influencer_social_profiles")
+}
+
+// Just-in-time verification at the first payout (L-12). PAN: hash (HMAC, for duplicates) +
+// masked + encrypted. Bank/UPI: provider reference token only, plus an HMAC for duplicates.
+model InfluencerVerification {
+  id                  String                       @id @db.Uuid
+  tenantId            String                       @db.Uuid @map("tenant_id")
+  influencerId        String                       @db.Uuid @map("influencer_id")
+  attemptNo           Int @map("attempt_no")
+  status              InfluencerVerificationStatus @default(PENDING)
+  trigger             String // FIRST_PAYOUT_REQUEST | ADMIN (the trigger is an admin setting)
+  panHash             Bytes @map("pan_hash") // HMAC-SHA256(normalised PAN, server pepper)
+  panMasked           String @map("pan_masked") // e.g. XXXXX1234X
+  panCiphertext       Bytes @map("pan_ciphertext") // AES-256-GCM, AAD = id
+  panKeyId            String @map("pan_key_id")
+  panName             String? @map("pan_name") // name returned by the PAN check
+  destinationKind     PayoutDestinationKind @map("destination_kind")
+  destinationToken    String @map("destination_token") // provider beneficiary / fund-account reference; no raw account or VPA
+  destinationProvider PaymentProvider @map("destination_provider")
+  destinationHash     Bytes @map("destination_hash") // HMAC of normalised account+IFSC or VPA, for duplicate checks
+  destinationMasked   String @map("destination_masked")
+  accountHolderName   String? @map("account_holder_name") // from penny drop / VPA validation
+  nameMatchScoreBps   Int? @map("name_match_score_bps")
+  mismatchReasons     String[] @map("mismatch_reasons") // shown in the admin Mismatch tab
+  decidedBy           String?                      @db.Uuid @map("decided_by") // null = automatic decision
+  decidedAt           DateTime?                    @db.Timestamptz(6) @map("decided_at")
+  decisionNote        String? @map("decision_note")
+  submittedAt         DateTime                     @db.Timestamptz(6) @map("submitted_at")
+  createdAt           DateTime                     @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt           DateTime                     @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  evidence VerificationEvidence[]
+
+  influencer Influencer @relation(fields: [tenantId, influencerId], references: [tenantId, id], onDelete: Restrict)
+  payee      Payee?
+  // partial UNIQUE (influencer_id) WHERE status IN ('PENDING','MISMATCH');
+  // partial UNIQUE (pan_hash) and (destination_hash) WHERE status IN ('AUTO_APPROVED','APPROVED') -> raw SQL
+  @@unique([influencerId, attemptNo])
+  @@index([status, submittedAt])
+  @@map("influencer_verifications")
+}
+
+// Append-only, encrypted evidence per automated check (results, provider IDs, timestamps).
+model VerificationEvidence {
+  id                  String                @id @db.Uuid
+  tenantId            String                @db.Uuid @map("tenant_id")
+  verificationId      String                @db.Uuid @map("verification_id")
+  checkKind           VerificationCheckKind @map("check_kind")
+  result              CheckResult
+  provider            String
+  providerReferenceId String? @map("provider_reference_id")
+  evidenceCiphertext  Bytes @map("evidence_ciphertext")
+  evidenceKeyId       String @map("evidence_key_id")
+  evidenceSha256      String @map("evidence_sha256")
+  checkedAt           DateTime              @db.Timestamptz(6) @map("checked_at")
+
+  verification InfluencerVerification @relation(fields: [verificationId], references: [id], onDelete: Restrict)
+
+  @@index([verificationId, checkKind])
+  @@map("verification_evidence")
+}
+
+// Influencers promote InvitationHub's own social channels (L-14).
+model CollabCampaign {
+  id                 String               @id @db.Uuid
+  key                String               @unique @db.Citext
+  name               String
+  briefI18n          Json @map("brief_i18n")
+  targetPlatforms    String[] @map("target_platforms")
+  targetAccounts     Json @map("target_accounts") // our own handles per platform
+  rewardPaise        BigInt               @default(0) @map("reward_paise")
+  maxSubmissions     Int? @map("max_submissions")
+  perInfluencerLimit Int                  @default(1) @map("per_influencer_limit")
+  requiresDisclosure Boolean              @default(true) @map("requires_disclosure") // ASCI disclosure helper
+  startsAt           DateTime             @db.Timestamptz(6) @map("starts_at")
+  endsAt             DateTime?            @db.Timestamptz(6) @map("ends_at")
+  status             CollabCampaignStatus @default(DRAFT)
+  createdBy          String               @db.Uuid @map("created_by")
+  approvedBy         String?              @db.Uuid @map("approved_by")
+  createdAt          DateTime             @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt          DateTime             @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  submissions CollabSubmission[]
+
+  @@map("collab_campaigns")
+}
+
+model CollabSubmission {
+  id                  String                 @id @db.Uuid
+  tenantId            String                 @db.Uuid @map("tenant_id")
+  campaignId          String                 @db.Uuid @map("campaign_id")
+  influencerId        String                 @db.Uuid @map("influencer_id")
+  platform            String
+  postUrl             String @map("post_url") // CHECK ^https://
+  disclosureConfirmed Boolean                @default(false) @map("disclosure_confirmed")
+  status              CollabSubmissionStatus @default(SUBMITTED)
+  rewardPaise         BigInt @map("reward_paise") // snapshot of the campaign reward
+  journalId           String?                @db.Uuid @map("journal_id") // INFLUENCER_BONUS_ACCRUAL
+  reviewedBy          String?                @db.Uuid @map("reviewed_by")
+  reviewedAt          DateTime?              @db.Timestamptz(6) @map("reviewed_at")
+  rejectionReason     String? @map("rejection_reason")
+  createdAt           DateTime               @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt           DateTime               @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  campaign CollabCampaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+
+  influencer  Influencer   @relation(fields: [tenantId, influencerId], references: [tenantId, id], onDelete: Restrict)
+  payoutItems PayoutItem[]
+  @@unique([campaignId, postUrl])
+  @@index([influencerId, status])
+  @@map("collab_submissions")
+}
+
+// Versioned transfer fee (₹3-5), deducted from the influencer's payout by default (L-13).
+model PayoutFeeRule {
+  id         String           @id @db.Uuid
+  method     PayoutMethod? // null = any method
+  provider   PaymentProvider? // null = any provider
+  scopeKey   String @map("scope_key") // "METHOD:PROVIDER" with * for any; CHECK consistent with method/provider (SQL §3)
+  feePaise   BigInt @map("fee_paise")
+  bearer     FeeBearer        @default(PAYEE)
+  version    Int
+  validFrom  DateTime         @db.Timestamptz(6) @map("valid_from")
+  validTo    DateTime?        @db.Timestamptz(6) @map("valid_to")
+  createdBy  String           @db.Uuid @map("created_by")
+  approvedBy String?          @db.Uuid @map("approved_by")
+  reason     String
+  createdAt  DateTime         @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  payouts Payout[]
+  // immutable; EXCLUDE overlapping validity per scope_key -> raw SQL
+  @@unique([scopeKey, version])
+  @@map("payout_fee_rules")
+}
+
+// ----------------------------------------------------------------------------- localization (owners 04 / 05)
+
+model Language {
+  id           String         @id @db.Uuid
+  code         String         @unique // BCP 47: en, hi, mr, gu, bn, ta, te
+  nameEnglish  String @map("name_english")
+  nameNative   String @map("name_native")
+  script       String // ISO 15924: Latn, Deva, Gujr, Beng, Taml, Telu
+  direction    TextDirection  @default(LTR)
+  fallbackCode String? @map("fallback_code")
+  status       LanguageStatus @default(HIDDEN)
+  isDefault    Boolean        @default(false) @map("is_default") // partial UNIQUE WHERE is_default
+  sort         Int            @default(0)
+  fontStackKey String? @map("font_stack_key")
+  createdAt    DateTime       @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  translations     TranslationEntry[]
+  hookVariants     GrowthHookVariant[]
+  promoBlocks      PromoPageBlock[]
+  transliterations NameTransliteration[]
+
+  @@map("languages")
+}
+
+model TranslationEntry {
+  id           String            @id @db.Uuid
+  namespace    String // ui | marketing | email | hook | promo
+  key          String
+  languageCode String @map("language_code")
+  value        String
+  version      Int
+  status       TranslationStatus @default(DRAFT)
+  origin       TranslationOrigin
+  sourceHash   String @map("source_hash") // hash of the English source; a different hash = stale
+  createdBy    String            @db.Uuid @map("created_by")
+  reviewedBy   String?           @db.Uuid @map("reviewed_by")
+  publishedAt  DateTime?         @db.Timestamptz(6) @map("published_at")
+  createdAt    DateTime          @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  language Language @relation(fields: [languageCode], references: [code], onDelete: Restrict)
+
+  // partial UNIQUE (namespace, key, language_code) WHERE status = 'PUBLISHED' -> raw SQL
+  @@unique([namespace, key, languageCode, version])
+  @@index([languageCode, status])
+  @@map("translation_entries")
+}
+
+// Guest and host names in the invitation's script (L-3); the host can correct them.
+model NameTransliteration {
+  id                 String                @id @db.Uuid
+  tenantId           String                @db.Uuid @map("tenant_id")
+  eventId            String                @db.Uuid @map("event_id")
+  guestId            String?               @db.Uuid @map("guest_id")
+  fieldKey           String? @map("field_key") // invitation content path for host-side names; CHECK exactly one of guest_id / field_key
+  sourceText         String @map("source_text")
+  sourceScript       String @map("source_script")
+  targetScript       String @map("target_script")
+  targetLanguageCode String @map("target_language_code")
+  outputText         String @map("output_text")
+  method             TransliterationMethod
+  aiModel            String? @map("ai_model")
+  confidenceBps      Int? @map("confidence_bps")
+  overriddenBy       String?               @db.Uuid @map("overridden_by")
+  overriddenAt       DateTime?             @db.Timestamptz(6) @map("overridden_at")
+  createdAt          DateTime              @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt          DateTime              @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  event    Event    @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  guest    Guest?   @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [targetLanguageCode], references: [code], onDelete: Restrict)
+
+  // UNIQUE (event_id, guest_id, field_key, target_script) NULLS NOT DISTINCT -> raw SQL
+  @@index([eventId, targetScript])
+  @@map("name_transliterations")
+}
+
+// ----------------------------------------------------------------------------- media: music (L-5)
+
+// Copyright-free library only; hosts cannot upload audio (verified images only).
+model MusicTrack {
+  id                 String           @id @db.Uuid
+  title              String
+  artist             String?
+  durationMs         Int @map("duration_ms")
+  storageKey         String @map("storage_key")
+  contentHash        String           @unique @map("content_hash")
+  bytes              BigInt
+  mime               String
+  licenseId          String           @db.Uuid @map("license_id")
+  licenceEvidenceKey String @map("licence_evidence_key") // stored proof of the licence
+  licenceCheckedAt   DateTime?        @db.Timestamptz(6) @map("licence_checked_at")
+  licenceCheckResult String? @map("licence_check_result")
+  status             MusicTrackStatus @default(PENDING_CHECK)
+  moodTags           String[] @map("mood_tags")
+  languageCode       String? @map("language_code")
+  bpm                Int?
+  createdBy          String           @db.Uuid @map("created_by")
+  createdAt          DateTime         @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt          DateTime         @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  license          License                @relation(fields: [licenseId], references: [id], onDelete: Restrict)
+  templateDefaults TemplateMusicDefault[]
+  eventMusic       EventMusic[]
+
+  @@index([status])
+  @@map("music_tracks")
+}
+
+// The licence check runs before publish: a template cannot publish unless its track is APPROVED.
+model TemplateMusicDefault {
+  templateVersionId String   @id @db.Uuid @map("template_version_id")
+  musicTrackId      String   @db.Uuid @map("music_track_id")
+  startOffsetMs     Int      @default(0) @map("start_offset_ms")
+  volumeBps         Int      @default(8000) @map("volume_bps")
+  fadeInMs          Int      @default(1500) @map("fade_in_ms")
+  createdAt         DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  templateVersion TemplateVersion @relation(fields: [templateVersionId], references: [id], onDelete: Cascade)
+  musicTrack      MusicTrack      @relation(fields: [musicTrackId], references: [id], onDelete: Restrict)
+
+  @@map("template_music_defaults")
+}
+
+// The host's choice; guests always get a mute button (bottom corner).
+model EventMusic {
+  id            String           @id @db.Uuid
+  tenantId      String           @db.Uuid @map("tenant_id")
+  eventId       String           @db.Uuid @map("event_id")
+  musicTrackId  String?          @db.Uuid @map("music_track_id") // null = no music
+  source        EventMusicSource
+  startOffsetMs Int              @default(0) @map("start_offset_ms")
+  volumeBps     Int              @default(8000) @map("volume_bps")
+  updatedBy     String           @db.Uuid @map("updated_by")
+  createdAt     DateTime         @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt     DateTime         @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  event      Event       @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  musicTrack MusicTrack? @relation(fields: [musicTrackId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, eventId]) // required for the composite 1:1 with Event
+  @@unique([eventId])
+  @@map("event_music")
+}
+
+// ----------------------------------------------------------------------------- notifications (owner Agent 05)
+
+model ReminderSchedule {
+  id                String           @id @db.Uuid
+  tenantId          String           @db.Uuid @map("tenant_id")
+  eventId           String           @db.Uuid @map("event_id")
+  ceremonyId        String?          @db.Uuid @map("ceremony_id") // null = whole event
+  kind              ReminderKind
+  audience          ReminderAudience
+  delivery          ReminderDelivery
+  messageTemplateId String?          @db.Uuid @map("message_template_id")
+  sendAt            DateTime         @db.Timestamptz(6) @map("send_at")
+  status            ReminderStatus   @default(SCHEDULED)
+  lastRunAt         DateTime?        @db.Timestamptz(6) @map("last_run_at")
+  runCount          Int              @default(0) @map("run_count")
+  createdBy         String           @db.Uuid @map("created_by")
+  createdAt         DateTime         @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt         DateTime         @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  event           Event            @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  ceremony        Ceremony?        @relation(fields: [ceremonyId], references: [id], onDelete: Restrict)
+  messageTemplate MessageTemplate? @relation(fields: [messageTemplateId], references: [id], onDelete: Restrict)
+
+  @@index([status, sendAt])
+  @@index([eventId])
+  @@map("reminder_schedules")
+}
+
+// Only to guests who interacted; a message only with consent for that message type (L-4).
+model ThankYouDispatch {
+  id                String          @id @db.Uuid
+  tenantId          String          @db.Uuid @map("tenant_id")
+  eventId           String          @db.Uuid @map("event_id")
+  guestId           String          @db.Uuid @map("guest_id")
+  trigger           ThankYouTrigger
+  channel           ThankYouChannel
+  consentRecordId   String?         @db.Uuid @map("consent_record_id") // CHECK channel = 'ON_PAGE' OR consent_record_id IS NOT NULL
+  messageTemplateId String?         @db.Uuid @map("message_template_id")
+  status            DispatchStatus  @default(PENDING)
+  providerMessageId String?         @unique @map("provider_message_id")
+  sentAt            DateTime?       @db.Timestamptz(6) @map("sent_at")
+  createdAt         DateTime        @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  event           Event            @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  guest           Guest            @relation(fields: [tenantId, guestId], references: [tenantId, id], onDelete: Cascade)
+  consentRecord   ConsentRecord?   @relation(fields: [consentRecordId], references: [id], onDelete: Restrict)
+  messageTemplate MessageTemplate? @relation(fields: [messageTemplateId], references: [id], onDelete: Restrict)
+
+  @@unique([eventId, guestId, channel])
+  @@map("thank_you_dispatches")
+}
+
+// ----------------------------------------------------------------------------- payments: providers, routing, health (owner Agent 08)
+
+// One row per gateway; change history in audit_log (AUDIT-FIN). Secrets live in the secret manager.
+model ProviderConfig {
+  id                    String          @id @db.Uuid
+  provider              PaymentProvider @unique
+  role                  ProviderRole
+  state                 ProviderState   @default(DISABLED)
+  capabilities          String[] // UPI, CARD, NETBANKING, WALLET, PAYOUTS, REFUNDS
+  credentialsSecretRef  String @map("credentials_secret_ref") // secret-manager path, never the secret
+  webhookSecretRef      String @map("webhook_secret_ref")
+  merchantRefMasked     String? @map("merchant_ref_masked")
+  zeroFeeQuoteRef       String? @map("zero_fee_quote_ref") // PayU: the signed 0% quote; required before ACTIVE / WARM_STANDBY
+  changedBy             String          @db.Uuid @map("changed_by")
+  approvedBy            String?         @db.Uuid @map("approved_by") // maker-checker: CHECK approved_by <> changed_by
+  killSwitchBy          String?         @db.Uuid @map("kill_switch_by")
+  killSwitchAt          DateTime?       @db.Timestamptz(6) @map("kill_switch_at")
+  killSwitchReviewDueAt DateTime?       @db.Timestamptz(6) @map("kill_switch_review_due_at") // = kill_switch_at + 24 h
+  killSwitchReviewedBy  String?         @db.Uuid @map("kill_switch_reviewed_by")
+  killSwitchReviewedAt  DateTime?       @db.Timestamptz(6) @map("kill_switch_reviewed_at")
+  reason                String
+  lockVersion           Int             @default(0) @map("lock_version")
+  createdAt             DateTime        @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt             DateTime        @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  @@map("provider_configs")
+}
+
+// Per-method routing for new checkouts and payout batches; failover follows provider_health.
+model RoutingRule {
+  id              String             @id @db.Uuid
+  purpose         RoutingPurpose
+  method          PaymentMethodClass
+  priority        Int // 1 = first choice
+  provider        PaymentProvider
+  weightBps       Int                @default(10000) @map("weight_bps")
+  minAmountPaise  BigInt? @map("min_amount_paise")
+  maxAmountPaise  BigInt? @map("max_amount_paise")
+  failoverEnabled Boolean            @default(true) @map("failover_enabled")
+  status          RuleStatus         @default(DRAFT)
+  version         Int
+  validFrom       DateTime           @db.Timestamptz(6) @map("valid_from")
+  validTo         DateTime?          @db.Timestamptz(6) @map("valid_to")
+  createdBy       String             @db.Uuid @map("created_by")
+  approvedBy      String?            @db.Uuid @map("approved_by")
+  reason          String
+  createdAt       DateTime           @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  // EXCLUDE overlapping validity per (purpose, method, priority) -> raw SQL
+  @@unique([purpose, method, priority, version])
+  @@map("routing_rules")
+}
+
+model ProviderHealth {
+  provider      PaymentProvider
+  method        PaymentMethodClass
+  source        HealthSource
+  windowStart   DateTime             @db.Timestamptz(6) @map("window_start")
+  windowSeconds Int @map("window_seconds")
+  attempts      Int
+  successes     Int
+  errorRateBps  Int @map("error_rate_bps")
+  p95LatencyMs  Int? @map("p95_latency_ms")
+  status        ProviderHealthStatus
+  createdAt     DateTime             @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  @@id([provider, method, source, windowStart])
+  @@index([windowStart])
+  @@map("provider_health")
+}
+
+// ----------------------------------------------------------------------------- gifts (OD-04; owner Agent 08)
+
+// The host's UPI payee shown to guests ("goes to: <name>, verified"). The platform never
+// holds gift money. A change needs step-up re-auth, then a cooling period (default 24 h).
+model HostUpiPayee {
+  id                      String             @id @db.Uuid
+  tenantId                String             @db.Uuid @map("tenant_id")
+  workspaceId             String             @db.Uuid @map("workspace_id")
+  vpaCiphertext           Bytes @map("vpa_ciphertext")
+  vpaKeyId                String @map("vpa_key_id")
+  vpaHash                 Bytes @map("vpa_hash") // HMAC, for duplicate and risk checks
+  vpaMasked               String @map("vpa_masked")
+  verifiedPayeeName       String? @map("verified_payee_name") // from VPA validation through the gateway
+  nameVerifiedAt          DateTime?          @db.Timestamptz(6) @map("name_verified_at")
+  verificationProvider    PaymentProvider? @map("verification_provider")
+  verificationRef         String? @map("verification_ref")
+  nameMatchesHost         Boolean? @map("name_matches_host") // false raises the risk signal UPI_NAME_MISMATCH
+  status                  HostUpiPayeeStatus @default(PENDING_VERIFICATION)
+  stepUpAuthAt            DateTime           @db.Timestamptz(6) @map("step_up_auth_at")
+  changedAt               DateTime           @db.Timestamptz(6) @map("changed_at")
+  coolingUntil            DateTime           @db.Timestamptz(6) @map("cooling_until") // >= changed_at + gifts.upi_change_cooling_hours
+  alertsSentAt            DateTime?          @db.Timestamptz(6) @map("alerts_sent_at")
+  previousPayeeId         String?            @db.Uuid @map("previous_payee_id")
+  providerLinkedAccountId String? @map("provider_linked_account_id") // G2-reserved; CHECK IS NULL at launch
+  createdBy               String             @db.Uuid @map("created_by")
+  createdAt               DateTime           @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt               DateTime           @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  workspace     Workspace           @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: Restrict)
+  previous      HostUpiPayee?       @relation("PayeeChain", fields: [previousPayeeId], references: [id], onDelete: Restrict)
+  next          HostUpiPayee[]      @relation("PayeeChain")
+  shagunEntries ShagunLedgerEntry[]
+
+  // partial UNIQUE (workspace_id) WHERE status = 'ACTIVE'; same WHERE status = 'COOLING' -> raw SQL
+  @@index([vpaHash])
+  @@map("host_upi_payees")
+}
+
+// Guest-declared, host-confirmed record of shagun. A record only, not a balance: no fee,
+// net, payment, transfer or journal columns by design (OD-04). Amounts are never public.
+model ShagunLedgerEntry {
+  id                  String             @id @db.Uuid
+  tenantId            String             @db.Uuid @map("tenant_id")
+  eventId             String             @db.Uuid @map("event_id")
+  guestId             String?            @db.Uuid @map("guest_id")
+  hostUpiPayeeId      String             @db.Uuid @map("host_upi_payee_id") // the payee shown when the guest declared
+  senderDisplayName   String @map("sender_display_name")
+  isAnonymous         Boolean            @default(false) @map("is_anonymous")
+  showNamePublicly    Boolean            @default(false) @map("show_name_publicly")
+  showMessagePublicly Boolean            @default(false) @map("show_message_publicly")
+  message             String?
+  declaredAmountPaise BigInt @map("declared_amount_paise") // CHECK > 0
+  currency            String             @default("INR") @db.Char(3)
+  guestUpiRef         String? @map("guest_upi_ref") // UTR typed by the guest; unverified
+  declaredAt          DateTime           @db.Timestamptz(6) @map("declared_at")
+  hostConfirmation    ShagunConfirmation @default(UNCONFIRMED) @map("host_confirmation")
+  hostConfirmedAt     DateTime?          @db.Timestamptz(6) @map("host_confirmed_at")
+  hostConfirmedBy     String?            @db.Uuid @map("host_confirmed_by")
+  createdAt           DateTime           @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt           DateTime           @updatedAt @db.Timestamptz(6) @map("updated_at")
+  deletedAt           DateTime?          @db.Timestamptz(6) @map("deleted_at")
+
+  event Event        @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  guest Guest?       @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  payee HostUpiPayee @relation(fields: [hostUpiPayeeId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, eventId, declaredAt])
+  @@map("shagun_ledger")
+}
+
+// ----------------------------------------------------------------------------- pricing toolkit: regional/language prices and bundles (T-029, owner L-8)
+
+enum PriceScopeKind {
+  REGION
+  LANGUAGE
+}
+
+model PriceScope {
+  id        String         @id @db.Uuid
+  kind      PriceScopeKind
+  code      String // e.g. "IN-MH" (state) or "ta" (language)
+  label     Json // i18n labels
+  status    String         @default("ACTIVE")
+  createdAt DateTime       @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  prices ScopedPrice[]
+
+  @@unique([kind, code])
+  @@map("price_scopes")
+}
+
+model ScopedPrice {
+  id        String    @id @db.Uuid
+  productId String    @db.Uuid @map("product_id")
+  scopeId   String    @db.Uuid @map("scope_id")
+  currency  String    @db.Char(3)
+  version   Int
+  basePaise BigInt @map("base_paise")
+  salePaise BigInt? @map("sale_paise")
+  validFrom DateTime  @db.Timestamptz(6) @map("valid_from")
+  validTo   DateTime? @db.Timestamptz(6) @map("valid_to")
+  createdBy String    @db.Uuid @map("created_by")
+  reason    String
+  createdAt DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  product Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+  scope   PriceScope @relation(fields: [scopeId], references: [id], onDelete: Restrict)
+
+  // Same rules as product_prices: CHECK sale <= base; EXCLUDE overlapping validity per (product_id, scope_id, currency) -> raw SQL;
+  // rows immutable; the 30-day reference price is computed per scope.
+  @@unique([productId, scopeId, currency, version])
+  @@index([productId, scopeId, currency, validFrom])
+  @@map("scoped_prices")
+}
+
+model BundleItem {
+  id                 String @id @db.Uuid
+  bundleProductId    String @db.Uuid @map("bundle_product_id")
+  componentProductId String @db.Uuid @map("component_product_id")
+  quantity           Int    @default(1)
+
+  bundle    Product @relation("BundleParent", fields: [bundleProductId], references: [id], onDelete: Restrict)
+  component Product @relation("BundleComponent", fields: [componentProductId], references: [id], onDelete: Restrict)
+
+  // Trigger: bundle product kind = BUNDLE; component kind <> BUNDLE; quantity >= 1. Bundle price lives in product_prices.
+  @@unique([bundleProductId, componentProductId])
+  @@map("bundle_items")
+}
+
+// ----------------------------------------------------------------------------- automatic template QA (T-029, owner L-6)
+
+enum TemplateQaRunStatus {
+  QUEUED
+  RUNNING
+  PASSED
+  FAILED
+  ERROR
+}
+
+enum QaSeverity {
+  BLOCKER
+  MAJOR
+  MINOR
+  INFO
+}
+
+model TemplateQaRun {
+  id                String              @id @db.Uuid
+  templateVersionId String              @db.Uuid @map("template_version_id")
+  matrix            Json // devices, browsers, in-app browsers, 7 languages, name lengths, network profiles, ceremony combinations, budgets, licences
+  status            TemplateQaRunStatus @default(QUEUED)
+  startedAt         DateTime?           @db.Timestamptz(6) @map("started_at")
+  finishedAt        DateTime?           @db.Timestamptz(6) @map("finished_at")
+  triggeredBy       String?             @db.Uuid @map("triggered_by")
+  createdAt         DateTime            @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  templateVersion TemplateVersion     @relation(fields: [templateVersionId], references: [id], onDelete: Restrict)
+  findings        TemplateQaFinding[]
+
+  // Publishing requires the latest run for the version to be PASSED (no BLOCKER findings).
+  @@index([templateVersionId, createdAt])
+  @@map("template_qa_runs")
+}
+
+model TemplateQaFinding {
+  id        String     @id @db.Uuid
+  runId     String     @db.Uuid @map("run_id")
+  checkType String @map("check_type") // render, layout_overflow, contrast, perf_budget, licence, language, combination, webview
+  context   Json // device, browser, language, ceremony combination, network
+  severity  QaSeverity
+  message   String
+  artifacts Json? // screenshot/video/trace refs in storage
+  createdAt DateTime   @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  run TemplateQaRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId, severity])
+  @@map("template_qa_findings")
+}
+
+// =============================================================================
+//  T-036 (2026-11-11): the 37 tables catalogued in DATA_MODEL.md that were not drafted
+//  at the v1.0 freeze. Release classification (Bible §3 and §25.2; FR priorities):
+//
+//    R1  WP-11 photo gallery and downloads: media_items, media_derivatives,
+//        media_moderation_actions, media_likes, media_access_log,
+//        media_download_purchases, media_download_purchase_items
+//        (media_comments was drafted here and removed by T-037: likes only, L-29)
+//    R1  trust and safety (gallery reports and takedowns, FR-SOC-06, C-6):
+//        content_reports, takedown_actions, takedown_preservations
+//    R1  WP-12 influencer program: influencers, referral_links, referral_clicks,
+//        attributions, commission_agreements, commissions, commission_adjustments,
+//        tax_rules_tds, payee_tds_ledger, payees, payout_requests, payouts, payout_items
+//    R1  messaging and privacy: notifications (L-26; launch channels IN_APP, EMAIL and
+//        WEB_PUSH per L-30, with push_subscriptions added by T-037),
+//        rights_requests (DPDP workflow, ADR-009 A1), retention_runs (retention worker)
+//    R1  payments and ledger: credit_notes (FR-PAY-08), account_daily_balances,
+//        reconciliation_runs, reconciliation_items (FR-PAY-07)
+//    R1  platform: ai_usage (FR-AI-10 quotas)
+//    Later  seo_pages, seo_page_versions, redirects, search_console_snapshots (SEO centre,
+//        R2 per OD-26), support_case_links (helpdesk integration, R2, OD-16)
+//
+//  Columns added while drafting, beyond the catalogue (recorded in DATA_MODEL.md §14):
+//    tenant_id on media_download_purchase_items, commission_adjustments, payee_tds_ledger,
+//    payouts and payout_items (RLS); requested_by on payout_requests (the maker-checker
+//    CHECK needs it); accrual_journal_id on commissions, journal_id on payouts (ledger
+//    linkage, invariant 3); destination_kind on payees; invoice_id on credit_notes
+//    (a credit note always references the original invoice); purchase_id on
+//    media_access_log; dedupe_key on notifications (L-26 bursts coalesce);
+//    details on content_reports; handled_by on rights_requests; event_id on ai_usage.
+//
+//  L-24 and L-25 (owner decisions 2026-11-11, propagated by T-037 on 2026-11-13): media_items
+//  keeps one stored photo per upload (the compressed one, in storage_key); the host's locked
+//  gallery view is derived from media_download_purchases, not stored. L-25a is closed
+//  (L-27, L-28, L-30).
+// =============================================================================
+
+// ----------------------------------------------------------------------------- T-036 enums
+
+enum UploaderKind {
+  GUEST
+  HOST
+  CO_HOST
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO // behind a feature flag; photos only at launch (OD-13)
+}
+
+enum MediaItemStatus {
+  UPLOADING
+  QUARANTINED
+  PROCESSING
+  READY
+  FAILED
+  REJECTED_SCAN
+}
+
+// L-28: no host approval. A photo that passes the upload scan becomes APPROVED and is shown at
+// once; PENDING = not yet scanned, or sent to staff review by the scan (NEEDS_REVIEW);
+// HIDDEN_REPORTED = hidden on report pending staff review (trust_safety.hide_on_report).
+enum MediaModerationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REMOVED
+  HIDDEN_REPORTED
+}
+
+enum MediaDerivativeKind {
+  THUMBNAIL
+  PREVIEW_WATERMARKED
+  RESPONSIVE
+  HLS
+  POSTER
+}
+
+// L-28 actors: SYSTEM (scan outcome), STAFF (review, hide on report, takedown), the uploader
+// (self-delete, BR-63) and the host (removal, FR-MED-06). There is no host approval step.
+enum MediaModerationActionKind {
+  APPROVE
+  REJECT
+  HIDE
+  UNHIDE
+  REMOVE
+  RESTORE
+}
+
+enum MediaAccessAction {
+  VIEW_SIGNED
+  DOWNLOAD_SIGNED
+}
+
+enum DownloadScope {
+  ALL_APPROVED
+  SELECTED
+}
+
+enum DownloadPurchaseStatus {
+  PENDING_PAYMENT
+  PAID
+  EXPORTING
+  READY
+  EXPIRED
+  FAILED
+  REFUNDED
+}
+
+// COMMENT removed by T-037: photo comments are not built (L-29).
+enum ReportTargetType {
+  MEDIA
+  BLESSING
+  INVITATION
+}
+
+enum ReporterKind {
+  GUEST_TOKEN
+  USER
+  STAFF
+  ANONYMOUS
+  AUTHORITY // government or court order
+}
+
+enum ReportCategory {
+  CSAM
+  NCII
+  ABUSE
+  COPYRIGHT
+  SPAM
+  LEGAL_ORDER
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  TRIAGED
+  ACTIONED
+  REJECTED
+  ESCALATED
+}
+
+enum TakedownActionKind {
+  HIDE
+  REMOVE
+  RESTORE
+  BLOCK_UPLOADER
+}
+
+enum TakedownBasis {
+  REPORT
+  GOVT_ORDER
+  COURT_ORDER
+  PROACTIVE_SCAN
+}
+
+enum InfluencerStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum ReferralLinkStatus {
+  ACTIVE
+  PAUSED
+  RETIRED
+}
+
+enum AttributionModel {
+  LAST_TOUCH
+}
+
+enum TouchType {
+  CLICK
+  CODE
+}
+
+enum AgreementScope {
+  PLATFORM_DEFAULT
+  INFLUENCER_DEFAULT
+  TEMPLATE
+  CAMPAIGN
+}
+
+enum CommissionBase {
+  NET_EX_TAX
+}
+
+enum CommissionStatus {
+  PENDING
+  APPROVED
+  PAYABLE
+  PAID
+  REVERSED
+  HELD
+}
+
+enum CommissionAdjustmentKind {
+  REFUND_CLAWBACK
+  CHARGEBACK
+  MANUAL
+}
+
+enum TdsTiming {
+  ON_CREDIT
+  ON_PAYMENT
+}
+
+enum PayeeKind {
+  INFLUENCER // the only kind: no media owner, no host (OD-07, OD-04)
+}
+
+enum PayeeStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum PayoutMode {
+  AUTO
+  MANUAL
+}
+
+enum PayoutRequestStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  PROCESSING
+  PAID
+  FAILED
+}
+
+enum PayoutStatus {
+  INITIATED
+  PROCESSING
+  PAID
+  FAILED
+  REVERSED
+}
+
+// L-30: IN_APP, EMAIL and WEB_PUSH at launch; WHATSAPP and SMS reserved for later (L-7).
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  WEB_PUSH // browser web push through push_subscriptions (L-30)
+  WHATSAPP // later; the platform WhatsApp API is not built at launch (L-7)
+  SMS // later (L-7)
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  SUPPRESSED
+}
+
+enum RightsRequestType {
+  ACCESS
+  CORRECTION
+  ERASURE
+  NOMINATION
+  GRIEVANCE
+  WITHDRAW
+}
+
+enum RightsRequestStatus {
+  RECEIVED
+  IDENTITY_PENDING
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+  ESCALATED
+}
+
+enum RetentionRunStatus {
+  RUNNING
+  DONE
+  FAILED
+}
+
+enum ReconciliationRunStatus {
+  RUNNING
+  MATCHED
+  MISMATCHED
+  RESOLVED
+  FAILED
+}
+
+enum ReconciliationItemKind {
+  MISSING_IN_LEDGER
+  MISSING_AT_PROVIDER
+  AMOUNT_MISMATCH
+  FEE_MISMATCH
+  DUPLICATE
+}
+
+enum ReconciliationResolution {
+  PENDING
+  ADJUSTED
+  PROVIDER_CORRECTED
+  WRITTEN_OFF
+  IGNORED
+}
+
+enum SeoPageStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SupportCaseStatus {
+  OPEN
+  PENDING
+  RESOLVED
+  CLOSED
+}
+
+// ----------------------------------------------------------------------------- T-036: media, social, media sales (R1, WP-11)
+
+model MediaItem {
+  id                 String                @id @db.Uuid
+  tenantId           String                @db.Uuid @map("tenant_id")
+  eventId            String                @db.Uuid @map("event_id")
+  uploaderKind       UploaderKind @map("uploader_kind")
+  uploaderGuestId    String?               @db.Uuid @map("uploader_guest_id")
+  uploaderUserId     String?               @db.Uuid @map("uploader_user_id") // host or co-host; users FK in SQL
+  kind               MediaKind             @default(IMAGE)
+  status             MediaItemStatus       @default(UPLOADING)
+  moderationStatus   MediaModerationStatus @default(PENDING) @map("moderation_status")
+  // L-24: the stored photo is the upload re-encoded and compressed lightly to the admin-set
+  // level (settings media.compression.*, about the Instagram level); no camera original is
+  // kept, so the host's paid download is this photo. Renamed from originalStorageKey by T-037.
+  storageKey         String @map("storage_key")
+  bytes              Int
+  mime               String
+  width              Int?
+  height             Int?
+  durationMs         Int? @map("duration_ms") // VIDEO only
+  sha256             String // hex; dedupe per event
+  phash              String? // perceptual hash for near-duplicate and fraud similarity
+  isSynthetic        Boolean               @default(false) @map("is_synthetic") // AI-generated label (IT Rules 2026)
+  c2paManifestKey    String? @map("c2pa_manifest_key")
+  createdAt          DateTime              @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt          DateTime              @updatedAt @db.Timestamptz(6) @map("updated_at")
+  deletedAt          DateTime?             @db.Timestamptz(6) @map("deleted_at")
+
+  event             Event                       @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  uploaderGuest     Guest?                      @relation(fields: [uploaderGuestId], references: [id], onDelete: SetNull)
+  derivatives       MediaDerivative[]
+  moderationActions MediaModerationAction[]
+  likes             MediaLike[] // likes only; photo comments removed by T-037 (L-29)
+  accessLog         MediaAccessLog[]
+  purchaseItems     MediaDownloadPurchaseItem[]
+  scans             ModerationScan[]
+
+  // CHECK exactly one of uploader_guest_id / uploader_user_id (by uploader_kind) -> raw SQL
+  @@unique([tenantId, id])
+  @@unique([eventId, sha256])
+  @@index([eventId, moderationStatus, createdAt])
+  @@index([uploaderGuestId])
+  @@map("media_items")
+}
+
+model MediaDerivative {
+  id          String              @id @db.Uuid
+  tenantId    String              @db.Uuid @map("tenant_id")
+  mediaItemId String              @db.Uuid @map("media_item_id")
+  kind        MediaDerivativeKind
+  storageKey  String @map("storage_key")
+  width       Int?
+  height      Int?
+  bytes       Int
+  createdAt   DateTime            @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  mediaItem MediaItem @relation(fields: [tenantId, mediaItemId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([mediaItemId, kind])
+  @@map("media_derivatives")
+}
+
+model MediaModerationAction {
+  id          String                    @id @db.Uuid
+  tenantId    String                    @db.Uuid @map("tenant_id")
+  mediaItemId String                    @db.Uuid @map("media_item_id")
+  action      MediaModerationActionKind
+  actorKind   ActorKind @map("actor_kind")
+  actorId     String?                   @db.Uuid @map("actor_id") // null for SYSTEM
+  reason      String?
+  createdAt   DateTime                  @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  mediaItem MediaItem @relation(fields: [tenantId, mediaItemId], references: [tenantId, id], onDelete: Restrict)
+
+  // append-only trigger -> raw SQL
+  @@index([mediaItemId, createdAt])
+  @@map("media_moderation_actions")
+}
+
+model MediaLike {
+  id                  String   @id @db.Uuid
+  tenantId            String   @db.Uuid @map("tenant_id")
+  mediaItemId         String   @db.Uuid @map("media_item_id")
+  likerGuestId        String?  @db.Uuid @map("liker_guest_id")
+  likerUserId         String?  @db.Uuid @map("liker_user_id")
+  displayNameSnapshot String @map("display_name_snapshot") // BR-91
+  createdAt           DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  mediaItem MediaItem @relation(fields: [tenantId, mediaItemId], references: [tenantId, id], onDelete: Cascade)
+
+  // partial UNIQUE (media_item_id, liker_guest_id) WHERE liker_guest_id IS NOT NULL and the
+  // same for liker_user_id; CHECK exactly one liker reference -> raw SQL
+  @@index([mediaItemId])
+  @@map("media_likes")
+}
+
+// MediaComment (media_comments) removed by T-037 (L-29): likes only. Comments on photos came
+// from the original build prompt, not from the owner. Blessings on the invitation stay.
+
+// Signed-URL issuance and download log (ADR-010 §5). Partitioned monthly by issued_at.
+model MediaAccessLog {
+  id            String            @db.Uuid
+  tenantId      String            @db.Uuid @map("tenant_id")
+  mediaItemId   String            @db.Uuid @map("media_item_id")
+  purchaseId    String?           @db.Uuid @map("purchase_id") // set for DOWNLOAD_SIGNED
+  viewerRefHash Bytes @map("viewer_ref_hash") // HMAC of the guest token or user id; never the token
+  action        MediaAccessAction
+  issuedAt      DateTime          @default(now()) @db.Timestamptz(6) @map("issued_at")
+  ipPrefixHash  Bytes? @map("ip_prefix_hash") // never a raw IP
+
+  mediaItem MediaItem @relation(fields: [tenantId, mediaItemId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([issuedAt, id])
+  @@index([mediaItemId, issuedAt])
+  @@map("media_access_log")
+}
+
+// Entitlement-backed photo export. All revenue is platform revenue (OD-07); the only share is
+// the referred-host influencer commission, accrued per order item in commissions (OD-09).
+// L-25: the host's gallery shows photos locked until a purchase for the event is PAID or
+// later; that state is derived from this table, never stored on media_items.
+model MediaDownloadPurchase {
+  id               String                 @id @db.Uuid
+  tenantId         String                 @db.Uuid @map("tenant_id")
+  eventId          String                 @db.Uuid @map("event_id")
+  orderId          String                 @unique @db.Uuid @map("order_id")
+  buyerUserId      String                 @db.Uuid @map("buyer_user_id")
+  scope            DownloadScope
+  itemCount        Int @map("item_count")
+  status           DownloadPurchaseStatus @default(PENDING_PAYMENT)
+  exportStorageKey String? @map("export_storage_key")
+  expiresAt        DateTime?              @db.Timestamptz(6) @map("expires_at") // link expiry, admin setting (FR-DL-03)
+  downloadCount    Int                    @default(0) @map("download_count")
+  downloadLimit    Int? @map("download_limit")
+  exportedAt       DateTime?              @db.Timestamptz(6) @map("exported_at")
+  createdAt        DateTime               @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt        DateTime               @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  event Event                       @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  order Order                       @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: Restrict)
+  items MediaDownloadPurchaseItem[]
+
+  // CHECK item_count >= 0, download_count >= 0, download_limit > 0 -> raw SQL
+  @@unique([tenantId, orderId])
+  @@index([eventId, status])
+  @@map("media_download_purchases")
+}
+
+model MediaDownloadPurchaseItem {
+  tenantId    String @db.Uuid @map("tenant_id")
+  purchaseId  String @db.Uuid @map("purchase_id")
+  mediaItemId String @db.Uuid @map("media_item_id")
+
+  purchase  MediaDownloadPurchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  mediaItem MediaItem             @relation(fields: [tenantId, mediaItemId], references: [tenantId, id], onDelete: Restrict)
+
+  // A photo removed after purchase but before export is excluded (UJ-07.F2); the row stays.
+  @@id([purchaseId, mediaItemId])
+  @@map("media_download_purchase_items")
+}
+
+// ----------------------------------------------------------------------------- T-036: trust and safety (R1)
+
+model ContentReport {
+  id              String           @id @db.Uuid
+  tenantId        String           @db.Uuid @map("tenant_id")
+  targetType      ReportTargetType @map("target_type")
+  targetId        String           @db.Uuid @map("target_id")
+  reporterKind    ReporterKind @map("reporter_kind")
+  reporterRefHash Bytes? @map("reporter_ref_hash") // HMAC of the guest token, user id or contact; null for ANONYMOUS
+  category        ReportCategory
+  details         String?
+  slaDueAt        DateTime         @db.Timestamptz(6) @map("sla_due_at") // IT Rules clock, set from the category
+  status          ReportStatus     @default(OPEN)
+  resolution      String?
+  resolvedBy      String?          @db.Uuid @map("resolved_by")
+  resolvedAt      DateTime?        @db.Timestamptz(6) @map("resolved_at")
+  createdAt       DateTime         @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  takedowns TakedownAction[]
+
+  // Hide-on-report (trust_safety.hide_on_report, live setting) is applied by the service on insert.
+  @@index([status, slaDueAt])
+  @@index([targetType, targetId])
+  @@map("content_reports")
+}
+
+model TakedownAction {
+  id         String             @id @db.Uuid
+  tenantId   String             @db.Uuid @map("tenant_id")
+  reportId   String?            @db.Uuid @map("report_id") // null for PROACTIVE_SCAN
+  targetType ReportTargetType @map("target_type")
+  targetId   String             @db.Uuid @map("target_id")
+  action     TakedownActionKind
+  basis      TakedownBasis
+  orderRef   String? @map("order_ref") // government or court order reference
+  executedBy String?            @db.Uuid @map("executed_by") // null = automated scan path
+  executedAt DateTime           @default(now()) @db.Timestamptz(6) @map("executed_at")
+  slaMet     Boolean? @map("sla_met")
+  createdAt  DateTime           @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  report        ContentReport?         @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  preservations TakedownPreservation[]
+
+  // append-only trigger; CHECK basis IN (GOVT_ORDER, COURT_ORDER) => order_ref IS NOT NULL -> raw SQL
+  @@index([targetType, targetId, executedAt])
+  @@map("takedown_actions")
+}
+
+// 180-day preservation vault (IT Rules). CSAM material is preserved and reported per the
+// POCSO procedure and never served. Isolated bucket; restricted role only.
+model TakedownPreservation {
+  id               String           @id @db.Uuid
+  takedownActionId String           @db.Uuid @map("takedown_action_id")
+  targetType       ReportTargetType @map("target_type")
+  targetId         String           @db.Uuid @map("target_id")
+  storageKey       String @map("storage_key")
+  preservedUntil   DateTime         @db.Timestamptz(6) @map("preserved_until")
+  legalHold        Boolean          @default(false) @map("legal_hold")
+  createdAt        DateTime         @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  takedownAction TakedownAction @relation(fields: [takedownActionId], references: [id], onDelete: Restrict)
+
+  @@index([preservedUntil])
+  @@map("takedown_preservations")
+}
+
+// ----------------------------------------------------------------------------- T-036: influencers, attribution, commissions, payouts (R1, WP-12)
+
+// Instant signup, no approval step (ADR-020). Verification is just in time, at the first
+// payout request (L-12), in influencer_verifications.
+model Influencer {
+  id                  String                       @id @db.Uuid
+  tenantId            String                       @db.Uuid @map("tenant_id")
+  userId              String                       @unique @db.Uuid @map("user_id")
+  status              InfluencerStatus             @default(ACTIVE)
+  verificationStatus  InfluencerVerificationStatus @default(NOT_REQUIRED) @map("verification_status") // mirror of the latest attempt
+  tierCode            String? @map("tier_code") // R2 affiliate tiers; data, not enum
+  agreementVersion    Int? @map("agreement_version")
+  agreementAcceptedAt DateTime?                    @db.Timestamptz(6) @map("agreement_accepted_at")
+  payeeId             String?                      @unique @db.Uuid @map("payee_id") // set when the first verification is approved
+  createdAt           DateTime                     @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt           DateTime                     @updatedAt @db.Timestamptz(6) @map("updated_at")
+  deletedAt           DateTime?                    @db.Timestamptz(6) @map("deleted_at")
+
+  user              User                      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  payee             Payee?                    @relation(fields: [payeeId], references: [id], onDelete: Restrict)
+  socialProfiles    InfluencerSocialProfile[]
+  verifications     InfluencerVerification[]
+  referralLinks     ReferralLink[]
+  attributions      Attribution[]
+  agreements        CommissionAgreement[]
+  commissions       Commission[]
+  collabSubmissions CollabSubmission[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, status])
+  @@map("influencers")
+}
+
+model ReferralLink {
+  id              String             @id @db.Uuid
+  tenantId        String             @db.Uuid @map("tenant_id")
+  influencerId    String             @db.Uuid @map("influencer_id")
+  code            String             @unique @db.Citext // promo / referral code, also the QR target
+  campaignId      String?            @db.Uuid @map("campaign_id")
+  templateId      String?            @db.Uuid @map("template_id")
+  destinationPath String             @default("/") @map("destination_path") // internal path only; CHECK ^/[^/] in SQL
+  status          ReferralLinkStatus @default(ACTIVE)
+  validFrom       DateTime?          @db.Timestamptz(6) @map("valid_from")
+  validTo         DateTime?          @db.Timestamptz(6) @map("valid_to")
+  createdAt       DateTime           @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt       DateTime           @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  influencer   Influencer    @relation(fields: [tenantId, influencerId], references: [tenantId, id], onDelete: Restrict)
+  campaign     Campaign?     @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  template     Template?     @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  attributions Attribution[]
+
+  @@index([influencerId, status])
+  @@map("referral_links")
+}
+
+// Consent-gated click capture (BR-21). Lives in the SEPARATE analytics instance with
+// analytics_events (ADR-012 Amendment 1), so it has no foreign keys. Attribution is resolved
+// at order creation from the server-side touch record, never from this table.
+model ReferralClick {
+  id             String   @db.Uuid
+  occurredAt     DateTime @db.Timestamptz(6) @map("occurred_at")
+  referralLinkId String   @db.Uuid @map("referral_link_id")
+  anonId         String? @map("anon_id")
+  sessionId      String? @map("session_id")
+  landingPath    String @map("landing_path")
+  utm            Json?
+  isBot          Boolean  @default(false) @map("is_bot")
+
+  @@id([occurredAt, id])
+  @@index([referralLinkId, occurredAt])
+  @@map("referral_clicks")
+}
+
+// Frozen at order creation (BR-23): a referred host's order carries exactly one attribution.
+model Attribution {
+  id             String           @id @db.Uuid
+  tenantId       String           @db.Uuid @map("tenant_id")
+  orderId        String           @unique @db.Uuid @map("order_id")
+  referralLinkId String?          @db.Uuid @map("referral_link_id") // null when attributed by a typed code that has no link row
+  influencerId   String           @db.Uuid @map("influencer_id")
+  model          AttributionModel @default(LAST_TOUCH)
+  touchType      TouchType @map("touch_type")
+  touchedAt      DateTime         @db.Timestamptz(6) @map("touched_at")
+  windowDays     Int @map("window_days")
+  createdAt      DateTime         @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  order        Order         @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: Restrict)
+  referralLink ReferralLink? @relation(fields: [referralLinkId], references: [id], onDelete: Restrict)
+  influencer   Influencer    @relation(fields: [tenantId, influencerId], references: [tenantId, id], onDelete: Restrict)
+  commissions  Commission[]
+
+  // immutable row -> raw SQL
+  @@unique([tenantId, orderId])
+  @@index([influencerId, createdAt])
+  @@map("attributions")
+}
+
+// Versioned commission rates (BR-25, BR-31); one row per version, immutable.
+model CommissionAgreement {
+  id           String         @id @db.Uuid
+  tenantId     String         @db.Uuid @map("tenant_id")
+  influencerId String?        @db.Uuid @map("influencer_id") // null = platform default
+  scope        AgreementScope
+  templateId   String?        @db.Uuid @map("template_id")
+  campaignId   String?        @db.Uuid @map("campaign_id")
+  version      Int
+  rateBps      Int? @map("rate_bps") // exactly one of rate_bps / flat_paise (CHECK in SQL)
+  flatPaise    BigInt? @map("flat_paise")
+  base         CommissionBase @default(NET_EX_TAX)
+  holdDays     Int @map("hold_days")
+  capPaise     BigInt? @map("cap_paise")
+  validFrom    DateTime       @db.Timestamptz(6) @map("valid_from")
+  validTo      DateTime?      @db.Timestamptz(6) @map("valid_to")
+  status       RuleStatus     @default(DRAFT)
+  createdBy    String         @db.Uuid @map("created_by")
+  approvedBy   String?        @db.Uuid @map("approved_by")
+  reason       String?
+  createdAt    DateTime       @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  influencer  Influencer?  @relation(fields: [influencerId], references: [id], onDelete: Restrict)
+  template    Template?    @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  campaign    Campaign?    @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  commissions Commission[]
+
+  // EXCLUDE overlapping validity per (scope, influencer_id, template_id, campaign_id) for ACTIVE rows;
+  // CHECK scope <-> target columns; maker-checker CHECK; immutable -> raw SQL
+  @@index([scope, influencerId, templateId, campaignId, validFrom])
+  @@map("commission_agreements")
+}
+
+// Accrual per order item at capture (J-COMMISSION_ACCRUAL). Amounts never change: a
+// correction is a commission_adjustments row (BR-32).
+model Commission {
+  id               String           @id @db.Uuid
+  tenantId         String           @db.Uuid @map("tenant_id")
+  influencerId     String           @db.Uuid @map("influencer_id")
+  orderItemId      String           @db.Uuid @map("order_item_id")
+  attributionId    String           @db.Uuid @map("attribution_id")
+  agreementId      String           @db.Uuid @map("agreement_id") // the version row used (invariant 3)
+  basePaise        BigInt @map("base_paise")
+  amountPaise      BigInt @map("amount_paise")
+  currency         String           @db.Char(3)
+  status           CommissionStatus @default(PENDING)
+  eligibleAt       DateTime?        @db.Timestamptz(6) @map("eligible_at") // hold_days after capture
+  heldReason       String? @map("held_reason")
+  accrualJournalId String?          @db.Uuid @map("accrual_journal_id") // ledger_journals COMMISSION_ACCRUAL
+  createdAt        DateTime         @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  influencer  Influencer             @relation(fields: [tenantId, influencerId], references: [tenantId, id], onDelete: Restrict)
+  orderItem   OrderItem              @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  attribution Attribution            @relation(fields: [attributionId], references: [id], onDelete: Restrict)
+  agreement   CommissionAgreement    @relation(fields: [agreementId], references: [id], onDelete: Restrict)
+  adjustments CommissionAdjustment[]
+  payoutItems PayoutItem[]
+
+  // CHECK base_paise >= 0 AND amount_paise >= 0; amounts immutable (trigger) -> raw SQL
+  @@unique([orderItemId, influencerId])
+  @@index([influencerId, status])
+  @@index([status, eligibleAt])
+  @@map("commissions")
+}
+
+model CommissionAdjustment {
+  id           String                   @id @db.Uuid
+  tenantId     String                   @db.Uuid @map("tenant_id")
+  commissionId String                   @db.Uuid @map("commission_id")
+  kind         CommissionAdjustmentKind
+  amountPaise  BigInt @map("amount_paise") // signed; a clawback is negative
+  reason       String
+  journalId    String?                  @db.Uuid @map("journal_id") // COMMISSION_REVERSAL or ADJUSTMENT
+  createdBy    String?                  @db.Uuid @map("created_by") // null = system (refund or chargeback path)
+  createdAt    DateTime                 @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  commission Commission @relation(fields: [commissionId], references: [id], onDelete: Restrict)
+
+  // append-only trigger -> raw SQL
+  @@index([commissionId])
+  @@map("commission_adjustments")
+}
+
+// Versioned TDS rules for influencer commissions and bonuses only (2% at launch, ADR-020;
+// IT Act 2025 s.393 mapping, CA-owned ⚖). No royalty TDS (OD-07). Owned by `payouts`.
+model TaxRuleTds {
+  id             String    @id @db.Uuid
+  code           String
+  sectionRef     String @map("section_ref")
+  rateBps        Int @map("rate_bps")
+  rateNoPanBps   Int @map("rate_no_pan_bps")
+  thresholdPaise BigInt @map("threshold_paise") // per financial year
+  timing         TdsTiming
+  version        Int
+  validFrom      DateTime  @db.Timestamptz(6) @map("valid_from")
+  validTo        DateTime? @db.Timestamptz(6) @map("valid_to")
+  createdBy      String?   @db.Uuid @map("created_by")
+  reason         String?
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  payeeLedgers PayeeTdsLedger[]
+
+  // EXCLUDE overlapping validity per code; immutable -> raw SQL
+  @@unique([code, version])
+  @@map("tax_rules_tds")
+}
+
+model PayeeTdsLedger {
+  id               String   @id @db.Uuid
+  tenantId         String   @db.Uuid @map("tenant_id")
+  payeeId          String   @db.Uuid @map("payee_id")
+  financialYear    String @map("financial_year") // e.g. "2026-27"
+  tdsRuleId        String   @db.Uuid @map("tds_rule_id")
+  cumulativePaise  BigInt   @default(0) @map("cumulative_paise")
+  tdsDeductedPaise BigInt   @default(0) @map("tds_deducted_paise")
+  updatedAt        DateTime @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  payee   Payee      @relation(fields: [payeeId], references: [id], onDelete: Restrict)
+  tdsRule TaxRuleTds @relation(fields: [tdsRuleId], references: [id], onDelete: Restrict)
+
+  @@unique([payeeId, financialYear, tdsRuleId])
+  @@map("payee_tds_ledger")
+}
+
+// Verified payout recipient: influencers only (OD-07, OD-04). PAN and the destination live in
+// the approved verification attempt; this row carries only the provider reference.
+model Payee {
+  id                       String                @id @db.Uuid
+  tenantId                 String                @db.Uuid @map("tenant_id")
+  kind                     PayeeKind             @default(INFLUENCER)
+  userId                   String                @db.Uuid @map("user_id")
+  influencerVerificationId String                @unique @db.Uuid @map("influencer_verification_id") // the approved attempt
+  destinationKind          PayoutDestinationKind @map("destination_kind")
+  destinationToken         String @map("destination_token") // provider beneficiary / fund-account reference; no raw account or VPA
+  tdsRuleCode              String @map("tds_rule_code")
+  status                   PayeeStatus           @default(ACTIVE)
+  createdAt                DateTime              @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt                DateTime              @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  verification   InfluencerVerification @relation(fields: [influencerVerificationId], references: [id], onDelete: Restrict)
+  influencer     Influencer?
+  payoutRequests PayoutRequest[]
+  tdsLedgers     PayeeTdsLedger[]
+
+  // CHECK kind = 'INFLUENCER' -> raw SQL
+  @@unique([kind, userId])
+  @@unique([tenantId, id])
+  @@map("payees")
+}
+
+// Withdrawal request (BR-34..37). mode is a snapshot of the live setting payouts.mode
+// (AUTO or MANUAL, admin toggle, OD-09a). One open request per payee (BR-35).
+model PayoutRequest {
+  id               String              @id @db.Uuid
+  tenantId         String              @db.Uuid @map("tenant_id")
+  payeeId          String              @db.Uuid @map("payee_id")
+  amountPaise      BigInt @map("amount_paise")
+  currency         String              @db.Char(3)
+  mode             PayoutMode
+  status           PayoutRequestStatus @default(REQUESTED)
+  idempotencyKey   String              @unique @map("idempotency_key")
+  requestedBy      String              @db.Uuid @map("requested_by") // the influencer's user id
+  reviewedBy       String?             @db.Uuid @map("reviewed_by") // staff; never the requester
+  secondApproverId String?             @db.Uuid @map("second_approver_id") // MANUAL mode, maker-checker
+  reviewedAt       DateTime?           @db.Timestamptz(6) @map("reviewed_at")
+  rejectionReason  String? @map("rejection_reason")
+  createdAt        DateTime            @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt        DateTime            @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  payee  Payee   @relation(fields: [tenantId, payeeId], references: [tenantId, id], onDelete: Restrict)
+  payout Payout?
+
+  // partial UNIQUE (payee_id) WHERE status IN ('REQUESTED','APPROVED','PROCESSING');
+  // CHECK reviewed_by <> requested_by AND reviewed_by <> second_approver_id; amount > 0 -> raw SQL
+  @@index([payeeId, status])
+  @@index([status, createdAt])
+  @@map("payout_requests")
+}
+
+// Provider payout (Cashfree Payouts, RazorpayX fallback). Runs only after the automated
+// checks; the proof bundle (gateway and settlement IDs, check results, timestamps) is stored
+// for admin cross-verification (OD-09a, FR-PO-07). gross = tds + transfer_fee + net (L-13).
+model Payout {
+  id                String          @id @db.Uuid
+  tenantId          String          @db.Uuid @map("tenant_id")
+  payoutRequestId   String          @unique @db.Uuid @map("payout_request_id")
+  provider          PaymentProvider
+  providerPayoutId  String?         @unique @map("provider_payout_id")
+  utr               String?
+  status            PayoutStatus    @default(INITIATED)
+  currency          String          @db.Char(3)
+  grossPaise        BigInt @map("gross_paise")
+  tdsPaise          BigInt @map("tds_paise")
+  transferFeePaise  BigInt @map("transfer_fee_paise")
+  payoutFeeRuleId   String?         @db.Uuid @map("payout_fee_rule_id") // the fee version used (invariant 3)
+  netPaise          BigInt @map("net_paise")
+  proofBundleKey    String? @map("proof_bundle_key")
+  proofBundleSha256 String? @map("proof_bundle_sha256")
+  checksPassedAt    DateTime?       @db.Timestamptz(6) @map("checks_passed_at")
+  processedAt       DateTime?       @db.Timestamptz(6) @map("processed_at")
+  failureReason     String? @map("failure_reason")
+  journalId         String?         @db.Uuid @map("journal_id") // ledger_journals PAYOUT
+  createdAt         DateTime        @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  request PayoutRequest  @relation(fields: [payoutRequestId], references: [id], onDelete: Restrict)
+  feeRule PayoutFeeRule? @relation(fields: [payoutFeeRuleId], references: [id], onDelete: Restrict)
+  items   PayoutItem[]
+
+  // CHECK gross = tds + transfer_fee + net AND all >= 0; PAID => utr/provider id set -> raw SQL
+  @@index([status, createdAt])
+  @@map("payouts")
+}
+
+// Which earnings a payout settles: exactly one of commission / collab submission per row.
+// active is set false when the payout FAILs, so the earning can be settled again.
+model PayoutItem {
+  id                 String   @id @db.Uuid
+  tenantId           String   @db.Uuid @map("tenant_id")
+  payoutId           String   @db.Uuid @map("payout_id")
+  commissionId       String?  @db.Uuid @map("commission_id")
+  collabSubmissionId String?  @db.Uuid @map("collab_submission_id")
+  amountPaise        BigInt @map("amount_paise")
+  active             Boolean  @default(true)
+  createdAt          DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  payout           Payout            @relation(fields: [payoutId], references: [id], onDelete: Restrict)
+  commission       Commission?       @relation(fields: [commissionId], references: [id], onDelete: Restrict)
+  collabSubmission CollabSubmission? @relation(fields: [collabSubmissionId], references: [id], onDelete: Restrict)
+
+  // CHECK num_nonnulls(commission_id, collab_submission_id) = 1; partial UNIQUE per source WHERE active -> raw SQL
+  @@index([payoutId])
+  @@map("payout_items")
+}
+
+// ----------------------------------------------------------------------------- T-036: messaging and privacy (R1)
+
+// Platform -> user notices. L-26: the host is notified when guests add photos, with truthful
+// wording (L-8). L-30: IN_APP (dashboard badge and notice list), EMAIL and WEB_PUSH at launch;
+// each channel is an admin toggle (notifications.*_enabled) and a host preference (FR-NTF-04).
+// Web push needs the browser's permission prompt (asked only after a host action) and, on
+// iPhone, the site added to the Home Screen, so IN_APP and EMAIL reach every host.
+// Bursts coalesce through dedupeKey: one pending row per user, channel and key, flushed once per
+// notifications.coalesce_window_minutes.
+// kind is data (e.g. "gallery.photos_added"), so new notice types need no migration (R-1).
+model Notification {
+  id        String              @id @db.Uuid
+  tenantId  String              @db.Uuid @map("tenant_id")
+  userId    String              @db.Uuid @map("user_id")
+  kind      String
+  channel   NotificationChannel
+  payload   Json // minimal facts for rendering; no guest personal data beyond what the host already sees
+  dedupeKey String? @map("dedupe_key") // coalesces bursts within the admin-set window (notifications.coalesce_window_minutes)
+  status    NotificationStatus  @default(PENDING)
+  sentAt    DateTime?           @db.Timestamptz(6) @map("sent_at")
+  readAt    DateTime?           @db.Timestamptz(6) @map("read_at")
+  createdAt DateTime            @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // partial UNIQUE (user_id, channel, dedupe_key) WHERE dedupe_key IS NOT NULL AND status = 'PENDING' -> raw SQL
+  @@index([userId, readAt])
+  @@index([status, createdAt])
+  @@map("notifications")
+}
+
+// T-037 (L-30): a host's browser web-push subscription, one row per user and browser. Created
+// only after the host allows the permission prompt (asked after a host action, never on the
+// first visit). Deleted when the host turns web push off, the browser unsubscribes, or the push
+// service reports the subscription gone. VAPID keys live in the secret manager, never here.
+model PushSubscription {
+  id                     String    @id @db.Uuid
+  tenantId               String    @db.Uuid @map("tenant_id") // the user's home tenant (RLS)
+  userId                 String    @db.Uuid @map("user_id")
+  endpointHash           Bytes     @unique @map("endpoint_hash") // SHA-256 of the push endpoint URL
+  subscriptionCiphertext Bytes @map("subscription_ciphertext") // endpoint URL + the browser's p256dh and auth keys; AES-256-GCM, AAD = id
+  keyId                  String @map("key_id")
+  uaFamily               String? @map("ua_family") // browser family for the host's device list; no full user agent
+  expiresAt              DateTime? @db.Timestamptz(6) @map("expires_at") // the browser's expiration time, if given
+  lastSuccessAt          DateTime? @db.Timestamptz(6) @map("last_success_at")
+  failureCount           Int       @default(0) @map("failure_count")
+  createdAt              DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt              DateTime  @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // CHECK failure_count >= 0; CHECK endpoint_hash is 32 bytes -> raw SQL
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+// DPDP rights workflow (internal target 30 days, legal ceiling 90 days; ADR-009 Amendment 1).
+model RightsRequest {
+  id                   String              @id @db.Uuid
+  tenantId             String?             @db.Uuid @map("tenant_id") // null when the requester has no account
+  type                 RightsRequestType
+  requesterContactHash Bytes @map("requester_contact_hash") // HMAC of the normalised email or phone
+  userId               String?             @db.Uuid @map("user_id")
+  status               RightsRequestStatus @default(RECEIVED)
+  receivedAt           DateTime            @default(now()) @db.Timestamptz(6) @map("received_at")
+  targetAt             DateTime            @db.Timestamptz(6) @map("target_at") // received + 30 days
+  dueAt                DateTime            @db.Timestamptz(6) @map("due_at") // received + 90 days
+  identityVerifiedAt   DateTime?           @db.Timestamptz(6) @map("identity_verified_at")
+  completedAt          DateTime?           @db.Timestamptz(6) @map("completed_at")
+  handledBy            String?             @db.Uuid @map("handled_by")
+  notes                String?
+  createdAt            DateTime            @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt            DateTime            @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  // CHECK target_at = received_at + 30 days AND due_at = received_at + 90 days -> raw SQL
+  @@index([status, dueAt])
+  @@index([requesterContactHash])
+  @@map("rights_requests")
+}
+
+// Evidence of what the retention job deleted, with the setting values it used (L-23).
+model RetentionRun {
+  id               String             @id @db.Uuid
+  class            String // RC-GUEST, RC-MEDIA, RC-IMPORT, ... (DATA_MODEL §0)
+  startedAt        DateTime           @default(now()) @db.Timestamptz(6) @map("started_at")
+  finishedAt       DateTime?          @db.Timestamptz(6) @map("finished_at")
+  counts           Json? // { table: rows } minimised or deleted
+  settingsSnapshot Json @map("settings_snapshot")
+  status           RetentionRunStatus @default(RUNNING)
+  error            String?
+
+  @@index([class, startedAt])
+  @@map("retention_runs")
+}
+
+// ----------------------------------------------------------------------------- T-036: payments and ledger (R1)
+
+// GST credit note for a refund or a lost dispute, always against the original invoice
+// (TAX_AND_PAYOUT_COMPLIANCE §2; whether a credit note is allowed in each case is ⚖).
+// Numbered gap-free per financial year with next_invoice_number() (SQL §8, separate prefix).
+model CreditNote {
+  id             String   @id @db.Uuid
+  tenantId       String   @db.Uuid @map("tenant_id")
+  refundId       String   @unique @db.Uuid @map("refund_id")
+  invoiceId      String   @db.Uuid @map("invoice_id")
+  number         String   @unique
+  sellerGstin    String @map("seller_gstin")
+  buyerStateCode String   @db.Char(2) @map("buyer_state_code")
+  sacCode        String @map("sac_code")
+  taxablePaise   BigInt @map("taxable_paise")
+  cgstPaise      BigInt   @default(0) @map("cgst_paise")
+  sgstPaise      BigInt   @default(0) @map("sgst_paise")
+  igstPaise      BigInt   @default(0) @map("igst_paise")
+  issuedAt       DateTime @db.Timestamptz(6) @map("issued_at")
+  pdfStorageKey  String? @map("pdf_storage_key")
+  createdAt      DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  refund  Refund  @relation(fields: [refundId], references: [id], onDelete: Restrict)
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  // immutable -> raw SQL
+  @@index([invoiceId])
+  @@map("credit_notes")
+}
+
+// Materialised reporting balances (derived, rebuildable from ledger_entries).
+model AccountDailyBalance {
+  accountId   String   @db.Uuid @map("account_id")
+  date        DateTime @db.Date
+  debitPaise  BigInt   @default(0) @map("debit_paise")
+  creditPaise BigInt   @default(0) @map("credit_paise")
+  computedAt  DateTime @default(now()) @db.Timestamptz(6) @map("computed_at")
+
+  account LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@id([accountId, date])
+  @@map("account_daily_balances")
+}
+
+// Daily provider-to-ledger match per gateway (FR-PAY-07); mismatches become finance tasks.
+model ReconciliationRun {
+  id               String                  @id @db.Uuid
+  runDate          DateTime                @db.Date @map("run_date")
+  provider         PaymentProvider
+  status           ReconciliationRunStatus @default(RUNNING)
+  reportStorageKey String? @map("report_storage_key") // the settlement report as downloaded
+  startedAt        DateTime                @default(now()) @db.Timestamptz(6) @map("started_at")
+  finishedAt       DateTime?               @db.Timestamptz(6) @map("finished_at")
+  matchedCount     Int                     @default(0) @map("matched_count")
+  mismatchCount    Int                     @default(0) @map("mismatch_count")
+  startedBy        String?                 @db.Uuid @map("started_by") // null = scheduled job
+
+  items ReconciliationItem[]
+
+  @@unique([runDate, provider])
+  @@map("reconciliation_runs")
+}
+
+model ReconciliationItem {
+  id            String                   @id @db.Uuid
+  runId         String                   @db.Uuid @map("run_id")
+  providerRef   String @map("provider_ref") // provider payment, refund or payout id
+  kind          ReconciliationItemKind
+  expectedPaise BigInt? @map("expected_paise")
+  actualPaise   BigInt? @map("actual_paise")
+  paymentId     String?                  @db.Uuid @map("payment_id")
+  refundId      String?                  @db.Uuid @map("refund_id")
+  payoutId      String?                  @db.Uuid @map("payout_id")
+  resolution    ReconciliationResolution @default(PENDING)
+  resolvedBy    String?                  @db.Uuid @map("resolved_by")
+  resolvedAt    DateTime?                @db.Timestamptz(6) @map("resolved_at")
+  note          String?
+  createdAt     DateTime                 @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  run ReconciliationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId, resolution])
+  @@map("reconciliation_items")
+}
+
+// ----------------------------------------------------------------------------- T-036: platform (R1 ai_usage; SEO centre and helpdesk links later)
+
+// Cost metering and quotas (FR-AI-01, FR-AI-10). No prompt or content is stored here.
+model AiUsage {
+  id           String   @id @db.Uuid
+  tenantId     String?  @db.Uuid @map("tenant_id")
+  userId       String?  @db.Uuid @map("user_id")
+  eventId      String?  @db.Uuid @map("event_id") // per-event quotas
+  feature      String // import.pdf, import.image, transliteration, ...
+  provider     String
+  model        String
+  inputTokens  Int @map("input_tokens")
+  outputTokens Int @map("output_tokens")
+  costMinor    Int @map("cost_minor") // paise at the provider rate card snapshot
+  currency     String   @default("INR") @db.Char(3)
+  occurredAt   DateTime @default(now()) @db.Timestamptz(6) @map("occurred_at")
+
+  @@index([tenantId, occurredAt])
+  @@index([userId, feature, occurredAt])
+  @@index([eventId, feature, occurredAt])
+  @@map("ai_usage")
+}
+
+// SEO control centre (later release; R1 generates metadata from catalogue data, FR-SEO-01).
+model SeoPage {
+  id                 String        @id @db.Uuid
+  path               String
+  locale             String
+  title              String
+  description        String?
+  canonical          String?
+  robots             String?
+  og                 Json?
+  structuredData     Json? @map("structured_data")
+  publishedVersionId String?       @db.Uuid @map("published_version_id")
+  status             SeoPageStatus @default(DRAFT)
+  updatedBy          String?       @db.Uuid @map("updated_by")
+  createdAt          DateTime      @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt          DateTime      @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  versions SeoPageVersion[]
+
+  @@unique([path, locale])
+  @@map("seo_pages")
+}
+
+model SeoPageVersion {
+  id             String        @id @db.Uuid
+  pageId         String        @db.Uuid @map("page_id")
+  version        Int
+  title          String
+  description    String?
+  canonical      String?
+  robots         String?
+  og             Json?
+  structuredData Json? @map("structured_data")
+  status         SeoPageStatus @default(DRAFT)
+  createdBy      String        @db.Uuid @map("created_by")
+  createdAt      DateTime      @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  page SeoPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, version])
+  @@map("seo_page_versions")
+}
+
+// Admin redirect manager (later; R1 slug changes redirect automatically from the catalogue).
+model Redirect {
+  id         String   @id @db.Uuid
+  fromPath   String   @unique @map("from_path")
+  toPath     String @map("to_path")
+  statusCode Int      @default(301) @map("status_code")
+  status     String   @default("ACTIVE") // enum in final schema
+  createdBy  String?  @db.Uuid @map("created_by")
+  createdAt  DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt  DateTime @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  // CHECK from_path <> to_path AND status_code IN (301, 302, 308) -> raw SQL
+  @@map("redirects")
+}
+
+// Imported official search data (never fabricated; shown as imported).
+model SearchConsoleSnapshot {
+  id           String   @id @db.Uuid
+  date         DateTime @db.Date
+  source       String   @default("google_search_console")
+  query        String
+  page         String
+  clicks       Int
+  impressions  Int
+  ctrBps       Int @map("ctr_bps")
+  positionX100 Int @map("position_x100")
+  importedAt   DateTime @default(now()) @db.Timestamptz(6) @map("imported_at")
+
+  @@unique([date, source, query, page])
+  @@map("search_console_snapshots")
+}
+
+// Links to the external helpdesk (OD-16, R2). The unified customer view reads these.
+model SupportCaseLink {
+  id          String            @id @db.Uuid
+  tenantId    String            @db.Uuid @map("tenant_id")
+  userId      String            @db.Uuid @map("user_id")
+  provider    String? // helpdesk product slug; data, not enum
+  externalRef String            @unique @map("external_ref")
+  subject     String
+  status      SupportCaseStatus @default(OPEN)
+  createdAt   DateTime          @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt   DateTime          @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  @@index([userId])
+  @@map("support_case_links")
+}

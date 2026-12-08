@@ -1,0 +1,4 @@
+# Spike-local ignores: the installed dependencies and the generated Prisma client are
+# build output, never committed.
+node_modules/
+src/generated/

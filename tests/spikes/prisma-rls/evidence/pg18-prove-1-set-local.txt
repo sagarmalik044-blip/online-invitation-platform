@@ -1,0 +1,17 @@
+server: PostgreSQL 18.4 (Ubuntu 18.4-0ubuntu0.26.04.1) | user=app_api db=ih_rls_spike port=5433
+PROVE 1 (SET LOCAL inside a Prisma transaction)
+node v24.13.1; @prisma/client 7.10.1
+inside  : SELECT current_setting(...) -> {"tenant_id":"11111111-1111-7111-8111-111111111111","actor_id":"33333333-3333-7333-8333-333333333333","pid":224,"guests":3}
+PASS  inside tx: app.tenant_id: got "11111111-1111-7111-8111-111111111111", expected "11111111-1111-7111-8111-111111111111"
+PASS  inside tx: app.actor_id: got "33333333-3333-7333-8333-333333333333", expected "33333333-3333-7333-8333-333333333333"
+PASS  inside tx: guests visible for tenant A: got 3, expected 3
+after   : SELECT current_setting(...) -> {"tenant_id":"","actor_id":"","pid":224}
+after   : guest.count() with no context -> 0
+PASS  after commit: app.tenant_id does not survive: got "empty", expected "empty"
+PASS  after commit: app.actor_id does not survive: got "empty", expected "empty"
+PASS  after commit: 0 rows without context: got 0, expected 0
+set_config(..., true) -> {"tenant_id":"11111111-1111-7111-8111-111111111111","guests":3}
+PASS  set_config form also scopes the transaction: got 3, expected 3
+backend pid reused across the calls: inside=224 after=224
+
+PROVE 1 (SET LOCAL inside a Prisma transaction): all assertions passed

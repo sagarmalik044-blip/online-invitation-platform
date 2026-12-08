@@ -56,3 +56,10 @@ prototype/web/art-inbox/
 # The reference site's raw harness recordings (raw-ref-desk-1x.json, raw-ref-touch.json): measurement input kept out
 # of git by design (only the numbers go to prototype/web/qa/metrics/); a local copy so they survive temp cleanups.
 prototype/web/harness-ref/
+
+# Phase 5 product tree (card t_f6d71bf7). The entries above already cover node_modules/,
+# dist/, coverage/, .turbo/ and *.tsbuildinfo at every depth; these are the explicit extras.
+.env*
+!.env.example
+apps/*/dist/
+
