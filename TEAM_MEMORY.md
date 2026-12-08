@@ -30,6 +30,11 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
     checks build; the server returns exactly the worktree's `prototype/web/dist/index.html`
     (sha256 `20a53a40…f89`). This run did **not** start it (it is the predecessor's preview) and must not
     kill or restart it (HANDOVER §2: never stop a process you did not start, never take its port).
+- **Committed 2026-12-08 at the owner's word:** `8d99f01` (the owner's `.opencode/skills`
+  deletions, 24 files) and `dda6e18` (Phase 5 start: monorepo toolchain, `packages/db/prisma/schema.prisma`
+  139 models/140 enums with `@map` snake_case, `tests/spikes/prisma-rls` with evidence, PHASE5-READINESS,
+  TEST-PLAN, `.hermes.md`). Working tree clean except the two non-project items `CLAUDE.md` and
+  `token-saving-mods/` (leave alone). `pnpm -w typecheck` exit 0, `pnpm -w test` 5/5 pass before the commit.
 - **Where we are:** Phases 1–4 are a checked prototype. Scorecard **77.8 % (158/203), P0 24/33**
   (from `SCORECARD.md`; **not** re-measured on 2026-12-08), no NOT-RUN row. Marketing site, invitation
   `/invite/` (Rajmahal, INCOMPLETE by L-39), host studio, `/admin/`, `/portal/` all exist.
@@ -44,11 +49,29 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
   - An extra worktree `vercel-agent-browser-setup-8df066` exists; `NEXT_SESSION.md` §2 does not list it.
   - Running the required check modified `prototype/web/qa/results/checks.json` and `colour-blind.json` in
     the d523db worktree only (evidence of the run; uncommitted; main checkout untouched).
-- **Board on 2026-12-08 15:36 UTC (ih-chief):** **running** P5-01 `t_e2743c09` (ih-db, Prisma 7 + RLS spike) and
-  S2 `t_bcc42b40` (ih-site, A2-03 wipes, worktree `ih-worktrees\s2-wipes`). **blocked `needs_input`:** S3
-  `t_9a53a5d9` (A2-14 closeout — harness URL + B02 method, owner). **Queued, dependency-chained:** P5-03
-  `t_d9d61c4e` (after P5-01) → P5-12 `t_aa94c942` (test harness, after P5-03) → P5-02 `t_733cb906` (edge spike,
-  after P5-12). Done today (**7**, all with command evidence, **none committed**): S0, P5-A, P5-B, QA-1, M0, M1, S1.
+- **Board on 2026-12-08 16:00 UTC (ih-chief):** **running** S4 `t_f5e592fe` (ih-site, A2-12 phone frame stalls +
+  QA-42 register truth, worktree `s1-qa42` on S1's branch so it measures S1's build). **blocked `needs_input`:** S3
+  `t_9a53a5d9` (A2-14 closeout — B02 method, owner). **Queued, dependency-chained:** P5-03 `t_d9d61c4e` (gated behind
+  S4 **on purpose**: its builds and installs would pollute S4's frame-timing measurement on the same machine) →
+  P5-12 `t_aa94c942` (test harness, after P5-03) → P5-02 `t_733cb906` (edge spike, after P5-12). Done today (**9**,
+  all with command evidence, **none committed**): S0, P5-A, P5-B, QA-1, M0, M1, S1, S2, P5-01.
+- **P5-01 done 15:59 UTC — ADR-005 A1 = GO.** Prisma 7.10.1 + RLS proven on **PostgreSQL 18.4 (WSL2, port 5433)** *and*
+  on the card-pinned **17.12 (Windows EDB zip, port 5432)**: `SET LOCAL` of `app.tenant_id`/`app.actor_id` works,
+  cross-tenant `findMany` and a raw `SELECT` without WHERE return 0 rows, no tenant bleed across interleaved pooled
+  connections — **7 + 9 + 97 assertions on each server, exit 0**, plus a negative control (RLS disabled → 7 FAIL,
+  restore → PASS). Both throwaway servers stopped; evidence and the download manifest in
+  `tests/spikes/prisma-rls/`; nothing committed, no product file touched.
+- **S2 done 15:57 UTC (A2-03 wipes).** Fresh mask-aware measurement (new `scripts/qa/diag/wipe-contrast.mjs`; no check,
+  tolerance or method changed) showed the 2026-12-03 mask fix was already in (`ff22ba4` is an ancestor of HEAD), and
+  that the remaining defect was the words sharing the ground's wide feather: touch w 0.15 worst tenth **2.91:1**
+  (gallery eyebrow) and **2.39:1** (FAQ). Fix = reveal the incoming words only inside the disc's solid radius with a
+  2 px edge (`components/Backdrop.tsx`, `WORD_EDGE`, +14/−2). After: desk-1x y 12891 title **1.10 → 7.95** median
+  (register's 1.11–1.19 reproduced before), every incoming row ≥ 4.5:1 (large ≥ 3:1), **0** visible incoming pixels
+  outside the disc; settled captures byte-identical; `checks.mjs` **10/10**, JS **198.1/200 KB**. Evidence
+  `C:\Users\sagar\Downloads\ih-worktrees\s2-wipe-evidence\`. Register row A2-03 rewritten with the numbers.
+  **Left for the owner:** the register now records that the *outgoing* section's own fade (QA-34) reads 3.5–4.4:1 at
+  the first frozen phone position — "if the fade itself must hold 4.5:1 at every instant that is a separate design
+  question for the owner".
 - **S1 done 15:32 UTC (QA-42 / A2-14):** two named stalls removed — grain `canvas.toDataURL` read-back
   424.6–635.9 ms (`willReadFrequently`) and three's `checkShaderErrors` 391.4 ms (`debug.checkShaderErrors=false`,
   shader errors now covered by `scene-check`/captures); letters built 2 per frame, one `compileAsync`, per-hero render
@@ -72,6 +95,9 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
   sandbox, private GitHub repo); the 10 `ih-news-*` / `ih-board-render` cron jobs of the **default** profile
   (every 3 min into each bot chat) — verified 2026-12-08, mostly `suppressed`, left untouched, decision pending;
   **its one-line temp-file race fix** (F-016, verified; kills a tick whenever two jobs start in the same second);
+  **QA-34 / the outgoing fade:** the register now records that the previous section's own fade-out reads 3.5–4.4:1 at
+  the first frozen phone position — must a fade hold 4.5:1 at every instant, or is a fading word on its own ground
+  acceptable? (raised by S2, 2026-12-08; a design decision, not a bug fix);
   **S3's two questions:** may `perf.sh`/`register.mjs`/`scene-check.mjs`/`home-frames.mjs` accept a `--url` instead of
   the hard-coded port 5174 (the owner's own preview), and may the B02 measurement be made repeatable (the rows flip
   on an unchanged build, so today no row has an answer)? Both asked 2026-12-08 on card `t_9a53a5d9`;
@@ -84,6 +110,11 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
   to a check, tolerance or measuring method; any account, key or payment; anything destructive.
 
 ## Lasting facts  (append-only)
+
+- **F-016 (2026-12-08)** Node version drift to check: `pnpm -w` reports `node v26.12.1` while `engines` and
+  `.nvmrc` say `>=24 <25`, and the P5-B probe saw `v24.13.1`. Two Node installs on PATH — ih-devops must
+  pin which one runs the workspace before CI depends on it.
+
 
 - **F-015 (2026-12-08, owner)** The owner wants the **full roster up front** (3 orchestrators + 17 specialists),
   not a "start small" trickle — and the bots must keep **all their powers**: no artificial restrictions added to a
@@ -126,6 +157,36 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
   successful tick re-reports; `news_state.json` was written again at 15:45:03 UTC. Fix is one line
   (`tmp = "%s.%s.tmp" % (STATE, os.getpid())`) and it belongs to the **owner** (shared tooling, outside every bot's
   file claim, same rule as F-014). ih-site found it and correctly did not touch it.
+- **F-016a (2026-12-08, ih-qa found, ih-chief re-ran every number itself)** A **second defect** in the same file:
+  the shared `news_state.json` is read-modify-write by all jobs, so on a common tick the later writer's stale copy
+  overwrites the earlier writer's entries and that bot re-alerts. My own run of `qa-f016-evidence\run_lost_update.py`
+  on the live lib: **4 of 9** writers' entries survived, 0 crashed; the proposal `ih_news_lib.FIXED-PROPOSAL.py`
+  (per-profile state files + pid-unique tmp + closed handle + retry): **9 of 9**, 9 files. My `faketick.py` run
+  (20 wrappers, the last round of 3): original **19/20** with `PermissionError [WinError 5]`, proposal **20/20**.
+  Live file verified untouched afterwards: 77 lines, md5 `59352bfb0b37c62721d15965a4448d9f`, live state has no
+  trial keys. **Revision 2 (ih-qa, after ih-chief's correction that `faketick.py` printed only the last round; the
+  board's news wrappers also grew 9 → 20):** 20 wrappers per tick — original lib **84/100** exit 0 over 5 ticks
+  (16 crashed) and **211/240** over 12 ticks (29 crashed), every failure `PermissionError` on `news_state.json.tmp`
+  (WinError 32 and 5); proposal **100/100** and **240/240**. Duplicate alerts measured per round on a board that never
+  changes: original **512 / 227 / 512 / 285 / 227 bytes** (re-alerts every tick), proposal **546 / 0 / 0 / 0 / 0**
+  (bootstraps once, then silent). `race.py`: old 9/10 died, new 10/10 clean. Lost updates unchanged (4/9 vs 9/9).
+  ih-chief has **not re-run the corrected aggregate himself** (S4 was measuring frame timing on the same machine);
+  the numbers above are ih-qa's rev-2, and the two defects ih-chief measured directly still stand.
+  **Owner decision pending: one-line fix (defect 1 only) or the full proposal (both).**
+  ih-chief's recommendation: the full proposal, applied by the owner or with his word, then one live tick checked.
+  Caveat on the evidence harness (told to ih-qa): `faketick.py` resets its counters per round and prints only the
+  **last** round, so "12 rounds 9/9" means the 12th round, not twelve clean rounds.
+- **F-017 (2026-12-08, ih-chief, verified; corrected the same hour)** The team grew from 9 to **20 `ih-*` profiles**
+  while this session was running: `ih-studio` (15:45 UTC), `ih-console`/`ih-payments` (15:46), `ih-security` (15:47),
+  `ih-privacy`/`ih-media` (15:48), `ih-messaging` (15:49), `ih-ai` (15:50), `ih-a11y`/`ih-design` (15:51), `ih-docs`
+  (15:52). This **matches `HERMES-HANDOVER.md` §4** (3 orchestrators + the named specialists), so it is the handover's
+  roster, not an invented one; each profile has a SOUL (~3.4–3.6 KB), `model: deepseek-flash`, threshold 0.75, an
+  `AGENT_ACCESS/` file and a `team-journal/` entry, and `Now` already lists all 20. **But:** (a) it was **not** done
+  by this ih-chief session, and nobody has recorded who did it — any bot-creating session must leave a journal line;
+  (b) the handover itself says specialists start **when the phase needs them**, and my rule is never to keep an idle
+  bot "just in case" — **none of the 11 has a card or a briefing**, and 20 `ih-news-*` jobs (15:54–15:56 UTC, 3 min,
+  script-only, all `suppressed`) already point at them. Owner must say which of them are to be started now; until
+  then no bot retires or reconfigures them.
 - **F-001 (2026-12-08)** Files beat memory. Chat, summaries and bot memory are never the source of truth;
   `CONTEXT_CHECKPOINT.md`, `MASTER_BUILD_BIBLE.md`, `OWNER_DECISIONS.md`, `docs/decisions/ADR-*` and the
   code are.
