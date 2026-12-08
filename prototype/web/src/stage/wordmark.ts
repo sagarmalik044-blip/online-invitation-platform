@@ -90,6 +90,7 @@ export class Wordmark {
   readonly height: number;
   /** x of the gap between the two words, in word space */
   readonly gapX: number;
+  /** one entry per letter; letters built from the same glyph share one geometry (QA-42) */
   private geos: THREE.BufferGeometry[] = [];
   private mats: THREE.Material[] = [];
   /** < 1 on narrow (portrait) screens so the opening word fits the width */
@@ -104,29 +105,49 @@ export class Wordmark {
   private gapZ = 0;
   /** how the letters are built, for the QA hook (A07: extruded, bevelled, smooth-normalled) */
   meta = { extruded: true, bevelEnabled: false, bevelSegments: 0, smoothNormals: 0, letters: 0 };
+  // the layout, kept so the letters can be built one frame at a time (buildNext; QA-42: building all 13 at once
+  // held the main thread for 50 to 70 ms under the opening's counter)
+  private readonly word: string;
+  private readonly unit: number;
+  private readonly depth = 118;
+  private readonly split: number;
+  private readonly half: number;
+  /** pen positions and the word's width in font units (the letters are placed as they are built) */
+  private readonly xs: number[] = [];
+  private readonly total: number;
+  /** each glyph's own centre, in font units, as the extruded geometry's box gives it (shared by its letters) */
+  private readonly glyphCx = new Map<string, number>();
+  private readonly order: number[] = [];
+  private next = 0;
+  private readonly ext: THREE.ExtrudeGeometryOptions;
+  private readonly face: THREE.Material;
+  private readonly wall: THREE.Material;
+  private readonly faceB: THREE.Material;
+  private readonly glyphGeo = new Map<string, THREE.BufferGeometry>();
 
   constructor(lib: Lib, opts: WordmarkOptions) {
     const high = lib.quality === 'high';
     const word = opts.word;
+    this.word = word;
     // layout in font units with kerning
     let pen = 0;
-    const xs: number[] = [];
     for (let i = 0; i < word.length; i++) {
       const ch = word[i]!;
-      xs.push(pen);
+      this.xs.push(pen);
       const adv = ch === ' ' ? G.space : (G.glyphs[ch]?.adv ?? 0);
       const k = i < word.length - 1 ? (G.kern[ch + word[i + 1]!] ?? 0) : 0;
       pen += adv + k;
     }
-    const total = pen;
-    const S = opts.width / total;
+    this.total = pen;
+    const S = opts.width / pen;
+    this.unit = S;
     this.width = opts.width;
     this.height = G.capHeight * S;
-    const depth = 118;
+    const depth = this.depth;
     // inset bevel (negative offset): the silhouette stays the font's outline, the face shrinks by the bevel,
     // so the letters keep their weight and spacing while the chamfer catches the light
     const bevel = high ? 26 : 20;
-    const ext: THREE.ExtrudeGeometryOptions = {
+    this.ext = {
       depth,
       bevelEnabled: true,
       bevelThickness: bevel,
@@ -139,75 +160,96 @@ export class Wordmark {
     const face = metal(lib, opts.colors.metalGold, 0.14, 1.0);
     const wall = metal(lib, opts.colors.metalGold.clone().multiplyScalar(0.94), 0.3, 1.0);
     const faceB = pearl(lib, opts.colors.pearl.clone().lerp(new THREE.Color(1, 1, 1), 0.5), opts.colors.rose);
+    this.face = face;
+    this.wall = wall;
+    this.faceB = faceB;
     this.mats.push(face, wall, faceB);
 
     const split = Math.max(1, Math.min(word.length - 1, opts.splitAt));
+    this.split = split;
+    this.half = opts.width / 2;
     let gap = 0;
-    const fxs: number[] = [];
-    const geos: THREE.BufferGeometry[] = [];
     for (let i = 0; i < word.length; i++) {
       const ch = word[i]!;
-      if (ch === ' ') {
-        fxs.push(NaN);
-        geos.push(new THREE.BufferGeometry());
-        continue;
-      }
-      const gd = G.glyphs[ch]!;
-      let geo: THREE.BufferGeometry = new THREE.ExtrudeGeometry(shapesFromPath(gd.d), ext);
-      // smooth walls and bevels in font units (the welding precision suits 1000-unit glyphs), flat faces
-      geo = smoothExtrude(geo, 52, 1);
-      geo.computeBoundingBox();
-      const bb = geo.boundingBox!;
-      domeFace(geo, bb, 0.22, 0.4);
-      const cx = (bb.min.x + bb.max.x) / 2;
-      geo.translate(-cx, -G.capHeight / 2, -depth / 2);
-      geo.scale(S, S, S);
-      fxs.push((xs[i]! + cx - total / 2) * S);
-      geos.push(geo);
-      if (i === split) gap = ((xs[i - 1]! + (G.glyphs[word[i - 1]!]?.adv ?? 0) + xs[i]!) / 2 - total / 2) * S;
+      if (ch === ' ') continue;
+      this.order.push(i);
+      // the x of the gap between the two words depends on the advances only (not on a glyph's own box)
+      if (i === split) gap = ((this.xs[i - 1]! + (G.glyphs[word[i - 1]!]?.adv ?? 0) + this.xs[i]!) / 2 - this.total / 2) * S;
     }
     this.gapX = gap;
-    // the share of wall triangles whose three vertex normals differ (smooth shading), measured on the first letter
-    const smoothShare = (g: THREE.BufferGeometry | undefined) => {
-      const walls = g?.groups.find((x) => x.materialIndex === 1);
-      const nor = g?.attributes.normal;
-      if (!walls || !nor) return 0;
-      let n = 0;
-      let s = 0;
-      for (let i = walls.start; i + 2 < walls.start + walls.count; i += 3) {
-        n++;
-        for (let j = 1; j < 3; j++) {
-          if (Math.abs(nor.getX(i + j) - nor.getX(i)) + Math.abs(nor.getY(i + j) - nor.getY(i)) + Math.abs(nor.getZ(i + j) - nor.getZ(i)) > 1e-3) {
-            s++;
-            break;
-          }
-        }
-      }
-      return n ? s / n : 0;
-    };
-    const firstLetter = geos.find((g) => !!g.attributes.position);
-    this.meta = { extruded: true, bevelEnabled: !!ext.bevelEnabled, bevelSegments: ext.bevelSegments ?? 0, smoothNormals: Math.round(smoothShare(firstLetter) * 1000) / 1000, letters: geos.filter((g) => !!g.attributes.position).length };
-    const half = opts.width / 2;
-    for (let i = 0; i < word.length; i++) {
-      if (word[i] === ' ') continue;
-      const geo = geos[i]!;
-      const capMat = i >= split ? faceB : face;
-      const mesh = new THREE.Mesh(geo, [capMat, wall]);
-      const fx = fxs[i]!;
-      mesh.position.set(fx, 0, 0);
-      this.inner.add(mesh);
-      const side = i < split ? -1 : 1;
-      const away = 1 + Math.min(1, Math.abs(fx - gap) / half);
-      this.letters.push({ mesh, fx, side, away, seed: i * 2.399 + 0.6 });
-      this.geos.push(geo);
-    }
     this.group.add(this.inner);
   }
 
-  /** triangles in the word (for the budget HUD) */
+  /**
+   * Build up to `n` more letters and add them to the word. Returns true while letters remain, so the stage can
+   * spread the work over frames: `while (word.buildNext(2)) await nextFrame()`. Letters with the same glyph share
+   * one geometry (three of the word's thirteen letters repeat in "Invitation Hub").
+   */
+  buildNext(n = 1): boolean {
+    for (let k = 0; k < n && this.next < this.order.length; k++) this.buildLetter(this.order[this.next++]!);
+    return this.next < this.order.length;
+  }
+
+  private buildLetter(i: number): void {
+    const ch = this.word[i]!;
+    let geo = this.glyphGeo.get(ch);
+    let cx = this.glyphCx.get(ch);
+    if (!geo) {
+      const gd = G.glyphs[ch]!;
+      let g: THREE.BufferGeometry = new THREE.ExtrudeGeometry(shapesFromPath(gd.d), this.ext);
+      // smooth walls and bevels in font units (the welding precision suits 1000-unit glyphs), flat faces
+      g = smoothExtrude(g, 52, 1);
+      g.computeBoundingBox();
+      const bb = g.boundingBox!;
+      domeFace(g, bb, 0.22, 0.4);
+      cx = (bb.min.x + bb.max.x) / 2;
+      g.translate(-cx, -G.capHeight / 2, -this.depth / 2);
+      g.scale(this.unit, this.unit, this.unit);
+      this.glyphGeo.set(ch, g);
+      this.glyphCx.set(ch, cx);
+      geo = g;
+      if (!this.meta.bevelEnabled) {
+        // the share of wall triangles whose three vertex normals differ (smooth shading), measured on the first letter
+        const walls = g.groups.find((x) => x.materialIndex === 1);
+        const nor = g.attributes.normal;
+        let nTri = 0;
+        let sTri = 0;
+        if (walls && nor) {
+          for (let v = walls.start; v + 2 < walls.start + walls.count; v += 3) {
+            nTri++;
+            for (let j = 1; j < 3; j++) {
+              if (Math.abs(nor.getX(v + j) - nor.getX(v)) + Math.abs(nor.getY(v + j) - nor.getY(v)) + Math.abs(nor.getZ(v + j) - nor.getZ(v)) > 1e-3) {
+                sTri++;
+                break;
+              }
+            }
+          }
+        }
+        this.meta = {
+          extruded: true,
+          bevelEnabled: !!this.ext.bevelEnabled,
+          bevelSegments: this.ext.bevelSegments ?? 0,
+          smoothNormals: Math.round((nTri ? sTri / nTri : 0) * 1000) / 1000,
+          letters: 0,
+        };
+      }
+    }
+    const capMat = i >= this.split ? this.faceB : this.face;
+    const mesh = new THREE.Mesh(geo, [capMat, this.wall]);
+    const fx = (this.xs[i]! + cx! - this.total / 2) * this.unit;
+    mesh.position.set(fx, 0, 0);
+    this.inner.add(mesh);
+    const side = i < this.split ? -1 : 1;
+    const away = 1 + Math.min(1, Math.abs(fx - this.gapX) / this.half);
+    this.letters.push({ mesh, fx, side, away, seed: i * 2.399 + 0.6 });
+    this.geos.push(geo);
+    this.meta.letters = this.letters.length;
+  }
+
+  /** triangles in the word (for the budget HUD); shared glyphs count once per letter, as they are drawn */
   triangles(): number {
     let n = 0;
-    for (const g of this.geos) n += (g.index ? g.index.count : g.attributes.position!.count) / 3;
+    for (const geo of this.geos) n += (geo.index ? geo.index.count : geo.attributes.position!.count) / 3;
     return Math.round(n);
   }
 
@@ -309,7 +351,8 @@ export class Wordmark {
   }
 
   dispose() {
-    this.geos.forEach((g) => g.dispose());
+    // a geometry shared by repeated letters is disposed once
+    for (const g of new Set(this.geos)) g.dispose();
     this.mats.forEach((m) => m.dispose());
   }
 }

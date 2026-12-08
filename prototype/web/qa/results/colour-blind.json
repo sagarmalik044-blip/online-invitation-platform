@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-07T07:57:34.419Z",
+ "generated": "2026-12-08T15:17:56.890Z",
  "results": [
   {
    "source": "script",
-   "at": "2026-12-07T07:57:34.419Z",
+   "at": "2026-12-08T15:17:56.890Z",
    "id": "A03",
    "check": "contrast of every pair seen with protanopia (Machado 2009, full severity)",
    "value": "550 pairs pass; the closest is fan blue.fgMuted on raised at 4.52:1 (min 4.5)",
@@ -14,7 +14,7 @@
   },
   {
    "source": "script",
-   "at": "2026-12-07T07:57:34.419Z",
+   "at": "2026-12-08T15:17:56.890Z",
    "id": "A03",
    "check": "contrast of every pair seen with deuteranopia (Machado 2009, full severity)",
    "value": "550 pairs pass; the closest is fan world babyShower: pair accent (small text) on edge at 4.55:1 (min 4.5)",
@@ -25,7 +25,7 @@
   },
   {
    "source": "script",
-   "at": "2026-12-07T07:57:34.419Z",
+   "at": "2026-12-08T15:17:56.890Z",
    "id": "A03",
    "check": "contrast of every pair seen with tritanopia (Machado 2009, full severity)",
    "value": "550 pairs pass; the closest is fan world festival: pair accent (small text) on center at 4.50:1 (min 4.5)",
