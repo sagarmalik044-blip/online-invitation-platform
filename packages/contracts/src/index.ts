@@ -74,8 +74,10 @@ export { createApiClient } from './client.ts';
 export type { ApiClient, ApiClientOptions } from './client.ts';
 
 // The config registry (P5-10; DEVELOPMENT_STANDARDS §13): flag catalogue + login-method
-// settings. `pnpm config:check` reads this file; the API reads flags through `@inv/core`.
+// settings + the supported-currency allow-list (CODE-1). `pnpm config:check` reads this
+// file; the API reads flags through `@inv/core`.
 export {
+  CURRENCY_SETTINGS,
   FLAG_REGISTRY,
   LOGIN_METHOD_SETTINGS,
   SETTING_REGISTRY,
@@ -84,6 +86,7 @@ export {
 } from './config-registry.ts';
 export type {
   ConfigValue,
+  CurrencySettingKey,
   FlagDefinition,
   FlagDefinitionEntry,
   FlagKey,

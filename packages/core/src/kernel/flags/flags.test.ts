@@ -419,7 +419,8 @@ describe('P5-10 config registry — the flag catalogue', () => {
     expect(isRegisteredFlagKey('auth.facebook.enabled')).toBe(true);
     expect(isRegisteredFlagKey('not.registered')).toBe(false);
     const entry = getFlagDefinition('auth.facebook.enabled');
-    expect(entry?.defaultValue).toBe(true);
+    // CODE-1 (L-15/X-6): no Facebook provider exists yet, so the declared default is OFF.
+    expect(entry?.defaultValue).toBe(false);
     expect(entry?.safeValue).toBe(false);
     expect(entry?.ownerModule).toBe('auth');
     expect(entry?.killSwitch).toBe(true);

@@ -124,16 +124,38 @@ with the deprecation window of `API_CONVENTIONS.md` §1.
   read, a missing or non-PUBLISHED version, unparseable rules or a type mismatch resolves to
   the caller's **declared safe value** (`false`, OFF, for kill switches) with
   `reason: 'ERROR'` and an `errorCode` — it never throws.
-- **Wired today:** `auth.facebook.enabled` (seeded default `true`, declared safe value
+- **Wired today:** `auth.facebook.enabled` (seeded default `false`, declared safe value
   `false`) gates the Facebook entry of `GET /v1/auth/methods`; a store failure or a missing
   flag client turns only Facebook off, and email+password login keeps working (AU-09).
-- **Registry + guard:** the flag catalogue and the login-method settings are data in
-  `packages/contracts/src/config-registry.ts`; `pnpm config:check` fails on an unregistered
-  flag key, on a registry default that differs from `packages/db/scripts/seed.mjs`, and on a
-  literal user-facing string.
+  **CODE-1 (L-15/X-6):** the seeded default is OFF because no Facebook provider exists yet;
+  the admin turns the setting (`auth.facebook_enabled`) and this kill switch on together when
+  the provider card lands — so the methods endpoint offers no Facebook by default.
+- **Registry + guard:** the flag catalogue, the login-method settings and CODE-1's supported-
+  currency allow-list are data in `packages/contracts/src/config-registry.ts`;
+  `pnpm config:check` fails on an unregistered flag key, on a registry default that differs
+  from `packages/db/scripts/seed.mjs`, and on a literal user-facing string.
 - **Wired in `serve.ts`:** `stack.flags` (built by `createRuntimeStack`) is passed to
   `createApp({ flags })`; evaluation failures are logged as `flags.evaluation_failed` with the
   flag key and error code only.
+
+## Supported currencies are configuration (CODE-1 / G-02)
+
+- **No currency list in code.** `packages/core/src/kernel/money.ts` names no currency and no
+  default currency (`SUPPORTED_CURRENCIES` is gone; `money()` / `sumMoney()` take the currency
+  explicitly). The allowed ISO-4217 alpha-3 codes are the `money.supported_currencies` setting
+  in `platform_settings` (`value_type = JSON`), declared as `CURRENCY_SETTINGS` in
+  `packages/contracts/src/config-registry.ts` (admin screen `/settings/platform`, step-up,
+  seeded default `["INR"]`) and seeded by `packages/db/scripts/seed.mjs`.
+- **Read path:** `runtime/currency.ts` `readCurrencyAllowList(settings)` reads the setting via
+  `SettingsReader.getJson` and returns the kernel's `CurrencyAllowList`
+  (`createCurrencyAllowList`); a missing row uses the registry default, a corrupt value throws
+  `TypeError` (500 INTERNAL), never a silently narrowed list. `moneyFromJson(value, allowList)`
+  is the wire trust boundary and rejects an unlisted currency with `VALIDATION_FAILED`
+  (`details.supported` = the configured list).
+- **Proven:** unit `apps/api/src/runtime/currency.test.ts` and integration
+  `tests/integration/money-config.integration.test.ts` (real PostgreSQL `platform_settings`:
+  seeded `["INR"]`, admin change to `["INR","USD"]` changes the verdict with no code change,
+  restored in `finally`).
 
 ## Events module — functions (ceremonies), P5-17 "Hello module"
 

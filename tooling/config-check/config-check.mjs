@@ -9,9 +9,10 @@
  *   3. the config registry (`packages/contracts/src/config-registry.ts`) is well formed:
  *      every flag key is unique, has an admin screen, and a kill switch's **declared safe
  *      value** is OFF (`false`);
- *   4. every registered flag and login-method setting has a matching seed row in
- *      `packages/db/scripts/seed.mjs` (same owner, type, default value and kill-switch flag),
- *      and every flag row in the seed is registered — "every seed default exists";
+ *   4. every registered flag and setting (login methods, supported-currency allow-list) has a
+ *      matching seed row in `packages/db/scripts/seed.mjs` (same owner, type, default value
+ *      and kill-switch flag), and every flag row in the seed is registered — "every seed
+ *      default exists";
  *   5. every `flags.bool('key', …)` / `flags.variant('key', …)` call in product source passes
  *      a key declared in the registry (tests are exempt: they may probe an unknown key);
  *   6. no literal user-facing string: JSX text and `alt`/`title`/`placeholder`/`aria-label`
@@ -25,6 +26,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const root = join(here, '..', '..');
@@ -69,6 +71,11 @@ function parseSeedValue(raw) {
   if (raw === 'true') return true;
   if (raw === 'false') return false;
   if (raw.startsWith("'") && raw.endsWith("'")) return raw.slice(1, -1);
+  if (raw.startsWith('[') && raw.endsWith(']')) {
+    // A JS array literal of strings as written in seed.mjs, e.g. ['INR', 'USD']
+    // (the `money.supported_currencies` JSON setting, CODE-1).
+    return JSON.parse(raw.replace(/'/g, '"'));
+  }
   const numeric = Number(raw);
   return Number.isNaN(numeric) ? raw : numeric;
 }
@@ -86,7 +93,7 @@ for (const match of seedText.matchAll(
 
 const seedSettings = new Map();
 for (const match of seedText.matchAll(
-  /\{\s*key:\s*'([^']+)',\s*owner:\s*'([^']+)',\s*type:\s*'([A-Z]+)',\s*value:\s*(true|false|'[^']*'|-?\d+(?:\.\d+)?),/g,
+  /\{\s*key:\s*'([^']+)',\s*owner:\s*'([^']+)',\s*type:\s*'([A-Z]+)',\s*value:\s*(\[[^\]]*\]|true|false|'[^']*'|-?\d+(?:\.\d+)?),/g,
 )) {
   seedSettings.set(match[1], {
     owner: match[2],
@@ -116,7 +123,7 @@ for (const flag of FLAG_REGISTRY) {
       `${label}: registry owner "${flag.ownerModule}" differs from the seed owner "${seed.owner}"`,
     );
   }
-  if (seed.value !== flag.defaultValue) {
+  if (!isDeepStrictEqual(seed.value, flag.defaultValue)) {
     problems.push(
       `${label}: registry default ${JSON.stringify(flag.defaultValue)} differs from the seed default ${JSON.stringify(seed.value)}`,
     );
@@ -164,7 +171,7 @@ for (const setting of SETTING_REGISTRY) {
       `${label}: registry type ${setting.valueType} differs from the seed type ${seed.valueType}`,
     );
   }
-  if (seed.value !== setting.defaultValue) {
+  if (!isDeepStrictEqual(seed.value, setting.defaultValue)) {
     problems.push(
       `${label}: registry default ${JSON.stringify(setting.defaultValue)} differs from the seed default ${JSON.stringify(seed.value)}`,
     );

@@ -127,7 +127,9 @@ const flags = [
   // P5-10: kill switch for the third-party Facebook login (MODULE_SPECS §5: every launch
   // feature, including each login method, has a flag and a kill switch; ADR-012 §6: a kill
   // switch for every external dependency). Appended last so existing flag ids do not shift.
-  { key: 'auth.facebook.enabled', owner: 'auth', value: true, kill: true },
+  // CODE-1 (L-15/X-6): no Facebook provider exists yet, so the seeded default is OFF until
+  // the Facebook login provider card lands; the admin turns it on then.
+  { key: 'auth.facebook.enabled', owner: 'auth', value: false, kill: true },
 ];
 
 // DATA_MODEL section 11 "Seeded settings": only keys with a documented concrete
@@ -298,14 +300,28 @@ const settings = [
     max: null,
     description: 'Magic-link login toggle (L-15; ADR-014 Amendment 2).',
   },
+  // CODE-1 (L-15/X-6): default OFF until the Facebook provider exists (no provider today).
   {
     key: 'auth.facebook_enabled',
     owner: 'auth',
     type: 'BOOLEAN',
-    value: true,
+    value: false,
     min: null,
     max: null,
-    description: 'Facebook login toggle (L-15); the kill switch flag is auth.facebook.enabled.',
+    description:
+      'Facebook login toggle (L-15); default off until the Facebook provider exists (X-6); the kill switch flag is auth.facebook.enabled.',
+  },
+  // CODE-1 (G-02; PRD A-01; R-1): the supported-currency allow-list is configuration data.
+  // Appended last so existing setting ids do not shift.
+  {
+    key: 'money.supported_currencies',
+    owner: 'payments',
+    type: 'JSON',
+    value: ['INR'],
+    min: null,
+    max: null,
+    description:
+      'Supported-currency allow-list: JSON array of ISO-4217 alpha-3 codes the kernel money helpers accept (PRD A-01; R-1).',
   },
 ];
 

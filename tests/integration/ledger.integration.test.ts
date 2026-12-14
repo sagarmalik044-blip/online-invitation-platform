@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { allocate, money } from '@inv/core';
+import { allocate, createCurrencyAllowList, money } from '@inv/core';
 import fc from 'fast-check';
 import { Pool, type PoolClient } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -26,6 +26,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const DATABASE_URL = process.env['DATABASE_URL'] ?? 'postgresql://app_dev@127.0.0.1:5432/ih_p505';
 const APP_API_URL =
   process.env['APP_API_DATABASE_URL'] ?? 'postgresql://app_api@127.0.0.1:5432/ih_p505';
+
+// CODE-1 / G-02: money() takes a currency code from a configured allow-list; there is no
+// default currency in code. The ledger fixture accounts below are seeded in INR.
+const inr = createCurrencyAllowList(['INR']).parse('INR');
 
 const PLATFORM_ACCOUNT_CODES = [
   'GATEWAY_CLEARING',
@@ -211,7 +215,7 @@ describe('ledger property tests (fast-check) on real PostgreSQL 17', () => {
           // `allocate` may return a zero share (a weight small next to the total). The
           // ledger refuses a zero-amount entry (`amount_paise > 0`), so a posting service
           // drops zero lines; the sum is unchanged because a zero adds nothing.
-          const parts = allocate(money(total), weights, pick % weights.length).filter(
+          const parts = allocate(money(total, inr), weights, pick % weights.length).filter(
             (part) => part.amountMinor > 0n,
           );
           const sumOfParts = parts.reduce((sum, part) => sum + part.amountMinor, 0n);

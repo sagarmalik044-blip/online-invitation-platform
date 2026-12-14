@@ -30,7 +30,8 @@ import { createSettingsReader } from '../../apps/api/src/runtime/settings.ts';
  *  - a real failed store read (database `ih_no_such_database`) returns the declared safe
  *    value (`false`) and does not throw;
  *  - `GET /v1/auth/methods` proves the one flag wired end to end (`auth.facebook.enabled`):
- *    default from the seed `true`, fail-safe `false`, email login unaffected.
+ *    seeded default OFF (CODE-1 / L-15 / X-6: no provider yet), admin-turned-on true, fail-safe
+ *    false, email login unaffected.
  *
  * Synthetic data only; the temporary version 2 row is deleted and the seed version restored
  * in `finally`.
@@ -205,7 +206,7 @@ describe('P5-10 flags on the real PostgreSQL stack (app_api, real flag_versions 
     }
   });
 
-  it('GET /v1/auth/methods — the wired kill switch: default true from the seed, fail-safe false on store failure', async () => {
+  it('GET /v1/auth/methods — the wired kill switch: seeded default OFF, admin on turns it on, fail-safe false on store failure', async () => {
     const settings = createSettingsReader(db);
     const baseOptions = {
       clock: new FixedClock(new Date(NOW)),
@@ -214,17 +215,45 @@ describe('P5-10 flags on the real PostgreSQL stack (app_api, real flag_versions 
       turnstileSiteKey: '1x00000000000000000000AA',
     } as const;
 
+    // Seeded defaults (CODE-1 / L-15 / X-6): the login setting and the kill-switch default are
+    // both off and no Facebook provider exists, so the endpoint does not offer Facebook.
     const app = createApp({ ...baseOptions, flags: makeClient(db) });
     const res = await app.request('/v1/auth/methods');
     expect(res.status).toBe(200);
     const body = authMethodsResponseSchema.parse(await res.json());
-    // Seed defaults: email+password, magic link and Facebook on; Google off (L-15).
     expect(body.methods).toEqual({
       emailPassword: true,
       magicLink: true,
-      facebook: true,
+      facebook: false,
       google: false,
     });
+
+    // Admin turns the switch on (data only, no code change): setting on + flag default on.
+    await admin.query(
+      `update platform_settings set value = 'true'::jsonb where key = 'auth.facebook_enabled'`,
+    );
+    await admin.query(
+      `update feature_flags set default_value = 'true'::jsonb where key = 'auth.facebook.enabled'`,
+    );
+    try {
+      const enabledApp = createApp({ ...baseOptions, flags: makeClient(db) });
+      const enabledRes = await enabledApp.request('/v1/auth/methods');
+      expect(enabledRes.status).toBe(200);
+      const enabledBody = authMethodsResponseSchema.parse(await enabledRes.json());
+      expect(enabledBody.methods).toEqual({
+        emailPassword: true,
+        magicLink: true,
+        facebook: true,
+        google: false,
+      });
+    } finally {
+      await admin.query(
+        `update platform_settings set value = 'false'::jsonb where key = 'auth.facebook_enabled'`,
+      );
+      await admin.query(
+        `update feature_flags set default_value = 'false'::jsonb where key = 'auth.facebook.enabled'`,
+      );
+    }
 
     const brokenDb = createDbClient(MISSING_DATABASE_URL, { max: 1 });
     try {
@@ -232,7 +261,7 @@ describe('P5-10 flags on the real PostgreSQL stack (app_api, real flag_versions 
       const brokenRes = await brokenApp.request('/v1/auth/methods');
       expect(brokenRes.status).toBe(200);
       const brokenBody = authMethodsResponseSchema.parse(await brokenRes.json());
-      // The flag store failed → the declared safe value turns Facebook off; email login works.
+      // The flag store failed → the declared safe value keeps Facebook off; email login works.
       expect(brokenBody.methods).toEqual({
         emailPassword: true,
         magicLink: true,

@@ -326,14 +326,17 @@ started for this card on port 5432).
 - three users with `@example.invalid` addresses (no real person; no phone numbers);
 - one workspace per tenant, three memberships;
 - **seven** BOOLEAN kill-switch flags: the six from ADR-012 §6 (payments, gifts, AI, uploads,
-  3D on; platform WhatsApp API off) plus P5-10's `auth.facebook.enabled` (default on; safe
-  value off), each with a published version 1;
+  3D on; platform WhatsApp API off) plus P5-10's `auth.facebook.enabled` (default off since
+  CODE-1 / L-15 / X-6 — no Facebook provider exists yet; safe value off), each with a
+  published version 1;
 - the 16 `platform_settings` keys from `DATA_MODEL.md` §11 whose default is a concrete value
-  plus P5-10's three login-method toggles (`auth.email_password_enabled`,
-  `auth.magic_link_enabled`, `auth.facebook_enabled`, all on; `auth.google_enabled` was
-  already seeded off) — **19 rows**, each with version 1. Keys whose default is "owner to set"
-  are deliberately not seeded. New rows are appended at the end of each array so the existing
-  fixed IDs do not shift.
+  plus P5-10's three login-method toggles (`auth.email_password_enabled` and
+  `auth.magic_link_enabled` on; `auth.facebook_enabled` off until the Facebook provider
+  exists; `auth.google_enabled` was already seeded off) and CODE-1's
+  `money.supported_currencies` (`type: JSON`, value `["INR"]`, owner `payments`) — **20
+  rows**, each with version 1. Keys whose default is "owner to set" are deliberately not
+  seeded. New rows are appended at the end of each array so the existing fixed IDs do not
+  shift.
 
 It refuses `NODE_ENV=production`, never logs the connection string (host/database only), and
 uses `ON CONFLICT (id) DO NOTHING` so a second run inserts nothing. Run it as the owner role,

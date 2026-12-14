@@ -19,6 +19,9 @@ function reader(values: Record<string, boolean>): SettingsReader {
       }
       return map;
     },
+    async getJson() {
+      return new Map();
+    },
   };
 }
 
@@ -36,8 +39,13 @@ function flagsFrom(store: FlagStore): FlagClient {
   return createFlagClient({ provider: createFlagProvider({ store, clock }) });
 }
 
-/** What the seeded database produces for the kill switch: declared default true. */
-function workingFlags(): FlagClient {
+/** What the seeded database produces for the kill switch: declared default OFF (CODE-1, L-15/X-6). */
+function seededFlags(): FlagClient {
+  return flagsFrom({ loadFlags: async () => [facebookFlag(false)] });
+}
+
+/** The admin has turned the kill switch on (provider card landed; setting also on). */
+function enabledFlags(): FlagClient {
   return flagsFrom({ loadFlags: async () => [facebookFlag(true)] });
 }
 
@@ -50,7 +58,7 @@ function failingFlags(): FlagClient {
   });
 }
 
-function appWith(settings: SettingsReader | null, flags: FlagClient | null = workingFlags()) {
+function appWith(settings: SettingsReader | null, flags: FlagClient | null = seededFlags()) {
   return createApp({
     clock,
     logger: createNullLogger(),
@@ -61,42 +69,57 @@ function appWith(settings: SettingsReader | null, flags: FlagClient | null = wor
 }
 
 describe('GET /v1/auth/methods (ENDPOINT_CATALOGUE_R1 §1)', () => {
-  it('returns the customer defaults, Google off (L-15, ADR-014 Amendment 2)', async () => {
+  it('returns the customer defaults: email+password and magic link on; Facebook and Google off', async () => {
     const app = appWith(reader({}));
     const res = await app.request('/v1/auth/methods');
 
     expect(res.status).toBe(200);
     expect(res.headers.get('x-request-id')).toBeTruthy();
     const body = authMethodsResponseSchema.parse(await res.json());
+    // CODE-1 (L-15/X-6): no Facebook provider exists yet, so the seeded default offers no
+    // Facebook; Google is the off launch toggle (L-15).
     expect(body).toEqual({
       realm: 'customer',
-      methods: { emailPassword: true, magicLink: true, facebook: true, google: false },
+      methods: { emailPassword: true, magicLink: true, facebook: false, google: false },
       turnstileSiteKey: '1x00000000000000000000AA',
     });
   });
 
   it('lets platform_settings switch a method on (R-1: the server decides)', async () => {
-    const app = appWith(reader({ 'auth.google_enabled': true, 'auth.facebook_enabled': false }));
+    const app = appWith(
+      reader({ 'auth.google_enabled': true, 'auth.facebook_enabled': true }),
+      enabledFlags(),
+    );
     const res = await app.request('/v1/auth/methods');
     const body = authMethodsResponseSchema.parse(await res.json());
     expect(body.methods.google).toBe(true);
+    expect(body.methods.facebook).toBe(true);
+  });
+
+  it('a setting switched off keeps Facebook off even when the kill switch flag is on', async () => {
+    const app = appWith(reader({ 'auth.facebook_enabled': false }), enabledFlags());
+    const res = await app.request('/v1/auth/methods');
+    const body = authMethodsResponseSchema.parse(await res.json());
     expect(body.methods.facebook).toBe(false);
   });
 
   it('the Facebook kill switch flag gates the Facebook method (P5-10: wired end to end)', async () => {
-    const app = appWith(reader({}), flagsFrom({ loadFlags: async () => [facebookFlag(false)] }));
+    const app = appWith(
+      reader({ 'auth.facebook_enabled': true }),
+      flagsFrom({ loadFlags: async () => [facebookFlag(false)] }),
+    );
     const res = await app.request('/v1/auth/methods');
 
     expect(res.status).toBe(200);
     const body = authMethodsResponseSchema.parse(await res.json());
-    // Default (flag default true) would offer Facebook; the kill switch turns only it off.
+    // Setting on + kill switch off: only Facebook is turned off.
     expect(body.methods.facebook).toBe(false);
     expect(body.methods.emailPassword).toBe(true);
     expect(body.methods.magicLink).toBe(true);
   });
 
   it('a failed flag store resolves the kill switch to its declared safe value and the route stays 200', async () => {
-    const app = appWith(reader({}), failingFlags());
+    const app = appWith(reader({ 'auth.facebook_enabled': true }), failingFlags());
     const res = await app.request('/v1/auth/methods');
 
     expect(res.status).toBe(200);
@@ -106,7 +129,7 @@ describe('GET /v1/auth/methods (ENDPOINT_CATALOGUE_R1 §1)', () => {
   });
 
   it('no flag client configured resolves the kill switch to its declared safe value (false)', async () => {
-    const app = appWith(reader({}), null);
+    const app = appWith(reader({ 'auth.facebook_enabled': true }), null);
     const res = await app.request('/v1/auth/methods');
 
     expect(res.status).toBe(200);
@@ -153,6 +176,9 @@ describe('GET /v1/auth/methods (ENDPOINT_CATALOGUE_R1 §1)', () => {
       async getBooleans() {
         throw new TypeError('platform_settings.auth.google_enabled is not a boolean setting');
       },
+      async getJson() {
+        return new Map();
+      },
     });
     const res = await app.request('/v1/auth/methods');
     const text = await res.clone().text();
@@ -174,6 +200,9 @@ describe('dependency failures on the product route (API_CONVENTIONS §5)', () =>
       logger: createNullLogger(),
       settings: {
         async getBooleans() {
+          throw refused;
+        },
+        async getJson() {
           throw refused;
         },
       },

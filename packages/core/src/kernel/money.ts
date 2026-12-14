@@ -8,12 +8,16 @@ import { AppError } from './result.ts';
  * inside the kernel `amountMinor` stays a `bigint` so large ledgers cannot silently lose
  * precision.
  *
- * R1 has one currency: INR (OD-10). A new currency is configuration, not code (R-1).
+ * The supported-currency allow-list is configuration, not code (PRD A-01 "currency field kept
+ * configurable"; owner rule R-1; audit row G-02). The `money.supported_currencies` setting in
+ * `platform_settings` — registered in `packages/contracts/src/config-registry.ts` and seeded
+ * by `packages/db/scripts/seed.mjs` — is the only source of allowed codes. Nothing in this
+ * module names a currency or a default currency: build the allow-list with
+ * `createCurrencyAllowList(configuredCodes)` and parse wire input through it.
  */
 
-export const SUPPORTED_CURRENCIES = Object.freeze(['INR'] as const);
-
-export type CurrencyCode = (typeof SUPPORTED_CURRENCIES)[number];
+/** ISO-4217 alpha-3 currency code, as configured (branded so raw strings do not flow as codes). */
+export type CurrencyCode = string & { readonly __currencyBrand: 'CurrencyCode' };
 
 export interface Money {
   readonly amountMinor: bigint;
@@ -22,19 +26,61 @@ export interface Money {
 
 export type Rounding = 'FLOOR' | 'HALF_UP';
 
-const MINOR_UNITS_STRING = /^-?(?:0|[1-9][0-9]*)$/;
+/** ISO-4217 alpha-3 shape; membership is decided by the configured allow-list, not this regex. */
+const CURRENCY_CODE_PATTERN = /^[A-Z]{3}$/;
 
-function assertCurrency(currency: string): asserts currency is CurrencyCode {
-  if (!(SUPPORTED_CURRENCIES as readonly string[]).includes(currency)) {
-    throw new AppError('VALIDATION_FAILED', {
-      details: { currency, supported: [...SUPPORTED_CURRENCIES] },
-      message: `Unsupported currency: ${currency}`,
-    });
-  }
+/**
+ * The configured supported-currency allow-list (R-1).
+ *
+ * `createCurrencyAllowList` validates the configured codes once; `parse` is the trust boundary
+ * for a currency string from the wire (or from a stored row). Adding a currency is an admin
+ * change to the `money.supported_currencies` setting — no code change, no deploy.
+ */
+export interface CurrencyAllowList {
+  /** The configured codes, in configured order. */
+  readonly codes: readonly CurrencyCode[];
+  /** True when `currency` is in the configured allow-list. */
+  allows(currency: string): boolean;
+  /** Validate a currency string against the configured allow-list; throws VALIDATION_FAILED. */
+  parse(currency: string): CurrencyCode;
 }
 
+export function createCurrencyAllowList(codes: readonly string[]): CurrencyAllowList {
+  if (codes.length === 0) {
+    throw new TypeError('createCurrencyAllowList: the configured currency allow-list is empty');
+  }
+  const accepted: CurrencyCode[] = [];
+  for (const code of codes) {
+    if (!CURRENCY_CODE_PATTERN.test(code)) {
+      throw new TypeError(`createCurrencyAllowList: not an ISO-4217 alpha-3 code: ${code}`);
+    }
+    const branded = code as CurrencyCode;
+    if (accepted.includes(branded)) {
+      throw new TypeError(`createCurrencyAllowList: duplicate currency code: ${code}`);
+    }
+    accepted.push(branded);
+  }
+  return Object.freeze({
+    codes: Object.freeze([...accepted]),
+    allows(currency: string): boolean {
+      return accepted.includes(currency as CurrencyCode);
+    },
+    parse(currency: string): CurrencyCode {
+      if (!accepted.includes(currency as CurrencyCode)) {
+        throw new AppError('VALIDATION_FAILED', {
+          details: { currency, supported: [...accepted] },
+          message: `Unsupported currency: ${currency}`,
+        });
+      }
+      return currency as CurrencyCode;
+    },
+  });
+}
+
+const MINOR_UNITS_STRING = /^-?(?:0|[1-9][0-9]*)$/;
+
 /** Build Money from a bigint (or an integer-shaped string) in minor units. */
-export function money(amountMinor: bigint | string, currency: CurrencyCode = 'INR'): Money {
+export function money(amountMinor: bigint | string, currency: CurrencyCode): Money {
   const value = typeof amountMinor === 'bigint' ? amountMinor : parseMinor(amountMinor);
   return Object.freeze({ amountMinor: value, currency });
 }
@@ -49,13 +95,16 @@ function parseMinor(amountMinor: string): bigint {
   return BigInt(amountMinor);
 }
 
-/** Parse the wire shape (`{ amountMinor: "199900", currency: "INR" }`). */
-export function moneyFromJson(value: {
-  readonly amountMinor: string;
-  readonly currency: string;
-}): Money {
-  assertCurrency(value.currency);
-  return money(parseMinor(value.amountMinor), value.currency);
+/** Parse the wire shape (`{ amountMinor: "199900", currency: "INR" }`) against the configured allow-list. */
+export function moneyFromJson(
+  value: {
+    readonly amountMinor: string;
+    readonly currency: string;
+  },
+  allowed: CurrencyAllowList,
+): Money {
+  const currency = allowed.parse(value.currency);
+  return money(parseMinor(value.amountMinor), currency);
 }
 
 /** Serialise to the wire shape; the amount is a string, never a JSON number. */
@@ -97,7 +146,8 @@ export function isNegativeMoney(value: Money): boolean {
   return value.amountMinor < 0n;
 }
 
-export function sumMoney(values: readonly Money[], currency: CurrencyCode = 'INR'): Money {
+/** Sum values of one currency; `currency` is explicit — there is no default currency in code. */
+export function sumMoney(values: readonly Money[], currency: CurrencyCode): Money {
   let total = 0n;
   for (const value of values) {
     if (value.currency !== currency) {

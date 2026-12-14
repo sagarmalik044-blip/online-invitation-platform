@@ -6,9 +6,12 @@ claim without evidence behind it.
 
 ## 1. Board in one line
 
-**53 cards done · 1 running · 4 blocked (all superseded or parked by design, none failing) · 0 open defects in the
-register after audit.** 27 of the 53 completed in the last 24 hours. Nothing committed yet — `main` is `dda6e18`
+**53 cards done · 1 running · 4 blocked (all superseded or parked by design, none failing) · the register carries
+open rows: LAUD-10, LAUD-11 and REQ-01..08 (older `prototype/web` rows remain open too; AUDIT-1's AUD1-01..07 and
+LAUD-01..09 are closed).** 27 of the 53 completed in the last 24 hours. Nothing committed yet — `main` is `dda6e18`
 plus the working tree (see §5, risk 1).
+
+Conformance state (independent requirements audit, read-only): `docs/orchestration/REQUIREMENTS-MATRIX-2026-12-14.md` — 148 requirement rows: 47 MET · 21 PARTLY MET · 7 NOT MET · 73 NOT YET DUE; its gaps are the register's REQ-01..08 rows.
 
 ## 2. What is built and verified
 
@@ -31,7 +34,7 @@ plus the working tree (see §5, risk 1).
 ### 2.2 Phase 5 — the real product's foundation (14 of 17 cards done)
 | Layer | Card | Evidence |
 |---|---|---|
-| DB schema + migrations 001–004 | P5-04, P5-08a, P5-11, P5-08c, FIX-AUD1-04 | 143 models/140 enums; fresh PG 17.12 apply; `migrate diff` empty; seed 54 rows idempotent; ledger 64/0 smoke; RLS 15/0 |
+| DB schema + migrations (6 files: 001 init, 002 Better Auth, ledger_core, 003 auth_grants, 004 ledger guards, 005 ceremony RLS/grants) | P5-04, P5-08a, P5-11, P5-08c, FIX-AUD1-04, P5-17 | 143 models/140 enums; fresh PG 17.12 apply; `migrate diff` empty; seed 62 rows idempotent; ledger 64/0 smoke; RLS 15/0 |
 | Kernel | P5-05 | 49-code registry, UUIDv7, context, money (10k property cases), idempotency, outbox |
 | API skeleton | P5-06 | OpenAPI 3.1, typed client, Bible §9 error shape, X-Request-Id, /health vs /ready |
 | Worker | P5-07, P5-07b | 27 queues / 69 jobs / 23 schedules (doc-parity test), outbox relay `jobId <eventId>.<job>`, DLQ + alert, 60 s drain, scheduler leader; tick "bug" was a test window, fixed |
@@ -47,7 +50,7 @@ plus the working tree (see §5, risk 1).
 - **AUDIT-1** (backend): 7/7 gates green; fresh-DB migrations; negative controls reproduced; 6 spot-checks confirmed;
   findings 3 S2 + 4 S3 → **AUD1-01 fixed (FIX-AUD1-01), AUD1-02 ruled accepted (test window; bound unchanged),
   AUD1-04 fixed (FIX-AUD1-04), S3 fixed (FIX-AUD1-DOCS)**.
-- **AUDIT-2 / 2b** (prototype): all LAUD rows closed; AUDIT-2c pending on the LOVE-9 diff.
+- **AUDIT-2 / 2b** (prototype): LAUD-01..08 closed by AUDIT-2b; AUDIT-2c done — LAUD-09 closed by FIX-LAUD-09 (F10 aligned to OD-31 + LOVE-9); **LAUD-10 and LAUD-11 remain open**.
 
 ## 3. Running now
 - **P5-17 "Hello module"** (ih-api): the Phase 5 exit slice — contract → policy → repo → migration 005 → tests → every

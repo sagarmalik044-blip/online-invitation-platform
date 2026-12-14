@@ -11,13 +11,15 @@
  *  - a kill switch whose declared safe value is not OFF (`false`) fails.
  *
  * Scope of this card: the flag catalogue (seed.mjs line 118: "the flag catalogue is P5-10's,
- * not a schema object") and the login-method toggles `GET /v1/auth/methods` reads. Further
- * settings, translation namespaces and provider ports join with the modules that own them.
+ * not a schema object") and the login-method toggles `GET /v1/auth/methods` reads, plus
+ * CODE-1's supported-currency allow-list (G-02; PRD A-01). Further settings, translation
+ * namespaces and provider ports join with the modules that own them.
  */
 
 export type FlagType = 'BOOLEAN' | 'VARIANT' | 'NUMBER';
 export type SettingValueType = 'BOOLEAN' | 'INTEGER' | 'STRING' | 'JSON';
-export type ConfigValue = boolean | string | number | null;
+/** A JSON setting may be a list of strings (e.g. `money.supported_currencies`). */
+export type ConfigValue = boolean | string | number | null | readonly string[];
 
 export interface FlagDefinition {
   readonly kind: 'flag';
@@ -138,7 +140,9 @@ export const FLAG_REGISTRY = [
     key: 'auth.facebook.enabled',
     ownerModule: 'auth',
     type: 'BOOLEAN',
-    defaultValue: true,
+    // CODE-1 (L-15/X-6): no Facebook provider exists yet, so the default is OFF. The switch
+    // stays registered; the admin turns it on when the Facebook login provider card lands.
+    defaultValue: false,
     safeValue: false,
     killSwitch: true,
     adminScreen: '/features',
@@ -167,11 +171,32 @@ export function isRegisteredFlagKey(key: string): key is FlagKey {
 export const LOGIN_METHOD_SETTINGS = {
   emailPassword: { key: 'auth.email_password_enabled', defaultValue: true },
   magicLink: { key: 'auth.magic_link_enabled', defaultValue: true },
-  facebook: { key: 'auth.facebook_enabled', defaultValue: true },
+  // CODE-1 (L-15/X-6): the Facebook provider is not built yet, so the toggle starts OFF and
+  // the admin turns it on when the provider card lands.
+  facebook: { key: 'auth.facebook_enabled', defaultValue: false },
   google: { key: 'auth.google_enabled', defaultValue: false },
 } as const satisfies Record<string, { readonly key: string; readonly defaultValue: boolean }>;
 
-const LOGIN_METHOD_ADMIN_SCREEN = '/settings/platform';
+/**
+ * The supported-currency allow-list (PRD A-01 "currency field kept configurable"; owner rule
+ * R-1; CODE-1 / audit row G-02).
+ *
+ * Money code carries no currency list and no default currency: the allowed ISO-4217
+ * alpha-3 codes are the `money.supported_currencies` row in `platform_settings`
+ * (`value_type = JSON`, a JSON array of codes), seeded from this declared default. The kernel
+ * builds its allow-list with `createCurrencyAllowList(...)` and `moneyFromJson` validates
+ * wire input against it, so adding a currency is an admin data change, not a code change.
+ */
+export const CURRENCY_SETTINGS = {
+  supported: {
+    key: 'money.supported_currencies',
+    defaultValue: ['INR'],
+  },
+} as const;
+
+export type CurrencySettingKey = (typeof CURRENCY_SETTINGS)[keyof typeof CURRENCY_SETTINGS]['key'];
+
+const PLATFORM_SETTINGS_ADMIN_SCREEN = '/settings/platform';
 
 export const SETTING_REGISTRY: readonly SettingDefinition[] = [
   {
@@ -180,7 +205,7 @@ export const SETTING_REGISTRY: readonly SettingDefinition[] = [
     ownerModule: 'auth',
     valueType: 'BOOLEAN',
     defaultValue: LOGIN_METHOD_SETTINGS.emailPassword.defaultValue,
-    adminScreen: LOGIN_METHOD_ADMIN_SCREEN,
+    adminScreen: PLATFORM_SETTINGS_ADMIN_SCREEN,
     requiresStepUp: true,
     requiresMakerChecker: false,
     note: 'Email + password login toggle (L-15; ADR-014 Amendment 2).',
@@ -191,7 +216,7 @@ export const SETTING_REGISTRY: readonly SettingDefinition[] = [
     ownerModule: 'auth',
     valueType: 'BOOLEAN',
     defaultValue: LOGIN_METHOD_SETTINGS.magicLink.defaultValue,
-    adminScreen: LOGIN_METHOD_ADMIN_SCREEN,
+    adminScreen: PLATFORM_SETTINGS_ADMIN_SCREEN,
     requiresStepUp: true,
     requiresMakerChecker: false,
     note: 'Magic-link login toggle (L-15; ADR-014 Amendment 2).',
@@ -202,10 +227,10 @@ export const SETTING_REGISTRY: readonly SettingDefinition[] = [
     ownerModule: 'auth',
     valueType: 'BOOLEAN',
     defaultValue: LOGIN_METHOD_SETTINGS.facebook.defaultValue,
-    adminScreen: LOGIN_METHOD_ADMIN_SCREEN,
+    adminScreen: PLATFORM_SETTINGS_ADMIN_SCREEN,
     requiresStepUp: true,
     requiresMakerChecker: false,
-    note: 'Facebook login toggle (L-15); the kill switch flag is `auth.facebook.enabled`.',
+    note: 'Facebook login toggle (L-15); default OFF until the Facebook provider card lands (X-6); the kill switch flag is `auth.facebook.enabled`.',
   },
   {
     kind: 'setting',
@@ -213,9 +238,20 @@ export const SETTING_REGISTRY: readonly SettingDefinition[] = [
     ownerModule: 'auth',
     valueType: 'BOOLEAN',
     defaultValue: LOGIN_METHOD_SETTINGS.google.defaultValue,
-    adminScreen: LOGIN_METHOD_ADMIN_SCREEN,
+    adminScreen: PLATFORM_SETTINGS_ADMIN_SCREEN,
     requiresStepUp: true,
     requiresMakerChecker: false,
     note: 'Google login toggle, off at launch (L-15).',
+  },
+  {
+    kind: 'setting',
+    key: CURRENCY_SETTINGS.supported.key,
+    ownerModule: 'payments',
+    valueType: 'JSON',
+    defaultValue: CURRENCY_SETTINGS.supported.defaultValue,
+    adminScreen: PLATFORM_SETTINGS_ADMIN_SCREEN,
+    requiresStepUp: true,
+    requiresMakerChecker: false,
+    note: 'Supported-currency allow-list: JSON array of ISO-4217 alpha-3 codes; the kernel money helpers validate against it (PRD A-01; R-1; G-02).',
   },
 ];
