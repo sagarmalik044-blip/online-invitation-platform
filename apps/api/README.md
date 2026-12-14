@@ -150,7 +150,7 @@ sangeet, wedding, reception) — FR-EVT-03, L-2, MR-04; `ENDPOINT_CATALOGUE_R1` 
 - **Policy:** three new actions in `packages/core/src/kernel/security/policy.ts`, every role ×
   ownership cell explicit and deny-by-default; like `event:read`, only the workspace `owner` on
   `own` is allowed (no co-host permission names functions). The generated matrix test now runs
-  **216 cells** (7 actions × 12 roles × 3 ownership) plus a ceremony-owner-only invariant.
+  **216 cells** (6 actions × 12 roles × 3 ownership) plus a ceremony-owner-only invariant.
 - **Repository** (`modules/ceremonies/repository.ts`): every query runs as `app_api` inside
   `withTenantTx` (transaction-local `app.tenant_id` / `app.actor_id` / `app.actor_type`) — the
   migration-005 `tenant_isolation` policy is the second line behind the policy engine. The guard's
@@ -163,7 +163,9 @@ sangeet, wedding, reception) — FR-EVT-03, L-2, MR-04; `ENDPOINT_CATALOGUE_R1` 
 - **ETag / If-Match:** `ceremonies` has no `lock_version` column and `schema.prisma` is
   parity-locked, so the version is a strong content hash (SHA-256 over the canonical ceremony
   JSON) returned in `ETag`; a stale `If-Match` is `412 VERSION_MISMATCH` with
-  `details.currentVersion`.
+  `details.currentVersion`. The PATCH transaction locks the ceremony row (`SELECT … FOR
+  UPDATE`) before it computes the current ETag, so two concurrent writers with the same
+  `If-Match` serialize — exactly one wins (200) and the other gets `412` (no lost update).
 - **DELETE:** soft delete (`deleted_at`, DATA_MODEL §1) and `guest_ceremony_access` ticks for the
   function are removed in the same transaction; a repeat DELETE is `404 NOT_FOUND`.
 - **Outbox:** `event.updated` (the events module's declared event family, MODULE_SPECS §9;

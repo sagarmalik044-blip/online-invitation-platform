@@ -56,7 +56,11 @@ import { asDependencyError } from '../../runtime/db-errors.ts';
  * is parity-locked (ADR-021), so the version is a strong ETag over the returned representation
  * — SHA-256 of the canonical JSON of the ceremony. A concurrent edit changes the hash, so
  * `If-Match` gives compare-and-set semantics; a mismatch is `412 VERSION_MISMATCH` with the
- * current version in `details.currentVersion`.
+ * current version in `details.currentVersion`. The update transaction reads the row with
+ * `SELECT … FOR UPDATE` before computing the current ETag (P517-01): under Read Committed a
+ * plain SELECT would let two concurrent writers both read the same hash and both pass the
+ * check; the row lock serializes them — the second waits for the first to commit, re-reads the
+ * committed updated row, compares its hash and gets 412.
  */
 
 export interface CreateCeremonyInput {
@@ -267,11 +271,15 @@ export function createCeremonyRepository(
     tenantId: TenantId,
     eventId: string,
     ceremonyId: string,
+    options: { readonly forUpdate?: boolean } = {},
   ): Promise<CeremonyRow | undefined> {
+    // PATCH locks the row before comparing the content-hash ETag (P517-01): two concurrent
+    // writers must not both read the same committed hash and both pass the If-Match check.
+    const lockClause = options.forUpdate === true ? '\n        FOR UPDATE' : '';
     const result = await executor.query<CeremonyRow>(
       `SELECT ${CEREMONY_COLUMNS}
          FROM ceremonies
-        WHERE tenant_id = $1 AND event_id = $2 AND id = $3 AND deleted_at IS NULL`,
+        WHERE tenant_id = $1 AND event_id = $2 AND id = $3 AND deleted_at IS NULL${lockClause}`,
       [tenantId, eventId, ceremonyId],
     );
     return result.rows[0];
@@ -441,7 +449,14 @@ export function createCeremonyRepository(
       }
       try {
         return await withTenantTx(db, { tenantId, actor: input.actor, clock }, async (tx) => {
-          const existing = await loadCeremonyRow(tx, tenantId, input.eventId, input.ceremonyId);
+          // Lock the row in this transaction before reading the current ETag (P517-01). The
+          // second of two concurrent PATCHes with the same If-Match waits here for the first
+          // to commit; Read Committed then returns the updated row, whose content hash no
+          // longer matches → 412 VERSION_MISMATCH instead of a silent lost update. If the
+          // winner soft-deleted the row, `deleted_at IS NULL` no longer matches → 404.
+          const existing = await loadCeremonyRow(tx, tenantId, input.eventId, input.ceremonyId, {
+            forUpdate: true,
+          });
           if (existing === undefined) {
             throw new AppError('NOT_FOUND');
           }

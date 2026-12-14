@@ -43,7 +43,7 @@ import { createCeremonyRepository } from '../../apps/api/src/modules/ceremonies/
  *
  * What is proven, end to end:
  *  - create → read own (GET /v1/events/{eventId} for the owner) → PATCH with If-Match →
- *    DELETE with guest ticks removed;
+ *    concurrent PATCH race (same If-Match: one 200, one 412) → DELETE with guest ticks removed;
  *  - another host in the same tenant: 403 FORBIDDEN; another tenant: 404 NOT_FOUND (RLS
  *    returns 0 rows, uniform answer) and, at the database, 0 rows as `app_api`;
  *  - invalid input → 400 VALIDATION_FAILED with the registry code and `details.fields[]`;
@@ -809,6 +809,69 @@ describe('P5-17 ceremonies module on the real stack (PostgreSQL 17.12 + Valkey)'
     );
     expect(unchanged.rows[0]?.name).toBe('Sangeet (revised)');
     ceremonyEtag = newEtag;
+  });
+
+  it('two concurrent PATCHes with the same If-Match: exactly one 200, one 412; the row is the winner', async () => {
+    // P517-01: the update transaction locks the ceremony row (SELECT … FOR UPDATE) before it
+    // compares the content-hash ETag. Without the lock, both writers read the same committed
+    // hash and both answered 200 in the review probe (9 of 10 rounds). Every round here sends
+    // two real HTTP PATCHes with the same If-Match and asserts serialised compare-and-set.
+    const app = buildApp();
+    const url = `/v1/events/${eventId}/ceremonies/${ceremonyId}`;
+    const rounds = 5;
+    let etag = ceremonyEtag;
+    const outcomes: string[] = [];
+
+    for (let round = 1; round <= rounds; round += 1) {
+      const send = (label: 'A' | 'B') =>
+        app.request(url, {
+          method: 'PATCH',
+          headers: {
+            'content-type': 'application/json',
+            origin: APP_ORIGIN,
+            cookie: ownerCookie,
+            'if-match': etag,
+          },
+          body: JSON.stringify({ name: `Race ${round}${label}`, sort: 100 + round }),
+        });
+
+      const [first, second] = await Promise.all([send('A'), send('B')]);
+      const responses = [first, second] as const;
+      const statuses = responses.map((res) => res.status).sort((a, b) => a - b);
+      expect(statuses, `round ${round} statuses`).toEqual([200, 412]);
+
+      const winner = responses.find((res) => res.status === 200);
+      const loser = responses.find((res) => res.status === 412);
+      if (winner === undefined || loser === undefined) {
+        throw new Error(`round ${round}: expected one 200 and one 412, got ${statuses.join(',')}`);
+      }
+
+      const winnerBody = ceremonySchema.parse(await winner.json());
+      const winnerEtag = winner.headers.get('etag') ?? '';
+      expect(winnerEtag).toMatch(/^"[0-9a-f]{64}"$/);
+      expect(winnerEtag).not.toBe(etag);
+      expect(winnerBody.name).toMatch(new RegExp(`^Race ${round}[AB]$`));
+
+      const loserEnvelope = errorEnvelopeSchema.parse(await loser.json());
+      expect(loserEnvelope.error.code).toBe('VERSION_MISMATCH');
+      expect(loserEnvelope.error.details).toEqual({ currentVersion: winnerEtag });
+
+      // The stored row is the winner's write; the loser wrote nothing.
+      const stored = await admin.query<{ name: string; sort: number }>(
+        'select name, sort from ceremonies where id = $1',
+        [ceremonyId],
+      );
+      expect(stored.rows[0]).toEqual({ name: winnerBody.name, sort: winnerBody.sort });
+
+      outcomes.push(`round ${round}: 200=${winnerBody.name} · 412 currentVersion=${winnerEtag}`);
+      etag = winnerEtag;
+    }
+
+    console.log(
+      `concurrent PATCH, same If-Match, ${rounds} rounds — exactly one 200 + one 412 each:`,
+    );
+    for (const outcome of outcomes) console.log(`  ${outcome}`);
+    ceremonyEtag = etag;
   });
 
   it('DELETE soft-deletes the function and removes its guest ticks (204), then 404 on repeat', async () => {
