@@ -1,0 +1,72 @@
+/* Motion inventory, at the reference's measured timings (LOVEINVITE-SPEC-V2 §4). */
+@keyframes hero-float-a {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(1.6deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+@keyframes hero-float-b {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -14px, 0) rotate(-2deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+@keyframes hero-float-c {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -7px, 0) rotate(1deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+.float-a { animation: hero-float-a 5000ms linear infinite; }
+.float-b { animation: hero-float-b 5600ms linear infinite; }
+.float-c { animation: hero-float-c 6400ms linear infinite; }
+.hero.is-paused .sticker { animation-play-state: paused; }
+
+/* the phone strip: the reference's stepped tour inside the screen (26 s, holds between moves) */
+@keyframes inside-strip {
+  0% { transform: translateY(0); }
+  15% { transform: translateY(0); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  21% { transform: translateY(0); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  24% { transform: translateY(-10.989%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  31% { transform: translateY(-10.989%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  34% { transform: translateY(-19.002%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  41% { transform: translateY(-19.002%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  44% { transform: translateY(-33.768%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  50% { transform: translateY(-33.768%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  53% { transform: translateY(-43.842%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  57% { transform: translateY(-43.842%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  60% { transform: translateY(-50.366%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  64% { transform: translateY(-50.366%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  67% { transform: translateY(-62.157%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  71% { transform: translateY(-62.157%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  74% { transform: translateY(-71.543%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  77% { transform: translateY(-71.543%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  80% { transform: translateY(-83.906%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  93% { transform: translateY(-83.906%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  98.9% { transform: translateY(-83.906%); }
+  99%, 100% { transform: translateY(0); }
+}
+@keyframes inside-progress {
+  0% { transform: scaleX(0); }
+  94% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+
+/* the pinned story: a layer fades up as its step crosses the viewport, and out after it (reference timings) */
+@keyframes t5-vshow {
+  0% { opacity: 0; transform: translateY(30px) scale(0.97); filter: blur(6px); }
+  18%, 82% { opacity: 1; transform: none; filter: none; }
+  100% { opacity: 0; transform: translateY(-20px); filter: blur(6px); }
+}
+@keyframes t5-ixon {
+  0%, 100% { color: #bba59d; }
+  12%, 88% { color: var(--wine); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .sticker, .inside-tour-img, .inside-tour-progress i, .story-layer, .rail-row { animation: none !important; }
+  .story-layer.layer-2, .story-layer.layer-3 { opacity: 0; }
+}

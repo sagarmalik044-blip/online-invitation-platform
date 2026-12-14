@@ -1,0 +1,283 @@
+{
+  "brand": {
+    "name": "InvitationHub",
+    "wordmark": "InvitationHub",
+    "metaTitle": "InvitationHub: invitations that greet every guest by name",
+    "tagline": "Invitations that greet every guest by name",
+    "description": "A hand-finished invitation website for every function of your wedding, in every language your guests read."
+  },
+  "nav": [
+    { "label": "Home", "href": "#top" },
+    { "label": "Templates", "href": "#templates" },
+    { "label": "How it works", "href": "#how-it-works" },
+    { "label": "Pricing", "href": "#plans" },
+    { "label": "FAQ", "href": "#faq" }
+  ],
+  "hero": {
+    "line1": "One beautiful link",
+    "line2": "for every guest",
+    "line3": "and every function",
+    "sub": "An invitation website written by hand for your wedding — each function, each detail, each guest, in the language they read.",
+    "cta": "Create my Invitation",
+    "rule": "Handcrafted for every function · Seven languages",
+    "phoneNote": "Invitation preview",
+    "stickers": [
+      { "id": "swans", "file": "lri-sticker-swans.webp", "w": 78, "h": 44, "left": 33.0, "top": 42.5, "float": "a" },
+      { "id": "locket", "file": "lri-sticker-locket.webp", "w": 64, "h": 75, "left": 62.6, "top": 44.5, "float": "b" },
+      { "id": "envelope", "file": "lri-sticker-envelope.webp", "w": 74, "h": 63, "left": 34.0, "top": 64.0, "float": "b" },
+      { "id": "rings", "file": "lri-sticker-rings.webp", "w": 79, "h": 73, "left": 61.4, "top": 63.3, "float": "a" },
+      { "id": "bouquet", "file": "lri-sticker-bouquet.webp", "w": 73, "h": 86, "left": 34.5, "top": 82.0, "float": "c" },
+      { "id": "villa", "file": "lri-sticker-villa.webp", "w": 97, "h": 51, "left": 60.4, "top": 83.5, "float": "c" }
+    ],
+    "stickersMobile": [
+      { "id": "swans", "left": 0.26, "top": 42.74, "width": 77 },
+      { "id": "locket", "left": 83.59, "top": 44.25, "width": 61 },
+      { "id": "envelope", "left": -0.77, "top": 64.62, "width": 76 },
+      { "id": "rings", "left": 79.49, "top": 64.53, "width": 79 },
+      { "id": "bouquet", "left": 0.0, "top": 82.64, "width": 76 },
+      { "id": "villa", "left": 74.87, "top": 87.64, "width": 96 }
+    ]
+  },
+  "templates": {
+    "eyebrow": "The Collection",
+    "heading": ["A growing collection.", "Each one finished by hand."],
+    "cta": "Create my Invitation",
+    "preview": {
+      "use": "Use this design",
+      "close": "Close preview",
+      "prev": "Previous design",
+      "next": "Next design"
+    },
+    "cards": [
+      { "id": "ivory-gate", "name": "Ivory Gate", "couple": "Aarav & Meera", "art": "covers/01.jpg" },
+      { "id": "velvet-envelope", "name": "Velvet Envelope", "couple": "Kabir & Naina", "art": "covers/02.jpg" },
+      { "id": "golden-seal", "name": "Golden Seal", "couple": "Rohan & Isha", "art": "covers/03.jpg" },
+      { "id": "painted-terrace", "name": "Painted Terrace", "couple": "Dev & Tara", "art": "covers/04.jpg" },
+      { "id": "moonlit-courtyard", "name": "Moonlit Courtyard", "couple": "Arjun & Sana", "art": "covers/05.jpg" },
+      { "id": "blush-manuscript", "name": "Blush Manuscript", "couple": "Vikram & Aditi", "art": "covers/06.jpg" },
+      { "id": "emerald-pavilion", "name": "Emerald Pavilion", "couple": "Neel & Aanya", "art": "covers/07.jpg" },
+      { "id": "peacock-court", "name": "Peacock Court", "couple": "Yash & Riya", "art": "covers/08.jpg" },
+      { "id": "pearl-screen", "name": "Pearl Screen", "couple": "Aditya & Nandini", "art": "covers/09.jpg" },
+      { "id": "rosewood-door", "name": "Rosewood Door", "couple": "Karan & Simran", "art": "covers/10.jpg" },
+      { "id": "ivory-lattice", "name": "Ivory Lattice", "couple": "Manav & Priya", "art": "covers/11.jpg" },
+      { "id": "amber-fold", "name": "Amber Fold", "couple": "Siddharth & Anaya", "art": "covers/12.jpg" },
+      { "id": "sage-garden", "name": "Sage Garden", "couple": "Ishaan & Myra", "art": "covers/13.jpg" },
+      { "id": "coral-arch", "name": "Coral Arch", "couple": "Rahul & Sneha", "art": "covers/14.jpg" },
+      { "id": "willow-gate", "name": "Willow Gate", "couple": "Nikhil & Aisha", "art": "covers/15.jpg" },
+      { "id": "sapphire-seal", "name": "Sapphire Seal", "couple": "Varun & Kiara", "art": "covers/16.jpg" },
+      { "id": "sandstone-pavilion", "name": "Sandstone Pavilion", "couple": "Omkar & Ira", "art": "covers/17.jpg" }
+    ]
+  },
+  "inside": {
+    "eyebrow": "Inside the invitation",
+    "pill": "Live preview",
+    "heading": "Every detail your guests need, on one page.",
+    "lead": "Your designer writes each section around your wedding — the ones you want, in the order you want, in the languages your guests read.",
+    "items": [
+      { "n": "01", "title": "Every guest by name", "body": "A personal link per guest, in their language, with their name on the cover." },
+      { "n": "02", "title": "Multiple ceremonies", "body": "One invitation, many functions (haldi, mehndi, sangeet, wedding), each with its own RSVP." },
+      { "n": "03", "title": "RSVP per function", "body": "Live head-count per ceremony, reminders, and a blessing wall with moderation." },
+      { "n": "04", "title": "Seven languages", "body": "English, Hindi, Marathi, Gujarati, Bengali, Tamil and Telugu — one sticky switcher for the guest." },
+      { "n": "05", "title": "Shagun on UPI", "body": "The guest sends a gift straight to the host's UPI, verified payee, no platform fee." },
+      { "n": "06", "title": "Photos, live", "body": "Guests upload as they happen; the host is notified the moment they arrive and unlocks the set when they choose." },
+      { "n": "07", "title": "Trust by default", "body": "Report button on every invitation, photo scanning at upload, verified images only." }
+    ],
+    "chipsTitle": "The sections you choose, in your order",
+    "chips": ["Ceremonies", "RSVP", "Dress code", "Travel", "Gifts", "Programme", "Places to stay", "Family dinner", "Questions"],
+    "chipMore": "+ a section we haven't named",
+    "chipNote": "Seven languages: every guest reads it in theirs.",
+    "cta": "Create my Invitation"
+  },
+  "languages": {
+    "eyebrow": "Seven languages",
+    "heading": "Seven languages. One sticky switcher.",
+    "lead": "Each guest reads the invitation in their own language, and the switcher stays on screen while they scroll — one tap changes it.",
+    "names": ["English", "Hindi", "Marathi", "Gujarati", "Bengali", "Tamil", "Telugu"],
+    "note": "Every guest chooses their language on the invitation itself — the same link opens for everyone, in the language they read."
+  },
+  "shagun": {
+    "eyebrow": "Shagun",
+    "heading": "A gift straight to the host.",
+    "lead": "Shagun travels from the guest's UPI app to the host's own UPI ID. The platform never holds the money.",
+    "points": [
+      { "n": "01", "title": "Direct to the host's UPI", "body": "The guest pays from their own UPI app, by QR or a copied UPI ID. No platform account holds the money." },
+      { "n": "02", "title": "Verified payee, with cool-downs", "body": "Guests see the verified payee name. A new event's shagun opens after a cool-down; a changed UPI waits 24 hours." },
+      { "n": "03", "title": "No platform fee, with a ledger", "body": "No fee or commission on gifts at launch. The shagun ledger keeps what guests declare and what the host confirms." }
+    ]
+  },
+  "story": {
+    "left": "How it works",
+    "right": "Three steps. We do the designing.",
+    "steps": [
+      {
+        "n": "01",
+        "rail": "Choose",
+        "headline": "Pick a design, then a plan.",
+        "body": "Start from one of our designs or a blank page, and choose how personal it should be: as it is, restyled around your wedding, or drawn from scratch.",
+        "link": "Compare plans"
+      },
+      {
+        "n": "02",
+        "rail": "We build it",
+        "headline": "We build it for you.",
+        "body": "Fill in a guided brief at your own pace. A designer writes your invitation and sends a private draft to review before anyone else sees it.",
+        "link": "See what's inside"
+      },
+      {
+        "n": "03",
+        "rail": "Share one link",
+        "headline": "Share one link.",
+        "body": "Send it on WhatsApp or by email. Guests open it in their browser, reply in seconds, and every RSVP lands in your host console.",
+        "link": "Read the FAQ"
+      }
+    ],
+    "visualLabels": { "deck": "A design for every function", "brief": "Your brief", "draft": "Your draft", "chat": "Guests" }
+  },
+  "plans": {
+    "eyebrow": "Plans & pricing",
+    "heading": "Choose how much we make yours.",
+    "sub": "Every plan includes hosting, unlimited guest views and WhatsApp support from our team.",
+    "price": { "mrpPaise": 168800, "discountPct": 23 },
+    "priceNote": "One price of {final} for every plan; list {mrp}, {discount}% off.",
+    "cards": [
+      {
+        "id": "classic",
+        "flag": "Classic",
+        "name": "Classic",
+        "body": "A ready-made design, personalised with your names, your dates and your venue, live on one link.",
+        "cta": "Choose Classic",
+        "cta2": null,
+        "features": [
+          "A design from our collection",
+          "Your names, family details, dates and timings",
+          "Every function with a live countdown",
+          "Venue maps and one-tap calendar",
+          "RSVP straight into your console",
+          "One responsive guest link",
+          "A guest list you can export",
+          "Changes made by our team"
+        ]
+      },
+      {
+        "id": "signature",
+        "flag": "Recommended",
+        "name": "Signature",
+        "body": "Our design restyled around your theme and palette, with photographs, music and every function.",
+        "cta": "Choose Signature",
+        "cta2": null,
+        "features": [
+          "Everything in Classic",
+          "A design restyled around your theme",
+          "Photo gallery and background music",
+          "Each ceremony as its own section",
+          "Seven languages for your guests",
+          "A welcome written for family and VIP guests",
+          "A private draft to review before it goes live"
+        ]
+      },
+      {
+        "id": "atelier",
+        "flag": "By consultation",
+        "name": "Atelier",
+        "body": "A design drawn from scratch around your story, with a hand-illustrated venue and a dedicated concierge.",
+        "cta": "Start bespoke",
+        "cta2": "Talk to us first",
+        "features": [
+          "Everything in Signature",
+          "A design drawn from scratch",
+          "Hand-illustrated venue and monogram",
+          "A guests' wishes wall",
+          "One-to-one concierge on WhatsApp",
+          "A draft reviewed with you, line by line",
+          "A delivery date agreed before we begin"
+        ]
+      }
+    ]
+  },
+  "atelier": {
+    "eyebrow": "The atelier",
+    "right": "Designers, not a form",
+    "heading": "Made by people, not a template engine.",
+    "lead": "You tell us about the wedding in your own words. A designer composes the invitation with your details, your story and the level of personalisation you chose.",
+    "cta": "Create my Invitation",
+    "stops": [
+      { "n": "01", "title": "A brief, not a form", "body": "You tell us about the wedding in your own words. We read it, and a designer answers with a first direction." },
+      { "n": "02", "title": "Drawn, then set", "body": "The design is drawn, the type is chosen, and every name and date is set by hand before you see a draft." },
+      { "n": "03", "title": "Revisions, then live", "body": "You review a private draft and ask for changes. When you approve it, your link goes live for your guests." }
+    ]
+  },
+  "reviews": {
+    "eyebrow": "Couples · Verified reviews",
+    "heading": "Loved by couples and their families.",
+    "lead": "What hosts and their families wrote after the last ceremony."
+  },
+  "sampleReviews": {
+    "ratingValue": "4.8",
+    "ratingStars": "★★★★★",
+    "ratingNote": "Verified reviews",
+    "items": [
+      { "stars": "★★★★★", "quote": "Four functions and every guest could reply to each one separately — haldi, mehndi, sangeet and the wedding. My mother-in-law didn't have to call anyone to ask who was coming.", "name": "Meera S.", "sub": "Bride · Jaipur" },
+      { "stars": "★★★★★", "quote": "The shagun page was the surprise: guests paid straight to our UPI from the invitation, and the ledger showed who had sent what without us asking a soul.", "name": "Rohan K.", "sub": "Groom · Pune" },
+      { "stars": "★★★★★", "quote": "All seven languages were there: I read it in Tamil, the groom's family read it in Gujarati, and our Bengali relatives read it in Bengali. Everyone felt at home on the same link.", "name": "Venkat R.", "sub": "Father of the bride · Chennai" },
+      { "stars": "★★★★☆", "quote": "The photo gallery filled up through the sangeet and the wedding, and every upload appeared straight away. We would have loved the full download sooner, but the pictures were all there.", "name": "Ananya M.", "sub": "Sister of the bride · Delhi" },
+      { "stars": "★★★★★", "quote": "We changed the reception timing the evening before, and every guest saw the new time straight away. No fresh card to print, no messages to send.", "name": "Priya D.", "sub": "Bride · Kolkata" },
+      { "stars": "★★★★★", "quote": "Every guest's name was on the cover when they opened the link, and the RSVP took seconds. The relatives who usually call for directions just opened the map on the invitation.", "name": "Aditya B.", "sub": "Groom · Ahmedabad" },
+      { "stars": "★★★★☆", "quote": "The reminders chased the guests who hadn't replied, and our reception head-count was ready before we left home. Setting up the guest list took an evening; after that it ran itself.", "name": "Kavya N.", "sub": "Bride · Hyderabad" },
+      { "stars": "★★★★★", "quote": "Every reply landed in the host console as it came in, and the live updates meant nobody called to ask the timing again. We always knew where the count stood.", "name": "Suresh P.", "sub": "Father of the groom · Bengaluru" }
+    ]
+  },
+  "comparison": {
+    "eyebrow": "Paper or link",
+    "heading": "A printed card and a living link.",
+    "lead": "Both can be beautiful. Only one can change the day before the wedding.",
+    "paper": "Printed card",
+    "link": "InvitationHub link",
+    "occasionHeading": "For every celebration, in one place.",
+    "occasionLead": "The same invitation engine serves the whole celebration — one link for each event, or one link for all of them.",
+    "occasions": [
+      { "eyebrow": "Weddings", "title": "Every function, one link", "body": "Mehndi, sangeet, ceremony and reception, each with its own time, venue and dress code.", "link": "See the plans" },
+      { "eyebrow": "Engagements", "title": "The first announcement", "body": "A small, quick invitation for the engagement, with the story and the photographs you choose.", "link": "See the plans" },
+      { "eyebrow": "Receptions", "title": "One evening, beautifully", "body": "A single-function invitation with maps, a calendar and RSVP, without the whole wedding site.", "link": "See the plans" },
+      { "eyebrow": "Anniversaries", "title": "A celebration later on", "body": "The same designs and the same care, for the anniversaries that come after the wedding.", "link": "See the plans" }
+    ],
+    "rows": [
+      ["Personal link", "One card for every guest", "A private link for each guest, in their name"],
+      ["RSVP per function", "Phone calls and a spreadsheet", "Answers per ceremony, counted live"],
+      ["Live updates", "Reprint and redistribute", "One edit, every guest sees it"],
+      ["Languages", "Whatever fits on the card", "Seven languages, chosen by the guest"],
+      ["Shagun", "Cash in an envelope, no record", "Straight to the host's UPI, with a ledger"],
+      ["Reminders", "You call the guests who forgot", "Reminders to non-responders, on your schedule"],
+      ["Cost of reprinting", "A new print run every time", "None — the link is edited in place"]
+    ]
+  },
+  "faq": {
+    "eyebrow": "Questions",
+    "pill": "Got questions?",
+    "heading": "Questions, answered.",
+    "sub": "Everything you need to know before you choose a design or a plan.",
+    "items": [
+      { "q": "What does an InvitationHub invitation include?", "a": "One private link per guest, in their name and language, with their functions, RSVP per function, venue details, blessings, shagun and the event gallery — no app to install." },
+      { "q": "How do personal links work?", "a": "Import your guest list, tick the functions each guest is invited to, and send each person their own link on WhatsApp, Instagram, Messenger or by email. The guest's name is on the page, never in the URL." },
+      { "q": "Can guests reply for each function?", "a": "Yes. RSVP is per function, so you see a live head-count for every ceremony. Reminders go out to guests who have not replied, through your tap queue or email." },
+      { "q": "Which languages are available?", "a": "Seven at launch: English, Hindi, Marathi, Gujarati, Bengali, Tamil and Telugu. Guests switch with a sticky switcher while they scroll; more languages can be added from the admin portal." },
+      { "q": "How does shagun work?", "a": "The guest pays you directly through your UPI — QR or copied UPI ID — and sees your verified payee name. There is no platform fee or commission on gifts at launch, and the ledger records what guests declare and you confirm." },
+      { "q": "How are photos handled?", "a": "Guests upload to the event gallery while the link is live. Every photo is scanned at upload and violating content is never accepted; every photo carries a report button. You are notified as photos arrive and can buy the event's download to unlock them." },
+      { "q": "How long does my link stay live?", "a": "Until 24 hours after the event day ends — for a multi-ceremony wedding, the last function's day. The window is an admin setting; after it, the link becomes a promotional page and RSVP and shagun close." },
+      { "q": "What does it cost?", "a": "One price of {final} for every plan; list {mrp}, {discount}% off. Shagun has no platform fee at launch; photo downloads are priced per event." }
+    ]
+  },
+  "footer": {
+    "wordmark": "InvitationHub",
+    "line": "Invitations that greet every guest by name.",
+    "columns": [
+      { "title": "Explore", "links": [["Templates", "#templates"], ["How it works", "#how-it-works"], ["Plans", "#plans"], ["Questions", "#faq"], ["Reviews", "#reviews"]] },
+      { "title": "Service", "links": [["Host console", "#plans"], ["Guest invitation", "#inside"], ["Languages", "#languages"], ["Gifts & wishes", "#shagun"]] },
+      { "title": "Company", "links": [["The atelier", "#atelier"], ["Reviews", "#reviews"], ["Paper or link", "#comparison"], ["Contact", "#footer"]] }
+    ],
+    "channelsTitle": "Channels",
+    "channels": ["Instagram", "YouTube", "WhatsApp"],
+    "channelsNote": "Follow our channels for new designs and updates.",
+    "contact": "WhatsApp support, included with every plan.",
+    "small": "© 2026 InvitationHub"
+  }
+}

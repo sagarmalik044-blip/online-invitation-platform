@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+const p = process.argv[2];
+const r = JSON.parse(fs.readFileSync(p, 'utf8'));
+console.log('SECTIONS');
+for (const s of r.sections) console.log(`${String(s.name).padEnd(14)} top ${String(s.top).padStart(6)}  h ${String(s.height).padStart(5)}  pad ${s.padTop}/${s.padBottom}  bg ${s.bg}`);
+console.log('docHeight', r.docHeight);
+console.log('\nOVERFLOW');
+for (const o of r.overflow) console.log(`${o.width}: scrollWidth ${o.scrollWidth} clientWidth ${o.clientWidth} inner ${o.innerWidth} wide=${JSON.stringify(o.wide)}`);
+console.log('\nCONSOLE');
+console.log(JSON.stringify(r.console, null, 1));
+console.log('\nKEYBOARD', JSON.stringify(r.keyboard, null, 1));
+console.log('\nREDUCED', JSON.stringify(r.reduced, null, 1));
+console.log('\nMOTION story', JSON.stringify(r.motion.story, null, 1));
+console.log('sample1', JSON.stringify(r.motion.storySample1));
+console.log('sample2', JSON.stringify(r.motion.storySample2));
+console.log('stickers', JSON.stringify(r.motion.stickers));
