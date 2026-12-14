@@ -1,0 +1,27 @@
+# Caddy inside the Compose network. TLS terminates at Cloudflare; Caddy only routes
+# by Host and serves the maintenance page (INFRASTRUCTURE.md §3; CI_CD.md §7 blue/green).
+{
+  auto_https off
+  admin off
+}
+
+:80 {
+  @marketing host ${hosts.marketing} ${hosts.guest}
+  handle @marketing {
+    reverse_proxy web:3000
+  }
+
+  @staff host ${hosts.admin} ${hosts.partners}
+  handle @staff {
+    reverse_proxy admin:3001
+  }
+
+  @api host ${hosts.api}
+  handle @api {
+    reverse_proxy api:4000
+  }
+
+  handle {
+    respond "Not Found" 404
+  }
+}

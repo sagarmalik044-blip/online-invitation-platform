@@ -84,3 +84,13 @@
   - hide-on-report by default;
   - the on-call rota (owner + one person) for escalations and government or court orders within the legal timelines ⚖ (confirm with counsel).
 - **Email.** Platform email (auto-send invitations, reminders, consented thank-you) carries a one-click unsubscribe for the email channel, per Gmail and Yahoo bulk-sender rules. The cross-channel opt-out list stays deferred (Amendment 2).
+
+## Amendment 4: the `consents[]` element and who writes it (technical ruling under OD-27, 2026-12-10)
+
+`ENDPOINT_CATALOGUE_R1` §1 shows customer sign-up as `{email, password, name, consents[]}` and defines no element. The element **is** the `POST /privacy/consents` body of that same catalogue, §2 — `{noticeVersionId, purposes[], messageTypes?[{type, channel}], granted}` — and nothing else: one definition, owned by the privacy module (ADR-009 §2, Bible §11).
+
+- **Auth never writes `consent_records`.** The table stores purpose, channel, action, notice version and source (`ConsentRecord` in `schema.prisma`; `ConsentPurpose`, `ConsentAction`, `ConsentSource`), append-only. Under ADR-021 point 3 it carries **no grant** for `app_api` until the privacy module's card adds its grants and RLS, and ADR-004 §3 with Bible §21 forbids another module writing it.
+- **P5-08 signs up on `{email, password, name}`**; the field is added additively (API_CONVENTIONS §1: new optional request fields) by the card that brings the privacy module. Sign-up then accepts `consents[]`, validates it against the §2 shape and writes it through the privacy module's public service in the same request.
+- **Launch gate, not a product change.** No real-user sign-up is opened before consent capture exists (ADR-009 §1: build to DPDP from R1). Which purposes sign-up must collect, and the notice wording they point at (`privacy_notices`), stay legal/owner items (ADR-009 consequences); this amendment fixes only shape, owner and order.
+
+Rejected: **(a)** a second, auth-specific consent shape — two definitions of one record; **(b)** the auth card writing `consent_records` with a grant of its own — breaks single-module table ownership and ADR-021's rule that grants arrive with the module that uses the table; **(c)** sign-up dropping `consents[]` with no follow-up — leaves an R1 DPDP gap with no owner.

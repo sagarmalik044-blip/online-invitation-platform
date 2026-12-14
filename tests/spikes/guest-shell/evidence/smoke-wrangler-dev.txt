@@ -1,0 +1,20 @@
+P5-02 wrangler dev smoke — local only (no account, no deploy, no login)
+date: 2026-12-08T17:48:19.463Z
+wrangler: 4.171.1 · workerd runtime via --local · node v24.13.1
+
+ready after: 3626 ms
+request A (token 1, Cookie sent): status 200, cache MISS
+request B (token 2):               status 200, cache HIT
+request C (origin forced 5xx):    status 200, cache STALE, stale 1
+origin shell fetches: 2 (warm + one failed revalidation)
+three response bodies identical: true
+
+CLI output captured: 1622 bytes, 3 application log line(s), 16 other line(s)
+guest tokens found in application log lines: 0
+synthetic cookie value found in application log lines: false
+guest tokens found in non-application CLI output: 3
+note: the local dev server prints an access line that echoes the request path; that is the
+      CDN-access-log channel (restricted in production, ADR-002 Amendment 1 §4), not the
+      application log. Its content is not reproduced here.
+
+RESULT: PASS

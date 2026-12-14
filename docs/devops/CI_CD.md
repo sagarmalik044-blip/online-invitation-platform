@@ -164,3 +164,47 @@ CI authenticates to clouds through OIDC where supported, otherwise through scope
 - **Matrix:** device profiles and in-app browser user agents (WhatsApp, Instagram, Facebook, Telegram), the 7 launch languages, long, short, missing and transliterated names, slow network, every ceremony-function combination the template declares (all-on, each single function, pairwise), reduced motion, 2D/3D fallback, size and speed budgets, music licence check, accessibility (`docs/testing/TEST_STRATEGY.md` §2).
 - **Output:** a defect report (cell, screenshot, rule, severity) posted to the platform through a signed callback on `api.invitationhub.store`. Any blocking defect keeps the version unpublishable; the server-side publish gate checks the report.
 - **Capacity:** about 10 CI minutes per template run (?); above the included minutes, a self-hosted runner on a temporary VM is used.
+
+## 11. Implementation status (`ci.yml`, P5-13a, 2026-12-08)
+
+`.github/workflows/ci.yml` exists and mirrors §2's stage list. **It has never run**: the
+repository has no GitHub remote (A1, OQ-11), so "required checks green on a PR" remains the
+owner's half of P5-13. Per stage, the table records what was executed on the build machine and
+what needs the repository or Docker. Full command lines and exit codes are in card `t_62acf5d5`.
+
+| §2 stage | Job | Commands wired | Locally executed? |
+|---|---|---|---|
+| setup | `setup` | `pnpm install --frozen-lockfile`, Node 24.13.1, pnpm 10.29.2 | **yes**, exit 0 |
+| static | `static` | `pnpm turbo lint typecheck`, `pnpm boundary`, `pnpm config:check`, `pnpm format:check`, `python -I tools/xref_check.py`, gitleaks 8.30.1 | **yes** — turbo 10/10 (0 cached), boundary/config/prettier/xref exit 0; gitleaks clean, exit 1 on a planted token |
+| unit + property | `unit` | `pnpm test:unit`; `pnpm turbo test --filter=...[origin/<base>]` | **yes** — 3 files / 6 tests; turbo test 8/8 |
+| authz | `authz` | placeholder: api suite when a `policy.ts` changes | **no** — matrix is P5-09; `policy.ts` does not exist |
+| integration | `integration` | `pnpm test:integration` with `postgres:17` + `valkey/valkey:8` services | **yes** on local PostgreSQL 17.12 — 1 file / 2 tests |
+| migration-check | `migration-check` | `prisma validate`, destructive detector + self-test, parity, `migrate diff` must be empty | **yes** — detector exit 1 on a planted `DROP COLUMN`, then exit 0; diff "No difference detected." |
+| security | `security` | Semgrep 1.188.0; OSV-Scanner 2.7.1 (SARIF inventory); `pnpm audit --audit-level=high`; `pnpm license:check` | **yes** — Semgrep clean + exit 1 on a planted `eval()`; OSV and audit exit 1 with 2 real findings; licence PASS + exit 1 on a GPL fixture |
+| build | `build` | `pnpm turbo build` | **yes** (0 tasks: no package has a build script yet) |
+| contract | `contract` | contract-consumer typecheck + contract/api tests; `openapi-diff` named gap | **yes** for the type gate — breaking `commit`→`sha` made typecheck exit 2 |
+| component + visual | `component-visual` | `pnpm test:visual` | **not re-run** — one browser run at a time (S6 held the lane); P5-12 ran it once |
+| image-build | `image-build` | `docker buildx` amd64 + arm64, no push | **no** — Docker not installed (P5-B); no Dockerfile yet |
+| arm64 smoke | `arm64-smoke` | QEMU arm64 containers; `/health`, `/ready`, guest-view, RSVP | **no** — needs Docker; guest/RSVP routes are P5-06 |
+| lighthouse + e2e | `lighthouse-e2e` | `pnpm test:e2e`, `test:a11y`, `test:lighthouse` | **not re-run** — same browser lane; P5-12 ran each once |
+
+Named gaps (configured ≠ passing):
+
+- `openapi-diff` **0.24.1** and the OpenAPI generator arrive with **P5-06**; the contract job prints a TODO and never pretends to pass.
+- The generated authorization matrix is **P5-09**; `authz` runs the api suite when a `policy.ts` changes.
+- The custom Semgrep rule against `javascript:` URL sinks (§2, security) is **not written**.
+- OSV-Scanner 2.7.1 has no severity-threshold flag: `pnpm audit --audit-level=high` enforces §2's "high or critical" threshold, and OSV's SARIF is the lockfile-wide inventory. "New vs `main`" needs the repository (A1).
+- Action refs are major tags; pinning them to commit SHAs needs the remote to resolve them.
+- Required checks, branch protection and the `staging`/`production` environments are GitHub settings, not YAML — the owner's half.
+
+Known SCA findings at wiring time (2026-12-08) — both **dev-only transitive**, both fixable:
+
+| Package | Verdict | Fixed version | Path |
+|---|---|---|---|
+| `effect` 3.20.0 | **high**, CVSS 8.7 — GHSA-7589-6fvf-x4pw (ReDoS in Schema.TemplateLiteral) | ≥ 3.22.1 | `packages/db > prisma@7.10.1 > @prisma/config > effect` |
+| `glob` 7.2.3 | moderate, CVSS 6.3 — GHSA-c6wh-w8c3-cv3g | 14.0.6 | `@lhci/cli > chrome-launcher@0.13.4 > rimraf@3.0.2 > glob` |
+
+Until they are upgraded (ADR-001 routes dependency upgrades through Renovate), the security job
+is **red** on `pnpm audit --audit-level=high`. That is the gate doing its job; no check was
+weakened to hide them.
+

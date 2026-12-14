@@ -1,158 +1,397 @@
-# @inv/db — Prisma 7 schema
+# @inv/db — Prisma 7 schema, migration history, RLS and seeds
 
-Status: **schema only, M1 (card `t_5b17a8be`)**. There is no migration, no database
-connection, no generated client and no seed here yet.
+Status: **P5-17** (card `t_7f881e3e`) on top of P5-11, plus **P5-08c**'s migration 003 and
+**FIX-AUD1-04**'s migration 004. Migration 001 (the whole schema), 002 (Better Auth tables), the
+**ledger-core migration**, migration 003 `20261214105435_auth_grants` (ADR-021 Amendment 1),
+**migration 004** `20261214123045_ledger_truncate_guards` (ADR-021 Amendment 2 Decision 2) and
+**migration 005** `20261214150000_ceremony_rls_grants` (P5-17: RLS + grants for the events
+module's functions slice — `events`, `venues`, `ceremonies`, `guest_ceremony_access`) exist
+(numbering is by timestamp; ADR-021 Amendment 1 calls the *auth-grants* migration "003", so refer
+to the ledger-core one by its full name). The history was applied to PostgreSQL **17.12** and
+proves the ledger, auth grants, the TRUNCATE guards and the ceremony-module RLS/grants on a real
+server. Seeds, the destructive-change detector, the RLS smoke and the ledger smoke are in place.
+The schema is the M1 translation of `docs/database/schema.draft.prisma` (139 models / 140 enums)
+plus the four Better Auth models P5-08a added (143 models / 140 enums), and
+`verify-schema-parity.mjs` is still green.
 
 | File | What it is |
 |---|---|
-| `prisma/schema.prisma` | Canonical Prisma 7 schema: **139 models, 140 enums**, translated 1:1 from `docs/database/schema.draft.prisma` |
-| `scripts/verify-schema-parity.mjs` | Dependency-free guard: proves the translation kept every model, field, enum and table name |
+| `prisma/schema.prisma` | Canonical Prisma 7 schema: 143 models (139 draft + 4 Better Auth), 140 enums. The generator writes its client to `dist/prisma` (build output, gitignored). |
+| `prisma/migrations/20261208174948_init/migration.sql` | **Migration 001** — the whole schema (ADR-021). 4,128 lines: 4,016 generated + the two allowed hand-edits. sha256 `bc55580ac8f2148ef2577ca6ef89ba6daa18e6f37ee19365cfad9a6e3a6c6e11`. |
+| `prisma/migrations/20261209195422_better_auth_tables/migration.sql` | **Migration 002** — the four Better Auth tables (P5-08a, ADR-021 point 2), generated, no grants. |
+| `prisma/migrations/20261213154912_ledger_core/migration.sql` | **The ledger-core migration** (P5-11): append-only triggers, the deferred balance trigger, amount/identity/gift guards, the RLS read gate and the ledger grants. Hand-written; down path in its header. Its timestamp makes it the third entry in today's history; use the full name, because ADR-021 Amendment 1 uses "migration 003" for the auth-grants migration. |
+| `prisma/migrations/20261214105435_auth_grants/migration.sql` | **Migration 003** (P5-08c, ADR-021 Amendment 1): grants only — `app_api` SELECT/INSERT/UPDATE/DELETE on `auth_session` and `auth_account`, SELECT/INSERT/DELETE on `auth_verification`; no grant to `auth_two_factor`, `app_worker` or `app_report`; no RLS. |
+| `prisma/migrations/20261214123045_ledger_truncate_guards/migration.sql` | **Migration 004** (FIX-AUD1-04, ADR-021 Amendment 2 Decision 2): the two `BEFORE TRUNCATE` ledger guards `ledger_entries_no_truncate` and `ledger_journals_no_truncate` (SQL draft §1 lines 59–66) plus the ADR-005 Amendment 2 Decision 2 grant shape on the two guarded tables (`REVOKE ALL`, then `app_api`/`app_worker` SELECT+INSERT, `app_report` SELECT). Hand-written, additive; down path in its header. |
+| `prisma/migrations/20261214150000_ceremony_rls_grants/migration.sql` | **Migration 005** (P5-17 "Hello module"): RLS (`ENABLE` + `FORCE`, SQL draft §6 `tenant_isolation` policy) on `events`, `venues`, `ceremonies`, `guest_ceremony_access`; `app_api`-only grants — `events` SELECT, `venues` SELECT, `ceremonies` SELECT/INSERT/UPDATE, `guest_ceremony_access` SELECT/DELETE. Hand-written, additive; no table-shape change; down path in its header. |
+| `prisma/migrations/migration_lock.toml` | Prisma provider lock (`postgresql`). |
+| `prisma.config.ts` | Prisma 7 config. `DATABASE_URL` and (for `migrate diff --from-migrations`) `SHADOW_DATABASE_URL` come from the environment. **Only loads when the CLI resolves from this package.** |
+| `scripts/verify-schema-parity.mjs` | M1 parity guard (draft ↔ final ↔ DATA_MODEL ↔ SQL guard tables). |
+| `scripts/seed.mjs` | Deterministic, idempotent development seed (two tenants, three users, workspaces, memberships, flags, settings). |
+| `scripts/rls-smoke.mjs` | Real `app_api` RLS proof on the migrated database. |
+| `scripts/ledger-smoke.mjs` | Real ledger proof (P5-11): balanced commit, unbalanced refused at COMMIT, append-only by grant and by trigger, 0 rows as `app_api`, reversal restores the balance, and each guard proven by removal (trigger disabled → the bad write commits; trigger back → refused). |
+| `scripts/check-destructive-migrations.mjs` | Fails a migration containing `DROP TABLE`, `DROP COLUMN`, `TRUNCATE`, `DROP SCHEMA/DATABASE`, `ALTER COLUMN … TYPE`, or any statement that confers table `TRUNCATE` capability even when the word is absent (`GRANT ALL` on tables, `GRANT … TRUNCATE`, `ALTER TABLE … OWNER TO` an application role — ADR-021 Amendment 2). The one exemption (Amendment 2 Decision 2) is the `CREATE [CONSTRAINT] TRIGGER … BEFORE … TRUNCATE … ON … EXECUTE FUNCTION …` guard form; every other `TRUNCATE` token still fails. |
+| `scripts/test-destructive-guard.mjs` | The detector's own test: each destructive class is planted and must exit 1, including the TRUNCATE-capability classes of ADR-021 Amendment 2, while comments/strings, named-verb grants, `REVOKE` and non-table `GRANT ALL` must not. Also proves the Decision 2 exemption is exactly the guard form: `BEFORE TRUNCATE … EXECUTE FUNCTION` exits 0, while an `AFTER TRUNCATE` trigger, a real `TRUNCATE` beside a guard, `TRUNCATE` in a function body, `CREATE OR REPLACE TRIGGER` and `EXECUTE PROCEDURE` exit 1. Wired into `pnpm test`. |
+| `src/client.ts`, `src/index.ts` | P5-12's thin `pg` baseline, unchanged. The generated Prisma client is not imported yet; P5-06 replaces the thin client behind the same shape. |
 
-Source of truth is the draft plus `docs/database/DATA_MODEL.md`; this package must never
-diverge from them silently. The database-level guarantees that Prisma cannot express live in
-`docs/database/sql/ledger_and_rls.draft.sql` and land as hand-edited migrations later.
+## Migration 001 — what it is, exactly (ADR-021)
 
-## What was translated, exactly
+- **The full 139-model schema**, generated with `prisma migrate diff --from-empty --to-schema
+  prisma/schema.prisma --script` under Prisma CLI **7.10.1** (4,017 lines on stdout; 139
+  `CREATE TABLE`, 140 `CREATE TYPE`, 0 `CREATE EXTENSION`).
+- **Hand-edit 1:** `CREATE EXTENSION IF NOT EXISTS citext;` prepended (the generator emits
+  `CITEXT` columns and never creates the extension).
+- **Hand-edit 2:** the foundation access-control section appended: the `app_api`, `app_worker`
+  and `app_report` roles (NOLOGIN, NOSUPERUSER, NOBYPASSRLS, NOCREATEDB, NOCREATEROLE),
+  `app_tenant()` / `app_staff_cross_tenant()`, `ENABLE` + `FORCE ROW LEVEL SECURITY` with the
+  `tenant_isolation` policy on **`workspaces` and `memberships`**, and grants on the **12
+  foundation tables only**.
+- **No other structural edit.** No partitioning, no triggers, no CHECKs, no extensions other
+  than `citext` (those are the SQL draft's §1–§9 objects and arrive with the module cards).
+- **Reversibility: explicitly irreversible.** This is the initial baseline and it has no down
+  migration: at baseline the database holds no product data, so the restore path is a fresh
+  database plus a replay of this file from version control. Every later migration must follow
+  expand/contract with its own tested restore path; an applied migration is never edited.
+- **The four Better Auth tables are NOT here.** `auth_session`, `auth_account`,
+  `auth_verification`, `auth_two_factor` arrive with the Better Auth CLI in **P5-08**
+  (ADR-021 point 2); `verify-schema-parity.mjs` rejects hand-written ones.
 
-- **139 models = 139 of the 143 catalogued tables.** The other four are the Better Auth tables
-  (`auth_session`, `auth_account`, `auth_verification`, `auth_two_factor`); they come from the
-  Better Auth CLI in Phase 5 and are deliberately absent — see the TODO at the top of the schema.
-- Model names, fields, field order, types, attributes, relations, enums, enum values and every
-  `@@map` are the draft's, unchanged. **No table renamed, no column dropped.**
-- Every camelCase field got `@map("<snake_case>")` (1090 fields), so the database columns match
-  the final snake_case names used by `docs/database/sql/ledger_and_rls.draft.sql` and
-  `DATA_MODEL.md`. Fields that are already one lower-case word (`id`, `name`, `kind`, ...) map to
-  themselves and carry no `@map`. Comments from the draft are kept verbatim.
-- `analytics_events` and `referral_clicks` are present **for shape only**: they belong to the
-  separate analytics database (ADR-012 Amendment 1), exactly as the draft states.
+### Grants and RLS actually applied
 
-## Prove it (no database needed)
+| Table | `app_api` | `app_worker` | `app_report` | RLS |
+|---|---|---|---|---|
+| `tenants` | SELECT, INSERT, UPDATE | SELECT | SELECT | no (policy layer) |
+| `workspaces` | SELECT, INSERT, UPDATE | SELECT | SELECT | **ENABLE + FORCE** |
+| `memberships` | SELECT, INSERT, UPDATE | SELECT | SELECT | **ENABLE + FORCE** |
+| `users` | SELECT, INSERT, UPDATE | SELECT | — | no (auth realm) |
+| `platform_settings`, `platform_setting_versions` | SELECT | SELECT | SELECT | no (staff-only writes later) |
+| `feature_flags`, `flag_versions` | SELECT, INSERT, UPDATE | SELECT | SELECT | no |
+| `audit_log` | SELECT, INSERT (append-only: no UPDATE/DELETE) | SELECT, INSERT | — | no (grant-protected) |
+| `outbox_events` | SELECT, INSERT, UPDATE | SELECT, INSERT, UPDATE | — | no (grant-protected) |
+| `idempotency_keys` | SELECT, INSERT, UPDATE, DELETE | SELECT, INSERT, UPDATE, DELETE | — | no (grant-protected) |
+| `processed_events` | SELECT, INSERT | SELECT, INSERT | — | no (grant-protected) |
 
-Prisma CLI is pinned to **7.10.1** (`docs/orchestration/PHASE5-READINESS.md` §1); 8.0.0-rc is not
-to be used. Run from the repository root:
+Every other table gets **no grant** to an application role, no RLS and no ownership. It is
+created and unreachable until the module card that first uses it adds its RLS and grants.
+No application role has `SUPERUSER`, `BYPASSRLS`, `CREATEDB` or `CREATEROLE`. On this cluster
+`app_api` already existed from the P5-01 spike with LOGIN (still `rolsuper=f`, `rolbypassrls=f`),
+so migration 001's `IF NOT EXISTS` skipped it; the create-NOLOGIN path ran for `app_worker` and
+`app_report`, both measured `rolcanlogin=f rolsuper=f rolbypassrls=f rolcreatedb=f
+rolcreaterole=f`.
+
+## The ledger-core migration (P5-11) — `20261213154912_ledger_core`
+
+Card `t_7ba673e5`. The three ledger tables (`ledger_accounts`, `ledger_journals`,
+`ledger_entries`) were created by migration 001; this hand-written migration adds the guarantees
+Prisma cannot express, from `docs/database/sql/ledger_and_rls.draft.sql` §1:
+
+- **Append-only.** `BEFORE UPDATE OR DELETE` triggers on `ledger_journals` and `ledger_entries`
+  raise `restrict_violation` (23001) for every role, the table owner included. No application
+  role receives `UPDATE` or `DELETE`; measured `has_table_privilege(...) = false`.
+- **Deferred balance.** A `DEFERRABLE INITIALLY DEFERRED` constraint trigger runs at **COMMIT**,
+  on both `ledger_entries` (after each line) and `ledger_journals` (after the journal row): a
+  journal must have **≥ 2 entries** and **Σ DEBIT = Σ CREDIT per currency**. A balanced journal
+  can therefore be built row by row inside one transaction; an unbalanced one is refused at
+  COMMIT, never at INSERT, and a journal committed with no lines is refused too.
+- **The guard is `SECURITY DEFINER`** (owner = the migration role) with a pinned `search_path`,
+  because the application roles may only INSERT (RLS gives them no read policy); the function
+  must read the journal as the owner. Proven by removal: the same function without
+  `SECURITY DEFINER` refuses a *balanced* journal ("must have at least 2 entries (has 0)").
+- **Row guards:** `amount_paise > 0`, the account-identity guard (one row per
+  `(code, owner_type, owner_id, currency)`, `NULLS NOT DISTINCT` semantics) and
+  `ledger_journals_no_gift_source` (`source_type` cannot be a gift/shaqun source, OD-04).
+  The identity guard is a **trigger**, not the SQL draft's unique index: Prisma 7 cannot
+  express `NULLS NOT DISTINCT`, and the raw index makes `prisma migrate diff --from-migrations`
+  non-empty (measured; it proposes removing the index), which ADR-021 point 5 forbids. The
+  trigger catches every sequential duplicate — proven as `app_api` (23505) — but cannot stop
+  two *concurrent* first-time inserts of the same account; that needs a recorded decision
+  (open item below).
+- **RLS read gate.** The ledger has **no `tenant_id`** (DATA_MODEL §4: platform books, column
+  RLS = "restricted role"), so tenant isolation cannot be written as `tenant_id = app_tenant()`.
+  The gate is instead: a host-tenant `app_api` session reads **0 rows**; the finance switch
+  `app.staff_cross_tenant = 'on'` (the same mechanism P5-04's foundation policies use, set
+  transaction-locally by the staff realm and audit-logged by the API) widens the same query; the
+  read-only `app_report` role reads for reporting. RLS is `ENABLE`, not `FORCE` (the balance
+  function must read as the owner); `app_api` is not the owner, not `SUPERUSER` and not
+  `BYPASSRLS`, so it cannot bypass the policy — measured, including a control with RLS disabled.
+  **Honest limit:** `app.staff_cross_tenant` is a session GUC, and an `app_api` session can set
+  it itself (the integration test does exactly that to read the books). The gate therefore
+  enforces "no unconditional read", not "only a privileged process may read": the real control
+  is the API setting the switch only for an authorised staff/finance request, the same model as
+  P5-04's foundation policies (ADR-005 §4). A privilege-level gate is the separate `app_staff`
+  role — recorded in ADR-005 Amendment 2, which also rejects a definer resolver.
+  This differs from `ledger_and_rls.draft.sql` §6, which lists `ledger_*` as "protected by role
+  grants instead" (no RLS, because there is no `tenant_id`): grant-only protection cannot return
+  0 rows to a role that holds `SELECT`, which the card requires, so the migration adds this read
+  gate on top; the grants themselves stay minimal (`SELECT`, `INSERT`; no `UPDATE`/`DELETE`/
+  `TRUNCATE`). Writes stay open to `app_api`/`app_worker` (there is no tenant column to scope
+  them) — decided in ADR-005 Amendment 2, see the write-gate entry below.
+- **Function hardening.** `EXECUTE` on `forbid_update_delete`, `assert_journal_balanced` and
+  `assert_ledger_account_identity` is revoked from `PUBLIC`; the smoke asserts
+  `has_function_privilege('app_api', 'assert_journal_balanced()', 'EXECUTE') = false`. They are
+  trigger-only (a direct call raises `0A000`), and triggers fire as the table owner.
+- **No `BEFORE TRUNCATE` trigger in the ledger-core migration itself.** That file is history and
+  is never edited. Application roles have no `TRUNCATE` privilege, and an owner-level guard puts
+  the token `TRUNCATE` into an executable statement, which the P5-04 destructive-change detector
+  flagged at the time (measured on a probe: a `CREATE TRIGGER … BEFORE TRUNCATE …` file → exit 1).
+  ADR-021 Amendment 2 Decision 2 ruled the exemption and the owed guards; they are **migration
+  004** (`20261214123045_ledger_truncate_guards`) — see below.
+
+| Table | `app_api` | `app_worker` | `app_report` | RLS |
+|---|---|---|---|---|
+| `ledger_accounts` | SELECT, INSERT | SELECT, INSERT | SELECT | **ENABLE** (finance read + append policies) |
+| `ledger_journals` | SELECT, INSERT | SELECT, INSERT | SELECT | **ENABLE** (finance read + append policies) |
+| `ledger_entries` | SELECT, INSERT | SELECT, INSERT | SELECT | **ENABLE** (finance read + append policies) |
+
+`account_daily_balances` (the derived reporting rollup) still has **no grant**: it is rebuilt by a
+reporting job that does not exist yet, and ADR-021's rule gives it its grants with that card.
+
+The migration's header carries the exact **down path** (drop the policies, triggers, functions and
+constraints, revoke the grants, disable RLS). It was executed on a scratch database
+(`ih_p511_down3`); afterwards `pg_dump --schema-only --table='ledger_*'` matches a database that
+only has migrations 001-002 — both dumps normalize to sha256
+`ba4fc8d8e485cd89008f851b1655901997c50f932c27e6f939624de6bc8eec26` once pg_dump 17.12's random
+`\restrict` / `\unrestrict` token lines are removed.
+
+### Verified on PostgreSQL 17.12 (P5-11 acceptance)
+
+| Check | Result |
+|---|---|
+| fresh database `ih_p511_final`, `pnpm --dir packages/db migrate:deploy` | exit 0, all **3** migrations applied (`init`, `better_auth_tables`, `ledger_core`), 144 tables in `public`, applied checksum = the file's sha256 |
+| `prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code` | **`No difference detected.` exit 0** |
+| `scripts/seed.mjs` on the fresh database, twice | 54 rows then **0 inserted** |
+| `scripts/ledger-smoke.mjs` as `app_dev` + `app_api` | **64 PASS, 0 FAIL** — balanced commit; unbalanced refused **at COMMIT** (`23514`, after both INSERTs were accepted); 1-line and 0-line journals refused; gift source and zero amount refused; UPDATE/DELETE/TRUNCATE as `app_api` `42501`; UPDATE/DELETE as owner `23001`; **each guard proven by removal** (balance triggers disabled → the unbalanced journal commits; append-only triggers disabled → the owner can delete; both restored → refused again); 0 ledger rows as `app_api` with no context and in both seed tenants; the finance switch widens to every row; RLS-disabled control returns rows and the restore returns 0; guard-without-`SECURITY DEFINER` refuses a balanced journal and the restored guard commits it; reversal returns the payable to its exact prior balance; whole-ledger trial balance 0 |
+| `tests/integration/ledger.integration.test.ts` (fast-check 4.11.0) | **8/8 tests** — 20 random balanced splits sum to zero and commit; 20 random single-sided sets refused at COMMIT with `23514` and 0 rows stored; 10 random reversals restore the exact prior balance |
+| down path on `ih_p511_down3` | executed, ledger schema identical to 001-002 (sha256 above) |
+
+## Migration 003 — auth grants (P5-08c) — `20261214105435_auth_grants`
+
+Card `t_870e9433`, ADR-021 Amendment 1 Decision 4. Grants only — no table shape, FK or RLS:
+
+| Table | `app_api` | `app_worker` | `app_report` | RLS |
+|---|---|---|---|---|
+| `auth_session` | SELECT, INSERT, UPDATE, DELETE | — | — | no |
+| `auth_account` | SELECT, INSERT, UPDATE, DELETE | — | — | no |
+| `auth_verification` | SELECT, INSERT, DELETE (no UPDATE) | — | — | no |
+| `auth_two_factor` | — (staff-MFA card) | — | — | no |
+
+Applied on `ih_p505` on top of 001, 002 and the ledger-core migration: `app_api` insert into
+`auth_session` went from `42501` to success, and `auth_two_factor` stays `42501` (the control).
+`prisma migrate diff --from-migrations … --to-schema` → `No difference detected.`; the auth E2E
+(`tests/integration/auth-flows.integration.test.ts`) runs on `ih_p505` with no fixture `GRANT`
+(12/12, P5-08c). No RLS on the four tables, with the reasons in ADR-021 Amendment 1 Decision 2.
+
+## Migration 004 — ledger TRUNCATE guards (FIX-AUD1-04) — `20261214123045_ledger_truncate_guards`
+
+Card `t_c0527080` (AUDIT-1 finding AUD1-04), ADR-021 Amendment 2 Decision 2, SQL draft §1
+lines 59–66. Additive, hand-written; migrations 001–003 are untouched.
+
+- **The two guards.** `ledger_entries_no_truncate` on `ledger_entries` and
+  `ledger_journals_no_truncate` on `ledger_journals`, both
+  `BEFORE TRUNCATE … FOR EACH STATEMENT EXECUTE FUNCTION forbid_update_delete()` — the
+  existing function from the ledger-core migration raises `restrict_violation` (**23001**)
+  `table <name> is append-only (TRUNCATE blocked)`. `TRUNCATE` bypasses the append-only row
+  triggers, so before this migration the table owner (`app_dev`, the migration role) could
+  empty the books; now the owner is refused by the trigger too.
+- **Grant shape (ADR-005 Amendment 2 Decision 2).** On the two guarded tables the migration
+  runs `REVOKE ALL` for `app_api`, `app_worker` and `app_report`, then re-grants exactly the
+  ruled shape: `SELECT, INSERT` to `app_api` and `app_worker`, `SELECT` to `app_report`.
+  No application role holds `UPDATE`, `DELETE`, `TRUNCATE`, `REFERENCES` or `TRIGGER`
+  (`has_table_privilege` measured). The grant statements do not spell `TRUNCATE` (they use
+  `REVOKE ALL` then the exact re-grants): the detector's Decision 2 exemption covers only
+  the `CREATE TRIGGER … BEFORE TRUNCATE` statements.
+- **Detector exemption (Decision 2, narrow).** `check-destructive-migrations.mjs` exempts the
+  generic `TRUNCATE` word rule only for a statement matching
+  `CREATE [CONSTRAINT] TRIGGER … BEFORE … TRUNCATE … ON … EXECUTE FUNCTION …` (exactly one
+  `TRUNCATE` token, fail closed on `CREATE OR REPLACE TRIGGER` and `EXECUTE PROCEDURE`).
+  Every other `TRUNCATE` token still fails — `TRUNCATE TABLE`, an `AFTER TRUNCATE` trigger,
+  a `TRUNCATE` statement beside a guard, dynamic SQL in a function body — and the
+  `GRANT ALL` / `GRANT … TRUNCATE` / `OWNER TO app_*` capability rules are unchanged
+  (planted `GRANT ALL ON TABLE "ledger_entries" TO app_api;` probe → exit 1).
+- **Down path** (header): `DROP TRIGGER ledger_entries_no_truncate ON ledger_entries;` and
+  `DROP TRIGGER ledger_journals_no_truncate ON ledger_journals;`. The grant statements
+  re-apply the ledger-core migration section 5 shape verbatim, so the down path leaves it
+  as it was. Proven in rolled-back transactions on the fresh database: with both triggers
+  `DISABLE`d, `TRUNCATE ledger_journals CASCADE` succeeds inside the tx (0 journals /
+  0 entries); with both triggers `DROP`ped, owner `TRUNCATE ledger_entries` succeeds
+  (0 entries inside the tx); after ROLLBACK the 4 journals / 8 entries and both enabled
+  triggers are back and the owner `TRUNCATE ledger_entries` is refused again (`23001`).
+
+### Verified on PostgreSQL 17.12 (FIX-AUD1-04 acceptance)
+
+| Check | Result |
+|---|---|
+| fresh database `ih_aud104_final`, `pnpm --dir packages/db migrate:deploy` | exit 0, all **5** migrations applied: `init`, `better_auth_tables`, `ledger_core`, `auth_grants`, `ledger_truncate_guards`; applied checksum = the file's sha256 (`ledger_truncate_guards`: `912ddb12448f132d30d6d6c6e0c0322c7da38c90b0439b1c274c20c69a7ddccc`) |
+| `prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code` | **`No difference detected.` exit 0** |
+| `scripts/seed.mjs` on the fresh database, twice | **62 rows** (2+3+2+3+7+7+19+19) then **0 inserted** |
+| `scripts/ledger-smoke.mjs` as `app_dev` + `app_api` | **64 PASS, 0 FAIL** (unchanged — the migration adds no row/balance guard to that script) |
+| owner `TRUNCATE ledger_entries` | refused **`23001`** `table ledger_entries is append-only (TRUNCATE blocked)` (trigger `ledger_entries_no_truncate`), rows unchanged (`journals=4 entries=8` before and after) |
+| owner `TRUNCATE ledger_journals CASCADE` | refused **`23001`** `table ledger_journals is append-only (TRUNCATE blocked)` (trigger `ledger_journals_no_truncate`); plain `TRUNCATE ledger_journals` without CASCADE is refused earlier by PostgreSQL's FK check (`0A000`, `ledger_entries` references `ledger_journals`) |
+| `app_api` `TRUNCATE ledger_entries` / `ledger_journals` | **`42501`** `permission denied for table …`; full `has_table_privilege` matrix on the ledger tables: `app_api`/`app_worker` SELECT+INSERT `t`, UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER `f`; `app_report` SELECT `t`, rest `f` |
+| prove-by-removal (rolled-back tx) | both triggers `DISABLE`d, `TRUNCATE ledger_journals CASCADE` succeeds inside the tx (0 journals / 0 entries); ROLLBACK → 4 journals / 8 entries back, both `tgenabled='O'`, owner `TRUNCATE ledger_entries` refused again (`23001`) |
+| down path in a rolled-back tx | both triggers `DROP`ped, owner `TRUNCATE ledger_entries` succeeds (0 entries inside the tx); ROLLBACK → 4 journals / 8 entries back, both triggers restored (`O`) |
+| `pnpm --dir packages/db check:destructive` | **PASS**, 5 migration files, exit 0 |
+| `pnpm --dir packages/db test` | destructive-guard **22 assertions** all pass + **PARITY PASS** (143 models / 140 enums) |
+| planted `GRANT ALL ON TABLE "ledger_entries" TO app_api;` probe | **exit 1**, `GRANT ALL on a table (confers TRUNCATE)` |
+| tree gates | `pnpm turbo typecheck lint test --force` **20/20, 0 cached**, exit 0; `pnpm boundary` 0 violations (127 modules / 374 deps); `pnpm config:check` PASS; `python -I tools/xref_check.py` PASS 0 errors; `pnpm --dir packages/db prisma:validate` valid |
+
+## Migration 005 — ceremony module RLS + grants (P5-17) — `20261214150000_ceremony_rls_grants`
+
+Card `t_7f881e3e` (P5-17 "Hello module": the event's functions — ceremonies; ENDPOINT_CATALOGUE_R1
+§5 lines 102–104; FR-EVT-03; L-2). Additive, hand-written; migrations 001–004 are untouched (the
+tables were created by migration 001 — ADR-021 point 3: their RLS and grants arrive with the module
+card that first uses them).
+
+| Table | `app_api` | `app_worker` | `app_report` | RLS |
+|---|---|---|---|---|
+| `events` | SELECT | — | — | **ENABLE + FORCE** (`tenant_isolation`) |
+| `venues` | SELECT | — | — | **ENABLE + FORCE** (`tenant_isolation`) |
+| `ceremonies` | SELECT, INSERT, UPDATE | — | — | **ENABLE + FORCE** (`tenant_isolation`) |
+| `guest_ceremony_access` | SELECT, DELETE | — | — | **ENABLE + FORCE** (`tenant_isolation`) |
+
+- **Policy** is the SQL draft §6 text verbatim and the P5-04 foundation shape:
+  `USING (tenant_id = app_tenant() OR app_staff_cross_tenant())` / same `WITH CHECK`.
+- **Why each table**: `events` SELECT is the policy guard's ownership lookup (the parent event
+  decides `own` / `other_event`); `venues` SELECT is the same-event/tenant check of an optional
+  `venue.venueId` (DATA_MODEL §5: "same-tenant check in service" — the bare FK would accept another
+  tenant's venue); `ceremonies` SELECT/INSERT/UPDATE is create / edit / soft delete (`deleted_at`,
+  DATA_MODEL §1 — the API never hard-deletes); `guest_ceremony_access` DELETE removes the guest
+  ticks when a function is removed (ENDPOINT_CATALOGUE_R1 §5), with SELECT required by PostgreSQL
+  for the DELETE's WHERE clause.
+- **`app_worker` / `app_report` get nothing**: no Phase 5 worker job or report reads these tables
+  (ADR-021 point 3, least privilege). No TRUNCATE/REFERENCES/TRIGGER privilege anywhere.
+- **Verified on PostgreSQL 17.12 (P5-17)**: fresh DB `ih_p517_fresh` → all six migrations applied
+  (001–005), `prisma migrate diff --from-migrations … --to-schema` → `No difference detected.`,
+  seed loads (2/3/2/3/7/7/19/19 rows, second run 0 inserted); `ih_p505` and `ih_test` on 001–005 +
+  seed. `tests/integration/ceremonies.integration.test.ts` **8/8** on `ih_p505` as `app_api`:
+  no context → 0 rows on all four tables; AGENCY tenant → 0; PLATFORM tenant → its rows; staff
+  switch (`app.staff_cross_tenant='on'`) widens the same query (control); grant matrix measured
+  with `has_table_privilege`; cross-tenant HTTP is 404 / same-tenant other host 403 FORBIDDEN.
+  Down path is in the migration header.
+
+## Commands (run from `packages/db`, never the repo root)
+
+The Prisma 7 CLI only loads `prisma.config.ts` when `prisma` resolves from this package. From
+the repository root the same command prints **nothing** and exits 0 (ADR-021's silent trap).
 
 ```console
-$ npx --yes prisma@7.10.1 validate --schema packages/db/prisma/schema.prisma
-Prisma schema loaded from packages\db\prisma\schema.prisma.
-The schema at packages\db\prisma\schema.prisma is valid 🚀
+$ export DATABASE_URL='postgresql://<role>@127.0.0.1:5432/<db>'
+$ export SHADOW_DATABASE_URL='postgresql://<role>@127.0.0.1:5432/<throwaway-shadow-db>'   # migrate diff only
+
+$ pnpm --dir packages/db exec prisma validate
+$ pnpm --dir packages/db migrate:deploy       # prisma migrate deploy
+$ pnpm --dir packages/db migrate:diff         # from-migrations -> to-schema, --exit-code
+$ pnpm --dir packages/db seed                 # deterministic dev seed (owner role)
+$ pnpm --dir packages/db rls:smoke            # connect as app_api
+$ pnpm --dir packages/db ledger:smoke         # DATABASE_URL + APP_API_DATABASE_URL
+$ pnpm --dir packages/db check:destructive    # scans prisma/migrations/*/migration.sql
+$ pnpm --dir packages/db test                 # detector test + parity guard
 ```
 
-Exit code 0. (The CLI also prints an "update available 7.10.1 -> 8.0.0-rc.42" banner; it is
-ignored on purpose — the release candidate is not allowed by the pinned baseline.)
+`migrate diff --from-migrations` replays the history into an empty shadow database, so
+`SHADOW_DATABASE_URL` is required by the pinned CLI (measured: without it, exit 1 with
+"You must set `datasource.shadowDatabaseUrl`…"). Use a throwaway database, never a shared one.
 
-```console
-$ node packages/db/scripts/verify-schema-parity.mjs
-InvitationHub schema parity check (no database, no dependencies)
-  draft : docs/database/schema.draft.prisma - 139 models, 140 enums
-  final : packages/db/prisma/schema.prisma - 139 models, 140 enums
-  fields: 1961 compared (names, types, attributes, order)
-  @map  : 1090 columns mapped to snake_case, all verified
-  DATA_MODEL: 143 catalogued = 139 modelled + 4 Better Auth (excluded, TODO)
-  note  : SQL guard tables checked: 79
+The migration creates the three application roles **NOLOGIN**. A throwaway environment that
+wants to run the RLS smoke grants login explicitly (cluster-level, not a migration):
+`ALTER ROLE app_api LOGIN;` — credentials/LOGIN are provisioning's job (P5-14).
 
-PARITY PASS
-```
+## Verified on PostgreSQL 17.12 (P5-04 acceptance, run 2026-12-08)
 
-The guard was tested against three deliberately broken copies of the schema (one field deleted,
-one `@@map` renamed, one `@map` removed); each run fails with exit 1 and names the offending
-model/field. Run it after **every** schema edit; a failure means the schema no longer matches the
-draft and must not be migrated.
+Server: `PostgreSQL 17.12` (P5-01's EDB binaries, data dir `C:\Users\sagar\ih-data\pg17`,
+started for this card on port 5432).
 
-## Pointing it at a local Postgres
+| Check | Result |
+|---|---|
+| `prisma migrate deploy` on **empty** `ih_p504` | exit 0, `20261208174948_init` applied |
+| same command a second/third time | exit 0, `No pending migrations to apply.` |
+| tables after deploy | **140** in `public` = 139 models + `_prisma_migrations` |
+| `prisma migrate diff --from-migrations … --to-schema prisma/schema.prisma --exit-code` | **`No difference detected.` exit 0** (empty script is the 31-byte `-- This is an empty migration.` marker) |
+| control `--from-empty … --script` under the same config | exit 0, **4,017 lines** (139 `CREATE TABLE`, 140 `CREATE TYPE`) — matches ADR-021 |
+| `prisma validate` | `The schema … is valid 🚀`, exit 0 |
+| `node packages/db/scripts/verify-schema-parity.mjs` | **PARITY PASS** (139/139, 1961 fields, 1090 `@map`) |
+| detector, planted `ALTER TABLE "users" DROP COLUMN "phone_e164";` | **exit 1**, `…:3: DROP COLUMN …`; probe removed → exit 0 |
+| detector self-test (`scripts/test-destructive-guard.mjs`) | 8/8 assertions (DROP COLUMN, DROP TABLE, TYPE, TRUNCATE, dynamic SQL; comments/strings clean) |
+| `scripts/seed.mjs` run twice | 54 rows then **0 inserted**, same output |
+| `scripts/rls-smoke.mjs` as `app_api` | **15 PASS, 0 FAIL**: no context → 0 rows; own tenant → 1 workspace; cross-tenant → 0; staff flag → 2; after commit setting `""` and 0 rows |
+| `pnpm turbo typecheck lint test --force` | **14/14 successful, 0 cached**, exit 0 |
+| `pnpm boundary` | **0 violations**, 22 modules / 28 dependencies, exit 0 |
+| `pnpm lint` (root, includes `eslint .`) | exit 0 |
+| `pnpm config:check` | PASS, 9 source files, 0 keyed reads |
 
-Nothing here connects to a database; this is the setup for the next card.
+## Deterministic dev seed
 
-1. **Postgres 17 or newer, local and throwaway.** Docker is not installed on the owner's machine
-   (`PHASE5-READINESS.md` §4.2, `ENVIRONMENTS.md` §3), so use native Postgres 17 or WSL2. Never
-   point the CLI at a shared or production database.
-2. **The URL never lives in the schema or in git.** `.env` is gitignored (repo `.gitignore`).
-   The shape is:
+`scripts/seed.mjs` creates, with fixed UUIDs and timestamp `2026-01-01T00:00:00Z`:
 
-   ```dotenv
-   DATABASE_URL="postgresql://USER:ADMIN_PASSWORD@localhost:5432/invitationhub?schema=public"
-   ```
+- two tenants: `platform` (`PLATFORM`) and `dev-agency` (`BUSINESS`);
+- three users with `@example.invalid` addresses (no real person; no phone numbers);
+- one workspace per tenant, three memberships;
+- **seven** BOOLEAN kill-switch flags: the six from ADR-012 §6 (payments, gifts, AI, uploads,
+  3D on; platform WhatsApp API off) plus P5-10's `auth.facebook.enabled` (default on; safe
+  value off), each with a published version 1;
+- the 16 `platform_settings` keys from `DATA_MODEL.md` §11 whose default is a concrete value
+  plus P5-10's three login-method toggles (`auth.email_password_enabled`,
+  `auth.magic_link_enabled`, `auth.facebook_enabled`, all on; `auth.google_enabled` was
+  already seeded off) — **19 rows**, each with version 1. Keys whose default is "owner to set"
+  are deliberately not seeded. New rows are appended at the end of each array so the existing
+  fixed IDs do not shift.
 
-   with your own local role and password — no real credentials in any tracked file.
-3. **Prisma 7 keeps the URL in `prisma.config.ts`.** The file `prisma init` generates with CLI
-   7.10.1 (it names it `prisma7.config.ts`; the content is the same) is:
+It refuses `NODE_ENV=production`, never logs the connection string (host/database only), and
+uses `ON CONFLICT (id) DO NOTHING` so a second run inserts nothing. Run it as the owner role,
+not as an application role (RLS would fail closed). Synthetic data only — it must never be
+run against staging or production.
 
-   ```ts
-   import "dotenv/config";
-   import { defineConfig } from "prisma/config";
+## The generated Prisma client and the P5-03 scans
 
-   export default defineConfig({
-     schema: "prisma/schema.prisma",
-     migrations: { path: "prisma/migrations" },
-     datasource: { url: process.env["DATABASE_URL"] },
-   });
-   ```
-
-   Measured with 7.10.1: the CLI auto-detects `prisma.config.ts`, but it can only load it when
-   `prisma` is resolvable from this package (the file imports `prisma/config`). Until the package
-   install exists (P5-04), run `npx prisma@7.10.1 … --schema prisma/schema.prisma`; `validate`
-   needs no URL at all.
-
-## How migrations will run (not created in M1)
-
-The schema is the single source; migrations are generated, then hand-finished, then reviewed.
-
-1. **Generate, don't hand-write the DDL:** `prisma migrate dev --create-only --name <step>`
-   against the throwaway local database, then read the SQL.
-2. **Append the guards that Prisma cannot express** for that step, from
-   `docs/database/sql/ledger_and_rls.draft.sql`: append-only and immutability triggers (§1–2),
-   validity-range exclusion constraints (§3), CHECKs (§4), partial unique indexes (§5), RLS
-   policies and roles (§6), monthly partitioning (§7), the gap-free invoice counter (§8) and the
-   settings bounds (§9). **RLS is a later card** (P5-01 proves the behaviour in the spike; the
-   policies land with the foundation migrations, P5-04 — `PHASE5-READINESS.md` §5); the policies
-   in §6 of the SQL draft are not applied by this card.
-3. **Every migration is reversible or explicitly marked irreversible** with a documented restore
-   path — the SQL draft header requires "a tested down/restore path" for each hand-edited
-   migration; expand/contract is the default (`ADR-001` concern table, row Database; `CI_CD.md`
-   §6, quoted in `PHASE5-READINESS.md` §1 row 5). Never edit an applied migration.
-4. **Apply with `prisma migrate deploy`** on staging/production (`OPERATIONS.md` §10 step 1). After
-   apply, `prisma migrate diff` against the schema must be empty (P5-04 acceptance check).
-5. **Indexes on populated tables** are created `CONCURRENTLY` in their own migration
-   (`OPERATIONS.md` §1.6); new tables arrive with their indexes.
-6. **RLS session context is transaction-local:** `SELECT set_config('app.tenant_id', '<uuid>', true)`
-   inside every transaction; session-level settings are forbidden because PgBouncer runs in
-   transaction mode (`OPERATIONS.md` §3). The connection runtime uses Prisma 7 with
-   `@prisma/adapter-pg` behind PgBouncer (`OPERATIONS.md` §3).
-7. **Seeds:** reference data only through idempotent migration-time seeds; synthetic dev/test data
-   never touches staging or production (`OPERATIONS.md` §8).
-
-## Still missing (explicit)
-
-- Better Auth's four tables and its CLI merge — TODO at the top of the schema (P5-08).
-- RLS policies, roles (`app_api`, `app_worker`, `migrator`, `db_resolver`, `db_erasure`) and the
-  `resolve_guest_link()` resolver — later cards, from `sql/ledger_and_rls.draft.sql` §6.
-- Triggers, exclusion constraints, partial unique indexes, partitioning, `invoice_number_counters`
-  and the settings CHECKs — same file, §1–§9.
-- `packages/db/package.json`, the `prisma` devDependency and the lockfile entry — P5-04; the root
-  workspace itself is P5-03 and is being scaffolded separately. The CLI pin to record there is
-  **7.10.1**.
-- The generated client (`prisma generate` writes `packages/db/src/generated/prisma`; nothing
-  imports it yet) and seeds.
-- The analytics instance split (`analytics_events`, `referral_clicks`, `rollup_*`) into its own
-  database — ADR-012 Amendment 1; they stay in this schema for shape only until then.
-
-## Open draft ↔ DATA_MODEL disagreements (reported by M1, not resolved here)
-
-The card required reporting exact rows instead of picking a side. These two are open; the schema
-follows the **draft** (the card's rule: keep every name exactly as the draft names it), and
-neither document was edited:
-
-1. `DATA_MODEL.md` §6, row `guest_link_stats`, lists the key column `distinct_sessions_today`.
-   The draft's `GuestLinkStats` has **two** fields, `distinctSessionsDay` (`Int`) and
-   `distinctSessionsDate` (`Date`) — there is no `distinct_sessions_today` column anywhere.
-2. `DATA_MODEL.md` §3, row `products`, lists `kind (TEMPLATE_LICENSE, MEDIA_DOWNLOAD)`. The
-   draft's `ProductKind` also has **`BUNDLE`** (used by `bundle_items` and described in the same
-   §3 `bundle_items` row and §13). Same rows disagree on whether `BUNDLE` is a product kind.
-
-Both are documentation inconsistencies; no table or column was added, renamed or dropped for them.
+The generator output moved from `src/generated/prisma` to **`dist/prisma`** (`package.json`
+`postinstall`: `prisma generate`). `dist/` is build output and is already outside every source
+scan: `eslint.config.mjs` ignores `**/dist/**`, `dependency-cruiser.cjs` excludes `dist`, and
+`tooling/config-check` walks only `apps/*/src` and `packages/*/src`. No scan rule was relaxed.
+Proof: the gates above were run **with** the generated client on disk in `dist/prisma`
+(`config:check` scanned 9 source files and found 0 reads; boundary 22 modules; lint exit 0).
+The client is never hand-edited and is gitignored; if it is missing, `prisma generate` recreates
+it.
 
 ## Rules for the next editor
 
-- Change `prisma/schema.prisma` only together with the parity guard; a red guard means stop.
-- A table or column rename is a one-way door: it needs an owner decision in
-  `docs/orchestration/OWNER_DECISIONS.md` or an ADR first (R-4).
+- **An applied migration is never edited.** History is a one-way door (ADR-021). A correction
+  is a new expand/contract migration: additive first, backfill, switch, then a later cleanup.
+- Run `pnpm --dir packages/db check:destructive` before proposing a migration. A destructive
+  statement fails the gate; the only way through is a reviewed, recorded decision, not a
+  weaker check. The only `TRUNCATE` exemption is the ADR-021 Amendment 2 Decision 2 guard form
+  (`CREATE [CONSTRAINT] TRIGGER … BEFORE … TRUNCATE … ON … EXECUTE FUNCTION …`); do not widen it.
+- A red `verify-schema-parity.mjs` means **stop**: the schema no longer matches the draft and
+  must not be migrated.
+- `prisma format` would realign `schema.prisma` and is not run on this file.
 - Never commit `.env`, a connection string or a `*.db` file.
+
+## Open items and known deviations (not fixed by P5-04)
+
+- **Better Auth's four tables** — P5-08 generates them and commits their migration; the parity
+  guard's treatment of the generated models is P5-08's recorded decision.
+- **Partitioning of `audit_log` and `link_events`** is a named follow-up (ADR-021 point 4); it
+  must land while those tables are empty. `analytics_events` and `referral_clicks` are created
+  in OLTP by migration 001 although ADR-012 Amendment 1 keeps analytics in a separate
+  database — a known deviation recorded in ADR-021; they carry **no grants** here.
+- **SQL guards §2–§5 and §7–§9** (versioned-row freezes, exclusion constraints, CHECKs, partial
+  unique indexes, partitioning, invoice counter) are **not** in migration 001, and §6 is present
+  only as the two foundation policies plus the session-context helpers — the guest-link resolver,
+  the staff/restricted roles and the RLS of every other table arrive with the module card that
+  first uses them. **§1 (the ledger guards) landed in the ledger-core migration** (P5-11) — see
+  the section above.
+- **Ledger write gate (P5-11)** — decided in **ADR-005 Amendment 2** (2026-12-13): read gate kept as a missing-filter guard; no `app_ledger` role in R1; `app_staff` is the future privilege gate; `app_ledger` is the recorded upgrade path.
+- **Ledger account identity hardening (P5-11).** SQL draft §1's
+  `UNIQUE (code, owner_type, owner_id, currency) NULLS NOT DISTINCT` cannot be created today:
+  Prisma 7 cannot express `NULLS NOT DISTINCT` and a raw index makes the ADR-021 point 5
+  empty-diff acceptance fail (measured, pasted in the card). The sequential guard is a trigger
+  (`ledger_accounts_identity_guard`); a concurrency-safe unique index needs a recorded
+  decision — ADR-021 amendment or a schema/parity change — and must not be smuggled in as a
+  "non-empty diff explained".
+- **ADR-012 §2** names a `flag_assignments_audit` table that does not exist in the 139-model
+  schema or in `DATA_MODEL.md`; audit of flag changes is in `audit_log` (Bible §22). Recorded
+  for ih-architect; not added here (never invent a table).
+- **ADR-021's count "the other 126 tables"** is off by one: 139 models − 12 foundation tables =
+  **127** tables with no grant. The rule is right, the number is not; measured on this
+  migration.
+- **PgBouncer transaction mode** is still untested with the real policies (P5-01 §8).
+- The M1 draft ↔ `DATA_MODEL.md` disagreements (`guest_link_stats` counters; `ProductKind`
+  `BUNDLE`) remain open; the schema follows the draft.

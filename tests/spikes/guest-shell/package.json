@@ -1,0 +1,23 @@
+{
+  "name": "ih-spike-guest-shell",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway spike for ADR-002 Amendment 5 / P5-02: guest-shell mapping under workerd, token-free cache key, cookie stripping, stale-if-error. Not product code.",
+  "scripts": {
+    "test": "node --test test/shell.test.mjs test/worker.test.mjs test/mutant.test.mjs",
+    "measure": "node scripts/measure.mjs",
+    "negative": "node scripts/negative-control.mjs",
+    "smoke:wrangler": "node scripts/smoke-wrangler-dev.mjs"
+  },
+  "devDependencies": {
+    "miniflare": "4.20260730.0",
+    "wrangler": "4.171.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+# OpenTelemetry collector (OBSERVABILITY.md). Receives OTLP from api/worker on the
+# internal network and forwards to the Grafana Cloud Free OTLP gateway. The gateway
+# token is read from the environment at run time (${secret_env_names[0]}) — never here.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch: {}
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 192
+
+exporters:
+  otlphttp:
+    endpoint: ${otel_exporter}
+    headers:
+      authorization: "Basic $${OTEL_EXPORTER_OTLP_AUTH}"
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp]

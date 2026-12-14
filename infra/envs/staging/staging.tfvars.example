@@ -1,0 +1,65 @@
+# staging.tfvars.example — TEMPLATE ONLY. Copy to `staging.tfvars` (git-ignored) if
+# you need to override non-secret values. NEVER put a credential in this file or in
+# the copy: tokens and secret values come from the shell / CI secret store as
+# TF_VAR_* variables (ENVIRONMENTS.md §5, Doppler is the store of record).
+#
+# Secrets that have NO default and must be supplied at run time (names only):
+#   TF_VAR_cloudflare_api_token
+#   TF_VAR_cloudflare_tunnel_secret
+#   TF_VAR_doppler_token
+#   TF_VAR_secret_values            (JSON object keyed by infra/modules/secrets names)
+#
+# Secret contract names rendered by the secrets module (values from Doppler):
+#   POSTGRES_PASSWORD · ANALYTICS_POSTGRES_PASSWORD · DATABASE_URL ·
+#   ANALYTICS_DATABASE_URL · VALKEY_URL · AUTH_SECRET · TOKEN_ENCRYPTION_KEY ·
+#   TURNSTILE_SECRET_KEY · OTEL_EXPORTER_OTLP_AUTH · CLOUDFLARE_TUNNEL_TOKEN ·
+#   PGBACKREST_REPO1_S3_KEY · PGBACKREST_REPO1_S3_KEY_SECRET ·
+#   PGBACKREST_REPO1_CIPHER_PASS · PGBACKREST_REPO2_S3_KEY ·
+#   PGBACKREST_REPO2_S3_KEY_SECRET
+
+# --- Owner inputs (OQ-11 accounts, OQ-05 domains) ---------------------------
+cloudflare_account_id = "REPLACE_WITH_CLOUDFLARE_ACCOUNT_ID"
+
+# OCI API signer. Declared in both environments so the module graph is identical;
+# staging runs on Lightsail, so these stay empty until the owner's tenancy exists.
+oci_tenancy_ocid     = ""
+oci_user_ocid        = ""
+oci_fingerprint      = ""
+oci_private_key_path = ""
+oci_region           = ""
+oci_compartment_ocid = ""
+
+# --- Host shape (PROPOSED defaults; owner picks the Lightsail size) ---------
+aws_region            = "ap-south-1"
+aws_availability_zone = "ap-south-1a"
+lightsail_bundle_id   = "medium_2_0"
+lightsail_key_pair_name = ""
+
+# --- Domains (OD-11 decided; ENVIRONMENTS.md §2 decided shape) --------------
+zone_store = "invitationhub.store"
+zone_site  = "invitationhub.site"
+
+# hosts = {
+#   marketing = "staging.invitationhub.store"
+#   guest     = "invite-staging.invitationhub.store"
+#   admin     = "admin-staging.invitationhub.site"
+#   partners  = "partners-staging.invitationhub.site"
+#   api       = "api-staging.invitationhub.store"
+#   media     = "media-staging.invitationhub.store"
+# }
+
+# --- Backups (A5 repo1; A4 repo2 is production only) ------------------------
+repo1_bucket   = "ih-staging-pgbackrest"
+repo2_enabled  = false
+repo2_bucket   = ""
+
+# --- Access (owner supplies the staff IdP and allowed email domains) --------
+# access_apps_site = [{
+#   name                  = "admin-staging"
+#   domain                = "admin-staging.invitationhub.site"
+#   allowed_email_domains = ["REPLACE_WITH_STAFF_EMAIL_DOMAIN"]
+# }]
+
+# --- Toggles --------------------------------------------------------------
+manage_doppler             = false
+enable_media_custom_domain = true

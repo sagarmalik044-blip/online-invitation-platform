@@ -62,3 +62,13 @@ The platform needs several kinds of actor:
 ## Amendment 3: instant partner signup (2026-11-10)
 
 Partner (influencer) accounts are created by instant self-registration (email or Facebook) with **no admin approval**. A promo code and referral link are issued at once. Just-in-time verification (PAN + bank/UPI) and MFA are required before the first payout (ADR-020). Mismatch and risk cases go to admin tabs.
+
+## Amendment 4: where the CSRF token lives (technical ruling under OD-27, 2026-12-10)
+
+Bible §13 and SC-02 require own-origin `Origin` **plus a CSRF token** on state-changing requests. The auth library has no CSRF-token mechanism: it checks the origin of unsafe requests and nothing else (reported by the auth worker on P5-08 and routed to this ruling on card `t_8aebf33e`; not re-measured here). The two controls are split by hop, not weakened:
+
+- **`apps/api` (P5-08):** an Origin allow-list on every unsafe `/v1/auth` route (the library's own check), `SameSite=Lax` and `__Host-` session cookies, JSON-only request bodies. No hand-rolled token inside the auth library.
+- **BFF (Phase 6):** issues a per-session token bound to the `__Host-` session cookie and rejects any unsafe method without it. The BFF is the only browser-facing hop (Bible §10; API_CONVENTIONS §1: the public API host carries webhooks and health only), and API_CONVENTIONS §2 states the BFF's Origin rule, not an absence of a token — so the Bible's sentence is satisfied there.
+- **Guard:** if a card ever exposes `apps/api` to a browser directly, the token moves with it; an Origin check alone never satisfies Bible §13.
+
+Rejected: **(a)** deleting the token from Bible §13 to match the library — it would delete a frozen security control because of a tool limitation; **(b)** a hand-rolled token in the auth routes now — no browser reads it until the BFF exists, and it would create a second source of truth for one control.

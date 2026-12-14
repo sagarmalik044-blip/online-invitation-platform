@@ -1,0 +1,48 @@
+# Rendered by infra/modules/postgres_selfhost — pgBackRest stanza for ${env}.
+#
+# repo1 = OCI Object Storage (same tenancy, A5). repo2 = S3 ap-south-1 in a separate
+# AWS account (A4), production only. Two repositories so one account compromise
+# cannot remove both copies (ADR-013 Amendment 3 safeguard 2).
+#
+# NO CREDENTIAL IS WRITTEN HERE. pgBackRest reads, from the process environment:
+#   PGBACKREST_REPO1_S3_KEY / PGBACKREST_REPO1_S3_KEY_SECRET
+#   PGBACKREST_REPO2_S3_KEY / PGBACKREST_REPO2_S3_KEY_SECRET   (repo2 only)
+#   PGBACKREST_REPO1_CIPHER_PASS                               (repo encryption)
+# Those names are part of the secrets contract (infra/modules/secrets).
+
+[global]
+repo1-type=s3
+repo1-s3-endpoint=${repo1_endpoint}
+repo1-s3-region=${repo1_region}
+repo1-s3-bucket=${repo1_bucket}
+repo1-s3-uri-style=path
+repo1-path=/pgbackrest/${env}
+repo1-retention-full=${retention_full}
+repo1-retention-full-type=count
+repo1-cipher-type=aes-256-cbc
+repo1-storage-verify-tls=y
+
+archive-async=y
+archive-push-queue-max=4GiB
+spool-path=/var/spool/pgbackrest
+process-max=2
+start-fast=y
+log-level-console=info
+log-level-file=detail
+log-path=/var/log/pgbackrest
+
+%{ if repo2_enabled ~}
+repo2-type=s3
+repo2-s3-region=${repo2_region}
+repo2-s3-bucket=${repo2_bucket}
+repo2-s3-uri-style=host
+repo2-path=/pgbackrest/${env}
+repo2-retention-full=${retention_full}
+repo2-retention-full-type=count
+repo2-storage-verify-tls=y
+%{ endif ~}
+
+[${stanza}]
+pg1-path=/var/lib/postgresql/data
+pg1-port=5432
+pg1-socket-path=/var/run/postgresql

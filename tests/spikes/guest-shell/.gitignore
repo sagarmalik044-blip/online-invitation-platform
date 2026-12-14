@@ -1,0 +1,6 @@
+# Spike-local ignores. The installed runtime and wrangler's local state are build
+# output, never committed. The test evidence in evidence/ IS kept (text only).
+node_modules/
+.wrangler/
+.dev.vars
+*.tgz

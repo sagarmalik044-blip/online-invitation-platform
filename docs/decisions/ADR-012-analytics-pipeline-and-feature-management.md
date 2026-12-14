@@ -34,7 +34,7 @@
 2. **Data.**
    - `feature_flags` holds key, type, default and an owning module.
    - `flag_versions` holds immutable rule sets: targeting by tenant, segment, user, percentage hash and environment.
-   - `flag_assignments_audit` records changes.
+   - `flag_assignments_audit` records changes. *(Corrected by Amendment 3: no such table exists in any source; the audit is `audit_log` and the immutable rule set is the `flag_versions` row.)*
 3. **Evaluation.** Flags are evaluated in the API and cached in Redis with a short TTL plus pub/sub invalidation. The client receives only the evaluated values it needs.
 4. **Rollback** is publishing the previous version. Every change is audit-logged with actor and reason.
 5. **Business configuration is versioned separately.** Prices, commissions, revenue shares and coupon rules do not live in flags. They live in versioned business-config tables (ADR-008), and each transaction stores the version it used. This is what guarantees that "a configuration change never corrupts an existing event or financial record".
@@ -58,3 +58,10 @@
 - **Deep-investigation analytics** for the Risk tab (ADR-019).
 - **AI crawlers** may read marketing pages (full GEO), with an admin toggle. Guest, promo and app pages stay blocked or noindex.
 - **Everything is admin-managed:** hooks, experiments, flags and settings (owner rule R-1).
+
+## Amendment 3: `flag_assignments_audit` name correction (DOC-1, 2026-12-09)
+
+- **What changes.** §2's bullet "`flag_assignments_audit` records changes" names a table that exists in no baseline source. Corrected reading of §2: **the immutable rule set is the `flag_versions` row, and every flag change is recorded in `audit_log`** — the mechanism this ADR's §4 already states ("Every change is audit-logged with actor and reason").
+- **Measured, not remembered (DOC-1 `t_4232b571`).** `docs/database/schema.draft.prisma` has **139 models** and no such model; its flag/audit models are `AuditLog` (line 2011), `FeatureFlag` (line 2034) and `FlagVersion` (line 2051). `packages/db/prisma/schema.prisma` has **139 models at the time of DOC-1; 143 today** after P5-08a added the 4 Better Auth models, and none either (`AuditLog` line 1987, `FeatureFlag` line 2010, `FlagVersion` line 2027). `DATA_MODEL.md` catalogues `audit_log` and `flag_versions` (§11) and never this table. `sql/ledger_and_rls.draft.sql` lines 200–211 freeze a published `flag_versions` row (`flag_version_freeze()`), which is what makes the rule set immutable.
+- **Where the audit lives.** `audit_log` carries actor (`actor_kind`, `actor_id`, `actor_role`), `action`, `resource_type`/`resource_id`, `before`/`after` (redacted), `reason`, `request_id` and `ip_prefix_hash`; the retention class is per row (`DATA_MODEL.md` §11). The `flag_versions` row carries `published_by`, `published_at` and `reason` (`DATA_MODEL.md` §11; schema lines 2033–2035), so a published version is attributable without a second audit table.
+- **Scope.** A name correction, not a decision: no table is added to `schema.prisma` (that file is the schema-parity guard's, and a hand-written model fails `verify-schema-parity.mjs`), no flag behaviour changes, and nothing a host or guest sees changes. The frozen §2 bullet is kept and now carries a one-line pointer to this amendment (`docs/decisions/README.md`: after freeze, no in-place rewrite).

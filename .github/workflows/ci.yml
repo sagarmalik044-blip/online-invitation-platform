@@ -1,0 +1,640 @@
+# ci.yml — InvitationHub product CI
+#
+# SOURCE OF TRUTH FOR THE STAGE LIST: docs/devops/CI_CD.md §2 (setup, static,
+# unit + property, authz, integration, migration-check, security, build, contract,
+# component + visual, image-build, arm64 smoke, lighthouse + e2e smoke).
+#
+# STATUS (P5-13a, 2026-12-08): **authored, not executed** — the repository has no
+# GitHub remote yet (A1, OQ-11), so no run of this file exists. What CAN be proven
+# on this machine was run locally and is pasted in the P5-13a card; each job below
+# carries a LOCAL line saying what was and was not executed.
+#
+# Tool pins (all recorded with licence + SHA-256 + Defender scan in
+# tooling/DOWNLOADS.md): gitleaks 8.30.1, semgrep 1.188.0, OSV-Scanner 2.7.1,
+# Node 24.13.1, pnpm 10.29.2. Action refs use major tags; pinning them to commit
+# SHAs is a named hardening follow-up (it needs the remote to resolve the SHAs).
+
+name: ci
+
+on:
+  pull_request:
+  push:
+    # A push to any branch (a PR branch push re-runs the same checks).
+    branches: ['**']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24.13.1'
+  PNPM_VERSION: '10.29.2'
+  GITLEAKS_VERSION: '8.30.1'
+  GITLEAKS_LINUX_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+  SEMGREP_VERSION: '1.188.0'
+  OSV_SCANNER_VERSION: '2.7.1'
+  OSV_SCANNER_LINUX_SHA256: 'fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8'
+  OASDIFF_VERSION: '1.42.0'
+  OASDIFF_LINUX_SHA256: '38e86350eac8a1cb6e0dfe2e87b0fee04ebb44f552e2db693ce7284cbaed9462'
+  TURBO_TELEMETRY_DISABLED: '1'
+  DO_NOT_TRACK: '1'
+
+jobs:
+  # Helper for the affected-area path filters CI_CD.md §2 puts on authz,
+  # migration-check, contract, component + visual and image-build. Not a stage
+  # of its own: it only computes booleans from the PR diff.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      policy: ${{ steps.filter.outputs.policy }}
+      db: ${{ steps.filter.outputs.db }}
+      contracts: ${{ steps.filter.outputs.contracts }}
+      ui: ${{ steps.filter.outputs.ui }}
+      deployable: ${{ steps.filter.outputs.deployable }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        name: compute affected areas
+        run: |
+          set -euo pipefail
+          base='${{ github.event.pull_request.base.sha }}'
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "No usable base commit (push/dispatch): treat every area as changed (safe default)."
+            for key in policy db contracts ui deployable; do echo "$key=true" >> "$GITHUB_OUTPUT"; done
+            exit 0
+          fi
+          files=$(git diff --name-only "$base" '${{ github.sha }}')
+          has() { grep -qE "$1" <<<"$files" && echo true || echo false; }
+          echo "policy=$(has '(^|/)policy\.ts$')" >> "$GITHUB_OUTPUT"
+          echo "db=$(has '^packages/db/')" >> "$GITHUB_OUTPUT"
+          echo "contracts=$(has '^(packages/contracts|apps/api)/')" >> "$GITHUB_OUTPUT"
+          echo "ui=$(has '^(apps/(web|admin)|packages/ui)/')" >> "$GITHUB_OUTPUT"
+          echo "deployable=$(has '^((apps/(web|admin|api|worker))/(src|Dockerfile)|Dockerfile|infra/)')" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+  # CI_CD.md §2 "setup": checkout (depth for affected detection), Node 24,
+  # frozen install, Turborepo cache. GitHub jobs do not share node_modules, so
+  # every job repeats these steps; this job is the guard that the lockfile is
+  # installable at all, and it is the first required check.
+  # LOCAL: executed here — `pnpm install --frozen-lockfile` exit 0.
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - name: install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+      - name: tool versions
+        run: |
+          node --version
+          pnpm --version
+
+  # CI_CD.md §2 "static": turbo lint + typecheck, dependency-cruiser boundary
+  # rules, gitleaks, prettier --check, plus the scaffold's config:check and the
+  # repository cross-reference check (P5-03/P5-04 gates).
+  # LOCAL: executed here — turbo 10/10 (0 cached), boundary exit 0, config:check
+  # PASS, prettier PASS, xref PASS, gitleaks clean (and proven to fail on a
+  # planted token).
+  static:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: turbo lint + typecheck
+        run: pnpm turbo lint typecheck
+      - name: dependency-cruiser boundary rules
+        run: pnpm boundary
+      - name: config:check (P5-10 stub)
+        run: pnpm config:check
+      - name: prettier --check
+        run: pnpm format:check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: cross-reference check
+        run: python -I tools/xref_check.py
+      - name: gitleaks (pinned ${{ env.GITLEAKS_VERSION }})
+        run: |
+          set -euo pipefail
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_LINUX_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks detect --source . --redact --verbose
+
+  # CI_CD.md §2 "unit + property": turbo test for affected packages; the root
+  # `test:unit` vitest project is the unit layer P5-12 built.
+  # LOCAL: executed here — `pnpm test:unit` 3 files / 6 tests pass; `pnpm turbo
+  # test --force` 8/8 tasks.
+  unit:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: unit project (vitest)
+        run: pnpm test:unit
+      - name: turbo test (affected packages; whole workspace when no base)
+        run: |
+          set -euo pipefail
+          base='${{ github.base_ref }}'
+          [ -n "$base" ] || base=main
+          if git rev-parse --verify --quiet "origin/$base" >/dev/null; then
+            pnpm turbo test --filter="...[origin/$base]"
+          else
+            echo "origin/$base is not available in this checkout — running the whole workspace (stricter, never weaker)"
+            pnpm turbo test
+          fi
+
+  # CI_CD.md §2 "authz": the generated role x action x ownership matrix and the
+  # IDOR probes are P5-09. policy.ts exists (packages/core/src/kernel/security/policy.ts);
+  # the generated matrix test apps/api/src/policy.matrix.test.ts runs inside the api
+  # suite below. The standalone cross-tenant/cross-event IDOR probe suite is not built
+  # yet, so the job runs the matrix test — wired and honest, not green-by-omission.
+  # LOCAL: policy.matrix.test.ts runs in `pnpm --filter @inv/api test` on this machine.
+  authz:
+    needs: [setup, changes]
+    if: needs.changes.outputs.policy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: api suite (generated authorization matrix test)
+        run: |
+          echo "policy.ts is real (packages/core/src/kernel/security/policy.ts): the generated role x action x ownership matrix runs as the api suite's policy.matrix.test.ts."
+          pnpm turbo test --filter=@inv/api
+
+  # CI_CD.md §2 "integration": service containers postgres:17 + valkey/valkey:8,
+  # migration 001 + the P5-04 seed, then the integration project (kernel, API and
+  # worker) against the real stack.
+  # LOCAL: executed locally by P5-05 (12/12), P5-06 (17/17) and P5-07 (4/4 worker
+  # tests) on PostgreSQL 17.12 + Valkey 9.0.6 + BullMQ; the migrate+seed steps below
+  # are the P5-05 gap, fixed here. CI-2 (2026-12-09) re-ran the exact step sequence
+  # on a fresh empty database: seed on an unmigrated database fails (exit 1), after
+  # migrate+seed the suite is green; the two env steps the suite needs on a clean
+  # runner are the app_api LOGIN grant (the migration creates the role NOLOGIN by
+  # design — "each environment grants LOGIN") and APP_API_DATABASE_URL (the kernel
+  # RLS test connects as app_api; app_dev is a superuser and would bypass RLS).
+  # Authored-not-executed on GitHub: no remote yet (A1, OQ-11).
+  integration:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app_dev
+          POSTGRES_DB: ih_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app_dev -d ih_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+      valkey:
+        image: valkey/valkey:8
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: migrate + seed the test database (schema-dependent suites)
+        env:
+          DATABASE_URL: postgresql://app_dev@127.0.0.1:5432/ih_test
+        run: |
+          set -euo pipefail
+          pnpm --dir packages/db migrate:deploy
+          pnpm --dir packages/db seed
+          # The migration creates app_api/app_worker/app_report NOLOGIN on purpose
+          # ("each environment grants LOGIN and CONNECT", migration.sql RLS section).
+          # This is that environment step: the kernel RLS test connects as app_api;
+          # app_dev is a superuser and would bypass RLS, so it cannot stand in.
+          printf 'ALTER ROLE app_api LOGIN;\n' | pnpm --dir packages/db exec prisma db execute --stdin
+      - name: integration project (real PostgreSQL 17 + Valkey + BullMQ)
+        env:
+          DATABASE_URL: postgresql://app_dev@127.0.0.1:5432/ih_test
+          APP_API_DATABASE_URL: postgresql://app_api@127.0.0.1:5432/ih_test
+          VALKEY_URL: redis://127.0.0.1:6379
+        run: pnpm test:integration
+
+  # CI_CD.md §2 "migration-check": validate the schema, the destructive-change
+  # detector (a DROP/rename/type-narrowing fails unless the PR carries the
+  # migration:contract label AND agent 06 approval — the label/approval half
+  # needs the repo), the detector's self-test, parity, and an empty
+  # migrate diff from the history to the schema against a shadow database.
+  # LOCAL: executed here — validate OK, detector exit 1 on a planted DROP
+  # COLUMN then exit 0 after removal, self-test 8/8, parity PASS, diff
+  # "No difference detected." exit 0.
+  migration-check:
+    needs: [setup, changes]
+    if: needs.changes.outputs.db == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app_dev
+          POSTGRES_DB: ih_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app_dev -d ih_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: create the shadow database
+        run: psql "postgresql://app_dev@127.0.0.1:5432/postgres" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE shadow;'
+      - name: prisma validate
+        env:
+          DATABASE_URL: postgresql://app_dev@127.0.0.1:5432/ih_test
+        run: pnpm --dir packages/db prisma:validate
+      - name: destructive-change detector
+        run: pnpm --dir packages/db check:destructive
+      - name: detector self-test + schema parity
+        run: pnpm --dir packages/db test
+      - name: migrate diff (history -> schema must be empty)
+        env:
+          DATABASE_URL: postgresql://app_dev@127.0.0.1:5432/ih_test
+          SHADOW_DATABASE_URL: postgresql://app_dev@127.0.0.1:5432/shadow
+        run: pnpm --dir packages/db migrate:diff
+
+  # CI_CD.md §2 "security": Semgrep SAST, OSV-Scanner SCA, licence check.
+  # The doc's threshold is "new high or critical findings fail". `pnpm audit
+  # --audit-level=high` is the blocking gate for that threshold (OSV-Scanner
+  # 2.7.1 has no severity-threshold flag and fails on any advisory, so its
+  # lockfile-wide SARIF is uploaded as the inventory; promoting it to blocking
+  # needs the new-vs-main baseline, which needs the repo). The custom Semgrep
+  # rule for `javascript:` URL sinks is a named follow-up (not written yet).
+  # LOCAL: executed here — Semgrep clean on apps/packages/tests/tooling exit 0
+  # and exit 1 on a planted eval(); OSV exit 1 with 2 findings (1 high, 1
+  # medium, both dev-only transitive); pnpm audit --audit-level=high exit 1,
+  # same 2 findings; licence check PASS (14 expressions, 542 packages) and
+  # exit 1 on a GPL fixture.
+  security:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: semgrep (pinned ${{ env.SEMGREP_VERSION }})
+        run: |
+          set -euo pipefail
+          pipx install "semgrep==${SEMGREP_VERSION}"
+          semgrep scan --config p/default --metrics off --error --quiet \
+            --exclude prototype --exclude tests/spikes --exclude .claude \
+            apps packages tests tooling
+      - name: osv-scanner (pinned ${{ env.OSV_SCANNER_VERSION }}) — SARIF inventory
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          curl -sSfL -o osv-scanner \
+            "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
+          echo "${OSV_SCANNER_LINUX_SHA256}  osv-scanner" | sha256sum -c -
+          chmod +x osv-scanner
+          ./osv-scanner scan source -L pnpm-lock.yaml --format sarif --output-file osv-results.sarif
+      - name: dependency audit — high/critical fail (CI_CD.md §2 threshold)
+        run: pnpm audit --audit-level=high
+      - name: licence check
+        run: pnpm license:check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: osv-sarif
+          path: osv-results.sarif
+          if-no-files-found: warn
+
+  # CI_CD.md §2 "build": turbo build for web, admin, api, worker, packages.
+  # No package has a build script yet (P5-06+); turbo runs zero tasks and exits 0.
+  # LOCAL: executed here — `pnpm turbo build` (0 tasks, no package has build yet).
+  build:
+    needs: [static, unit, integration, migration-check, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: turbo build
+        run: pnpm turbo build
+
+  # CI_CD.md §2 "contract": generate the OpenAPI 3.1 document from zod, check the
+  # typed client compiles, then run the additive-only gate against the PUBLISHED
+  # baseline and fail on generated drift. PHASE5-READINESS §2 pinned `openapi-diff`
+  # 0.24.1, but that tool cannot read OpenAPI 3.1 (measured, P5-06); ADR-001 fixes
+  # the output at 3.1, so the gate uses oasdiff 1.42.0 (row 18 in tooling/DOWNLOADS.md).
+  # AUD1-01 fix: `pnpm contracts:check` runs BEFORE `contracts:build` and reads its
+  # baseline from git (main → origin/main → HEAD — checkout needs fetch-depth: 0),
+  # never from the working-tree file the build rewrites. The build's own output goes
+  # to the checked-in document only after the gate has already judged the code; the
+  # drift step then proves the regenerated bytes are deterministic.
+  # LOCAL: executed by P5-06 — additive change PASS, removed path and removed
+  # required field both exit 1; generated spec/client byte-identical across two builds.
+  contract:
+    needs: [build, changes]
+    if: needs.changes.outputs.contracts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: contract consumers typecheck
+        run: pnpm turbo typecheck --filter=@inv/api --filter=@inv/contracts
+      - name: contract packages tests
+        run: |
+          pnpm --filter @inv/contracts test
+          pnpm --filter @inv/api test
+      - name: oasdiff (pinned ${{ env.OASDIFF_VERSION }})
+        run: |
+          set -euo pipefail
+          curl -sSfL -o oasdiff.tar.gz \
+            "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          echo "${OASDIFF_LINUX_SHA256}  oasdiff.tar.gz" | sha256sum -c -
+          tar -xzf oasdiff.tar.gz
+          bin="$(find . -maxdepth 2 -type f -name oasdiff | head -1)"
+          test -n "$bin"
+          chmod +x "$bin"
+          echo "OASDIFF_BIN=$(realpath "$bin")" >> "$GITHUB_ENV"
+      - name: contract check (additive-only gate vs the published baseline)
+        run: pnpm contracts:check
+      - name: contract build (OpenAPI 3.1 + typed client)
+        run: pnpm contracts:build
+      - name: generated artefact drift (build must be deterministic)
+        run: git diff --exit-code -- docs/api/openapi.v1.json packages/contracts/src/generated/openapi.ts
+
+  # CI_CD.md §2 "component + visual": Playwright component tests and
+  # toHaveScreenshot baselines. The component layer does not exist yet; the
+  # visual baseline (P5-12, maxDiffPixels 0) does.
+  # LOCAL: not re-run by P5-13a — one browser run at a time (TEST-PLAN §4.1);
+  # S6 t_329098f5 was measuring the prototype while this card ran. P5-12 ran
+  # this layer once with pasted evidence (TEAM_MEMORY 2026-12-08).
+  component-visual:
+    needs: [build, changes]
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: visual diff (committed baselines, maxDiffPixels 0)
+        env:
+          PW_CHANNEL: chromium
+          IH_QA_OUT: ${{ github.workspace }}/../ih-worktrees/p5-12-evidence
+        run: pnpm test:visual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-evidence
+          path: ${{ github.workspace }}/../ih-worktrees/p5-12-evidence/visual
+          if-no-files-found: warn
+
+  # CI_CD.md §2 "image-build": docker buildx for web, admin, api and worker on
+  # linux/amd64 AND linux/arm64, no push on PR.
+  # LOCAL: cannot run — Docker is not installed on this machine (P5-B measured
+  # it). Needs Docker + Buildx + QEMU, and a Dockerfile per deployable (none
+  # exist yet; they land with P5-14/P5-17). The job fails loudly if a deployable
+  # changes without its Dockerfile rather than skipping green.
+  image-build:
+    needs: [build, changes]
+    if: needs.changes.outputs.deployable == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        app: [web, admin, api, worker]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: build ${{ matrix.app }} (amd64 + arm64, no push)
+        run: |
+          set -euo pipefail
+          dir="apps/${{ matrix.app }}"
+          if [ ! -f "$dir/Dockerfile" ]; then
+            echo "::error::$dir/Dockerfile is missing — a deployable changed without a Dockerfile"
+            exit 1
+          fi
+          docker buildx build --platform linux/amd64 -t "ih/${{ matrix.app }}:amd64-${GITHUB_SHA}" --load "$dir"
+          docker buildx build --platform linux/arm64 -t "ih/${{ matrix.app }}:arm64-${GITHUB_SHA}" --load "$dir"
+          docker save "ih/${{ matrix.app }}:arm64-${GITHUB_SHA}" -o "${{ matrix.app }}-arm64.tar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-${{ matrix.app }}-arm64
+          path: ${{ matrix.app }}-arm64.tar
+
+  # CI_CD.md §2 "arm64 smoke": start the arm64 images (QEMU) with postgres:17
+  # and valkey:8 arm64 images, run migrations, check /health, /ready, one
+  # guest-view and one RSVP against seeded data.
+  # LOCAL: cannot run — no Docker (P5-B). The guest-view/RSVP checks need the
+  # P5-06 routes; they are explicit TODO failures, not silent passes.
+  arm64-smoke:
+    needs: [image-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app_dev
+          POSTGRES_DB: ih_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app_dev -d ih_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: image-*-arm64
+          merge-multiple: true
+      - name: load arm64 images
+        run: for f in *-arm64.tar; do docker load -i "$f"; done
+      - name: start the arm64 api next to postgres and wait for /health
+        run: |
+          set -euo pipefail
+          docker run -d --name ih-api --platform linux/arm64 -p 8080:8080 \
+            -e DATABASE_URL=postgresql://app_dev@host.docker.internal:5432/ih_test \
+            -e GIT_COMMIT="${GITHUB_SHA}" -e NODE_ENV=test -e PORT=8080 \
+            "ih/api:arm64-${GITHUB_SHA}"
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/health >/dev/null 2>&1 || \
+               curl -fsS http://127.0.0.1:8080/healthz >/dev/null 2>&1; then
+              echo "health OK after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::arm64 container never answered /health (/healthz) in 60 s"
+          docker logs ih-api || true
+          exit 1
+      - name: /ready + guest-view + RSVP
+        run: |
+          echo "TODO(P5-06/P5-17): /ready, one guest-view and one RSVP against seeded data."
+          echo "These are NOT implemented — the product routes do not exist yet. Failing the job rather than skipping it."
+          exit 1
+
+  # CI_CD.md §2 "lighthouse + e2e smoke": the built stack in the runner,
+  # Lighthouse CI budgets and the Playwright journey (sign in, create event,
+  # guest open, RSVP) + axe.
+  # LOCAL: not re-run by P5-13a — one browser run at a time (S6 was measuring).
+  # P5-12 ran every layer once with pasted evidence (TEAM_MEMORY 2026-12-08).
+  # k6 (`pnpm test:perf`) belongs to release candidates/nightly (CI_CD.md §1),
+  # not to ci.yml; it is not silently dropped — it is the nightly workflow's.
+  lighthouse-e2e:
+    needs: [build, changes]
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: e2e journey + axe
+        env:
+          PW_CHANNEL: chromium
+          IH_QA_OUT: ${{ github.workspace }}/../ih-worktrees/p5-12-evidence
+        run: |
+          pnpm test:e2e
+          pnpm test:a11y
+      - name: lighthouse CI budgets
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          IH_QA_OUT: ${{ github.workspace }}/../ih-worktrees/p5-12-evidence
+        run: pnpm test:lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-e2e-evidence
+          path: ${{ github.workspace }}/../ih-worktrees/p5-12-evidence
+          if-no-files-found: warn

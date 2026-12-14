@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# deploy.sh — blue/green rollout of CI_CD.md §7 lives in P5-14b.
+# This skeleton refuses to run: it must never pretend to deploy an unverified stack.
+# Window/ordering rules it will implement (CI_CD.md §7): verify cosign signature of the
+# signed digest, worker drain ≤ 60 s, api → web → admin one at a time, /ready ×3, canary 10 %.
+set -euo pipefail
+
+echo "deploy.sh: not implemented in P5-14a (infrastructure skeleton, env=${env})." >&2
+echo "See infra/README.md and CI_CD.md §7. Refusing to act." >&2
+exit 78

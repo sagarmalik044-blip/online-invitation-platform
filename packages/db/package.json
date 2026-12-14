@@ -1,0 +1,38 @@
+{
+  "name": "@inv/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "postinstall": "prisma generate",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint src scripts",
+    "prisma:validate": "prisma validate",
+    "migrate:deploy": "prisma migrate deploy",
+    "migrate:status": "prisma migrate status",
+    "migrate:diff": "prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code",
+    "seed": "node scripts/seed.mjs",
+    "rls:smoke": "node scripts/rls-smoke.mjs",
+    "ledger:smoke": "node scripts/ledger-smoke.mjs",
+    "check:destructive": "node scripts/check-destructive-migrations.mjs",
+    "test": "node scripts/test-destructive-guard.mjs && node scripts/verify-schema-parity.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "7.10.1",
+    "@prisma/client-runtime-utils": "7.10.1",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "prisma": "7.10.1"
+  }
+}

@@ -1,0 +1,28 @@
+# Rendered by infra/modules/postgres_selfhost for the ANALYTICS instance.
+# ADR-012 Amendment 1: a separate PostgreSQL instance, not the OLTP primary, so the
+# ingestion peak cannot touch live traffic. Amendment 2: same VM, separate container
+# and volume (compose_stack's analytics-db service).
+#
+# No archive_command here: analytics is derived from events and its backup policy is
+# P5-16's decision, not this skeleton's. Nothing in this file is invented as one.
+listen_addresses = '*'
+port = 5432
+data_directory = '/var/lib/postgresql/data'
+hba_file = '/etc/postgresql/pg_hba.conf'
+ident_file = '/etc/postgresql/pg_ident.conf'
+
+max_connections = ${max_connections}
+shared_buffers = '${shared_buffers_mb}MB'
+effective_cache_size = '${effective_cache_size_mb}MB'
+work_mem = '4MB'
+maintenance_work_mem = '64MB'
+
+wal_level = 'minimal'
+max_wal_senders = 5
+password_encryption = 'scram-sha-256'
+
+logging_collector = off
+log_line_prefix = '%m [%p] %u@%d '
+log_min_duration_statement = 1000
+
+timezone = 'UTC'

@@ -1,0 +1,1153 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "InvitationHub API",
+    "version": "1.0.0",
+    "description": "The R1 contract. Paths are relative to `/v1` (API_CONVENTIONS §1). Within `/v1`, changes are additive only: new endpoints, new optional request fields, new response fields. A breaking change is a contract failure caught by `pnpm contracts:check`, never a silent edit.",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://api.internal:8080",
+      "description": "Internal service URL used by the BFF proxies"
+    },
+    {
+      "url": "https://api.invitationhub.store",
+      "description": "Public host (webhooks and health only)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "system",
+      "description": "Health and readiness (ENDPOINT_CATALOGUE_R1 §14)"
+    },
+    {
+      "name": "auth",
+      "description": "Auth and session (ENDPOINT_CATALOGUE_R1 §1)"
+    },
+    {
+      "name": "events",
+      "description": "Events (ENDPOINT_CATALOGUE_R1 §5) — P5-09 protected example"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "ReadyResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadyCheck"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "checks"
+        ],
+        "additionalProperties": false
+      },
+      "ReadyCheck": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/ReadyCheckName"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "ReadyCheckName": {
+        "type": "string",
+        "enum": [
+          "database",
+          "cache",
+          "queue"
+        ]
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_FAILED",
+              "UNAUTHENTICATED",
+              "SESSION_EXPIRED",
+              "MFA_REQUIRED",
+              "STEP_UP_REQUIRED",
+              "FORBIDDEN",
+              "ACCESS_REASON_REQUIRED",
+              "ACCOUNT_SUSPENDED",
+              "FEATURE_DISABLED",
+              "ENTITLEMENT_REQUIRED",
+              "HUMAN_CHECK_FAILED",
+              "APPROVER_MUST_DIFFER",
+              "NOT_FOUND",
+              "CONFLICT",
+              "STATE_TRANSITION_INVALID",
+              "IDEMPOTENCY_KEY_REUSED",
+              "IDEMPOTENCY_IN_PROGRESS",
+              "DUPLICATE",
+              "LINK_REVOKED",
+              "LINK_SUPERSEDED",
+              "LINK_EXPIRED",
+              "EVENT_ENDED",
+              "VERSION_MISMATCH",
+              "PAYLOAD_TOO_LARGE",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "QUOTE_EXPIRED",
+              "COUPON_INVALID",
+              "COUPON_LIMIT_REACHED",
+              "COUPON_NOT_APPLICABLE",
+              "OFFER_SOLD_OUT",
+              "RSVP_DEADLINE_PASSED",
+              "GUEST_CAP_REACHED",
+              "IMPORT_NOT_REVIEWABLE",
+              "TEMPLATE_VERSION_IMMUTABLE",
+              "PUBLISH_VALIDATION_FAILED",
+              "LINK_NOT_ALLOWED",
+              "UPLOAD_REJECTED_CONTENT",
+              "GIFTING_NOT_ENABLED",
+              "PAYEE_COOLING_PERIOD",
+              "PAYEE_NOT_VERIFIED",
+              "VERIFICATION_REQUIRED",
+              "PAYOUT_BELOW_MINIMUM",
+              "PAYOUT_ALREADY_OPEN",
+              "PROVIDER_DISABLED",
+              "RATE_LIMITED",
+              "QUOTA_EXCEEDED",
+              "DEPENDENCY_UNAVAILABLE",
+              "MAINTENANCE",
+              "INTERNAL"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {
+              "nullable": true
+            }
+          },
+          "requestId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "requestId"
+        ],
+        "additionalProperties": false
+      },
+      "AuthMethodsResponse": {
+        "type": "object",
+        "properties": {
+          "realm": {
+            "$ref": "#/components/schemas/BrowserRealm"
+          },
+          "methods": {
+            "$ref": "#/components/schemas/LoginMethods"
+          },
+          "turnstileSiteKey": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "realm",
+          "methods",
+          "turnstileSiteKey"
+        ],
+        "additionalProperties": false
+      },
+      "BrowserRealm": {
+        "type": "string",
+        "enum": [
+          "customer",
+          "staff",
+          "partner"
+        ]
+      },
+      "LoginMethods": {
+        "type": "object",
+        "properties": {
+          "emailPassword": {
+            "type": "boolean"
+          },
+          "magicLink": {
+            "type": "boolean"
+          },
+          "facebook": {
+            "type": "boolean"
+          },
+          "google": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "emailPassword",
+          "magicLink",
+          "facebook",
+          "google"
+        ],
+        "additionalProperties": false
+      },
+      "AuthSessionResponse": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/AuthSessionUser"
+          },
+          "realm": {
+            "$ref": "#/components/schemas/BrowserRealm"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "mfa": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "user",
+          "realm",
+          "roles",
+          "mfa"
+        ],
+        "additionalProperties": false
+      },
+      "AuthSessionUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "emailVerified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "name",
+          "emailVerified"
+        ],
+        "additionalProperties": false
+      },
+      "EventReadExampleResponse": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "eventId"
+        ],
+        "additionalProperties": false
+      },
+      "Ceremony": {
+        "type": "object",
+        "properties": {
+          "ceremonyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "nullable": true
+          },
+          "startsAt": {
+            "$ref": "#/components/schemas/IsoDateTime"
+          },
+          "endsAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IsoDateTime"
+              },
+              {
+                "nullable": true
+              }
+            ]
+          },
+          "venue": {
+            "$ref": "#/components/schemas/CeremonyVenue"
+          },
+          "dressCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "sort": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/IsoDateTime"
+          }
+        },
+        "required": [
+          "ceremonyId",
+          "eventId",
+          "name",
+          "kind",
+          "startsAt",
+          "endsAt",
+          "venue",
+          "dressCode",
+          "sort",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "IsoDateTime": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "CeremonyVenue": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "venueId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "venueId"
+        ],
+        "additionalProperties": false
+      },
+      "CreateCeremonyRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "\\S"
+          },
+          "kind": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "startsAt": {
+            "$ref": "#/components/schemas/LocalDateTime"
+          },
+          "endsAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalDateTime"
+              },
+              {
+                "nullable": true
+              }
+            ]
+          },
+          "venue": {
+            "$ref": "#/components/schemas/CeremonyVenue"
+          },
+          "dressCode": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sort": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "name",
+          "startsAt"
+        ],
+        "additionalProperties": false
+      },
+      "LocalDateTime": {
+        "type": "object",
+        "properties": {
+          "local": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2})?$"
+          },
+          "timeZone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "local",
+          "timeZone"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateCeremonyRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "\\S"
+          },
+          "kind": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "startsAt": {
+            "$ref": "#/components/schemas/LocalDateTime"
+          },
+          "endsAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalDateTime"
+              },
+              {
+                "nullable": true
+              }
+            ]
+          },
+          "venue": {
+            "$ref": "#/components/schemas/CeremonyVenue"
+          },
+          "dressCode": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sort": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "system.getHealth",
+        "tags": [
+          "system"
+        ],
+        "summary": "Liveness: process only, no dependency is touched",
+        "x-realm": "public",
+        "x-rate-class": "none",
+        "x-idempotent": true,
+        "x-fr": [],
+        "responses": {
+          "200": {
+            "description": "The process is alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "system.getReadiness",
+        "tags": [
+          "system"
+        ],
+        "summary": "Readiness: PostgreSQL, Valkey and the queue; nothing external",
+        "x-realm": "public",
+        "x-rate-class": "none",
+        "x-idempotent": true,
+        "x-fr": [],
+        "responses": {
+          "200": {
+            "description": "Every dependency is up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "At least one dependency is down (DEPENDENCY_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/methods": {
+      "get": {
+        "operationId": "auth.getMethods",
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login methods for the realm of the calling host",
+        "description": "Admin-managed (R-1). Frontends never hard-code the login methods: every method is a boolean the server controls, and a method that is switched off stays present as false.",
+        "x-realm": "public",
+        "x-rate-class": "public-read",
+        "x-idempotent": false,
+        "x-fr": [
+          "L-15",
+          "R-1"
+        ],
+        "responses": {
+          "200": {
+            "description": "Enabled login methods for this realm",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthMethodsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED — an unknown query parameter was rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL — an unexpected failure; no internal detail is returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE — the settings store is unreachable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/session": {
+      "get": {
+        "operationId": "auth.getSession",
+        "tags": [
+          "auth"
+        ],
+        "summary": "The session behind the calling cookie, in the realm of the calling host",
+        "description": "AUTH-05. Session-backed and revocable: a cookie whose session was revoked server-side answers 401 here, which is how \"sessions revoke\" is proven rather than assumed.",
+        "x-realm": "customer",
+        "x-rate-class": "user-write",
+        "x-idempotent": false,
+        "x-fr": [
+          "AUTH-05"
+        ],
+        "responses": {
+          "200": {
+            "description": "The session and its user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED — no cookie, an unknown session, or a revoked one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL — an unexpected failure; no internal detail is returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE — the database or session store is unreachable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{eventId}": {
+      "get": {
+        "operationId": "events.getEvent",
+        "tags": [
+          "events"
+        ],
+        "summary": "Read an event (P5-09 protected example: policy guard `event:read`)",
+        "description": "ENDPOINT_CATALOGUE_R1 §5 EVT-01. Protected example for the P5-09 policy engine: the workspace owner may read their own event; another tenant, another event, another role or the wrong realm is refused 403 FORBIDDEN. Until the events module supplies the event store, an authenticated caller gets 404 NOT_FOUND for every event.",
+        "x-realm": "customer",
+        "x-rate-class": "user-write",
+        "x-idempotent": false,
+        "x-fr": [
+          "EVT-01"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "eventId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The event the caller owns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventReadExampleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED — the event id is missing or malformed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED — no session behind the cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN — wrong realm, wrong tenant, another event, or the role is not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND — the event does not exist (uniform: no existence oracle)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL — an unexpected failure; no internal detail is returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE — no auth handler or a dependency is unreachable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{eventId}/ceremonies": {
+      "post": {
+        "operationId": "events.createCeremony",
+        "tags": [
+          "events"
+        ],
+        "summary": "Add a function (ceremony) to an event",
+        "description": "ENDPOINT_CATALOGUE_R1 §5 line 102 (FR-EVT-03, L-2; multi-ceremony functions). Workspace owner only on their own event. Idempotency-Key required (`K`): a replay answers the stored response with `Idempotent-Replayed: true`. Returns the ceremony and its `ETag` (the strong content hash PATCH takes in `If-Match`). The outbox event `event.updated` is appended in the same transaction.",
+        "x-realm": "customer",
+        "x-rate-class": "user-write",
+        "x-idempotent": true,
+        "x-fr": [
+          "EVT-03",
+          "L-2"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "eventId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,64}$"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCeremonyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created function; the `ETag` header carries the current version (If-Match for PATCH)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ceremony"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED — body, path or required header failed validation (details.fields[])",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED — no session behind the cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN — wrong realm, wrong tenant, another event, or the role is not the workspace owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND — the event or function does not exist (uniform: no existence oracle)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS (retry after 2 s)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL — an unexpected failure; no internal detail is returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE — a dependency is unreachable (Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{eventId}/ceremonies/{ceremonyId}": {
+      "patch": {
+        "operationId": "events.updateCeremony",
+        "tags": [
+          "events"
+        ],
+        "summary": "Edit a function (ceremony) of an event (partial; If-Match)",
+        "description": "ENDPOINT_CATALOGUE_R1 §5 line 103 (FR-EVT-03, L-2). Partial update, workspace owner only. `If-Match` is required with the current `ETag` (API_CONVENTIONS §3): a stale value is `412 VERSION_MISMATCH` carrying `details.currentVersion`. `null` clears `kind`, `endsAt`, `venue` or `dressCode`.",
+        "x-realm": "customer",
+        "x-rate-class": "user-write",
+        "x-idempotent": true,
+        "x-fr": [
+          "EVT-03",
+          "L-2"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "eventId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "ceremonyId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "if-match",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCeremonyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated function; the `ETag` header carries the new version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ceremony"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED — body, path or required header failed validation (details.fields[])",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED — no session behind the cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN — wrong realm, wrong tenant, another event, or the role is not the workspace owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND — the event or function does not exist (uniform: no existence oracle)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "VERSION_MISMATCH — the function changed; details.currentVersion carries the current ETag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL — an unexpected failure; no internal detail is returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE — a dependency is unreachable (Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "events.deleteCeremony",
+        "tags": [
+          "events"
+        ],
+        "summary": "Remove a function (ceremony) from an event",
+        "description": "ENDPOINT_CATALOGUE_R1 §5 line 104 (FR-EVT-03, L-2). Soft delete (`deleted_at`, DATA_MODEL §1) and the guest ticks for the function (`guest_ceremony_access`) are removed in the same transaction. Workspace owner only; answers 204.",
+        "x-realm": "customer",
+        "x-rate-class": "user-write",
+        "x-idempotent": true,
+        "x-fr": [
+          "EVT-03",
+          "L-2"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "eventId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "ceremonyId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The function was removed and its guest ticks were removed"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED — body, path or required header failed validation (details.fields[])",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED — no session behind the cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN — wrong realm, wrong tenant, another event, or the role is not the workspace owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND — the event or function does not exist (uniform: no existence oracle)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL — an unexpected failure; no internal detail is returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE — a dependency is unreachable (Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -9,6 +9,11 @@
 *.sqlite
 *.sqlite3
 
+# Valkey/Redis persistence state. A dev server started from the repo root writes its
+# dump into its cwd — keep the dump out of the tree: start valkey with `--dir <data
+# dir>` (or from a dedicated cwd), never bare from the repo root.
+dump.rdb
+
 # Dependencies
 node_modules/
 .pnpm-store/
@@ -63,3 +68,25 @@ prototype/web/harness-ref/
 !.env.example
 apps/*/dist/
 
+
+# Generated Prisma client (build output; `prisma generate` from packages/db/prisma/schema.prisma,
+# wired by P5-04 — never committed). dist/ above already ignores it; kept explicit so the
+# generated client's home is documented.
+packages/db/dist/
+
+# OpenTofu / IaC (P5-14a). No credential and no state may enter the tree.
+# - `*.tfvars` carries values (possibly secrets) supplied at run time from Doppler or TF_VAR_*;
+#   only `*.tfvars.example` files are tracked and they list variable names, never values.
+# - local backend state, plans, provider plugins, crash logs and rendered per-env files stay out.
+**/.terraform/
+**/.terraform.lock.hcl.bak
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+*.tfplan
+*.tfvars
+!*.tfvars.example
+infra/envs/*/.state/
+infra/envs/*/.generated/
+crash.log
+crash.*.log

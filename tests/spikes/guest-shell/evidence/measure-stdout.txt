@@ -1,0 +1,117 @@
+{
+  "measuredAt": "2026-12-08T17:47:45.392Z",
+  "node": "v24.13.1",
+  "runtime": "workerd via miniflare 4.20260730.0 (local process, in-memory Cache API)",
+  "note": "Client wall time includes miniflare dispatch/HTTP overhead. x-ih-worker-ms is measured inside the Worker with performance.now(). Neither is Cloudflare billing CPU time.",
+  "hit": {
+    "requests": 300,
+    "distinctTokens": 40,
+    "originHits": 1,
+    "clientWallMs": {
+      "n": 300,
+      "min": 2.6561000000001513,
+      "mean": 3.694739666666675,
+      "p50": 3.4360999999998967,
+      "p95": 5.116899999999987,
+      "max": 7.967799999999897
+    },
+    "workerWallMs": {
+      "n": 300,
+      "min": 1,
+      "mean": 1.5733333333333333,
+      "p50": 2,
+      "p95": 3,
+      "max": 4
+    },
+    "workerClockIntegerOnly": true,
+    "workerPhaseMs": {
+      "map": {
+        "n": 300,
+        "min": 0,
+        "mean": 0.016666666666666666,
+        "p50": 0,
+        "p95": 0,
+        "max": 1
+      },
+      "kv": {
+        "n": 300,
+        "min": 0,
+        "mean": 0.86,
+        "p50": 1,
+        "p95": 1,
+        "max": 3
+      },
+      "cache": {
+        "n": 300,
+        "min": 0,
+        "mean": 0.6366666666666667,
+        "p50": 1,
+        "p95": 1,
+        "max": 2
+      },
+      "origin": {
+        "n": 300,
+        "min": 0,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "total": {
+        "n": 300,
+        "min": 1,
+        "mean": 1.5733333333333333,
+        "p50": 2,
+        "p95": 3,
+        "max": 4
+      }
+    }
+  },
+  "miss": {
+    "requests": 200,
+    "originHits": 200,
+    "clientWallMs": {
+      "n": 200,
+      "min": 6.784900000000562,
+      "mean": 8.869821999999976,
+      "p50": 8.435199999999895,
+      "p95": 10.71599999999944,
+      "max": 31.075399999999718
+    },
+    "workerWallMs": {
+      "n": 200,
+      "min": 4,
+      "mean": 6.315,
+      "p50": 6,
+      "p95": 7,
+      "max": 28
+    }
+  },
+  "stale": {
+    "requests": 101,
+    "originHits": 2,
+    "clientWallMs": {
+      "n": 100,
+      "min": 2.709200000000237,
+      "mean": 4.09164000000008,
+      "p50": 4.0534999999999854,
+      "p95": 5.3127000000004045,
+      "max": 6.951999999999316
+    },
+    "workerWallMs": {
+      "n": 100,
+      "min": 1,
+      "mean": 1.84,
+      "p50": 2,
+      "p95": 3,
+      "max": 4
+    }
+  },
+  "mappingMicrobenchmark": {
+    "engine": "Node v24.13.1 host process (NOT workerd)",
+    "iterations": 200000,
+    "totalMs": 99.98189999999886,
+    "nsPerIteration": 499.90949999999424,
+    "sink": 11200000
+  }
+}

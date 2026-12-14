@@ -9,20 +9,45 @@
     "pnpm": ">=10.29.2 <11"
   },
   "scripts": {
-    "typecheck": "pnpm -r --if-present run typecheck",
-    "lint": "eslint .",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint && eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "turbo run test",
+    "test:watch": "vitest",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test --config tests/playwright.config.ts --project=e2e",
+    "test:a11y": "playwright test --config tests/playwright.config.ts --project=e2e --grep @a11y",
+    "test:visual": "playwright test --config tests/playwright.config.ts --project=visual",
+    "test:lighthouse": "node tests/perf/run-lighthouse.mjs",
+    "test:perf": "node tests/perf/run-k6.mjs",
+    "boundary": "depcruise --config dependency-cruiser.cjs apps packages tooling",
+    "contracts:build": "node apps/api/scripts/emit-openapi.ts && openapi-typescript docs/api/openapi.v1.json -o packages/contracts/src/generated/openapi.ts && prettier --write packages/contracts/src/generated/openapi.ts",
+    "contracts:check": "node tooling/contract-diff/check.mjs",
+    "config:check": "node tooling/config-check/config-check.mjs",
+    "license:check": "node tooling/license-check/check.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "24.19.4",
+    "dependency-cruiser": "18.9.0",
     "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "openapi-typescript": "7.13.0",
     "prettier": "3.10.2",
+    "turbo": "2.11.14",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
     "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/engines",
+      "prisma"
+    ]
   }
 }

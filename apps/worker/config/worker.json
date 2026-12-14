@@ -1,0 +1,452 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "backoff": "exponential",
+    "backoffDelayMs": 2000,
+    "backoffCapMs": 600000,
+    "idempotencyTtlMs": 86400000,
+    "moneyIdempotencyTtlMs": 604800000
+  },
+  "moneyQueues": ["payments", "commissions", "payouts", "ledger", "orders", "gifts", "growth"],
+  "analyticsQueues": ["analytics"],
+  "relay": {
+    "pollMs": 250,
+    "batchLimit": 500,
+    "lagWarningSeconds": 60,
+    "lagPageSeconds": 300,
+    "purgePublishedAfterMs": 604800000
+  },
+  "shutdown": {
+    "drainTimeoutMs": 30000
+  },
+  "metrics": {
+    "sampleIntervalMs": 15000
+  },
+  "schedulers": {
+    "lockTtlMs": 30000,
+    "declarations": [
+      {
+        "id": "payments.expire-orders",
+        "queue": "payments",
+        "job": "payments.expire-orders",
+        "pattern": "*/5 * * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "reconciliation.daily",
+        "queue": "reconciliation",
+        "job": "reconciliation.daily",
+        "pattern": "30 3 * * *",
+        "timezone": "Asia/Kolkata",
+        "data": {}
+      },
+      {
+        "id": "ledger.daily-balances",
+        "queue": "ledger",
+        "job": "ledger.daily-balances",
+        "pattern": "0 2 * * *",
+        "timezone": "Asia/Kolkata",
+        "data": {}
+      },
+      {
+        "id": "commissions.mature",
+        "queue": "commissions",
+        "job": "commissions.mature",
+        "pattern": "0 * * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "analytics.rollup-hourly",
+        "queue": "analytics",
+        "job": "analytics.rollup-hourly",
+        "pattern": "0 * * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "analytics.daily",
+        "queue": "analytics",
+        "job": "analytics.daily",
+        "pattern": "15 0 * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "analytics.social-proof-snapshot",
+        "queue": "analytics",
+        "job": "analytics.social-proof-snapshot",
+        "pattern": "0 * * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "retention.guest-pii",
+        "queue": "retention",
+        "job": "retention.guest-pii",
+        "pattern": "30 2 * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "retention.import-files",
+        "queue": "retention",
+        "job": "retention.import-files",
+        "pattern": "0 * * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "retention.media-expiry",
+        "queue": "retention",
+        "job": "retention.media-expiry",
+        "pattern": "45 2 * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "retention.analytics-purge",
+        "queue": "retention",
+        "job": "retention.analytics-purge",
+        "pattern": "0 3 1 * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "privacy.sla-check",
+        "queue": "privacy",
+        "job": "privacy.sla-check",
+        "pattern": "0 4 * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "seo.build-sitemaps",
+        "queue": "seo",
+        "job": "seo.build-sitemaps",
+        "pattern": "0 */6 * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "seo.broken-links",
+        "queue": "seo",
+        "job": "seo.broken-links",
+        "pattern": "30 5 * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "seo.search-console-sync",
+        "queue": "seo",
+        "job": "seo.search-console-sync",
+        "pattern": "45 5 * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "events.end-scheduler",
+        "queue": "events",
+        "job": "events.end-scheduler",
+        "pattern": "*/15 * * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "trust-safety.sla-check",
+        "queue": "trust-safety",
+        "job": "trust-safety.sla-check",
+        "pattern": "*/5 * * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "risk.sweep",
+        "queue": "risk",
+        "job": "risk.sweep",
+        "pattern": "*/15 * * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "notifications.reminder-plan",
+        "queue": "notifications",
+        "job": "notifications.reminder-plan",
+        "pattern": "*/15 * * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "links.lifetime-transition",
+        "queue": "links",
+        "job": "links.lifetime-transition",
+        "pattern": "*/5 * * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "payments.health-check",
+        "queue": "payments",
+        "job": "payments.health-check",
+        "everyMs": 30000,
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "payments.kill-switch-review",
+        "queue": "payments",
+        "job": "payments.kill-switch-review",
+        "pattern": "0 * * * *",
+        "timezone": "UTC",
+        "data": {}
+      },
+      {
+        "id": "payouts.build-batch",
+        "queue": "payouts",
+        "job": "payouts.build-batch",
+        "pattern": null,
+        "timezone": "Asia/Kolkata",
+        "data": {},
+        "enabled": false,
+        "note": "admin-set schedule (R-1): declared, not registered until an admin schedule exists"
+      }
+    ]
+  },
+  "queues": {
+    "webhooks": {
+      "concurrency": 8,
+      "jobs": {
+        "webhooks.process": { "attempts": 10, "timeoutMs": 30000 }
+      }
+    },
+    "payments": {
+      "concurrency": 8,
+      "jobs": {
+        "payments.fetch-status": { "attempts": 5, "timeoutMs": 15000 },
+        "payments.expire-orders": { "attempts": 3, "timeoutMs": 60000 },
+        "payments.execute-refund": { "attempts": 8, "timeoutMs": 30000 },
+        "payments.health-check": { "attempts": 1, "timeoutMs": 10000 },
+        "payments.failover": { "attempts": 5, "timeoutMs": 30000 },
+        "payments.kill-switch-review": { "attempts": 3, "timeoutMs": 60000 }
+      }
+    },
+    "reconciliation": {
+      "concurrency": 1,
+      "jobs": {
+        "reconciliation.daily": {
+          "attempts": 5,
+          "timeoutMs": 1800000,
+          "backoff": "fixed",
+          "backoffDelayMs": 1800000
+        }
+      }
+    },
+    "ledger": {
+      "concurrency": 1,
+      "jobs": {
+        "ledger.daily-balances": { "attempts": 5, "timeoutMs": 1200000 }
+      }
+    },
+    "orders": {
+      "concurrency": 4,
+      "jobs": {
+        "orders.issue-invoice": { "attempts": 8, "timeoutMs": 60000 }
+      }
+    },
+    "notifications": {
+      "concurrency": 16,
+      "jobs": {
+        "notifications.email": { "attempts": 6, "timeoutMs": 15000 },
+        "notifications.host-digest": { "attempts": 5, "timeoutMs": 30000 },
+        "notifications.host-photo-notice": { "attempts": 5, "timeoutMs": 30000 },
+        "notifications.web-push": { "attempts": 5, "timeoutMs": 15000 },
+        "notifications.whatsapp": { "attempts": 5, "timeoutMs": 15000 },
+        "notifications.sms": { "attempts": 5, "timeoutMs": 15000 },
+        "notifications.delivery-event": { "attempts": 5, "timeoutMs": 15000 },
+        "notifications.reminder-plan": { "attempts": 3, "timeoutMs": 300000 },
+        "notifications.thank-you-plan": { "attempts": 5, "timeoutMs": 120000 },
+        "notifications.thank-you-dispatch": { "attempts": 6, "timeoutMs": 15000 }
+      }
+    },
+    "imports": {
+      "concurrency": 4,
+      "jobs": {
+        "imports.parse": { "attempts": 3, "timeoutMs": 300000 }
+      }
+    },
+    "ai": {
+      "concurrency": 8,
+      "jobs": {
+        "ai.extract-event-details": { "attempts": 3, "timeoutMs": 60000 },
+        "ai.extract-guests": { "attempts": 3, "timeoutMs": 180000 },
+        "ai.suggest-mapping": { "attempts": 2, "timeoutMs": 20000 }
+      }
+    },
+    "links": {
+      "concurrency": 32,
+      "jobs": {
+        "links.generate-bulk": { "attempts": 5, "timeoutMs": 300000 },
+        "links.record-open": { "attempts": 5, "timeoutMs": 5000 },
+        "links.og-image": { "attempts": 3, "timeoutMs": 20000 },
+        "links.lifetime-transition": { "attempts": 5, "timeoutMs": 300000 },
+        "links.lifetime-recompute": { "attempts": 5, "timeoutMs": 900000 }
+      }
+    },
+    "tokens": {
+      "concurrency": 1,
+      "jobs": {
+        "tokens.reencrypt": { "attempts": 10, "timeoutMs": 300000 }
+      }
+    },
+    "trust-safety": {
+      "concurrency": 1,
+      "jobs": {
+        "trust-safety.sla-check": { "attempts": 3, "timeoutMs": 120000 },
+        "trust-safety.scan-upload": { "attempts": 4, "timeoutMs": 60000 }
+      }
+    },
+    "invitations": {
+      "concurrency": 4,
+      "jobs": {
+        "invitations.publish-fanout": { "attempts": 5, "timeoutMs": 120000 }
+      }
+    },
+    "templates": {
+      "concurrency": 2,
+      "jobs": {
+        "templates.validate-version": { "attempts": 2, "timeoutMs": 600000 },
+        "templates.qa-render": { "attempts": 2, "timeoutMs": 1200000 }
+      }
+    },
+    "media": {
+      "concurrency": 1,
+      "jobs": {
+        "media.ingest": { "attempts": 4, "timeoutMs": 600000 },
+        "media.transcode-callback": { "attempts": 5, "timeoutMs": 15000 },
+        "media.export-zip": { "attempts": 4, "timeoutMs": 1800000 },
+        "media.finalize": { "attempts": 4, "timeoutMs": 300000 }
+      }
+    },
+    "commissions": {
+      "concurrency": 4,
+      "jobs": {
+        "commissions.accrue": { "attempts": 8, "timeoutMs": 30000 },
+        "commissions.mature": { "attempts": 5, "timeoutMs": 600000 },
+        "commissions.adjust": { "attempts": 8, "timeoutMs": 30000 }
+      }
+    },
+    "payouts": {
+      "concurrency": 4,
+      "jobs": {
+        "payouts.execute": { "attempts": 6, "timeoutMs": 30000 },
+        "payouts.build-batch": { "attempts": 5, "timeoutMs": 1800000 },
+        "payouts.verify": { "attempts": 5, "timeoutMs": 60000 }
+      }
+    },
+    "analytics": {
+      "concurrency": 8,
+      "jobs": {
+        "analytics.ingest": { "attempts": 5, "timeoutMs": 30000 },
+        "analytics.rollup-hourly": { "attempts": 5, "timeoutMs": 900000 },
+        "analytics.daily": { "attempts": 5, "timeoutMs": 3600000 },
+        "analytics.social-proof-snapshot": { "attempts": 3, "timeoutMs": 300000 }
+      }
+    },
+    "retention": {
+      "concurrency": 2,
+      "jobs": {
+        "retention.guest-pii": { "attempts": 5, "timeoutMs": 3600000 },
+        "retention.import-files": { "attempts": 5, "timeoutMs": 600000 },
+        "retention.media-expiry": { "attempts": 5, "timeoutMs": 3600000 },
+        "retention.analytics-purge": { "attempts": 3, "timeoutMs": 7200000 },
+        "retention.account-deletion": { "attempts": 8, "timeoutMs": 1800000 }
+      }
+    },
+    "privacy": {
+      "concurrency": 1,
+      "jobs": {
+        "privacy.sla-check": { "attempts": 3, "timeoutMs": 300000 }
+      }
+    },
+    "users": {
+      "concurrency": 2,
+      "jobs": {
+        "users.export": { "attempts": 4, "timeoutMs": 1200000 }
+      }
+    },
+    "seo": {
+      "concurrency": 1,
+      "jobs": {
+        "seo.build-sitemaps": { "attempts": 3, "timeoutMs": 600000 },
+        "seo.broken-links": { "attempts": 3, "timeoutMs": 1800000 },
+        "seo.search-console-sync": { "attempts": 3, "timeoutMs": 1800000 }
+      }
+    },
+    "events": {
+      "concurrency": 1,
+      "jobs": {
+        "events.end-scheduler": { "attempts": 3, "timeoutMs": 300000 }
+      }
+    },
+    "risk": {
+      "concurrency": 8,
+      "jobs": {
+        "risk.score-subject": { "attempts": 5, "timeoutMs": 30000 },
+        "risk.sweep": { "attempts": 3, "timeoutMs": 300000 },
+        "risk.publish-soft-limits": { "attempts": 10, "timeoutMs": 30000 }
+      }
+    },
+    "influencers": {
+      "concurrency": 2,
+      "jobs": {
+        "influencers.verify": { "attempts": 8, "timeoutMs": 60000 }
+      }
+    },
+    "gifts": {
+      "concurrency": 2,
+      "jobs": {
+        "gifts.verify-payee": { "attempts": 8, "timeoutMs": 30000 },
+        "gifts.activate-payee": { "attempts": 5, "timeoutMs": 30000 }
+      }
+    },
+    "localization": {
+      "concurrency": 4,
+      "jobs": {
+        "localization.transliterate": { "attempts": 3, "timeoutMs": 60000 }
+      }
+    },
+    "growth": {
+      "concurrency": 4,
+      "jobs": {
+        "growth.reward-grant": { "attempts": 8, "timeoutMs": 30000 },
+        "growth.reward-reverse": { "attempts": 8, "timeoutMs": 30000 }
+      }
+    }
+  },
+  "eventRoutes": {
+    "order.paid": [
+      { "queue": "orders", "job": "orders.issue-invoice" },
+      { "queue": "commissions", "job": "commissions.accrue" },
+      { "queue": "growth", "job": "growth.reward-grant" }
+    ],
+    "order.refunded": [
+      { "queue": "commissions", "job": "commissions.adjust" },
+      { "queue": "growth", "job": "growth.reward-reverse" }
+    ],
+    "rsvp.submitted": [{ "queue": "notifications", "job": "notifications.host-digest" }],
+    "media.ready": [{ "queue": "notifications", "job": "notifications.host-photo-notice" }],
+    "invitation.version_published": [
+      { "queue": "invitations", "job": "invitations.publish-fanout" }
+    ],
+    "moderation.scan_completed": [{ "queue": "media", "job": "media.finalize" }],
+    "soft_limits.published": [{ "queue": "risk", "job": "risk.publish-soft-limits" }],
+    "link_lifetime.changed": [{ "queue": "links", "job": "links.lifetime-recompute" }],
+    "event.ended": [{ "queue": "notifications", "job": "notifications.thank-you-plan" }],
+    "link.opened": [{ "queue": "links", "job": "links.record-open" }],
+    "template.version_published": [{ "queue": "seo", "job": "seo.build-sitemaps" }],
+    "guest.added": [{ "queue": "localization", "job": "localization.transliterate" }],
+    "guest.imported": [{ "queue": "localization", "job": "localization.transliterate" }],
+    "guest.updated": [{ "queue": "localization", "job": "localization.transliterate" }]
+  }
+}

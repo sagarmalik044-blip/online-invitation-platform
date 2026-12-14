@@ -1,0 +1,30 @@
+# AL-05 — dead-letter queue depth (docs/devops/OBSERVABILITY.md §5).
+#
+# QUEUES_AND_JOBS: each queue has a `<queue>.dlq`; a DLQ item "raises an alert above a
+# threshold. Nothing is dropped silently." OBSERVABILITY AL-05: "> 0 new DLQ messages on
+# `webhooks`, `ledger`, `payouts`; > 50 in 10 min on other queues".
+#
+# The worker exports `worker_dlq_messages_total{queue,job,reason}` (reason is
+# `retries_exhausted` or `unrecoverable`). P5-15 owns the production alerting stack; this
+# file is the rule P5-07 proves firing with a real Prometheus scrape.
+groups:
+  - name: worker-queues
+    rules:
+      - alert: WorkerDlqMoneyQueue
+        expr: increase(worker_dlq_messages_total{queue=~"webhooks|ledger|payouts"}[10m]) > 0
+        for: 0m
+        labels:
+          severity: P1
+          alert_id: AL-05
+        annotations:
+          summary: 'DLQ message on money queue {{ $labels.queue }} (job {{ $labels.worker_job }}, reason {{ $labels.reason }})'
+          runbook: RB-03
+      - alert: WorkerDlqOtherQueueGrowth
+        expr: increase(worker_dlq_messages_total{queue!~"webhooks|ledger|payouts"}[10m]) > 50
+        for: 0m
+        labels:
+          severity: P2
+          alert_id: AL-05
+        annotations:
+          summary: 'DLQ growth on {{ $labels.queue }}: more than 50 new messages in 10 minutes'
+          runbook: RB-03

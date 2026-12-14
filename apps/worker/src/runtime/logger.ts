@@ -1,0 +1,53 @@
+import type { Clock } from '@inv/core';
+
+/**
+ * Structured JSON logs for the worker (Bible §21; OBSERVABILITY §2: `queue`, `job_id`,
+ * `attempt`, `event_id` fields for worker logs). One line per event on stdout; the
+ * collector (P5-15) ships it. The clock is injected — `new Date()` is banned in product
+ * code by the P5-05 lint gate — so a test can assert the exact line written.
+ */
+
+export type LogLevel = 'info' | 'warn' | 'error';
+
+export type LogFields = Readonly<Record<string, string | number | boolean | null | undefined>>;
+
+export interface Logger {
+  info(message: string, fields?: LogFields): void;
+  warn(message: string, fields?: LogFields): void;
+  error(message: string, fields?: LogFields): void;
+}
+
+export type LogWriter = (line: string) => void;
+
+const writeToStdout: LogWriter = (line) => {
+  process.stdout.write(`${line}\n`);
+};
+
+export function createJsonLogger(clock: Clock, write: LogWriter = writeToStdout): Logger {
+  const emit = (level: LogLevel, message: string, fields: LogFields = {}): void => {
+    const record: Record<string, unknown> = {
+      ...fields,
+      time: clock.now().toISOString(),
+      level,
+      msg: message,
+    };
+    write(JSON.stringify(record));
+  };
+
+  return {
+    info: (message, fields) => {
+      emit('info', message, fields);
+    },
+    warn: (message, fields) => {
+      emit('warn', message, fields);
+    },
+    error: (message, fields) => {
+      emit('error', message, fields);
+    },
+  };
+}
+
+/** A logger that keeps nothing — for tests that assert on state, not logs. */
+export function createNullLogger(): Logger {
+  return { info: () => undefined, warn: () => undefined, error: () => undefined };
+}

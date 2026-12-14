@@ -6,4 +6,10 @@ prototype/
 docs/
 .claude/
 token-saving-mods/
+# Throwaway spikes: own package + lockfile, generated clients, not workspace members.
+# Same scope decision ESLint already applies (eslint.config.mjs `tests/spikes/**`).
+tests/spikes/
 *.md
+# Shell scripts have no Prettier parser (prettier exits 2 on an unknown extension); they
+# are linted by `bash -n`/review, not by the formatter.
+*.sh

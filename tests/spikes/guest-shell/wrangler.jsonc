@@ -1,0 +1,19 @@
+{
+  // Spike config only: no account, no deploy, no route. `wrangler dev --local` runs
+  // this file; the KV namespace id is a local placeholder and is never uploaded.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ih-spike-guest-shell",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-07-30",
+  "workers_dev": false,
+  "kv_namespaces": [
+    { "binding": "SHELL_VERSIONS", "id": "00000000000000000000000000000000" }
+  ],
+  "vars": {
+    "ORIGIN": "http://127.0.0.1:8899",
+    "SHELL_MAX_AGE_MS": "300000",
+    "ORIGIN_TIMEOUT_MS": "2500",
+    "STALE_FALLBACK": "on",
+    "SPIKE_TIMING": "on"
+  }
+}

@@ -1,0 +1,49 @@
+P5-02 negative control — the same detectors, run against the real Worker and against
+test/fixtures/worker-token-key.mjs (token-keyed cache, forwarded Cookie, token in the log).
+
+date: 2026-12-08T17:55:13.211Z
+node: v24.13.1
+
+[DETECTED] tokenIsNotACacheKey
+  real Worker : PASS
+  mutant      : FAIL (expected) — origin was hit 40 times for 40 tokens: the token entered the cache key
+
+40 !== 1
+
+
+[DETECTED] cookieIsStripped
+  real Worker : PASS
+  mutant      : FAIL (expected) — cookies changed the cache identity
+
+3 !== 1
+
+
+[DETECTED] identityHeadersAreStripped
+  real Worker : PASS
+  mutant      : FAIL (expected) — the origin received a Referer header (it would carry the token)
+
+true !== false
+
+
+[DETECTED] noCachedCopyMeansNoInventedShell
+  real Worker : PASS
+  mutant      : FAIL (expected) — expected 503, got 500
+
+500 !== 503
+
+
+[DETECTED] staleIfErrorServesTheCachedShell
+  real Worker : PASS
+  mutant      : FAIL (expected) — Expected values to be strictly equal:
+
+'0' !== '1'
+
+
+[DETECTED] tokenIsNeverLogged
+  real Worker : PASS
+  mutant      : FAIL (expected) — Expected values to be strictly equal:
+
+500 !== 503
+
+
+RESULT: OK — every detector passed on the real Worker and failed on the mutant.

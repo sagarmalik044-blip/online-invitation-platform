@@ -1,0 +1,74 @@
+run started 2026-12-08T17:55:00Z
+$ pnpm test
+
+> ih-spike-guest-shell@0.0.0 test C:\Users\sagar\Downloads\New folder\tests\spikes\guest-shell
+> node --test test/shell.test.mjs test/worker.test.mjs test/mutant.test.mjs
+
+✔ detector fires against the token-keyed mutant: tokenIsNotACacheKey (1233.9461ms)
+ℹ expected failure on the mutant: origin was hit 40 times for 40 tokens: the token entered the cache key
+
+40 !== 1
+
+✔ detector fires against the token-keyed mutant: cookieIsStripped (607.1079ms)
+ℹ expected failure on the mutant: cookies changed the cache identity
+
+3 !== 1
+
+✔ detector fires against the token-keyed mutant: identityHeadersAreStripped (585.3734ms)
+ℹ expected failure on the mutant: the origin received a Referer header (it would carry the token)
+
+true !== false
+
+✔ detector fires against the token-keyed mutant: noCachedCopyMeansNoInventedShell (1081.0192ms)
+ℹ expected failure on the mutant: expected 503, got 500
+
+500 !== 503
+
+✔ detector fires against the token-keyed mutant: staleIfErrorServesTheCachedShell (1363.6058ms)
+ℹ expected failure on the mutant: Expected values to be strictly equal:
+
+'0' !== '1'
+
+✔ detector fires against the token-keyed mutant: tokenIsNeverLogged (841.0564ms)
+ℹ expected failure on the mutant: Expected values to be strictly equal:
+
+500 !== 503
+
+✔ parseGuestPath accepts the canonical guest path (1.2723ms)
+✔ parseGuestPath rejects wrong shapes, unsafe characters and reserved slugs (0.2532ms)
+✔ normalizeLang defaults to en and refuses a non-launch locale (1.0679ms)
+✔ isVersion accepts only a positive integer string from KV (0.3658ms)
+✔ shellPath and shellUrl carry slug, version and locale -- never a token (0.2725ms)
+✔ the cache key is identical for every token of the same slug/version/locale (22.6269ms)
+✔ the cache key refuses a guest URL or anything carrying a token (0.4793ms)
+✔ the token is never a cache key: 40 tokens, one origin fetch (959.0194ms)
+ℹ {"originHits":1,"tokens":40,"firstCacheState":"MISS"}
+✔ Cookie is stripped before the origin fetch and does not vary the cache (646.3159ms)
+ℹ {"originHits":1,"cookieHeadersAtOrigin":0}
+✔ Referer and Authorization are stripped; Accept-Language is allow-listed (547.1834ms)
+ℹ {"originHits":1,"refererPresent":false,"authorizationPresent":false}
+✔ the mapped version comes from KV, and a republish changes the shell key (655.1053ms)
+ℹ {"originHits":2,"versions":["3","4"]}
+✔ locale splits the cache; the token does not (1157.235ms)
+ℹ {"originHits":2,"locales":["en","hi"]}
+✔ an unknown slug and a malformed token get one uniform 404 and never reach the origin (738.6705ms)
+ℹ {"originHits":0,"status":404}
+✔ with no cached copy a 5xx origin yields 503, never an invented shell (611.1528ms)
+ℹ {"originHits":1,"status":503}
+✔ stale-if-error: a 5xx origin after max-age serves the cached shell, then backs off (1158.0743ms)
+ℹ {"originHits":3,"staleServed":true,"recovered":true}
+✔ stale-if-error: an unreachable origin after max-age serves the cached shell (2834.0187ms)
+ℹ {"status":200,"stale":"1"}
+✔ with the fallback off the error surfaces (negative control for the stale test) (701.1516ms)
+ℹ {"status":503}
+✔ the Worker's application log never contains a token or a cookie value (816.5329ms)
+ℹ {"logBytes":3402,"tokens":21,"tokensFound":0,"errorPathsCovered":true}
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11498.7031
+exit=0

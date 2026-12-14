@@ -1,0 +1,9 @@
+# Rendered by infra/modules/postgres_selfhost. Shared by both instances.
+# No password lives here: scram-sha-256 verification reads the role's stored hash.
+# The Compose networks are 172.16.0.0/12; nothing outside them reaches Postgres
+# (no published port — INFRASTRUCTURE.md §5).
+
+local   all             all                                     peer
+host    all             all             127.0.0.1/32            scram-sha-256
+host    all             all             ::1/128                 scram-sha-256
+host    all             all             172.16.0.0/12           scram-sha-256

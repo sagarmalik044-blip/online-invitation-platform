@@ -1,0 +1,216 @@
+run started 2026-12-08T17:56:19Z
+$ IH_SPIKE_WORKER=test/fixtures/worker-token-key.mjs node --test test/worker.test.mjs
+# EXPECTED FAILURE RUN: the same suite against the deliberately wrong Worker (token-keyed cache, forwarded Cookie, token logged, no stale fallback).
+✖ the token is never a cache key: 40 tokens, one origin fetch (1067.6332ms)
+✖ Cookie is stripped before the origin fetch and does not vary the cache (674.148ms)
+✖ Referer and Authorization are stripped; Accept-Language is allow-listed (572.0889ms)
+✖ the mapped version comes from KV, and a republish changes the shell key (629.3399ms)
+✖ locale splits the cache; the token does not (813.9337ms)
+✔ an unknown slug and a malformed token get one uniform 404 and never reach the origin (617.0412ms)
+ℹ {"originHits":0,"status":404}
+✖ with no cached copy a 5xx origin yields 503, never an invented shell (641.3965ms)
+✖ stale-if-error: a 5xx origin after max-age serves the cached shell, then backs off (806.2913ms)
+✖ stale-if-error: an unreachable origin after max-age serves the cached shell (2903.9067ms)
+✖ with the fallback off the error surfaces (negative control for the stale test) (830.2556ms)
+✖ the Worker's application log never contains a token or a cookie value (728.7808ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10871.766
+
+✖ failing tests:
+
+test at test\worker.test.mjs:23:1
+✖ the token is never a cache key: 40 tokens, one origin fetch (1067.6332ms)
+  AssertionError [ERR_ASSERTION]: origin was hit 40 times for 40 tokens: the token entered the cache key
+  
+  40 !== 1
+  
+      at tokenIsNotACacheKey (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/lib/scenarios.mjs:29:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/worker.test.mjs:25:17)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 40,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\worker.test.mjs:29:1
+✖ Cookie is stripped before the origin fetch and does not vary the cache (674.148ms)
+  AssertionError [ERR_ASSERTION]: cookies changed the cache identity
+  
+  3 !== 1
+  
+      at cookieIsStripped (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/lib/scenarios.mjs:53:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/worker.test.mjs:31:17)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\worker.test.mjs:35:1
+✖ Referer and Authorization are stripped; Accept-Language is allow-listed (572.0889ms)
+  AssertionError [ERR_ASSERTION]: the origin received a Referer header (it would carry the token)
+  
+  true !== false
+  
+      at identityHeadersAreStripped (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/lib/scenarios.mjs:73:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/worker.test.mjs:37:17)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\worker.test.mjs:41:1
+✖ the mapped version comes from KV, and a republish changes the shell key (629.3399ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== '3'
+  
+      at versionComesFromKv (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/lib/scenarios.mjs:82:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/worker.test.mjs:43:17)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: '3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\worker.test.mjs:47:1
+✖ locale splits the cache; the token does not (813.9337ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'MISS' !== 'HIT'
+  
+      at localeSplitsTheCacheWithoutTheToken (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/lib/scenarios.mjs:103:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/worker.test.mjs:49:17)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'MISS',
+    expected: 'HIT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\worker.test.mjs:59:1
+✖ with no cached copy a 5xx origin yields 503, never an invented shell (641.3965ms)
+  AssertionError [ERR_ASSERTION]: expected 503, got 500
+  
+  500 !== 503
+  
+      at noCachedCopyMeansNoInventedShell (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/lib/scenarios.mjs:130:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/worker.test.mjs:61:17)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\worker.test.mjs:65:1
+✖ stale-if-error: a 5xx origin after max-age serves the cached shell, then backs off (806.2913ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '0' !== '1'
+  
+      at staleIfErrorServesTheCachedShell (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/lib/scenarios.mjs:150:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/worker.test.mjs:67:17)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '0',
+    expected: '1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\worker.test.mjs:71:1
+✖ stale-if-error: an unreachable origin after max-age serves the cached shell (2903.9067ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 200
+  
+      at originDownStillServesTheCachedShell (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/lib/scenarios.mjs:181:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/worker.test.mjs:73:17)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\worker.test.mjs:77:1
+✖ with the fallback off the error surfaces (negative control for the stale test) (830.2556ms)
+  AssertionError [ERR_ASSERTION]: with the fallback off a 5xx origin must surface as unavailable
+  
+  500 !== 503
+  
+      at fallbackOffSurfacesAnError (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/lib/scenarios.mjs:194:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/worker.test.mjs:79:17)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\worker.test.mjs:83:1
+✖ the Worker's application log never contains a token or a cookie value (728.7808ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 503
+  
+      at tokenIsNeverLogged (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/lib/scenarios.mjs:214:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///C:/Users/sagar/Downloads/New%20folder/tests/spikes/guest-shell/test/worker.test.mjs:85:17)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1 (expected 1)

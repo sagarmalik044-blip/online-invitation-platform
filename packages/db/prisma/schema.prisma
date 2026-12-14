@@ -1,8 +1,9 @@
 // =============================================================================
 //  InvitationHub database schema - canonical Prisma 7 schema for packages/db.
 //  Status: complete translation of the draft (139 models, 140 enums), card
-//  t_5b17a8be (M1). NO MIGRATION YET: the first migration (foundation tables,
-//  then expand/contract) is P5-04.
+//  t_5b17a8be (M1). Migration history starts here (ADR-021, P5-04): the first
+//  migration carries the whole schema; the four Better Auth tables are deferred
+//  to P5-08. Later changes use expand/contract (Bible section 8).
 //
 //  Source of truth: this file is a faithful translation of
 //  docs/database/schema.draft.prisma (baseline v1.0 + T-036/T-037), which is
@@ -38,7 +39,11 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  // Build output, never source and never hand-edited: `prisma generate` writes it
+  // from the postinstall script in packages/db/package.json. `dist/` is already
+  // outside every P5-03 source scan (eslint ignores **/dist/**, dependency-cruiser
+  // excludes dist, tooling/config-check walks only packages/*/src) and git-ignored.
+  output   = "../dist/prisma"
 }
 
 datasource db {
@@ -4272,4 +4277,93 @@ model SupportCaseLink {
 
   @@index([userId])
   @@map("support_case_links")
+}
+
+// =============================================================================
+//  Better Auth storage — the four tables ADR-021 point 2 deferred to P5-08.
+//
+//  Generated from Better Auth 1.7.30's model definitions with the Better Auth
+//  CLI's Prisma generator (`@better-auth/cli` 1.4.21, the newest published
+//  CLI) and merged by hand on 2026-12-09 (card t_fdae40ba) in three ways:
+//    - model names are the schema's PascalCase (the CLI writes Auth_session /
+//      TwoFactor) and each @@map is the table name ADR-021 names;
+//    - fields are camelCase with @map("snake_case"), like every other model;
+//    - the CLI's `@relation` fields and the back-relations it adds to `users`
+//      are NOT kept: `users` is parity-locked against the 139-model draft
+//      (verify-schema-parity.mjs) and may not gain fields, so `user_id` is a
+//      plain uuid column and no database FK is emitted. The users module's
+//      deletion workflow must delete these rows in the same transaction.
+//
+//  Runtime mapping lives in `apps/api/src/auth/model.ts`; the adapter is the
+//  official Kysely adapter over the same PostgreSQL pool (no Prisma Client at
+//  runtime — the generated client is a build artifact, packages/db README).
+// =============================================================================
+
+// Better Auth sessions (DB-backed, revocable — ADR-014 §1). Token is the opaque
+// cookie value Better Auth issues; it is indexed for lookup and never logged.
+model AuthSession {
+  id        String   @id @db.Uuid
+  expiresAt DateTime @db.Timestamptz(6) @map("expires_at")
+  token     String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt DateTime @updatedAt @db.Timestamptz(6) @map("updated_at")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @db.Uuid @map("user_id")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("auth_session")
+}
+
+// Credential (argon2id hash) and OAuth account links. `password` is the hash,
+// never a plaintext or reversible value (ADR-014 §5).
+model AuthAccount {
+  id                     String    @id @db.Uuid
+  accountId              String    @map("account_id")
+  providerId             String    @map("provider_id")
+  userId                 String    @db.Uuid @map("user_id")
+  accessToken            String?   @map("access_token")
+  refreshToken           String?   @map("refresh_token")
+  idToken                String?   @map("id_token")
+  accessTokenExpiresAt   DateTime? @db.Timestamptz(6) @map("access_token_expires_at")
+  refreshTokenExpiresAt  DateTime? @db.Timestamptz(6) @map("refresh_token_expires_at")
+  scope                  String?
+  password               String?
+  createdAt              DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt              DateTime  @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  @@index([userId])
+  @@map("auth_account")
+}
+
+// Email-verification, password-reset and magic-link tokens. Magic-link rows are
+// stored hashed (`storeToken: "hashed"`) and are single-use (the row is consumed).
+model AuthVerification {
+  id         String   @id @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(6) @map("expires_at")
+  createdAt  DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt  DateTime @updatedAt @db.Timestamptz(6) @map("updated_at")
+
+  @@index([identifier])
+  @@map("auth_verification")
+}
+
+// Staff second factor (TOTP/recovery codes — ADR-014 §2). The two-factor plugin
+// is not enabled in the customer-realm runtime yet; the table exists from this
+// migration so the staff realm card adds no fifth auth table (ADR-021).
+model AuthTwoFactor {
+  id                      String    @id @db.Uuid
+  secret                  String
+  backupCodes             String    @map("backup_codes")
+  userId                  String    @db.Uuid @map("user_id")
+  verified                Boolean?  @default(true)
+  failedVerificationCount Int?      @default(0) @map("failed_verification_count")
+  lockedUntil             DateTime? @db.Timestamptz(6) @map("locked_until")
+
+  @@index([secret])
+  @@index([userId])
+  @@map("auth_two_factor")
 }

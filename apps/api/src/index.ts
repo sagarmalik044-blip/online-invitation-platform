@@ -1,14 +1,21 @@
 import { parseEnv } from '@inv/config';
-import type { HealthResponse } from '@inv/contracts';
-import { Hono } from 'hono';
+import { SystemClock } from '@inv/core';
+import { createApp, TURNSTILE_TEST_SITE_KEY } from './app.ts';
 
-// Parsed once at startup; invalid configuration throws and the process refuses to
-// start (DEVELOPMENT_STANDARDS §7). Real routes land with P5-06.
+/**
+ * `@inv/api` entry module. `serve.ts` is the process; this module is the app a test or the
+ * harness imports. No connection is opened here: without injected dependencies the readiness
+ * endpoints report every dependency down, which is the correct answer for a process that has
+ * no database URL.
+ */
 export const env = parseEnv(process.env);
 
-export const app = new Hono();
+export { createApp } from './app.ts';
+export type { CreateAppOptions } from './app.ts';
 
-app.get('/healthz', (c) => {
-  const body: HealthResponse = { status: 'ok', commit: env.GIT_COMMIT };
-  return c.json(body);
+export const app = createApp({
+  clock: new SystemClock(),
+  commit: env.GIT_COMMIT,
+  turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? TURNSTILE_TEST_SITE_KEY,
+  readyTimeoutMs: env.READY_TIMEOUT_MS,
 });

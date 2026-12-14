@@ -1,0 +1,149 @@
+# Rendered by infra/modules/compose_stack — INFRASTRUCTURE.md §2/§3, ENVIRONMENTS.md §1.
+# The origin publishes NO host port: cloudflared dials out to the Cloudflare edge and
+# Caddy is reachable only on the Compose `edge` network. Postgres, analytics-db and
+# Valkey are on `data` with no published port (INFRASTRUCTURE.md §5).
+name: invitationhub-${env}
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+services:
+  cloudflared-a:
+    image: ${third_party_images.cloudflared}
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:2000", "run"]
+    env_file: .env
+    logging: *default-logging
+    mem_limit: ${limits.cloudflared.memory_mb}m
+    cpus: ${limits.cloudflared.cpus}
+    networks: [edge]
+
+  cloudflared-b:
+    image: ${third_party_images.cloudflared}
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:2001", "run"]
+    env_file: .env
+    logging: *default-logging
+    mem_limit: ${limits.cloudflared.memory_mb}m
+    cpus: ${limits.cloudflared.cpus}
+    networks: [edge]
+
+  caddy:
+    image: ${third_party_images.caddy}
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    logging: *default-logging
+    mem_limit: ${limits.caddy.memory_mb}m
+    cpus: ${limits.caddy.cpus}
+    networks: [edge, app]
+
+  web:
+    image: ${app_images.web}
+    restart: unless-stopped
+    env_file: .env
+    expose: ["3000"]
+    logging: *default-logging
+    mem_limit: ${limits.web.memory_mb}m
+    cpus: ${limits.web.cpus}
+    networks: [app]
+
+  admin:
+    image: ${app_images.admin}
+    restart: unless-stopped
+    env_file: .env
+    expose: ["3001"]
+    logging: *default-logging
+    mem_limit: ${limits.admin.memory_mb}m
+    cpus: ${limits.admin.cpus}
+    networks: [app]
+
+  api:
+    image: ${app_images.api}
+    restart: unless-stopped
+    env_file: .env
+    expose: ["4000"]
+    logging: *default-logging
+    mem_limit: ${limits.api.memory_mb}m
+    cpus: ${limits.api.cpus}
+    networks: [app, data]
+
+  worker:
+    image: ${app_images.worker}
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:9464:9464" # Prometheus scrape target, loopback only (OBSERVABILITY.md)
+    logging: *default-logging
+    mem_limit: ${limits.worker.memory_mb}m
+    cpus: ${limits.worker.cpus}
+    networks: [data]
+
+  postgres:
+    image: ${third_party_images.postgres}
+    restart: unless-stopped
+    env_file: .env
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    volumes:
+      - ./postgres:/etc/postgresql:ro
+      - pgdata:/var/lib/postgresql/data
+    logging: *default-logging
+    mem_limit: ${limits.postgres.memory_mb}m
+    cpus: ${limits.postgres.cpus}
+    networks: [data]
+
+  analytics-db:
+    image: ${third_party_images.postgres}
+    restart: unless-stopped
+    env_file: .env
+    command: ["postgres", "-c", "config_file=/etc/postgresql/analytics-postgresql.conf"]
+    volumes:
+      - ./postgres:/etc/postgresql:ro
+      - analytics-pgdata:/var/lib/postgresql/data
+    logging: *default-logging
+    mem_limit: ${limits["analytics-db"].memory_mb}m
+    cpus: ${limits["analytics-db"].cpus}
+    networks: [data]
+
+  valkey:
+    image: ${third_party_images.valkey}
+    restart: unless-stopped
+    command:
+      [
+        "valkey-server",
+        "--maxmemory", "${valkey_maxmemory}",
+        "--maxmemory-policy", "noeviction",
+        "--appendonly", "yes",
+        "--appendfsync", "everysec",
+      ]
+    volumes:
+      - valkeydata:/data
+    logging: *default-logging
+    mem_limit: ${limits.valkey.memory_mb}m
+    cpus: ${limits.valkey.cpus}
+    networks: [data]
+
+  otel-collector:
+    image: ${third_party_images.otel}
+    restart: unless-stopped
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ./otel-config.yaml:/etc/otel/config.yaml:ro
+    logging: *default-logging
+    mem_limit: ${limits.otel.memory_mb}m
+    cpus: ${limits.otel.cpus}
+    networks: [data]
+
+networks:
+  edge:
+  app:
+  data:
+    internal: false # outbound TLS to providers/backups is allowed; no inbound mapping exists
+
+volumes:
+  pgdata:
+  analytics-pgdata:
+  valkeydata:

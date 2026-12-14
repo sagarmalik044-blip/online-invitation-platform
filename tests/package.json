@@ -1,0 +1,29 @@
+{
+  "name": "@inv/tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "P5-12 test harness: Playwright E2E/a11y/visual, integration tests, Lighthouse CI, k6. Not product code.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "@inv/api": "workspace:*",
+    "@inv/config": "workspace:*",
+    "@inv/contracts": "workspace:*",
+    "@inv/core": "workspace:*",
+    "@inv/db": "workspace:*",
+    "@inv/worker": "workspace:*",
+    "better-auth": "1.7.30",
+    "bullmq": "6.7.13",
+    "hono": "4.13.24",
+    "ioredis": "6.1.1",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "fast-check": "4.11.0"
+  }
+}
