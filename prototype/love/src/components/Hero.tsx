@@ -32,12 +32,12 @@ export default function Hero() {
       <div className="hero-stage">
         <div className="phone hero-phone">
           <div className="phone-screen">
-            <img className="phone-hero-img" src="/art/lace-hero-poster.webp" alt="A lace invitation inside a phone frame" width={1080} height={2166} />
+            <img className="phone-hero-img" src="/art/lace-hero-poster.webp" alt={h.alt.phone} width={1080} height={2166} />
             <button
               type="button"
               className="phone-chip phone-chip-pause"
               aria-pressed={paused}
-              aria-label={paused ? 'Resume the floating artwork' : 'Pause the floating artwork'}
+              aria-label={paused ? h.aria.resume : h.aria.pause}
               onClick={() => setPaused((v) => !v)}
             >
               {paused ? (

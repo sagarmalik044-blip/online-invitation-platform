@@ -1,4 +1,4 @@
-# ASSET-MANIFEST — prototype/love (current build, after LOVE-8)
+# ASSET-MANIFEST — prototype/love (current build, after HYGIENE-1)
 
 Every asset this prototype ships, with its origin and licence. House rules apply (L-32 downloads, OD-28 /
 L-31 / L-38): the licence is read at the source, versions are pinned, every shipped file has a row in a
@@ -6,11 +6,11 @@ manifest, and nothing is fetched from a remote origin at runtime (checks row F04
 **fonts, the artwork and the icon**; the artwork itself has its own row-per-file manifest,
 `public/art/MANIFEST.md` (52 files, 52 rows, sha256 + bytes each).
 
-## 1. Fonts — nine families, self-hosted, OFL-1.1
+## 1. Fonts — eight families, self-hosted, OFL-1.1
 
 The owner's 2026-12-13 decision (F-022, corrected) makes the reference's typography ours to mirror exactly.
-These are open-source Google Fonts families installed from the npm registry (`@fontsource/*@5.3.1`, pinned in
-`package.json` / `pnpm-lock.yaml`) and imported in `src/main.tsx`; **only the latin subsets ship**. Vite emits
+These are eight open-source Google Fonts families installed from the npm registry (`@fontsource/*@5.3.1`, 8
+packages pinned in `package.json` / `pnpm-lock.yaml`) and imported in `src/main.tsx`; **only the latin subsets ship**. Vite emits
 them into `dist/assets/` (29 faces as `.woff2` with a `.woff` fallback each; no remote font origin — F04 = 0
 remote URLs).
 
@@ -43,6 +43,9 @@ downloaded from loveinvite.in; the packages are the same open-source distributio
 
 Counts match the disk: **52 files, 52 rows** (excluding `MANIFEST.md` itself), 11,881,419 bytes.
 Every reference row is **third-party · owner-authorised (OD-29) · not licence-clean**; `logo.svg` is ours.
+`MANIFEST.md` is the repo record only and is **not shipped**: the `excludeArtManifest` plugin in
+`vite.config.ts` deletes it from `dist/art/` after the build (LAUD-10), so `dist/art/` holds the 52 art
+files and no `.md`, and a preview answers `/art/MANIFEST.md` with 404 (`missingAsset404`).
 
 ### LAUD-01 — the reference brand is not in the shipped build's pixels
 
@@ -71,7 +74,7 @@ The templates section is **incomplete (L-39)**.
 | Asset | Source | Licence | Used in |
 |---|---|---|---|
 | `index.html` favicon (inline SVG data URI) | this project's own mark | ours | browser tab |
-| `src/styles/*.css`, `src/components/*.tsx`, `src/lib/price.ts` | this project | ours (no reference code) | the page |
+| `src/styles/*.css`, `src/components/*.tsx`, `src/lib/price.ts`, `src/lib/text.ts` | this project | ours (no reference code) | the page |
 
 No image is imported through JS/CSS bundling: every art file lives in `public/art/` and is served from
 `/art/...` (so each has a manifest row by construction). `checks.mjs` F05 proves the reference's name, copy,
@@ -81,24 +84,41 @@ prices and counts are absent from the shipped bundle; F12 proves the brand mark 
 
 | Tool | Version | Source / licence | Used for |
 |---|---|---|---|
-| `playwright-core` | 1.65.1 (devDependency) | npm, Apache-2.0 | `scripts/love4…love9-capture.mjs` and diagnostics (captures, console, geometry) |
+| `playwright-core` | 1.65.1 (devDependency) | npm, Apache-2.0 | `scripts/love4…love9-capture.mjs`, `copy1-capture.mjs` and diagnostics (captures, console, geometry) |
 | Python + Pillow + numpy | Python 3.14.9, Pillow 13.0.0, numpy 2.5.4 (Hermes environment) | PSF / HPND / BSD | `scripts/clean-art.py` (LAUD-01 crops); this script is optional and documented in the manifest |
 | Windows Defender (`MpCmdRun.exe`) | system | Windows | scans of the new files (2026-12-14): clean |
 
 ## 5. Notes that belong with the rows
 
-- **All copy and numbers live in `src/content/site.json`** (R-1): seven inside rows, languages, shagun,
-  comparison, FAQ, plans (with one `plans.price` block — OD-31), stickers (including the 390
-  placement `stickersMobile`). Components read the JSON; nothing is hard-coded in a component.
+- **All copy, numbers and labels live in `src/content/site.json`** (R-1, HYGIENE-1 / P-20): seven inside
+  rows, languages, shagun, comparison, FAQ, plans (with one `plans.price` block — OD-31), stickers
+  (including the 390 placement `stickersMobile`), the story visuals (`story.visualLabels` +
+  `story.visuals.brief` / `.chat`: brief fields, draft buttons, chat link card, RSVP rows; the tier row
+  reads the plan names from `plans.cards`), `plans.currencySymbol`, `plans.listPriceLabel`,
+  `plans.offLabel` (`src/lib/price.ts` reads the symbol from there too), `footer.contactLabel`,
+  `comparison.featureLabel` + `tableAria`, and every `aria-label` / `alt` (header, hero, inside,
+  templates, reviews). `index.html` keeps only `%SITE_TITLE%` / `%SITE_DESCRIPTION%` / `%SITE_NOSCRIPT%`
+  placeholders; the `siteMeta` plugin in `vite.config.ts` fills them from `brand.metaTitle` /
+  `brand.metaDescription` / `brand.noscript` at build time. **One-line exemption:** the decorative glyphs
+  (`✦`, `→`, `✓`, `✕`) and the inline favicon SVG stay in components/styles — they are `aria-hidden`
+  ornaments, not copy.
 - **OD-31 price:** `plans.price = { mrpPaise: 168800, discountPct: 23 }` → `src/lib/price.ts` computes
   ₹1,300 final, ₹1,688 list, "23% off". `F09` sees 0 price literals in the bundle because they are computed
-  at runtime; `F10` is the stale pre-OD-31 slot row (see README).
+  at runtime; `F10` asserts the OD-31 price and the LOVE-9 review wall (11/11 PASS after FIX-LAUD-09; see README).
 - **Sample reviews (LOVE-9):** the review wall's average line (`4.8 ★★★★★ · Verified reviews`) and its eight
   cards live in `site.json` `sampleReviews` — sample reviews for the prototype, flagged by a one-line code
-  comment in `Reviews.tsx`/`Templates.tsx`; they must be replaced by real verified reviews before launch. The
+  comment in `Reviews.tsx`/`Templates.tsx` and by `sampleReviews.note` (code only, never rendered: "Sample
+  reviews for the prototype — to be replaced by real verified reviews before launch", COPY-1); they must be
+  replaced by real verified reviews before launch. The
   page says nothing about samples. The templates rating line reads the same block (one source; the two agree).
   The average is the mean of the eight cards (six 5★, two 4★ = 4.75 → 4.8); no review count is claimed. The
   reference's own rating `4.9` is not used (`F05` keeps reference numbers out).
-- **No reference copy, code or logo file is shipped:** the nine font families are open-source OFL packages;
+- **Copy claims match the self-serve studio (COPY-1):** hero, inside lead, story steps, plans, atelier and
+  footer contact describe the host choosing a design and plan, filling details in the studio (typed or
+  AI-filled from a document/photo, FR-CUST-08 P1), editing sections with a live preview, saving drafts and
+  publishing a per-guest link (PRD L128–L132); no designer, concierge or WhatsApp-support service is
+  promised. The templates heading is `"A growing collection. More designs on the way."` (L-39: never
+  finished). All of it stays in `site.json` (R-1).
+- **No reference copy, code or logo file is shipped:** the eight font families are open-source OFL packages;
   the art is under OD-29 with the brand cropped out of everything the build references; our logo is
   `scripts/gen-art.mjs`'s SVG.

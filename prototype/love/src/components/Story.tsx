@@ -1,8 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import site from '../content/site.json';
 import { inr, finalPaise } from '../lib/price';
 
 const d = site.story;
+const v = d.visualLabels;
+const b = d.visuals.brief;
+const c = d.visuals.chat;
 
 function ChooseVisual() {
   return (
@@ -13,11 +16,11 @@ function ChooseVisual() {
         <img className="sv-cover sv-c3" src="/art/covers/02.jpg" alt="" width={471} height={1022} />
       </div>
       <div className="sv-tiers">
-        <p className="sv-kicker font-montserrat">A design for every function</p>
+        <p className="sv-kicker font-montserrat">{v.deck}</p>
         <div className="sv-tier-row font-poppins">
-          <span>Classic</span><em className="font-cormorant">{inr(finalPaise)}</em>
-          <span>Signature</span><em className="font-cormorant">{inr(finalPaise)}</em>
-          <span>Atelier</span><em className="font-cormorant">{inr(finalPaise)}</em>
+          {site.plans.cards.map((card) => (
+            <Fragment key={card.id}><span>{card.name}</span><em className="font-cormorant">{inr(finalPaise)}</em></Fragment>
+          ))}
         </div>
       </div>
     </div>
@@ -29,22 +32,21 @@ function BriefVisual() {
     <div className="sv sv-brief">
       <div className="sv-card">
         <div className="sv-card-head">
-          <b className="font-cormorant">Your brief</b>
-          <span className="font-poppins">✓ Saved automatically</span>
+          <b className="font-cormorant">{v.brief}</b>
+          <span className="font-poppins">{b.saved}</span>
         </div>
-        <div className="sv-field"><small className="font-montserrat">Names</small><span className="font-poppins">Aarav &amp; Meera</span></div>
-        <div className="sv-field"><small className="font-montserrat">Date</small><span className="font-poppins">14–16 February 2027</span></div>
-        <div className="sv-field"><small className="font-montserrat">Venue</small><span className="font-poppins">Udaipur</span></div>
-        <div className="sv-field"><small className="font-montserrat">Photos &amp; music</small><span className="font-poppins">3 photos · one song</span></div>
+        {b.fields.map((f) => (
+          <div key={f.label} className="sv-field"><small className="font-montserrat">{f.label}</small><span className="font-poppins">{f.value}</span></div>
+        ))}
       </div>
       <div className="sv-draft">
         <div className="sv-mini-phone">
           <img src="/art/tdy-draft-cover-DNth6W1k.webp" alt="" width={390} height={844} />
         </div>
         <div className="sv-draft-copy">
-          <b className="font-cormorant">Your draft is ready.</b>
-          <p className="font-poppins">Review it privately before anyone else sees it.</p>
-          <div className="sv-btns font-cinzel"><span>Approve</span><span>Request changes</span></div>
+          <b className="font-cormorant">{v.draft}</b>
+          <p className="font-poppins">{b.body}</p>
+          <div className="sv-btns font-cinzel"><span>{b.approve}</span><span>{b.requestChanges}</span></div>
         </div>
       </div>
     </div>
@@ -56,24 +58,24 @@ function ChatVisual() {
     <div className="sv sv-chat">
       <div className="sv-chat-head">
         <i aria-hidden="true" />
-        <div><b className="font-cormorant">Wedding guests</b><small className="font-poppins">WhatsApp</small></div>
+        <div><b className="font-cormorant">{v.chat}</b><small className="font-poppins">{c.app}</small></div>
       </div>
       <div className="sv-bubble sv-bubble-in font-poppins">
         <span className="sv-link-card">
           <img src="/art/tdy-wa-link-clean.webp" alt="" width={1024} height={848} />
           <span>
-            <b className="font-cormorant">Aarav &amp; Meera</b>
-            <small>invitationhub · one link</small>
+            <b className="font-cormorant">{c.linkCouple}</b>
+            <small>{c.linkMeta}</small>
           </span>
         </span>
       </div>
       <img className="sv-reply" src="/art/tdy-wa-reply-1Rcr_MbK.webp" alt="" width={660} height={132} />
-      <div className="sv-bubble sv-bubble-out font-poppins">Joyfully accepts · 2 guests</div>
+      <div className="sv-bubble sv-bubble-out font-poppins">{c.accept}</div>
       <div className="sv-rsv">
-        <div className="sv-rsv-head"><b className="font-cormorant">Your RSVPs</b><span className="font-montserrat">● Live</span></div>
-        <div className="sv-row font-poppins"><span>Joyfully accepts</span><b>2 guests</b></div>
-        <div className="sv-row font-poppins"><span>Joyfully accepts · gluten-free</span><b>1 guest</b></div>
-        <div className="sv-row font-poppins"><span>Regretfully declines</span><b>—</b></div>
+        <div className="sv-rsv-head"><b className="font-cormorant">{c.rsvpTitle}</b><span className="font-montserrat">{c.live}</span></div>
+        {c.rsvpRows.map((row) => (
+          <div key={row.label} className="sv-row font-poppins"><span>{row.label}</span><b>{row.value}</b></div>
+        ))}
       </div>
     </div>
   );

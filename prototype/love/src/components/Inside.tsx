@@ -19,7 +19,7 @@ export default function Inside() {
                   <img
                     className="inside-tour-img"
                     src="/art/stainedglass-strip-clean.jpg"
-                    alt="A wedding invitation scrolling inside a phone"
+                    alt={d.alt.phone}
                     width={780}
                     height={12900}
                   />

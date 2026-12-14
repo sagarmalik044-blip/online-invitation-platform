@@ -28,7 +28,7 @@ export default function Footer() {
             <span className="font-cormorant">{d.wordmark}</span>
           </div>
           <p className="font-poppins">{brand.description}</p>
-          <p className="footer-contact-label font-montserrat">Talk to us</p>
+          <p className="footer-contact-label font-montserrat">{d.contactLabel}</p>
           <p className="footer-contact font-poppins">{d.contact}</p>
           <p className="footer-contact-label font-montserrat footer-channels-title">{d.channelsTitle}</p>
           <div className="footer-channels">

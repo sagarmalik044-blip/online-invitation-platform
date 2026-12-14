@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import site from '../content/site.json';
+import { fill } from '../lib/text';
 
 const data = site.templates;
 // Same rating line as the reviews section — one source in site.json; sampleReviews must be replaced with real verified reviews before launch.
@@ -103,7 +104,7 @@ function PreviewModal({
         </button>
         <figure className="pv-figure">
           <span className="pv-frame">
-            <img className="pv-cover" key={card.id} src={`/art/${card.art}`} alt={`${card.name} invitation cover`} width={471} height={1022} />
+            <img className="pv-cover" key={card.id} src={`/art/${card.art}`} alt={fill(data.aria.cover, { name: card.name })} width={471} height={1022} />
           </span>
           <figcaption className="pv-plate">
             <span id="pv-name" className="pv-name font-cinzel">{card.name}</span>
@@ -306,7 +307,7 @@ export default function Templates() {
         ref={viewportRef}
         className="coverflow"
         role="group"
-        aria-label="Template collection. Use the left and right arrow keys to move through the designs."
+        aria-label={data.aria.collection}
         tabIndex={0}
         onPointerDown={onDown}
         onPointerMove={onMove}
@@ -327,7 +328,7 @@ export default function Templates() {
                 if (!drag.current.moved) openPreview(i);
                 drag.current.moved = false;
               }}
-              aria-label={`Preview design ${card.name} for ${card.couple}`}
+              aria-label={fill(data.aria.card, { name: card.name, couple: card.couple })}
             >
               <span className="cover-frame">
                 <img src={`/art/${card.art}`} alt="" width={471} height={1022} draggable={false} />
@@ -345,7 +346,7 @@ export default function Templates() {
         <a className="cta-pill" href="#plans">
           <span className="font-vibes">{data.cta}</span>
         </a>
-        <div className="rating" aria-label={`Rated ${rating.ratingValue} out of 5 from ${rating.ratingNote.toLowerCase()}`}>
+        <div className="rating" aria-label={fill(data.aria.rating, { value: rating.ratingValue, note: rating.ratingNote.toLowerCase() })}>
           <p className="rating-value font-cormorant">{rating.ratingValue}</p>
           <p className="rating-stars" aria-hidden="true">{rating.ratingStars}</p>
           <p className="rating-note font-cinzel">{rating.ratingNote}</p>

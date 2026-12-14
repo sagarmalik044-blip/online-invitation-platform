@@ -12,9 +12,9 @@ export default function Comparison() {
           <p className="font-poppins">{d.lead}</p>
         </div>
 
-        <div className="compare-table" role="table" aria-label="Printed card compared with an InvitationHub link">
+        <div className="compare-table" role="table" aria-label={d.tableAria}>
           <div className="compare-row compare-head" role="row">
-            <span role="columnheader" className="font-cinzel">Feature</span>
+            <span role="columnheader" className="font-cinzel">{d.featureLabel}</span>
             <span role="columnheader" className="font-cinzel compare-us">{d.link}</span>
             <span role="columnheader" className="font-cinzel">{d.paper}</span>
           </div>

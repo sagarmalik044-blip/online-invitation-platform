@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import site from '../content/site.json';
+import { fill } from '../lib/text';
+
+const a11y = site.header.aria;
+const brandHome = fill(a11y.home, { brand: site.brand.name });
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -23,12 +27,12 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="wrap wrap-7xl header-inner">
-        <a className="brand" href="#top" aria-label={`${site.brand.name} home`}>
+        <a className="brand" href="#top" aria-label={brandHome}>
           <img className="brand-mark" src="/art/logo.svg" alt="" width={40} height={40} />
           <span className="brand-word font-cormorant">{site.brand.wordmark}</span>
         </a>
 
-        <nav className="site-nav" aria-label="Primary">
+        <nav className="site-nav" aria-label={a11y.primaryNav}>
           {site.nav.map((item) => (
             <a key={item.href} href={item.href}>
               {item.label}
@@ -42,7 +46,7 @@ export default function Header() {
           className="menu-btn"
           aria-expanded={open}
           aria-controls="mobile-menu"
-          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-label={open ? a11y.closeMenu : a11y.openMenu}
           onClick={() => setOpen((v) => !v)}
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
@@ -52,7 +56,7 @@ export default function Header() {
       </div>
 
       <div id="mobile-menu" ref={panelRef} className="menu-sheet" hidden={!open}>
-        <nav aria-label="Menu">
+        <nav aria-label={a11y.menu}>
           {site.nav.map((item) => (
             <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
               {item.label}

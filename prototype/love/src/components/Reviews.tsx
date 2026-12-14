@@ -1,4 +1,5 @@
 import site from '../content/site.json';
+import { fill } from '../lib/text';
 
 const d = site.reviews;
 // sampleReviews (site.json) are sample reviews for the prototype — replace them with real verified reviews before launch.
@@ -14,7 +15,7 @@ export default function Reviews() {
             <h2 id="reviews-title" className="font-cormorant">{d.heading}</h2>
             <p className="font-poppins">{d.lead}</p>
           </div>
-          <div className="reviews-rating" aria-label={`Rated ${s.ratingValue} out of 5 from ${s.ratingNote.toLowerCase()}`}>
+          <div className="reviews-rating" aria-label={fill(d.aria.rating, { value: s.ratingValue, note: s.ratingNote.toLowerCase() })}>
             <p className="rating-value font-cormorant">{s.ratingValue}</p>
             <div>
               <p className="rating-stars" aria-hidden="true">{s.ratingStars}</p>

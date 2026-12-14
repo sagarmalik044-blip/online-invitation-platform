@@ -13,8 +13,13 @@ or a decided rule (`OD-29` art, `OD-31` price, `OD-10` languages), never taste.
 - Current state: LOVE-5 (template preview dialog, OD-31 price, real footer) + LOVE-6 (AUDIT-2 fixes
   LAUD-01…08) + LOVE-7 (no "demo"/"prototype" wording visitor-facing) + LOVE-8 (OD-32: the separate
   invitation page was removed — one marketing page at `/`, every CTA lands on a real section) + LOVE-9
-  (real-looking review wall, matching rating line on templates, spec-talk note replaced). Nothing
-  here is committed; visible changes need the owner's approval through ih-chief.
+  (real-looking review wall, matching rating line on templates, spec-talk note replaced) + COPY-1
+  (claims vs PRD: self-serve studio copy across hero/inside/story/plans/atelier/footer, non-finished
+  templates heading, code-only `sampleReviews.note`) + HYGIENE-1 (LAUD-10: `public/art/MANIFEST.md`
+  kept in the repo but excluded from `dist/` and 404 on preview; P-20: story visuals, plans labels,
+  footer/comparison copy, every aria/alt label and the index.html meta moved to `site.json` — rendered
+  DOM, aria/alt and heights identical to the pre-change snapshot). Nothing here is committed; visible
+  changes need the owner's approval through ih-chief.
 
 ## Run
 
@@ -48,13 +53,13 @@ hash target on load and to the top otherwise.
 | # | Section | Component | What it does |
 |---|---|---|---|
 | 1 | Hero | `Hero.tsx` | three display lines (Cinzel caps / Cormorant italic script / Cinzel caps), CTA "Create my Invitation" → `#plans`, rule line, phone with `lace-hero-poster.webp`, six die-cut stickers on `hero-float-a/b/c` (5000 / 5600 / 6400 ms linear). Desktop placement `site.json hero.stickers`; 390 placement `hero.stickersMobile` (reference 390 measurements) reaches CSS as `--s-m-*` custom properties. Pause/resume chip pauses all six. |
-| 2 | Templates | `Templates.tsx` | 17-card coverflow (`cover-card` buttons, 230 px cards, 254 px step): drag (pointer capture starts only after a 4 px drag, so a real click still reaches the card), horizontal wheel, ←/→/Home/End, 5 s idle advance, 150 ms `cubic-bezier(.4,0,.2,1)` snap. A click / Enter on a card opens the `PreviewModal` dialog (471:1022 cover, name plate, counter, ←/→, ✕/ESC, focus trap, `#root` inert, body lock, "Use this design" → `#plans`). Rating line reads `site.json sampleReviews` (4.8 ★★★★★ · Verified reviews) — the same line as the reviews section. |
+| 2 | Templates | `Templates.tsx` | 17-card coverflow (`cover-card` buttons, 230 px cards, 254 px step): drag (pointer capture starts only after a 4 px drag, so a real click still reaches the card), horizontal wheel, ←/→/Home/End, 5 s idle advance, 150 ms `cubic-bezier(.4,0,.2,1)` snap. A click / Enter on a card opens the `PreviewModal` dialog (471:1022 cover, name plate, counter, ←/→, ✕/ESC, focus trap, `#root` inert, body lock, "Use this design" → `#plans`). Rating line reads `site.json sampleReviews` (4.8 ★★★★★ · Verified reviews) — the same line as the reviews section. Heading is `"A growing collection. More designs on the way."` (COPY-1; L-39: the templates section is incomplete and is never called finished). |
 | 3 | Inside | `Inside.tsx` | phone with the strip tour (`stainedglass-strip-clean.jpg`, 26 s `inside-strip` + `inside-progress`), seven `#inside` rows, section chips, CTA "Create my Invitation" → `#plans`, and the "Live preview" pill → `#inside`. Below 1024 the list is replaced by the compact list under the phone (its CTA → `#plans`). Row 06 wording follows PRD L-25/L-26/L-30 (host notified; set unlocked when the host chooses). |
 | 4 | Languages | `Languages.tsx` | seven-language band (OD-10 list) in the comparison component language. The note is a product sentence ("Every guest chooses their language on the invitation itself — the same link opens for everyone, in the language they read."); the old spec-talk sentence is gone (LOVE-9). The page has **no interactive sticky switcher** — the reference has none and the spec asked for the band + copy. |
 | 5 | Shagun | `Shagun.tsx` | three points: direct to the host's UPI, verified payee with cool-downs, no platform fee with a ledger (OD-04, BR-49). |
 | 6 | How it works | `Story.tsx` | three pinned steps (`details.story-step`, 78vh steps) with a JS scroll driver (`story-js` class) using the reference's `cover 22–78%` → `t5-vshow`/`t5-ixon` mapping; rail active colour follows. Reduced motion: three static open cards, no `story-vis`/`story-rail`. Visuals: three covers, the draft phone (`tdy-draft-cover`), the WhatsApp chat (`tdy-wa-link-clean.webp` — clean crop, no reference brand). Step links → `#plans` / `#inside` / `#faq`. |
-| 7 | Plans | `Plans.tsx` | Classic / Signature / Atelier cards. Price is **OD-31**: one `plans.price {mrpPaise: 168800, discountPct: 23}` block in `site.json` → `₹1,300` final, struck `₹1,688`, "23% off" on all cards, the note, the FAQ and the story visual (`src/lib/price.ts`). Signature flag: "Recommended". All plan CTAs (Classic, Signature, Atelier, "Talk to us first") → `#footer` (the contact block). |
-| 8 | The atelier | `Atelier.tsx` | wine card on `tdy-tx-wine` with three numbered stops; CTA "Create my Invitation" → `#plans`. |
+| 7 | Plans | `Plans.tsx` | Classic / Signature / Atelier cards. Price is **OD-31**: one `plans.price {mrpPaise: 168800, discountPct: 23}` block in `site.json` → `₹1,300` final, struck `₹1,688`, "23% off" on all cards, the note, the FAQ and the story visual (`src/lib/price.ts`). Signature flag: "Recommended". All plan CTAs (Classic, Signature, Atelier, "Questions? Talk to us") → `#footer` (the contact block). Plan copy describes the self-serve studio (PRD L128 manual editing, document/image upload, functions, music, preview, drafts, publish, version history; L129 AI-assisted guest import; L131 languages) — no designer, concierge or WhatsApp-support service is promised (COPY-1). |
+| 8 | The atelier | `Atelier.tsx` | wine card on `tdy-tx-wine` with three numbered stops describing the studio (your details typed or AI-filled from a document/photo; edit every section + live preview; drafts saved, versions kept, publish); CTA "Create my Invitation" → `#plans`. |
 | 9 | Reviews | `Reviews.tsx` | Real-looking review wall (LOVE-9): average line (`4.8 ★★★★★ · Verified reviews`) + 8 cards, each with stars, a short review line, a name and a city/occasion (`Bride · Jaipur`, `Groom · Pune`, …). The reviews are **sample reviews for the prototype**, stored only in `site.json` `sampleReviews` (one-line code comment in `Reviews.tsx`/`Templates.tsx`: replace with real verified reviews before launch); the page itself says nothing about samples. Average 4.8 is the mean of the 8 cards (six 5★, two 4★ = 4.75); no review count is claimed. |
 | 10 | Comparison | `Comparison.tsx` | 7 feature rows (our R1 features) + 4 occasion cards, each "See the plans" → `#plans`. |
 | 11 | FAQ | `Faq.tsx` | 8 `<details>` items; answers checked against PRD §5. |
@@ -79,23 +84,24 @@ prototype/love/
 │  ├─ App.tsx                  one page: every path renders the marketing page; hash scroll on load
 │  ├─ components/              Atelier, Comparison, Faq, Footer, Header, Hero, Inside, Languages,
 │  │                           Plans, Reviews, Shagun, Story, Templates
-│  ├─ content/site.json        every string and number on the page (R-1)
+│  ├─ content/site.json        all copy, numbers and labels on the page (R-1; HYGIENE-1)
 │  ├─ lib/price.ts             OD-31: final / list / discount computed from one price block
+│  ├─ lib/text.ts              fills the {placeholder} templates in site.json (aria labels)
 │  └─ styles/                  tokens.css (palette + 8 font vars) · base.css · sections.css (incl. the
 │                              template preview dialog) · story.css · motion.css (keyframes + reduced motion)
 ├─ public/art/                 52 files, all listed in public/art/MANIFEST.md (see ASSETS.md)
 └─ scripts/
    ├─ clean-art.py             LOVE-6 LAUD-01: writes the two clean crops (Pillow; originals untouched)
    ├─ gen-art.mjs              writes our logo.svg only; never touches the reference art
-   ├─ love4-capture.mjs · love5-capture.mjs · love6-capture.mjs · love7-capture.mjs · love8-capture.mjs · love9-capture.mjs   browser evidence runs
-   └─ diag-*.mjs · measure.mjs · probe-live.mjs · report.mjs      read-only diagnostics
+   ├─ love4-capture.mjs · love5-capture.mjs · love6-capture.mjs · love7-capture.mjs · love8-capture.mjs · love9-capture.mjs · copy1-capture.mjs · hygiene1-capture.mjs   browser evidence runs
+   └─ diag-*.mjs · measure.mjs · probe-live.mjs · report.mjs · hygiene1-snapshot.mjs · hygiene1-compare.mjs      read-only diagnostics
 ```
 
-## Fonts — self-hosted, the reference's nine open-source families
+## Fonts — self-hosted, the reference's eight open-source families
 
 The owner's 2026-12-13 decision makes the reference's typography ours to mirror exactly (F-022, corrected):
 **Cinzel, Cinzel Decorative, Cormorant Garamond, Great Vibes, Italiana, Montserrat, Playfair Display,
-Poppins** — all OFL-1.1, installed from `@fontsource/*@5.3.1`, **latin subsets only**, imported in
+Poppins** — all OFL-1.1, 8 packages in `package.json` (`@fontsource/*@5.3.1`), **latin subsets only**, imported in
 `src/main.tsx` and emitted into `dist/assets/` by Vite. Nothing is fetched from a remote origin (`F04` = 0
 remote URLs). `src/styles/tokens.css` maps them to the reference's roles (`--f-display`, `--f-cormorant`,
 `--f-playfair`, `--f-poppins`, `--f-label`, `--f-script`, `--f-deco`, `--f-italiana`).
@@ -103,7 +109,9 @@ remote URLs). `src/styles/tokens.css` maps them to the reference's roles (`--f-d
 ## Artwork — `public/art/` under OD-29
 
 Every file in `public/art/` has a row in `public/art/MANIFEST.md` (52 files, 52 rows, sha256 + bytes per
-file). The 30 reference files were downloaded for the **local prototype only** on OD-29 (third-party ·
+file). `MANIFEST.md` stays in `public/art/` as the repo record and is **not shipped**: the
+`excludeArtManifest` plugin in `vite.config.ts` removes it from `dist/art/` after the build and a preview
+answers `/art/MANIFEST.md` with 404 (`missingAsset404`, LAUD-10). The 30 reference files were downloaded for the **local prototype only** on OD-29 (third-party ·
 owner-authorised · **not licence-clean**): before any public launch, paid use or third-party viewing they must
 be replaced by our own art (ART-2) or licensed. OD-29 excludes the reference's logo/wordmark and URL, so the
 build does **not** reference the two brand-bearing originals: it uses the clean crops
@@ -120,19 +128,21 @@ budget ≤ 200 KB; no tolerance is loosened here):
 | row | check | current |
 |---|---|---|
 | B01 | production build (`tsc -b && vite build`) | PASS |
-| F03 | first-load JavaScript, gzip | **79.6 KB** / ≤ 200 KB — PASS |
+| F03 | first-load JavaScript, gzip | **80.0 KB** / ≤ 200 KB — PASS |
 | F04 | no remote script/style/font origin | 0 remote URLs — PASS |
 | F05 | reference name/copy/prices/counts absent | 0 of 18 — PASS (LOVE-9 uses 4.8, not the reference's 4.9) |
 | F06 | motion inventory shipped | 6/6 — PASS |
 | F07 | measured timings kept | 6/6 — PASS |
 | F08 | `prefers-reduced-motion: reduce` block ships | present — PASS |
 | F09 | no numeric price or rating literal in the bundle | PASS (the OD-31 price is computed at runtime) |
-| F10 | unset price and rating ship as marked slots | **FAIL 0/2** — the row still requires the strings `price not set` (removed by OD-31, LOVE-5) and `none published yet` (removed by LOVE-9); the check is not edited (hard rule) |
+| F10 | OD-31 price + LOVE-9 review wall render (`site.json` one source) | **PASS** — 3/3 plans show ₹1,300 final + struck ₹1,688 + 23% off from the one `site.json` `plans.price` block (`mrpPaise 168800`, `discountPct 23`; no per-card price, no component literal), and the LOVE-9 wall shows `4.8 ★★★★★ · Verified reviews` with 8 cards; 0 old slot words in the DOM + shipped bundle (FIX-LAUD-09 `t_bfea07f0`) |
 | F11 | faith-neutral brand scan (L-31) | 0 of 13 — PASS |
 | F12 | brand mark is logo.svg only | PASS |
 
-**10/11 PASS at the time of writing.** F10 is a stale pre-OD-31 / pre-LOVE-9 row waiting for a ruling/update by
-the check's owner; it is not a defect in the build and this card does not edit the check.
+**11/11 PASS** (`node checks.mjs`, exit 0 on the HYGIENE-1 build 2026-12-14; dist `index.html` sha256
+`3957b7b7…9904b`, entry `assets/index-DxVhiTW2.js`, JS 80.0 KB gzip; F10's rewrite by FIX-LAUD-09
+`t_bfea07f0` stands).
+F10 now asserts the OD-31 price and the LOVE-9 review wall (the chief's LAUD-09 ruling; governance note REQ-06 / D-04).
 
 ## Browser evidence
 
@@ -145,15 +155,31 @@ rects at 390, real-click / drag / wheel / keyboard on the coverflow, h1 line-hei
 overflow, the clean art rendered (natural sizes + loaded), the MANIFEST vs disk check, inside row 06 text and
 the plan flags, and (LOVE-8) 47 checks: 34 real CTA clicks landing on their section, the 41-anchor check,
 `/invite` / `/demo/invite` / unknown paths rendering the page, preview "Use this design" → `#plans`, heights,
-and src/dist scans. Evidence folders: `ih-worktrees\love-5-evidence` … `ih-worktrees\love-9-evidence`.
+and src/dist scans. COPY-1's `scripts/copy1-capture.mjs` (evidence folder `ih-worktrees\copy1-evidence`)
+captures the plans cards, atelier and story text before/after at 1440 and 390, and checks: 19/19 — heights
+@1440 unchanged (Δ0 vs LOVE-9 on every section, reference ±8 %), 0 claim words in the DOM (designer,
+concierge, WhatsApp support, hand-made, finished-by-hand), the new copy present, code-only
+`sampleReviews.note`, price/features/content kept, console 0, overflow none at 1440/1280/390, anchors valid,
+reduced motion. Earlier evidence folders: `ih-worktrees\love-3b-evidence` … `ih-worktrees\love-9-evidence`.
+
+HYGIENE-1's `scripts/hygiene1-capture.mjs` (evidence `C:/Users/sagar/Downloads/ih-worktrees/hygiene1-evidence`) runs **23/23 checks**:
+preview `/art/MANIFEST.md` 404 and missing `/art/*` / `/assets/*` 404 while `/`, `/invite` and an unknown
+path keep the SPA fallback; `dist/art/MANIFEST.md` absent and `public/art/MANIFEST.md` unchanged (sha256
+`62bb130b…37df`); 52 art files still in dist; 0 moved literals left in components, all in `site.json`;
+`index.html` source holds placeholders only and dist resolves them; DOM text, title/meta/noscript and all
+76 aria/alt/title attributes byte-identical to the pre-change snapshot (`scripts/hygiene1-snapshot.mjs`,
+`scripts/hygiene1-compare.mjs`); heights @1440 identical to LOVE-9 (doc 12,472; every reference section
+inside ±8 % except reviews +0.6 % reported and footer −14 % accepted); console 0; overflow none at
+1440/1280/390; 0 demo/prototype/sample/placeholder words in the DOM.
 
 ## Known gaps (honest)
 
 - **Templates section is incomplete (L-39)** — never call it finished; 17 covers exist under OD-29 only for
   the local prototype.
-- **F10** above is stale relative to OD-31 and LOVE-9 (`checks.mjs` 10/11, check untouched).
+- **F10 governance**: F10 now asserts the OD-31 price and the LOVE-9 review wall (checks 11/11); its rewrite by FIX-LAUD-09 is recorded and the owner's ratification stays open as REQ-06 / D-04 in the register and requirements matrix.
 - **Reviews** are **sample content** in `site.json` `sampleReviews` (the page reads as a finished product and
-  says nothing about samples); they must be replaced by real verified reviews before launch.
+  says nothing about samples); `sampleReviews.note` (code only, COPY-1) records that they are sample reviews
+  for the prototype, to be replaced by real verified reviews before launch.
 - **Sticky language switcher**: the band copy describes the guest-side sticky switcher; the marketing page
   itself has no interactive switcher, matching the reference (and there is no separate invitation page, OD-32).
 - **OD-29 art**: third-party, not licence-clean; the deployment/launch gate stands until ART-2 replaces it.

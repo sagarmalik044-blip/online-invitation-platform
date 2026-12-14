@@ -1,5 +1,5 @@
 import site from '../content/site.json';
-import { discountPct, fillPrice, finalPaise, inr, mrpPaise, rupees } from '../lib/price';
+import { fillPrice, finalPaise, inr, mrpPaise, rupees } from '../lib/price';
 
 const d = site.plans;
 
@@ -23,13 +23,13 @@ export default function Plans() {
               {/* OD-31: the price comes from `plans.price` in site.json; the final is computed from
                   mrpPaise + discountPct, so changing one number changes all three cards. */}
               <p className="plan-price">
-                <span className="price-cur font-cormorant">₹</span>
+                <span className="price-cur font-cormorant">{d.currencySymbol}</span>
                 <span className="price-val font-cormorant">{rupees(finalPaise)}</span>
                 <span className="price-meta">
                   <del className="price-was font-cormorant">
-                    <span className="sr-only">List price </span>{inr(mrpPaise)}
+                    <span className="sr-only">{d.listPriceLabel}{' '}</span>{inr(mrpPaise)}
                   </del>
-                  <span className="price-off font-montserrat">{discountPct}% off</span>
+                  <span className="price-off font-montserrat">{fillPrice(d.offLabel)}</span>
                 </span>
               </p>
 
