@@ -32,7 +32,7 @@ Last updated: 2026-12-14 (ih-docs, AUD1-05 refresh; board state read 2026-12-14 
 | **OQ-08** | **Model-API spending cap** aur key kiska (ADR-011 §1)? | open since S0 |
 | **OQ-09** | **P2-02 governor speed** (A2-01 ka bacha hua hissa) — touch 3d-low par 6x CPU me governor ko 4 step chahiye, 20 s scroll me 2 milte hain. | open since Phase 2 gate |
 | **OQ-10** | **Measuring methods:** A2-13, A2-17, A2-10, P4-09 (+ notes P4-07/08/12) | **split under OD-27:** toota hua script (A2-17 ka Laplacian row hamesha `BLOCKED`) chief theek karega; **kya** naapa jaye ya koi threshold badalna — aapka |
-| **OQ-11** | **Phase 5 accounts:** Oracle Cloud, Cloudflare, Cashfree/Razorpay sandbox, private GitHub repo — kab banayenge? | open |
+| **OQ-11** | **Phase 5 accounts:** Oracle Cloud, Cloudflare, Cashfree/Razorpay sandbox, private GitHub repo — kab banayenge? **Update 2026-12-15: the owner gave the GitHub repository** — `https://github.com/sagarmalik044-blip/online-invitation-platform` (remote `origin` added to the main checkout; nothing pushed yet — push waits on his word). Oracle / Cloudflare / Cashfree-Razorpay sandbox: still to open — guide `docs/orchestration/OQ-11-ACCOUNTS-GUIDE.md`. | partly answered (GitHub repo given); rest open |
 | **OQ-12** | **L-39 templates** (aapne "baad me" kaha tha): corrections + L-39a formats (3D/2D/video/PDF) + art 21–23. | waiting for you to reopen it |
 | **OQ-13** | **Product/legal bundle:** native speakers (6 languages), asset rows, BR-93 (children's events), S-12 (family link), gift income model, real phones (C07/B16/D06), lawyer + CA. | open |
 
