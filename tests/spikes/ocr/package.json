@@ -1,0 +1,14 @@
+{
+  "name": "ocr-spike",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OCR-SPIKE-1 (t_e231ee78): throwaway comparison of free OCR engines on synthetic guest-list samples. Not product code.",
+  "dependencies": {
+    "libphonenumber-js": "1.13.18",
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

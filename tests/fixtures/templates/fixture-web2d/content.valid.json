@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "0",
+  "templateId": "fixture-web2d",
+  "couple": {
+    "bride": { "name": "Meera Kapoor" },
+    "groom": { "name": "Aarav Sethi" }
+  },
+  "event": {
+    "title": "Fixture Wedding Celebration (test only)",
+    "date": { "local": "2026-12-18T19:30", "timeZone": "Asia/Kolkata" }
+  },
+  "venue": {
+    "name": "Fixture Garden Hall",
+    "address": "12 Test Lane, Jaipur",
+    "mapsUrl": "https://maps.example.com/fixture-garden-hall"
+  },
+  "functions": [
+    {
+      "id": "haldi",
+      "name": "Haldi",
+      "kind": "haldi",
+      "startsAt": { "local": "2026-12-16T10:00", "timeZone": "Asia/Kolkata" },
+      "venue": { "name": "Fixture Courtyard", "address": "12 Test Lane, Jaipur" },
+      "dressCode": "Yellow"
+    },
+    {
+      "id": "sangeet",
+      "name": "Sangeet Night",
+      "kind": "sangeet",
+      "startsAt": { "local": "2026-12-17T19:00", "timeZone": "Asia/Kolkata" },
+      "venue": {
+        "name": "Fixture Banquet",
+        "address": "12 Test Lane, Jaipur",
+        "mapsUrl": "https://maps.example.com/fixture-banquet"
+      },
+      "dressCode": "Festive"
+    },
+    {
+      "id": "wedding",
+      "name": "Wedding Ceremony",
+      "kind": "wedding",
+      "startsAt": { "local": "2026-12-18T19:30", "timeZone": "Asia/Kolkata" },
+      "venue": {
+        "name": "Fixture Garden Hall",
+        "address": "12 Test Lane, Jaipur",
+        "mapsUrl": "https://maps.example.com/fixture-garden-hall"
+      },
+      "dressCode": "Traditional"
+    },
+    {
+      "id": "reception",
+      "name": "Reception",
+      "kind": "reception",
+      "startsAt": { "local": "2026-12-19T20:00", "timeZone": "Asia/Kolkata" },
+      "venue": { "name": "Fixture Terrace", "address": "12 Test Lane, Jaipur" },
+      "dressCode": "Formal"
+    }
+  ],
+  "families": [
+    { "side": "groom", "role": "Parents", "names": "Fixture Groom Parents" },
+    { "side": "bride", "role": "Parents", "names": "Fixture Bride Parents" }
+  ],
+  "gallery": [
+    { "assetId": "fixture-gallery-1", "alt": "Synthetic fixture gallery image one" },
+    { "assetId": "fixture-gallery-2", "alt": "Synthetic fixture gallery image two" }
+  ],
+  "story": [{ "title": "How we met", "text": "Synthetic fixture story text." }],
+  "contacts": [{ "name": "Fixture Contact", "role": "Host", "phone": "0000000000" }],
+  "variation": "maroon",
+  "sections": { "hidden": [] },
+  "music": { "source": "templateDefault" }
+}

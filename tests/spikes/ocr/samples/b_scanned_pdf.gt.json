@@ -1,0 +1,105 @@
+{
+  "sample": "b_scanned_pdf",
+  "file": "b_scanned_pdf.pdf",
+  "kind": "scanned_pdf_image_only",
+  "synthetic": true,
+  "required_fields": [
+    "name",
+    "phone"
+  ],
+  "optional_fields": [
+    "persons"
+  ],
+  "language": "en",
+  "header_row": [
+    "Name",
+    "Phone",
+    "Persons"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "name": "Mohan Deshmukh",
+      "phone_e164": "+919000000013",
+      "phone_printed": "+91 90000 00013",
+      "persons": 3
+    },
+    {
+      "id": 2,
+      "name": "Lakshmi Menon",
+      "phone_e164": "+919000000014",
+      "phone_printed": "9000000014",
+      "persons": 2
+    },
+    {
+      "id": 3,
+      "name": "Rahul Bansal",
+      "phone_e164": "+919000000015",
+      "phone_printed": "+91-90000-00015",
+      "persons": 4
+    },
+    {
+      "id": 4,
+      "name": "Pooja Bhatt",
+      "phone_e164": "+919000000016",
+      "phone_printed": "90000 00016",
+      "persons": 1
+    },
+    {
+      "id": 5,
+      "name": "Suresh Gupta",
+      "phone_e164": "+919000000017",
+      "phone_printed": "9000000017",
+      "persons": 2
+    },
+    {
+      "id": 6,
+      "name": "Ritu Chawla",
+      "phone_e164": "+919000000018",
+      "phone_printed": "+91 90000 00018",
+      "persons": 5
+    },
+    {
+      "id": 7,
+      "name": "Amit Tiwari",
+      "phone_e164": "+919000000019",
+      "phone_printed": "90000-00019",
+      "persons": 2
+    },
+    {
+      "id": 8,
+      "name": "Sneha Kulkarni",
+      "phone_e164": "+919000000020",
+      "phone_printed": "9000000020",
+      "persons": 1
+    },
+    {
+      "id": 9,
+      "name": "Manoj Yadav",
+      "phone_e164": "+919000000021",
+      "phone_printed": "+91-90000-00021",
+      "persons": 3
+    },
+    {
+      "id": 10,
+      "name": "Geeta Pillai",
+      "phone_e164": "+919000000022",
+      "phone_printed": "90000 00022",
+      "persons": 2
+    },
+    {
+      "id": 11,
+      "name": "Nikhil Saxena",
+      "phone_e164": "+919000000023",
+      "phone_printed": "+91 90000 00023",
+      "persons": 4
+    },
+    {
+      "id": 12,
+      "name": "Shweta Mishra",
+      "phone_e164": "+919000000024",
+      "phone_printed": "9000000024",
+      "persons": 2
+    }
+  ]
+}

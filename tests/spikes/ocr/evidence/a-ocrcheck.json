@@ -1,0 +1,53 @@
+{
+ "run": {
+  "wall_seconds": 2.389,
+  "cpu_seconds": 1.141,
+  "items": 76
+ },
+ "evaluation": {
+  "stats": {
+   "name": {
+    "total": 12,
+    "attempts": 12,
+    "correct": 11,
+    "wrong": 1,
+    "missed": 0,
+    "wrong_values": [
+     {
+      "gt": "Ananya Iyer",
+      "got": "Ananya lyer"
+     }
+    ]
+   },
+   "phone": {
+    "total": 12,
+    "attempts": 12,
+    "correct": 12,
+    "wrong": 0,
+    "missed": 0,
+    "wrong_values": []
+   },
+   "persons": {
+    "total": 12,
+    "attempts": 12,
+    "correct": 12,
+    "wrong": 0,
+    "missed": 0,
+    "wrong_values": []
+   }
+  },
+  "core": {
+   "total": 24,
+   "attempts": 24,
+   "correct": 23,
+   "wrong": 1,
+   "missed": 0,
+   "accuracy_pct": 95.83,
+   "name_accuracy_pct": 91.67,
+   "phone_accuracy_pct": 100
+  },
+  "extra_rows": [],
+  "extracted_count": 12,
+  "gt_count": 12
+ }
+}

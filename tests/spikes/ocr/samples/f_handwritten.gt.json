@@ -1,0 +1,105 @@
+{
+  "sample": "f_handwritten",
+  "file": "f_handwritten.jpg",
+  "kind": "handwritten_note_photo",
+  "synthetic": true,
+  "required_fields": [
+    "name",
+    "phone"
+  ],
+  "optional_fields": [
+    "persons"
+  ],
+  "language": "en",
+  "header_row": [
+    "Name",
+    "Phone",
+    "Persons"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "name": "Suman Devi",
+      "phone_e164": "+919000000061",
+      "phone_printed": "+91 90000 00061",
+      "persons": 2
+    },
+    {
+      "id": 2,
+      "name": "Rameshwar Prasad",
+      "phone_e164": "+919000000062",
+      "phone_printed": "9000000062",
+      "persons": 4
+    },
+    {
+      "id": 3,
+      "name": "Anil Kumar",
+      "phone_e164": "+919000000063",
+      "phone_printed": "+91-90000-00063",
+      "persons": 1
+    },
+    {
+      "id": 4,
+      "name": "Meena Kumari",
+      "phone_e164": "+919000000064",
+      "phone_printed": "90000 00064",
+      "persons": 3
+    },
+    {
+      "id": 5,
+      "name": "Sunil Yadav",
+      "phone_e164": "+919000000065",
+      "phone_printed": "9000000065",
+      "persons": 2
+    },
+    {
+      "id": 6,
+      "name": "Poonam Rani",
+      "phone_e164": "+919000000066",
+      "phone_printed": "+91 90000 00066",
+      "persons": 4
+    },
+    {
+      "id": 7,
+      "name": "Dinesh Sahu",
+      "phone_e164": "+919000000067",
+      "phone_printed": "90000-00067",
+      "persons": 1
+    },
+    {
+      "id": 8,
+      "name": "Kavita Devi",
+      "phone_e164": "+919000000068",
+      "phone_printed": "9000000068",
+      "persons": 2
+    },
+    {
+      "id": 9,
+      "name": "Manish Tiwari",
+      "phone_e164": "+919000000069",
+      "phone_printed": "+91-90000-00069",
+      "persons": 5
+    },
+    {
+      "id": 10,
+      "name": "Reena Gupta",
+      "phone_e164": "+919000000070",
+      "phone_printed": "90000 00070",
+      "persons": 2
+    },
+    {
+      "id": 11,
+      "name": "Pankaj Jha",
+      "phone_e164": "+919000000071",
+      "phone_printed": "+91 90000 00071",
+      "persons": 1
+    },
+    {
+      "id": 12,
+      "name": "Sita Ram",
+      "phone_e164": "+919000000072",
+      "phone_printed": "9000000072",
+      "persons": 3
+    }
+  ]
+}

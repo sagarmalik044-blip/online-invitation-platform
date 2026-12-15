@@ -1,0 +1,9 @@
+paddleocr 3.8.0 language groups: {'LATIN_LANGS': 49, 'ARABIC_LANGS': 8, 'ESLAV_LANGS': 3, 'CYRILLIC_LANGS': 33, 'DEVANAGARI_LANGS': 13}
+total distinct lang codes: 102
+  en in groups: []
+  hi in groups: ['DEVANAGARI_LANGS']
+  mr in groups: ['DEVANAGARI_LANGS']
+  gu in groups: []
+  bn in groups: []
+  ta in groups: []
+  te in groups: []

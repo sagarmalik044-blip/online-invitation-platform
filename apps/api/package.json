@@ -35,7 +35,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@better-auth/cli": "1.4.21",
+    "@better-auth/cli": "1.5.0-beta.13",
     "@types/node": "24.19.4",
     "@types/pg": "8.23.1"
   }

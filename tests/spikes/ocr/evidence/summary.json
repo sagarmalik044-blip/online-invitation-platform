@@ -1,0 +1,152 @@
+{
+ "tesseract": {
+  "all": {
+   "correct": 123,
+   "total": 144,
+   "pct": "85.42",
+   "name_pct": "87.50",
+   "phone_pct": "83.33"
+  },
+  "no_handwritten": {
+   "correct": 119,
+   "total": 120,
+   "pct": "99.17",
+   "name_pct": "98.33",
+   "phone_pct": "100.00"
+  },
+  "overall_ocr_b_f": {
+   "total": 120,
+   "attempts": 116,
+   "correct": 99,
+   "wrong": 17,
+   "missed": 4,
+   "total_fields": 120,
+   "name_accuracy_pct": 85,
+   "phone_accuracy_pct": 80,
+   "accuracy_pct": 82.5,
+   "persons_accuracy_pct": 80,
+   "persons": {
+    "total": 60,
+    "correct": 48,
+    "wrong": 0,
+    "missed": 12
+   },
+   "name": {
+    "total": 60,
+    "correct": 51,
+    "wrong": 7,
+    "missed": 2
+   },
+   "phone": {
+    "total": 60,
+    "correct": 48,
+    "wrong": 10,
+    "missed": 2
+   }
+  },
+  "timing": {
+   "wall_seconds": 14.42,
+   "cpu_seconds": 7.28
+  }
+ },
+ "easyocr": {
+  "all": {
+   "correct": 119,
+   "total": 144,
+   "pct": "82.64",
+   "name_pct": "81.94",
+   "phone_pct": "83.33"
+  },
+  "no_handwritten": {
+   "correct": 119,
+   "total": 120,
+   "pct": "99.17",
+   "name_pct": "98.33",
+   "phone_pct": "100.00"
+  },
+  "overall_ocr_b_f": {
+   "total": 120,
+   "attempts": 96,
+   "correct": 95,
+   "wrong": 1,
+   "missed": 24,
+   "total_fields": 120,
+   "name_accuracy_pct": 78.33,
+   "phone_accuracy_pct": 80,
+   "accuracy_pct": 79.17,
+   "persons_accuracy_pct": 66.67,
+   "persons": {
+    "total": 60,
+    "correct": 40,
+    "wrong": 0,
+    "missed": 20
+   },
+   "name": {
+    "total": 60,
+    "correct": 47,
+    "wrong": 1,
+    "missed": 12
+   },
+   "phone": {
+    "total": 60,
+    "correct": 48,
+    "wrong": 0,
+    "missed": 12
+   }
+  },
+  "timing": {
+   "wall_seconds": 95.3,
+   "cpu_seconds": 479.34
+  }
+ },
+ "paddleocr": {
+  "all": {
+   "correct": 137,
+   "total": 144,
+   "pct": "95.14",
+   "name_pct": "90.28",
+   "phone_pct": "100.00"
+  },
+  "no_handwritten": {
+   "correct": 117,
+   "total": 120,
+   "pct": "97.50",
+   "name_pct": "95.00",
+   "phone_pct": "100.00"
+  },
+  "overall_ocr_b_f": {
+   "total": 120,
+   "attempts": 120,
+   "correct": 113,
+   "wrong": 7,
+   "missed": 0,
+   "total_fields": 120,
+   "name_accuracy_pct": 88.33,
+   "phone_accuracy_pct": 100,
+   "accuracy_pct": 94.17,
+   "persons_accuracy_pct": 100,
+   "persons": {
+    "total": 60,
+    "correct": 60,
+    "wrong": 0,
+    "missed": 0
+   },
+   "name": {
+    "total": 60,
+    "correct": 53,
+    "wrong": 7,
+    "missed": 0
+   },
+   "phone": {
+    "total": 60,
+    "correct": 60,
+    "wrong": 0,
+    "missed": 0
+   }
+  },
+  "timing": {
+   "wall_seconds": 1469.66,
+   "cpu_seconds": 5088.05
+  }
+ }
+}

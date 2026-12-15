@@ -1,0 +1,137 @@
+{
+  "_note": "Synthetic sample definitions for OCR-SPIKE-1. Names are invented combinations; phone numbers are fictional sequential numbers in the Indian mobile format (9000000001..9000000072). No real personal data.",
+  "samples": [
+    {
+      "key": "a_typed_pdf",
+      "kind": "typed_pdf_text_layer",
+      "file": "a_typed_pdf.pdf",
+      "title": "Guest List — Typed PDF (text layer)",
+      "language": "en",
+      "header": ["Name", "Phone", "Persons"],
+      "rows": [
+        ["Aarav Mehta", "+91 90000 00001", 2],
+        ["Sunita Sharma", "9000000002", 4],
+        ["Rohan Kapoor", "+91-90000-00003", 1],
+        ["Priya Nair", "090000 00004", 2],
+        ["Vikram Singh", "90000 00005", 3],
+        ["Ananya Iyer", "+91 90000 00006", 2],
+        ["Karan Malhotra", "9000000007", 5],
+        ["Divya Patel", "+91-90000-00008", 2],
+        ["Arjun Reddy", "90000-00009", 1],
+        ["Neha Joshi", "+91 90000 00010", 3],
+        ["Sanjay Verma", "9000000011", 4],
+        ["Kavita Rao", "+91 90000 00012", 2]
+      ]
+    },
+    {
+      "key": "b_scanned_pdf",
+      "kind": "scanned_pdf_image_only",
+      "file": "b_scanned_pdf.pdf",
+      "title": "Guest List — Scanned PDF (image only)",
+      "language": "en",
+      "header": ["Name", "Phone", "Persons"],
+      "rows": [
+        ["Mohan Deshmukh", "+91 90000 00013", 3],
+        ["Lakshmi Menon", "9000000014", 2],
+        ["Rahul Bansal", "+91-90000-00015", 4],
+        ["Pooja Bhatt", "90000 00016", 1],
+        ["Suresh Gupta", "9000000017", 2],
+        ["Ritu Chawla", "+91 90000 00018", 5],
+        ["Amit Tiwari", "90000-00019", 2],
+        ["Sneha Kulkarni", "9000000020", 1],
+        ["Manoj Yadav", "+91-90000-00021", 3],
+        ["Geeta Pillai", "90000 00022", 2],
+        ["Nikhil Saxena", "+91 90000 00023", 4],
+        ["Shweta Mishra", "9000000024", 2]
+      ]
+    },
+    {
+      "key": "c_printed_photo",
+      "kind": "printed_paper_photo_angle",
+      "file": "c_printed_photo.jpg",
+      "title": "Guest List — Printed Paper Photo",
+      "language": "en",
+      "header": ["Name", "Phone", "Persons"],
+      "rows": [
+        ["Deepak Chauhan", "+91 90000 00025", 2],
+        ["Rekha Sinha", "9000000026", 3],
+        ["Imran Qureshi", "+91-90000-00027", 1],
+        ["Farah Khan", "90000 00028", 4],
+        ["Rohit Shetty", "9000000029", 2],
+        ["Meera Krishnan", "+91 90000 00030", 3],
+        ["Ajay Gautam", "90000-00031", 1],
+        ["Pankaj Dubey", "9000000032", 5],
+        ["Sarita Kumari", "+91-90000-00033", 2],
+        ["Vinod Agarwal", "90000 00034", 3],
+        ["Nisha Pandey", "+91 90000 00035", 2],
+        ["Tarun Bhatia", "9000000036", 1]
+      ]
+    },
+    {
+      "key": "d_whatsapp",
+      "kind": "whatsapp_chat_screenshot",
+      "file": "d_whatsapp.png",
+      "title": "WhatsApp chat screenshot — family group",
+      "language": "en",
+      "header": null,
+      "rows": [
+        ["Rajesh Nair", "+91 90000 00037", 2],
+        ["Isha Verma", "9000000038", 3],
+        ["Sameer Kulkarni", "+91-90000-00039", 1],
+        ["Anjali Desai", "90000 00040", 4],
+        ["Harish Rao", "9000000041", 2],
+        ["Shalini Iyer", "+91 90000 00042", 1],
+        ["Mohit Arora", "90000-00043", 3],
+        ["Deepa Menon", "9000000044", 2],
+        ["Gaurav Kapoor", "+91-90000-00045", 1],
+        ["Divya Reddy", "90000 00046", 5],
+        ["Naveen Sethi", "+91 90000 00047", 2],
+        ["Kiran Bhatt", "9000000048", 3]
+      ]
+    },
+    {
+      "key": "e_hinglish_devanagari",
+      "kind": "hinglish_devanagari_list",
+      "file": "e_hinglish_devanagari.png",
+      "title": "Guest List — Hinglish / Devanagari",
+      "language": "hi-en",
+      "header": ["नाम", "फ़ोन", "Persons"],
+      "rows": [
+        ["आरव शर्मा", "+91 90000 00049", 2],
+        ["सुनीता मेहता", "9000000050", 4],
+        ["रोहन कपूर", "+91-90000-00051", 1],
+        ["प्रिया नायर", "90000 00052", 2],
+        ["Sharma Parivaar", "9000000053", 5],
+        ["Verma Ji", "+91 90000 00054", 2],
+        ["करण मल्होत्रा", "90000-00055", 1],
+        ["दिव्या पटेल", "9000000056", 3],
+        ["Gupta Family", "+91-90000-00057", 4],
+        ["अर्जुन रेड्डी", "90000 00058", 2],
+        ["नीता जोशी", "+91 90000 00059", 1],
+        ["Yadav Parivar", "9000000060", 3]
+      ]
+    },
+    {
+      "key": "f_handwritten",
+      "kind": "handwritten_note_photo",
+      "file": "f_handwritten.jpg",
+      "title": "Handwritten guest note (synthetic)",
+      "language": "en",
+      "header": ["Name", "Phone", "Persons"],
+      "rows": [
+        ["Suman Devi", "+91 90000 00061", 2],
+        ["Rameshwar Prasad", "9000000062", 4],
+        ["Anil Kumar", "+91-90000-00063", 1],
+        ["Meena Kumari", "90000 00064", 3],
+        ["Sunil Yadav", "9000000065", 2],
+        ["Poonam Rani", "+91 90000 00066", 4],
+        ["Dinesh Sahu", "90000-00067", 1],
+        ["Kavita Devi", "9000000068", 2],
+        ["Manish Tiwari", "+91-90000-00069", 5],
+        ["Reena Gupta", "90000 00070", 2],
+        ["Pankaj Jha", "+91 90000 00071", 1],
+        ["Sita Ram", "9000000072", 3]
+      ]
+    }
+  ]
+}

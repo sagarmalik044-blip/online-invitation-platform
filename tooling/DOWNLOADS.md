@@ -173,3 +173,27 @@ Notes:
 - Only the OpenTofu binary (row 22) is required to run `tofu fmt` / `tofu validate`; the
   providers are required for `validate` because it type-checks against their schemas.
 
+## EXT-1 import-extract dependencies (2026-12-15, card `t_65ba3a22`)
+
+New npm packages added to `@inv/core` for the guest-list extraction module
+(`packages/core/src/modules/import-extract/`), installed with
+`pnpm --filter @inv/core add --save-exact --offline libphonenumber-js@1.13.18 pdfjs-dist@6.5.438 zod@4.6.7`
+(exact pins in `packages/core/package.json`, locked in `pnpm-lock.yaml`; same versions the
+OCR-SPIKE-1 measured). Licence read from the installed package; Windows Defender
+`MpCmdRun.exe -Scan -ScanType 3 -File <dir> -DisableRemediation` → "found no threats" for each
+installed directory.
+
+| # | Package | Version | Source | Licence (read from the installed package) | Integrity (pnpm-lock sha512) | Scan | Purpose |
+|---|---|---|---|---|---|---|---|
+| 28 | `libphonenumber-js` | 1.13.18 | `https://registry.npmjs.org/libphonenumber-js` | **MIT** — `LICENSE`, "Copyright (c) 2016 @catamphetamine", full MIT text | `sha512-2Llz3WJHYERXg0S23G9oSK2FX2eVDwjJlNiCaujI7CPedP44tFfChBv6f63hzuHQJnkIXoMOxQZ0M+XmEKjc3Q==` | `MpCmdRun -ScanType 3 -File …\.pnpm\libphonenumber-js@1.13.18\node_modules\libphonenumber-js` → "found no threats" | ADR-011 §2: phone normalisation IN → E.164 (never a model) |
+| 29 | `pdfjs-dist` | 6.5.438 | `https://registry.npmjs.org/pdfjs-dist` | **Apache-2.0** — `LICENSE`, "Apache License Version 2.0, January 2004" | `sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==` | `…\.pnpm\pdfjs-dist@6.5.438\node_modules\pdfjs-dist` → "found no threats" | PDF text layer first (deterministic, no OCR); legacy build used in Node |
+| 30 | `@napi-rs/canvas` (optional dependency of `pdfjs-dist`) | 1.2.1 | `https://registry.npmjs.org/@napi-rs/canvas` | **MIT** — `LICENSE`, "Copyright (c) 2020 lynweklm@gmail.com" | `sha512-dTFJYKi4eE9Yr9FlLi7hN/Q+15VVmpnA1HrKkTzGQuWiVw5MWBL2reLXAaXUMENmzKxtlqYCtCp1NIeQqx+uEA==` | `…\.pnpm\@napi-rs+canvas@1.2.1\…` and `…\@napi-rs+canvas-win32-x64-msvc@1.2.1\…` → "found no threats" | optional `pdfjs-dist` dependency (installed; **not called** by this module — text extraction only) |
+| 31 | `@napi-rs/canvas-win32-x64-msvc` (platform binary of #30) | 1.2.1 | `https://registry.npmjs.org/@napi-rs/canvas-win32-x64-msvc` | **MIT** (same `@napi-rs/canvas` package licence) | `sha512-oPzPLrFlox/NAcqVVT8mHaXF0FsQ2XXX3nWy/l5yV/NksxBf9V/nnCes+O5fz+xzzwDNVjL5EOk7+siz5HmfCA==` | as #30 → "found no threats" | win32-x64 optional binary for #30 |
+
+`zod` 4.6.7 (MIT) was already a workspace dependency (contracts/api/worker); EXT-1 only added
+it as a direct dependency of `@inv/core` — no new package. The OCR binaries are **not** npm
+dependencies; their manifest rows (Tesseract 5.4.0 UB-Mannheim installer + `tessdata_best`
+packs, plus poppler `pdftoppm` 24.04.0) are in `tests/spikes/ocr/DOWNLOADS.md` rows 1–8 and
+the deployment-image install is documented in `docs/ai/IMPORT-EXTRACT.md` §5.
+`pnpm license:check` sees only allowlisted licences for #28–#31.
+

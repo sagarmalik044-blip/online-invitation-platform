@@ -1,0 +1,9 @@
+[
+  {
+    "sample": "a_typed_pdf_ocrcheck",
+    "image": "C:/Users/sagar/Downloads/New folder/tests/spikes/ocr/evidence/pages/a_typed_pdf.png",
+    "tesseract_lang": "eng",
+    "easyocr_langs": ["en"],
+    "paddle_lang": "en"
+  }
+]

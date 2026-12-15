@@ -31,7 +31,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
-    "@lhci/cli": "0.16.1",
+    "@lhci/cli": "0.17.0",
     "@playwright/test": "1.65.2",
     "@types/node": "24.19.4",
     "dependency-cruiser": "18.9.0",
@@ -48,6 +48,15 @@
     "onlyBuiltDependencies": [
       "@prisma/engines",
       "prisma"
-    ]
+    ],
+    "overrides": {
+      "@better-auth/cli>better-auth": "1.7.30",
+      "@better-auth/cli>@better-auth/core": "1.7.30",
+      "@better-auth/cli>@better-auth/telemetry": "1.7.30",
+      "@better-auth/cli>@better-auth/utils": "0.5.2",
+      "@better-auth/cli>drizzle-orm": "0.45.4",
+      "@prisma/config>effect": "3.22.6",
+      "lodash": "4.18.1"
+    }
   }
 }

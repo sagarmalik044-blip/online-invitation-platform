@@ -1,0 +1,105 @@
+{
+  "sample": "c_printed_photo",
+  "file": "c_printed_photo.jpg",
+  "kind": "printed_paper_photo_angle",
+  "synthetic": true,
+  "required_fields": [
+    "name",
+    "phone"
+  ],
+  "optional_fields": [
+    "persons"
+  ],
+  "language": "en",
+  "header_row": [
+    "Name",
+    "Phone",
+    "Persons"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "name": "Deepak Chauhan",
+      "phone_e164": "+919000000025",
+      "phone_printed": "+91 90000 00025",
+      "persons": 2
+    },
+    {
+      "id": 2,
+      "name": "Rekha Sinha",
+      "phone_e164": "+919000000026",
+      "phone_printed": "9000000026",
+      "persons": 3
+    },
+    {
+      "id": 3,
+      "name": "Imran Qureshi",
+      "phone_e164": "+919000000027",
+      "phone_printed": "+91-90000-00027",
+      "persons": 1
+    },
+    {
+      "id": 4,
+      "name": "Farah Khan",
+      "phone_e164": "+919000000028",
+      "phone_printed": "90000 00028",
+      "persons": 4
+    },
+    {
+      "id": 5,
+      "name": "Rohit Shetty",
+      "phone_e164": "+919000000029",
+      "phone_printed": "9000000029",
+      "persons": 2
+    },
+    {
+      "id": 6,
+      "name": "Meera Krishnan",
+      "phone_e164": "+919000000030",
+      "phone_printed": "+91 90000 00030",
+      "persons": 3
+    },
+    {
+      "id": 7,
+      "name": "Ajay Gautam",
+      "phone_e164": "+919000000031",
+      "phone_printed": "90000-00031",
+      "persons": 1
+    },
+    {
+      "id": 8,
+      "name": "Pankaj Dubey",
+      "phone_e164": "+919000000032",
+      "phone_printed": "9000000032",
+      "persons": 5
+    },
+    {
+      "id": 9,
+      "name": "Sarita Kumari",
+      "phone_e164": "+919000000033",
+      "phone_printed": "+91-90000-00033",
+      "persons": 2
+    },
+    {
+      "id": 10,
+      "name": "Vinod Agarwal",
+      "phone_e164": "+919000000034",
+      "phone_printed": "90000 00034",
+      "persons": 3
+    },
+    {
+      "id": 11,
+      "name": "Nisha Pandey",
+      "phone_e164": "+919000000035",
+      "phone_printed": "+91 90000 00035",
+      "persons": 2
+    },
+    {
+      "id": 12,
+      "name": "Tarun Bhatia",
+      "phone_e164": "+919000000036",
+      "phone_printed": "9000000036",
+      "persons": 1
+    }
+  ]
+}

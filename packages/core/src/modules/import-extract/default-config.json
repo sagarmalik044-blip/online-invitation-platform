@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "caps": {
+    "maxBytes": 15728640,
+    "maxPages": 20,
+    "maxRows": 5000
+  },
+  "formats": {
+    "allowedExtensions": [".pdf", ".png", ".jpg", ".jpeg"],
+    "extensionKinds": {
+      ".pdf": "pdf",
+      ".png": "png",
+      ".jpg": "jpeg",
+      ".jpeg": "jpeg"
+    },
+    "signaturesHex": {
+      "pdf": "25504446",
+      "png": "89504e470d0a1a0a",
+      "jpeg": "ffd8ff"
+    }
+  },
+  "timeouts": {
+    "requestMs": 30000,
+    "ocrJobMs": 15000,
+    "poolAcquireMs": 5000,
+    "pdfTextLayerMs": 10000,
+    "pdfRasterMs": 10000,
+    "workerStartMs": 20000
+  },
+  "pdf": {
+    "textLayer": {
+      "minCharsPerPage": 20,
+      "fallbackFontHeightPx": 12,
+      "widthFallbackFactor": 0.5
+    },
+    "raster": {
+      "bin": "pdftoppm",
+      "dpi": 150,
+      "format": "png"
+    }
+  },
+  "ocr": {
+    "bin": "tesseract",
+    "tessdataDir": "",
+    "languages": ["eng", "hin"],
+    "psm": 6,
+    "ompThreadLimit": 1,
+    "extraArgs": [],
+    "maxStdoutBytes": 33554432,
+    "inputErrorPattern": "Error during processing|cannot read input file|Unsupported|Leptonica Error|libpng error|JPEG datastream|Premature end|Error in pixRead"
+  },
+  "geometry": {
+    "defaultLineHeightPx": 20,
+    "skew": {
+      "minPairs": 5,
+      "minPairHorizontalGapFactor": 1.0,
+      "overlapSlackPx": 4,
+      "dySlackDxFactor": 0.13,
+      "dySlackHeightFactor": 0.35,
+      "maxAbsSlope": 0.13,
+      "deadbandSlope": 0.012
+    },
+    "clustering": {
+      "lineToleranceHeightFactor": 0.55,
+      "clusterLinkFactor": 0.75
+    }
+  },
+  "phone": {
+    "country": "IN",
+    "countryCode": "91",
+    "nationalLength": 10,
+    "trunkPrefix": "0",
+    "regex": "(?<!\\d)(?:\\+?91[\\s.\\-]?)?0?[6-9](?:[\\s.\\-]?\\d){9}(?!\\d)",
+    "regexFlags": "g",
+    "garbledRegex": "\\d[\\d\\s\\-–—]{6,}\\d",
+    "minGarbledDigits": 8
+  },
+  "name": {
+    "maxLength": 64,
+    "stripIterations": 3,
+    "headerWords": [
+      "name",
+      "phone",
+      "persons",
+      "person",
+      "mobile",
+      "number",
+      "count",
+      "नाम",
+      "फोन",
+      "फ़ोन",
+      "नम्बर",
+      "नंबर"
+    ],
+    "patterns": {
+      "leadingBullets": "^[\\s•·*\\-–—]+",
+      "leadingSerial": "^\\(?\\d{1,3}\\)?[.):\\-–—]\\s*",
+      "leadingSerialSpace": "^\\d{1,3}\\s+(?=\\p{L})",
+      "trailingSeparators": "[\\s\\-–—:|,;/]+$",
+      "edgeQuotes": "^[\\s\"'`“”‘’]+|[\\s\"'`“”‘’]+$"
+    }
+  },
+  "persons": {
+    "min": 1,
+    "max": 99,
+    "parenthesisedRegex": "\\((\\d{1,2})\\)",
+    "trailingRegex": "^(?:[|:\\-–—,.]|\\()?\\s*(\\d{1,2})\\s*\\)?\\s*[.)]?$"
+  },
+  "dedupe": {
+    "enabled": true
+  },
+  "classification": {
+    "handwritten": {
+      "minCandidateRows": 3,
+      "minValidPhoneRatio": 0.5,
+      "minMeanWordConfidence": 0.8
+    },
+    "row": {
+      "minConfidence": 0.6
+    }
+  },
+  "pool": {
+    "size": 4,
+    "maxQueue": 64,
+    "warmup": {
+      "enabled": true,
+      "width": 64,
+      "height": 32
+    },
+    "autoscale": {
+      "saturationHighWatermark": 0.8,
+      "pressureSamplesToSignal": 8,
+      "signalCooldownMs": 10000,
+      "maxSlots": 16,
+      "nodeQueueDepthThreshold": 8
+    }
+  }
+}

@@ -18,10 +18,11 @@ import { authModelOptions } from '../src/auth/model.ts';
  * `packages/db/prisma/schema.prisma` by hand (relations to `users` are flattened to scalar
  * columns because the 139-model `User` model is parity-locked and may not gain back-relations).
  *
- * The pinned CLI is 1.4.21, the newest published @better-auth/cli (runtime better-auth is
- * 1.7.30). The generated output is therefore checked field-by-field against the runtime's own
- * `getAuthTables` output (see the card) before it is merged; any difference is reviewed, never
- * copied blindly.
+ * The pinned CLI is 1.5.0-beta.13: stable 1.4.21/1.4.22 import `getMigrations` from
+ * `better-auth/db`, which better-auth >= 1.7 (runtime: 1.7.30) no longer exports (it moved to
+ * `better-auth/db/migration`); 1.5.0-beta.13 imports the new path. The generated output is
+ * therefore checked field-by-field against the runtime's own `getAuthTables` output (see the
+ * card) before it is merged; any difference is reviewed, never copied blindly.
  */
 
 const target = process.argv[2] ?? 'better-auth-generated.prisma';

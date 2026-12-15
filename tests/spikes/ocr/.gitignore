@@ -1,0 +1,12 @@
+# Spike-local ignores: installed runtimes, downloads and venvs are build output, never committed.
+# Samples, ground truth, scripts and text evidence ARE kept.
+engines/venv-*/
+tools/downloads/
+tools/tesseract/
+tools/tessdata_best/
+tools/easyocr-models/
+tools/paddle-models/
+node_modules/
+*.whl
+*.exe
+__pycache__/

@@ -1,0 +1,3 @@
+easyocr 1.7.2 languages: 86
+launch languages present: ['en', 'hi', 'mr', 'bn', 'ta', 'te']
+all: abq,ady,af,ang,ar,as,ava,az,be,bg,bgc,bh,bho,bn,bs,ch_sim,ch_tra,che,cs,cy,da,dar,de,en,es,et,fa,fr,ga,gom,hi,hr,hu,id,inh,is,it,ja,kbd,kn,ko,ku,la,lbe,lez,lt,lv,mah,mai,mi,mn,mni,mr,ms,mt,ne,new,nl,no,oc,pi,pl,pt,ro,rs_cyrillic,rs_latin,ru,sa,sck,sk,sl,sq,sv,sw,ta,tab,te,th,tjk,tl,tr,ug,uk,ur,uz,vi

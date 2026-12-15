@@ -1,0 +1,46 @@
+# .gitleaks.toml — InvitationHub secret-scan configuration for gitleaks 8.30.1.
+#
+# Extends the built-in default rules (none disabled) and does NOT restrict the scan to the
+# working tree: CI runs `gitleaks detect --source . --redact --verbose` on a full clone, so
+# git history stays scanned. History is not rewritten.
+#
+# Every entry below is a documented false positive — a dummy placeholder literal, never a
+# real credential. Each allowlist is AND-ed on an exact path regex + exact line regex, so a
+# real secret anywhere else (including elsewhere in the same files) still fails the scan.
+
+title = "InvitationHub gitleaks config"
+
+[extend]
+useDefault = true
+
+# 1. apps/api/scripts/better-auth-probe.mjs and better-auth-probe2.mjs existed only in
+#    commit 3b36862 (2026-12-14) and were deleted at 9716844. The 32-hex literal was a test
+#    placeholder passed as better-auth's `secret` in a throwaway probe script; it was never
+#    a real secret. History is not rewritten, so the deleted files stay in the git history
+#    and only this exact value in those two paths is allowlisted.
+[[allowlists]]
+description = "test placeholder 0123456789abcdef0123456789abcdef in the deleted better-auth probe scripts (history only, never a real secret)"
+condition = "AND"
+paths = ['''^apps/api/scripts/better-auth-probe2?\.mjs$''']
+regexTarget = "line"
+regexes = ['''0123456789abcdef0123456789abcdef''']
+
+# 2. Integration tests carry one shared dummy auth secret, each line commented
+#    "Test-only value, never a deployment secret." in all four files. Exact paths + exact
+#    literal only.
+[[allowlists]]
+description = "test-only constant integration-test-secret-0123456789abcdef in the four integration test files (never a deployment secret)"
+condition = "AND"
+paths = ['''^tests/integration/(auth|auth-flows|ceremonies|policy)\.integration\.test\.ts$''']
+regexTarget = "line"
+regexes = ['''integration-test-secret-0123456789abcdef''']
+
+# 3. infra/modules/compose_stack/variables.tf: the generic-api-key rule matches the container
+#    image placeholder "valkey/valkey:8-REPLACE_WITH_PINNED_DIGEST" because the variable name
+#    "valkey" contains the keyword "key". It is an image name, not a secret.
+[[allowlists]]
+description = "valkey image placeholder REPLACE_WITH_PINNED_DIGEST in compose_stack variables (image name, not a secret)"
+condition = "AND"
+paths = ['''^infra/modules/compose_stack/variables\.tf$''']
+regexTarget = "line"
+regexes = ['''valkey\s*=\s*"valkey/valkey:8-REPLACE_WITH_PINNED_DIGEST"''']

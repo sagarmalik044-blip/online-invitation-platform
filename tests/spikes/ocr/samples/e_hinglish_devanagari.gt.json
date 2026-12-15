@@ -1,0 +1,105 @@
+{
+  "sample": "e_hinglish_devanagari",
+  "file": "e_hinglish_devanagari.png",
+  "kind": "hinglish_devanagari_list",
+  "synthetic": true,
+  "required_fields": [
+    "name",
+    "phone"
+  ],
+  "optional_fields": [
+    "persons"
+  ],
+  "language": "hi-en",
+  "header_row": [
+    "नाम",
+    "फ़ोन",
+    "Persons"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "name": "आरव शर्मा",
+      "phone_e164": "+919000000049",
+      "phone_printed": "+91 90000 00049",
+      "persons": 2
+    },
+    {
+      "id": 2,
+      "name": "सुनीता मेहता",
+      "phone_e164": "+919000000050",
+      "phone_printed": "9000000050",
+      "persons": 4
+    },
+    {
+      "id": 3,
+      "name": "रोहन कपूर",
+      "phone_e164": "+919000000051",
+      "phone_printed": "+91-90000-00051",
+      "persons": 1
+    },
+    {
+      "id": 4,
+      "name": "प्रिया नायर",
+      "phone_e164": "+919000000052",
+      "phone_printed": "90000 00052",
+      "persons": 2
+    },
+    {
+      "id": 5,
+      "name": "Sharma Parivaar",
+      "phone_e164": "+919000000053",
+      "phone_printed": "9000000053",
+      "persons": 5
+    },
+    {
+      "id": 6,
+      "name": "Verma Ji",
+      "phone_e164": "+919000000054",
+      "phone_printed": "+91 90000 00054",
+      "persons": 2
+    },
+    {
+      "id": 7,
+      "name": "करण मल्होत्रा",
+      "phone_e164": "+919000000055",
+      "phone_printed": "90000-00055",
+      "persons": 1
+    },
+    {
+      "id": 8,
+      "name": "दिव्या पटेल",
+      "phone_e164": "+919000000056",
+      "phone_printed": "9000000056",
+      "persons": 3
+    },
+    {
+      "id": 9,
+      "name": "Gupta Family",
+      "phone_e164": "+919000000057",
+      "phone_printed": "+91-90000-00057",
+      "persons": 4
+    },
+    {
+      "id": 10,
+      "name": "अर्जुन रेड्डी",
+      "phone_e164": "+919000000058",
+      "phone_printed": "90000 00058",
+      "persons": 2
+    },
+    {
+      "id": 11,
+      "name": "नीता जोशी",
+      "phone_e164": "+919000000059",
+      "phone_printed": "+91 90000 00059",
+      "persons": 1
+    },
+    {
+      "id": 12,
+      "name": "Yadav Parivar",
+      "phone_e164": "+919000000060",
+      "phone_printed": "9000000060",
+      "persons": 3
+    }
+  ]
+}

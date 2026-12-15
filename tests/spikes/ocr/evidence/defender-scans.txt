@@ -1,0 +1,13 @@
+### Defender scans (Tue, Dec 15, 2026 12:34:28 PM)
+--- tools/downloads/tesseract-ocr-w64-setup-5.4.0.20240606.exe
+Scan finished.
+Scanning C:/Users/sagar/Downloads/New folder/tests/spikes/ocr/tools/downloads/tesseract-ocr-w64-setup-5.4.0.20240606.exe found no threats.
+--- tools/tessdata_best
+Scan finished.
+Scanning C:/Users/sagar/Downloads/New folder/tests/spikes/ocr/tools/tessdata_best found no threats.
+--- tools/easyocr-models
+Scan finished.
+Scanning C:/Users/sagar/Downloads/New folder/tests/spikes/ocr/tools/easyocr-models found no threats.
+--- tools/paddle-models
+Scan finished.
+Scanning C:/Users/sagar/Downloads/New folder/tests/spikes/ocr/tools/paddle-models found no threats.

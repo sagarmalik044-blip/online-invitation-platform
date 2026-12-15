@@ -1,0 +1,4477 @@
+{
+ "pdfjs-text-layer": {
+  "a_typed_pdf": {
+   "lines": [
+    {
+     "text": "Kavita Rao +91 90000 00012 2",
+     "x0": 60,
+     "y0": 423,
+     "x1": 506.672,
+     "y1": 435,
+     "conf": 1
+    },
+    {
+     "text": "Sanjay Verma 9000000011 4",
+     "x0": 60,
+     "y0": 449,
+     "x1": 506.672,
+     "y1": 461,
+     "conf": 1
+    },
+    {
+     "text": "Neha Joshi +91 90000 00010 3",
+     "x0": 60,
+     "y0": 475,
+     "x1": 506.672,
+     "y1": 487,
+     "conf": 1
+    },
+    {
+     "text": "Arjun Reddy 90000-00009 1",
+     "x0": 60,
+     "y0": 501,
+     "x1": 506.672,
+     "y1": 513,
+     "conf": 1
+    },
+    {
+     "text": "Divya Patel +91-90000-00008 2",
+     "x0": 60,
+     "y0": 527,
+     "x1": 506.672,
+     "y1": 539,
+     "conf": 1
+    },
+    {
+     "text": "Karan Malhotra 9000000007 5",
+     "x0": 60,
+     "y0": 553,
+     "x1": 506.672,
+     "y1": 565,
+     "conf": 1
+    },
+    {
+     "text": "Ananya Iyer +91 90000 00006 2",
+     "x0": 60,
+     "y0": 579,
+     "x1": 506.672,
+     "y1": 591,
+     "conf": 1
+    },
+    {
+     "text": "Vikram Singh 90000 00005 3",
+     "x0": 60,
+     "y0": 605,
+     "x1": 506.672,
+     "y1": 617,
+     "conf": 1
+    },
+    {
+     "text": "Priya Nair 090000 00004 2",
+     "x0": 60,
+     "y0": 631,
+     "x1": 506.672,
+     "y1": 643,
+     "conf": 1
+    },
+    {
+     "text": "Rohan Kapoor +91-90000-00003 1",
+     "x0": 60,
+     "y0": 657,
+     "x1": 506.672,
+     "y1": 669,
+     "conf": 1
+    },
+    {
+     "text": "Sunita Sharma 9000000002 4",
+     "x0": 60,
+     "y0": 683,
+     "x1": 506.672,
+     "y1": 695,
+     "conf": 1
+    },
+    {
+     "text": "Aarav Mehta +91 90000 00001 2",
+     "x0": 60,
+     "y0": 709,
+     "x1": 506.672,
+     "y1": 721,
+     "conf": 1
+    },
+    {
+     "text": "Name Phone Persons",
+     "x0": 60,
+     "y0": 735,
+     "x1": 547.352,
+     "y1": 747,
+     "conf": 1
+    },
+    {
+     "text": "Synthetic test data only - OCR-SPIKE-1 (card t_e231ee78)",
+     "x0": 60,
+     "y0": 772,
+     "x1": 320.67,
+     "y1": 782,
+     "conf": 1
+    },
+    {
+     "text": "Guest List — Typed PDF (text layer)",
+     "x0": 60,
+     "y0": 790,
+     "x1": 332.0640000000001,
+     "y1": 806,
+     "conf": 1
+    }
+   ],
+   "rows": [
+    {
+     "name": "Kavita Rao",
+     "phone_raw": "+91 90000 00012",
+     "phone_e164": "+919000000012",
+     "persons": 2,
+     "raw_line": "Kavita Rao +91 90000 00012 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Sanjay Verma",
+     "phone_raw": "9000000011",
+     "phone_e164": "+919000000011",
+     "persons": 4,
+     "raw_line": "Sanjay Verma 9000000011 4",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Neha Joshi",
+     "phone_raw": "+91 90000 00010",
+     "phone_e164": "+919000000010",
+     "persons": 3,
+     "raw_line": "Neha Joshi +91 90000 00010 3",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Arjun Reddy",
+     "phone_raw": "90000-00009",
+     "phone_e164": "+919000000009",
+     "persons": 1,
+     "raw_line": "Arjun Reddy 90000-00009 1",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Divya Patel",
+     "phone_raw": "+91-90000-00008",
+     "phone_e164": "+919000000008",
+     "persons": 2,
+     "raw_line": "Divya Patel +91-90000-00008 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Karan Malhotra",
+     "phone_raw": "9000000007",
+     "phone_e164": "+919000000007",
+     "persons": 5,
+     "raw_line": "Karan Malhotra 9000000007 5",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Ananya Iyer",
+     "phone_raw": "+91 90000 00006",
+     "phone_e164": "+919000000006",
+     "persons": 2,
+     "raw_line": "Ananya Iyer +91 90000 00006 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Vikram Singh",
+     "phone_raw": "90000 00005",
+     "phone_e164": "+919000000005",
+     "persons": 3,
+     "raw_line": "Vikram Singh 90000 00005 3",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Priya Nair",
+     "phone_raw": "090000 00004",
+     "phone_e164": "+919000000004",
+     "persons": 2,
+     "raw_line": "Priya Nair 090000 00004 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Rohan Kapoor",
+     "phone_raw": "+91-90000-00003",
+     "phone_e164": "+919000000003",
+     "persons": 1,
+     "raw_line": "Rohan Kapoor +91-90000-00003 1",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Sunita Sharma",
+     "phone_raw": "9000000002",
+     "phone_e164": "+919000000002",
+     "persons": 4,
+     "raw_line": "Sunita Sharma 9000000002 4",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Aarav Mehta",
+     "phone_raw": "+91 90000 00001",
+     "phone_e164": "+919000000001",
+     "persons": 2,
+     "raw_line": "Aarav Mehta +91 90000 00001 2",
+     "confidence": null,
+     "line_conf": 1
+    }
+   ]
+  }
+ },
+ "tesseract": {
+  "a_typed_pdf": {
+   "lines": [
+    {
+     "text": "Kavita Rao +91 90000 00012 2",
+     "x0": 60,
+     "y0": 423,
+     "x1": 506.672,
+     "y1": 435,
+     "conf": 1
+    },
+    {
+     "text": "Sanjay Verma 9000000011 4",
+     "x0": 60,
+     "y0": 449,
+     "x1": 506.672,
+     "y1": 461,
+     "conf": 1
+    },
+    {
+     "text": "Neha Joshi +91 90000 00010 3",
+     "x0": 60,
+     "y0": 475,
+     "x1": 506.672,
+     "y1": 487,
+     "conf": 1
+    },
+    {
+     "text": "Arjun Reddy 90000-00009 1",
+     "x0": 60,
+     "y0": 501,
+     "x1": 506.672,
+     "y1": 513,
+     "conf": 1
+    },
+    {
+     "text": "Divya Patel +91-90000-00008 2",
+     "x0": 60,
+     "y0": 527,
+     "x1": 506.672,
+     "y1": 539,
+     "conf": 1
+    },
+    {
+     "text": "Karan Malhotra 9000000007 5",
+     "x0": 60,
+     "y0": 553,
+     "x1": 506.672,
+     "y1": 565,
+     "conf": 1
+    },
+    {
+     "text": "Ananya Iyer +91 90000 00006 2",
+     "x0": 60,
+     "y0": 579,
+     "x1": 506.672,
+     "y1": 591,
+     "conf": 1
+    },
+    {
+     "text": "Vikram Singh 90000 00005 3",
+     "x0": 60,
+     "y0": 605,
+     "x1": 506.672,
+     "y1": 617,
+     "conf": 1
+    },
+    {
+     "text": "Priya Nair 090000 00004 2",
+     "x0": 60,
+     "y0": 631,
+     "x1": 506.672,
+     "y1": 643,
+     "conf": 1
+    },
+    {
+     "text": "Rohan Kapoor +91-90000-00003 1",
+     "x0": 60,
+     "y0": 657,
+     "x1": 506.672,
+     "y1": 669,
+     "conf": 1
+    },
+    {
+     "text": "Sunita Sharma 9000000002 4",
+     "x0": 60,
+     "y0": 683,
+     "x1": 506.672,
+     "y1": 695,
+     "conf": 1
+    },
+    {
+     "text": "Aarav Mehta +91 90000 00001 2",
+     "x0": 60,
+     "y0": 709,
+     "x1": 506.672,
+     "y1": 721,
+     "conf": 1
+    },
+    {
+     "text": "Name Phone Persons",
+     "x0": 60,
+     "y0": 735,
+     "x1": 547.352,
+     "y1": 747,
+     "conf": 1
+    },
+    {
+     "text": "Synthetic test data only - OCR-SPIKE-1 (card t_e231ee78)",
+     "x0": 60,
+     "y0": 772,
+     "x1": 320.67,
+     "y1": 782,
+     "conf": 1
+    },
+    {
+     "text": "Guest List — Typed PDF (text layer)",
+     "x0": 60,
+     "y0": 790,
+     "x1": 332.0640000000001,
+     "y1": 806,
+     "conf": 1
+    }
+   ],
+   "rows": [
+    {
+     "name": "Kavita Rao",
+     "phone_raw": "+91 90000 00012",
+     "phone_e164": "+919000000012",
+     "persons": 2,
+     "raw_line": "Kavita Rao +91 90000 00012 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Sanjay Verma",
+     "phone_raw": "9000000011",
+     "phone_e164": "+919000000011",
+     "persons": 4,
+     "raw_line": "Sanjay Verma 9000000011 4",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Neha Joshi",
+     "phone_raw": "+91 90000 00010",
+     "phone_e164": "+919000000010",
+     "persons": 3,
+     "raw_line": "Neha Joshi +91 90000 00010 3",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Arjun Reddy",
+     "phone_raw": "90000-00009",
+     "phone_e164": "+919000000009",
+     "persons": 1,
+     "raw_line": "Arjun Reddy 90000-00009 1",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Divya Patel",
+     "phone_raw": "+91-90000-00008",
+     "phone_e164": "+919000000008",
+     "persons": 2,
+     "raw_line": "Divya Patel +91-90000-00008 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Karan Malhotra",
+     "phone_raw": "9000000007",
+     "phone_e164": "+919000000007",
+     "persons": 5,
+     "raw_line": "Karan Malhotra 9000000007 5",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Ananya Iyer",
+     "phone_raw": "+91 90000 00006",
+     "phone_e164": "+919000000006",
+     "persons": 2,
+     "raw_line": "Ananya Iyer +91 90000 00006 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Vikram Singh",
+     "phone_raw": "90000 00005",
+     "phone_e164": "+919000000005",
+     "persons": 3,
+     "raw_line": "Vikram Singh 90000 00005 3",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Priya Nair",
+     "phone_raw": "090000 00004",
+     "phone_e164": "+919000000004",
+     "persons": 2,
+     "raw_line": "Priya Nair 090000 00004 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Rohan Kapoor",
+     "phone_raw": "+91-90000-00003",
+     "phone_e164": "+919000000003",
+     "persons": 1,
+     "raw_line": "Rohan Kapoor +91-90000-00003 1",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Sunita Sharma",
+     "phone_raw": "9000000002",
+     "phone_e164": "+919000000002",
+     "persons": 4,
+     "raw_line": "Sunita Sharma 9000000002 4",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Aarav Mehta",
+     "phone_raw": "+91 90000 00001",
+     "phone_e164": "+919000000001",
+     "persons": 2,
+     "raw_line": "Aarav Mehta +91 90000 00001 2",
+     "confidence": null,
+     "line_conf": 1
+    }
+   ]
+  },
+  "b_scanned_pdf": {
+   "lines": [
+    {
+     "text": "Guest List — Scanned PDF (image only)",
+     "x0": 102,
+     "y0": 118,
+     "x1": 932,
+     "y1": 159,
+     "conf": 0.9460428571428572
+    },
+    {
+     "text": "Synthetic test data only - OCR-SPIKE-1 (card t_e231ee78)",
+     "x0": 101,
+     "y0": 180,
+     "x1": 722,
+     "y1": 202,
+     "conf": 0.93595
+    },
+    {
+     "text": "Name Phone Persons",
+     "x0": 102,
+     "y0": 296,
+     "x1": 1084,
+     "y1": 321,
+     "conf": 0.9617999999999999
+    },
+    {
+     "text": "Mohan Deshmukh +91 90000 00013 3",
+     "x0": 102,
+     "y0": 381,
+     "x1": 968,
+     "y1": 405,
+     "conf": 0.9224333333333332
+    },
+    {
+     "text": "Lakshmi Menon 9000000014 2",
+     "x0": 102,
+     "y0": 459,
+     "x1": 968,
+     "y1": 483,
+     "conf": 0.96305
+    },
+    {
+     "text": "Rahul Bansal +91-90000-00015 4",
+     "x0": 102,
+     "y0": 537,
+     "x1": 968,
+     "y1": 562,
+     "conf": 0.954
+    },
+    {
+     "text": "Pooja Bhatt 90000 00016 1",
+     "x0": 102,
+     "y0": 615,
+     "x1": 963,
+     "y1": 646,
+     "conf": 0.9652999999999998
+    },
+    {
+     "text": "Suresh Gupta 9000000017 2",
+     "x0": 102,
+     "y0": 693,
+     "x1": 968,
+     "y1": 725,
+     "conf": 0.965475
+    },
+    {
+     "text": "Ritu Chawla +91 90000 00018 5",
+     "x0": 102,
+     "y0": 771,
+     "x1": 968,
+     "y1": 796,
+     "conf": 0.9258166666666666
+    },
+    {
+     "text": "Amit Tiwari 90000-00019 2",
+     "x0": 100,
+     "y0": 849,
+     "x1": 968,
+     "y1": 874,
+     "conf": 0.9674499999999999
+    },
+    {
+     "text": "Sneha Kulkarni 9000000020 1",
+     "x0": 102,
+     "y0": 927,
+     "x1": 963,
+     "y1": 952,
+     "conf": 0.960275
+    },
+    {
+     "text": "Manoj Yadav +91-90000-00021 3",
+     "x0": 102,
+     "y0": 1005,
+     "x1": 968,
+     "y1": 1037,
+     "conf": 0.9506749999999999
+    },
+    {
+     "text": "Geeta Pillai 90000 00022 2",
+     "x0": 102,
+     "y0": 1083,
+     "x1": 968,
+     "y1": 1108,
+     "conf": 0.95404
+    },
+    {
+     "text": "Nikhil Saxena +91 90000 00023 4",
+     "x0": 102,
+     "y0": 1161,
+     "x1": 968,
+     "y1": 1186,
+     "conf": 0.9541166666666667
+    },
+    {
+     "text": "Shweta Mishra 9000000024 2",
+     "x0": 102,
+     "y0": 1239,
+     "x1": 968,
+     "y1": 1264,
+     "conf": 0.965725
+    }
+   ],
+   "rows": [
+    {
+     "name": "Mohan Deshmukh",
+     "phone_raw": "+91 90000 00013",
+     "phone_e164": "+919000000013",
+     "persons": 3,
+     "raw_line": "Mohan Deshmukh +91 90000 00013 3",
+     "confidence": null,
+     "line_conf": 0.9224333333333332
+    },
+    {
+     "name": "Lakshmi Menon",
+     "phone_raw": "9000000014",
+     "phone_e164": "+919000000014",
+     "persons": 2,
+     "raw_line": "Lakshmi Menon 9000000014 2",
+     "confidence": null,
+     "line_conf": 0.96305
+    },
+    {
+     "name": "Rahul Bansal",
+     "phone_raw": "+91-90000-00015",
+     "phone_e164": "+919000000015",
+     "persons": 4,
+     "raw_line": "Rahul Bansal +91-90000-00015 4",
+     "confidence": null,
+     "line_conf": 0.954
+    },
+    {
+     "name": "Pooja Bhatt",
+     "phone_raw": "90000 00016",
+     "phone_e164": "+919000000016",
+     "persons": 1,
+     "raw_line": "Pooja Bhatt 90000 00016 1",
+     "confidence": null,
+     "line_conf": 0.9652999999999998
+    },
+    {
+     "name": "Suresh Gupta",
+     "phone_raw": "9000000017",
+     "phone_e164": "+919000000017",
+     "persons": 2,
+     "raw_line": "Suresh Gupta 9000000017 2",
+     "confidence": null,
+     "line_conf": 0.965475
+    },
+    {
+     "name": "Ritu Chawla",
+     "phone_raw": "+91 90000 00018",
+     "phone_e164": "+919000000018",
+     "persons": 5,
+     "raw_line": "Ritu Chawla +91 90000 00018 5",
+     "confidence": null,
+     "line_conf": 0.9258166666666666
+    },
+    {
+     "name": "Amit Tiwari",
+     "phone_raw": "90000-00019",
+     "phone_e164": "+919000000019",
+     "persons": 2,
+     "raw_line": "Amit Tiwari 90000-00019 2",
+     "confidence": null,
+     "line_conf": 0.9674499999999999
+    },
+    {
+     "name": "Sneha Kulkarni",
+     "phone_raw": "9000000020",
+     "phone_e164": "+919000000020",
+     "persons": 1,
+     "raw_line": "Sneha Kulkarni 9000000020 1",
+     "confidence": null,
+     "line_conf": 0.960275
+    },
+    {
+     "name": "Manoj Yadav",
+     "phone_raw": "+91-90000-00021",
+     "phone_e164": "+919000000021",
+     "persons": 3,
+     "raw_line": "Manoj Yadav +91-90000-00021 3",
+     "confidence": null,
+     "line_conf": 0.9506749999999999
+    },
+    {
+     "name": "Geeta Pillai",
+     "phone_raw": "90000 00022",
+     "phone_e164": "+919000000022",
+     "persons": 2,
+     "raw_line": "Geeta Pillai 90000 00022 2",
+     "confidence": null,
+     "line_conf": 0.95404
+    },
+    {
+     "name": "Nikhil Saxena",
+     "phone_raw": "+91 90000 00023",
+     "phone_e164": "+919000000023",
+     "persons": 4,
+     "raw_line": "Nikhil Saxena +91 90000 00023 4",
+     "confidence": null,
+     "line_conf": 0.9541166666666667
+    },
+    {
+     "name": "Shweta Mishra",
+     "phone_raw": "9000000024",
+     "phone_e164": "+919000000024",
+     "persons": 2,
+     "raw_line": "Shweta Mishra 9000000024 2",
+     "confidence": null,
+     "line_conf": 0.965725
+    }
+   ]
+  },
+  "c_printed_photo": {
+   "lines": [
+    {
+     "text": "Guest List — Printed Paper Photo",
+     "x0": 260,
+     "y0": 177,
+     "x1": 1207,
+     "y1": 278,
+     "conf": 0.9532166666666667
+    },
+    {
+     "text": "Synthetic test data only - OCR-SPIKE-1 (sang t_e231ee78)",
+     "x0": 255,
+     "y0": 243,
+     "x1": 1026,
+     "y1": 316,
+     "conf": 0.7940125
+    },
+    {
+     "text": "Name Phone Persons",
+     "x0": 249,
+     "y0": 326,
+     "x1": 1489,
+     "y1": 436,
+     "conf": 0.9593333333333334
+    },
+    {
+     "text": "Deepak Chauhan +91 90000 00025 2",
+     "x0": 243,
+     "y0": 419,
+     "x1": 1322,
+     "y1": 522,
+     "conf": 0.9164499999999999
+    },
+    {
+     "text": "Rekha Sinha 9000000026 3",
+     "x0": 235,
+     "y0": 517,
+     "x1": 1316,
+     "y1": 619,
+     "conf": 0.9615750000000001
+    },
+    {
+     "text": "Imran Qureshi +91-90000-00027 1",
+     "x0": 229,
+     "y0": 614,
+     "x1": 1305,
+     "y1": 717,
+     "conf": 0.924925
+    },
+    {
+     "text": "Farah Khan 90000 00028 4",
+     "x0": 221,
+     "y0": 712,
+     "x1": 1306,
+     "y1": 815,
+     "conf": 0.9467399999999999
+    },
+    {
+     "text": "Rohit Shetty 9000000029 2",
+     "x0": 213,
+     "y0": 812,
+     "x1": 1301,
+     "y1": 915,
+     "conf": 0.961475
+    },
+    {
+     "text": "Meera Krishnan +91 90000 00030 3",
+     "x0": 206,
+     "y0": 911,
+     "x1": 1296,
+     "y1": 1014,
+     "conf": 0.9438333333333332
+    },
+    {
+     "text": "Ajay Gautam 90000-00031 1",
+     "x0": 195,
+     "y0": 1011,
+     "x1": 1285,
+     "y1": 1113,
+     "conf": 0.964925
+    },
+    {
+     "text": "Pankaj Dubey 9000000032 5",
+     "x0": 191,
+     "y0": 1106,
+     "x1": 1286,
+     "y1": 1213,
+     "conf": 0.93455
+    },
+    {
+     "text": "Sarita Kumari +91-90000-00033 2",
+     "x0": 183,
+     "y0": 1211,
+     "x1": 1281,
+     "y1": 1314,
+     "conf": 0.949525
+    },
+    {
+     "text": "Vinod Agarwal 90000 00034 3",
+     "x0": 175,
+     "y0": 1311,
+     "x1": 1275,
+     "y1": 1415,
+     "conf": 0.9632800000000001
+    },
+    {
+     "text": "Nisha Pandey +91 90000 00035 2",
+     "x0": 168,
+     "y0": 1413,
+     "x1": 1270,
+     "y1": 1517,
+     "conf": 0.9098833333333333
+    },
+    {
+     "text": "Tarun Bhatia 9000000036 1",
+     "x0": 161,
+     "y0": 1514,
+     "x1": 1259,
+     "y1": 1618,
+     "conf": 0.9642249999999999
+    }
+   ],
+   "rows": [
+    {
+     "name": "Deepak Chauhan",
+     "phone_raw": "+91 90000 00025",
+     "phone_e164": "+919000000025",
+     "persons": 2,
+     "raw_line": "Deepak Chauhan +91 90000 00025 2",
+     "confidence": null,
+     "line_conf": 0.9164499999999999
+    },
+    {
+     "name": "Rekha Sinha",
+     "phone_raw": "9000000026",
+     "phone_e164": "+919000000026",
+     "persons": 3,
+     "raw_line": "Rekha Sinha 9000000026 3",
+     "confidence": null,
+     "line_conf": 0.9615750000000001
+    },
+    {
+     "name": "Imran Qureshi",
+     "phone_raw": "+91-90000-00027",
+     "phone_e164": "+919000000027",
+     "persons": 1,
+     "raw_line": "Imran Qureshi +91-90000-00027 1",
+     "confidence": null,
+     "line_conf": 0.924925
+    },
+    {
+     "name": "Farah Khan",
+     "phone_raw": "90000 00028",
+     "phone_e164": "+919000000028",
+     "persons": 4,
+     "raw_line": "Farah Khan 90000 00028 4",
+     "confidence": null,
+     "line_conf": 0.9467399999999999
+    },
+    {
+     "name": "Rohit Shetty",
+     "phone_raw": "9000000029",
+     "phone_e164": "+919000000029",
+     "persons": 2,
+     "raw_line": "Rohit Shetty 9000000029 2",
+     "confidence": null,
+     "line_conf": 0.961475
+    },
+    {
+     "name": "Meera Krishnan",
+     "phone_raw": "+91 90000 00030",
+     "phone_e164": "+919000000030",
+     "persons": 3,
+     "raw_line": "Meera Krishnan +91 90000 00030 3",
+     "confidence": null,
+     "line_conf": 0.9438333333333332
+    },
+    {
+     "name": "Ajay Gautam",
+     "phone_raw": "90000-00031",
+     "phone_e164": "+919000000031",
+     "persons": 1,
+     "raw_line": "Ajay Gautam 90000-00031 1",
+     "confidence": null,
+     "line_conf": 0.964925
+    },
+    {
+     "name": "Pankaj Dubey",
+     "phone_raw": "9000000032",
+     "phone_e164": "+919000000032",
+     "persons": 5,
+     "raw_line": "Pankaj Dubey 9000000032 5",
+     "confidence": null,
+     "line_conf": 0.93455
+    },
+    {
+     "name": "Sarita Kumari",
+     "phone_raw": "+91-90000-00033",
+     "phone_e164": "+919000000033",
+     "persons": 2,
+     "raw_line": "Sarita Kumari +91-90000-00033 2",
+     "confidence": null,
+     "line_conf": 0.949525
+    },
+    {
+     "name": "Vinod Agarwal",
+     "phone_raw": "90000 00034",
+     "phone_e164": "+919000000034",
+     "persons": 3,
+     "raw_line": "Vinod Agarwal 90000 00034 3",
+     "confidence": null,
+     "line_conf": 0.9632800000000001
+    },
+    {
+     "name": "Nisha Pandey",
+     "phone_raw": "+91 90000 00035",
+     "phone_e164": "+919000000035",
+     "persons": 2,
+     "raw_line": "Nisha Pandey +91 90000 00035 2",
+     "confidence": null,
+     "line_conf": 0.9098833333333333
+    },
+    {
+     "name": "Tarun Bhatia",
+     "phone_raw": "9000000036",
+     "phone_e164": "+919000000036",
+     "persons": 1,
+     "raw_line": "Tarun Bhatia 9000000036 1",
+     "confidence": null,
+     "line_conf": 0.9642249999999999
+    }
+   ]
+  },
+  "d_whatsapp": {
+   "lines": [
+    {
+     "text": "Sharma Family Wedding",
+     "x0": 38,
+     "y0": 46,
+     "x1": 495,
+     "y1": 88,
+     "conf": 0.9649666666666666
+    },
+    {
+     "text": "32 participants",
+     "x0": 37,
+     "y0": 103,
+     "x1": 211,
+     "y1": 129,
+     "conf": 0.96855
+    },
+    {
+     "text": "Meera (You)",
+     "x0": 44,
+     "y0": 209,
+     "x1": 205,
+     "y1": 235,
+     "conf": 0.9643999999999999
+    },
+    {
+     "text": "1. Rajesh Nair — +91 90000 00037 (2)",
+     "x0": 58,
+     "y0": 284,
+     "x1": 702,
+     "y1": 330,
+     "conf": 0.9543125
+    },
+    {
+     "text": "2. Isha Verma — 9000000038 (3)",
+     "x0": 56,
+     "y0": 351,
+     "x1": 606,
+     "y1": 386,
+     "conf": 0.9257166666666667
+    },
+    {
+     "text": "3. Sameer Kulkarni — +91-90000-00039 (1)",
+     "x0": 56,
+     "y0": 414,
+     "x1": 795,
+     "y1": 449,
+     "conf": 0.9357833333333333
+    },
+    {
+     "text": "4. Anjali Desai — 90000 00040 (4)",
+     "x0": 54,
+     "y0": 477,
+     "x1": 628,
+     "y1": 515,
+     "conf": 0.9535571428571429
+    },
+    {
+     "text": "10:42",
+     "x0": 993,
+     "y0": 539,
+     "x1": 1043,
+     "y1": 555,
+     "conf": 0.9674
+    },
+    {
+     "text": "Rakesh",
+     "x0": 44,
+     "y0": 625,
+     "x1": 136,
+     "y1": 648,
+     "conf": 0.9579
+    },
+    {
+     "text": "5. Harish Rao — 9000000041 (2)",
+     "x0": 57,
+     "y0": 706,
+     "x1": 603,
+     "y1": 741,
+     "conf": 0.9497833333333334
+    },
+    {
+     "text": "6. Shalini lyer — +91 90000 00042 (1)",
+     "x0": 56,
+     "y0": 771,
+     "x1": 695,
+     "y1": 809,
+     "conf": 0.9489124999999999
+    },
+    {
+     "text": "7. Mohit Arora — 90000-00043 (3)",
+     "x0": 55,
+     "y0": 834,
+     "x1": 641,
+     "y1": 869,
+     "conf": 0.9414166666666666
+    },
+    {
+     "text": "8. Deepa Menon — 9000000044 (2)",
+     "x0": 55,
+     "y0": 898,
+     "x1": 662,
+     "y1": 935,
+     "conf": 0.9478833333333334
+    },
+    {
+     "text": "10:44",
+     "x0": 993,
+     "y0": 959,
+     "x1": 1043,
+     "y1": 975,
+     "conf": 0.9679
+    },
+    {
+     "text": "Meera (You)",
+     "x0": 44,
+     "y0": 1047,
+     "x1": 205,
+     "y1": 1073,
+     "conf": 0.9643999999999999
+    },
+    {
+     "text": "9. Gaurav Kapoor — +91-90000-00045 (1)",
+     "x0": 55,
+     "y0": 1127,
+     "x1": 774,
+     "y1": 1164,
+     "conf": 0.9348333333333333
+    },
+    {
+     "text": "10. Divya Reddy — 90000 00046 (5)",
+     "x0": 58,
+     "y0": 1189,
+     "x1": 662,
+     "y1": 1227,
+     "conf": 0.9558285714285714
+    },
+    {
+     "text": "11. Naveen Sethi — +91 90000 00047 (2)",
+     "x0": 58,
+     "y0": 1252,
+     "x1": 756,
+     "y1": 1287,
+     "conf": 0.9458375000000001
+    },
+    {
+     "text": "12. Kiran Bhatt — 9000000048 (3)",
+     "x0": 58,
+     "y0": 1315,
+     "x1": 628,
+     "y1": 1350,
+     "conf": 0.9455666666666667
+    },
+    {
+     "text": "10:47",
+     "x0": 993,
+     "y0": 1378,
+     "x1": 1043,
+     "y1": 1394,
+     "conf": 0.9681
+    }
+   ],
+   "rows": [
+    {
+     "name": "Rajesh Nair",
+     "phone_raw": "+91 90000 00037",
+     "phone_e164": "+919000000037",
+     "persons": 2,
+     "raw_line": "1. Rajesh Nair — +91 90000 00037 (2)",
+     "confidence": null,
+     "line_conf": 0.9543125
+    },
+    {
+     "name": "Isha Verma",
+     "phone_raw": "9000000038",
+     "phone_e164": "+919000000038",
+     "persons": 3,
+     "raw_line": "2. Isha Verma — 9000000038 (3)",
+     "confidence": null,
+     "line_conf": 0.9257166666666667
+    },
+    {
+     "name": "Sameer Kulkarni",
+     "phone_raw": "+91-90000-00039",
+     "phone_e164": "+919000000039",
+     "persons": 1,
+     "raw_line": "3. Sameer Kulkarni — +91-90000-00039 (1)",
+     "confidence": null,
+     "line_conf": 0.9357833333333333
+    },
+    {
+     "name": "Anjali Desai",
+     "phone_raw": "90000 00040",
+     "phone_e164": "+919000000040",
+     "persons": 4,
+     "raw_line": "4. Anjali Desai — 90000 00040 (4)",
+     "confidence": null,
+     "line_conf": 0.9535571428571429
+    },
+    {
+     "name": "Harish Rao",
+     "phone_raw": "9000000041",
+     "phone_e164": "+919000000041",
+     "persons": 2,
+     "raw_line": "5. Harish Rao — 9000000041 (2)",
+     "confidence": null,
+     "line_conf": 0.9497833333333334
+    },
+    {
+     "name": "Shalini lyer",
+     "phone_raw": "+91 90000 00042",
+     "phone_e164": "+919000000042",
+     "persons": 1,
+     "raw_line": "6. Shalini lyer — +91 90000 00042 (1)",
+     "confidence": null,
+     "line_conf": 0.9489124999999999
+    },
+    {
+     "name": "Mohit Arora",
+     "phone_raw": "90000-00043",
+     "phone_e164": "+919000000043",
+     "persons": 3,
+     "raw_line": "7. Mohit Arora — 90000-00043 (3)",
+     "confidence": null,
+     "line_conf": 0.9414166666666666
+    },
+    {
+     "name": "Deepa Menon",
+     "phone_raw": "9000000044",
+     "phone_e164": "+919000000044",
+     "persons": 2,
+     "raw_line": "8. Deepa Menon — 9000000044 (2)",
+     "confidence": null,
+     "line_conf": 0.9478833333333334
+    },
+    {
+     "name": "Gaurav Kapoor",
+     "phone_raw": "+91-90000-00045",
+     "phone_e164": "+919000000045",
+     "persons": 1,
+     "raw_line": "9. Gaurav Kapoor — +91-90000-00045 (1)",
+     "confidence": null,
+     "line_conf": 0.9348333333333333
+    },
+    {
+     "name": "Divya Reddy",
+     "phone_raw": "90000 00046",
+     "phone_e164": "+919000000046",
+     "persons": 5,
+     "raw_line": "10. Divya Reddy — 90000 00046 (5)",
+     "confidence": null,
+     "line_conf": 0.9558285714285714
+    },
+    {
+     "name": "Naveen Sethi",
+     "phone_raw": "+91 90000 00047",
+     "phone_e164": "+919000000047",
+     "persons": 2,
+     "raw_line": "11. Naveen Sethi — +91 90000 00047 (2)",
+     "confidence": null,
+     "line_conf": 0.9458375000000001
+    },
+    {
+     "name": "Kiran Bhatt",
+     "phone_raw": "9000000048",
+     "phone_e164": "+919000000048",
+     "persons": 3,
+     "raw_line": "12. Kiran Bhatt — 9000000048 (3)",
+     "confidence": null,
+     "line_conf": 0.9455666666666667
+    }
+   ]
+  },
+  "e_hinglish_devanagari": {
+   "lines": [
+    {
+     "text": "Guest List — Hinglish / Devanagari",
+     "x0": 100,
+     "y0": 118,
+     "x1": 1101,
+     "y1": 179,
+     "conf": 0.9322166666666666
+    },
+    {
+     "text": "Synthetic test data only - OCR-SPIKE-1 (card t_e231ee78)",
+     "x0": 100,
+     "y0": 198,
+     "x1": 938,
+     "y1": 232,
+     "conf": 0.9339374999999999
+    },
+    {
+     "text": "नाम फ़ोन Persons",
+     "x0": 93,
+     "y0": 280,
+     "x1": 1373,
+     "y1": 355,
+     "conf": 0.9529333333333333
+    },
+    {
+     "text": "आरव शर्मा +91 90000 00049 2",
+     "x0": 101,
+     "y0": 396,
+     "x1": 1210,
+     "y1": 456,
+     "conf": 0.8825333333333333
+    },
+    {
+     "text": "सुनीता मेहता 9000000050 4",
+     "x0": 97,
+     "y0": 511,
+     "x1": 1210,
+     "y1": 582,
+     "conf": 0.947175
+    },
+    {
+     "text": "रोहन कपूर +91-90000-00051 1",
+     "x0": 97,
+     "y0": 625,
+     "x1": 1203,
+     "y1": 696,
+     "conf": 0.948
+    },
+    {
+     "text": "प्रिया नायर 90000 00052 2",
+     "x0": 97,
+     "y0": 738,
+     "x1": 1210,
+     "y1": 796,
+     "conf": 0.9614800000000001
+    },
+    {
+     "text": "Sharma Parivaar 9000000053 5",
+     "x0": 101,
+     "y0": 865,
+     "x1": 1211,
+     "y1": 910,
+     "conf": 0.94445
+    },
+    {
+     "text": "Verma Ji +91 90000 00054 2",
+     "x0": 99,
+     "y0": 979,
+     "x1": 1210,
+     "y1": 1023,
+     "conf": 0.9569500000000001
+    },
+    {
+     "text": "करण मल्होत्रा 90000-00055 1",
+     "x0": 97,
+     "y0": 1078,
+     "x1": 1203,
+     "y1": 1142,
+     "conf": 0.9087749999999999
+    },
+    {
+     "text": "दिव्या पटेल 9000000056 3",
+     "x0": 97,
+     "y0": 1192,
+     "x1": 1210,
+     "y1": 1253,
+     "conf": 0.9476
+    },
+    {
+     "text": "Gupta Family +91-90000-00057 4",
+     "x0": 101,
+     "y0": 1319,
+     "x1": 1210,
+     "y1": 1376,
+     "conf": 0.9417249999999999
+    },
+    {
+     "text": "अर्जुन रेड्डी 90000 00058 2",
+     "x0": 101,
+     "y0": 1417,
+     "x1": 1210,
+     "y1": 1490,
+     "conf": 0.9341799999999999
+    },
+    {
+     "text": "नीता जोशी +91 90000 00059 1",
+     "x0": 97,
+     "y0": 1532,
+     "x1": 1203,
+     "y1": 1590,
+     "conf": 0.9547166666666667
+    },
+    {
+     "text": "Yadav Parivar 9000000060 3",
+     "x0": 99,
+     "y0": 1659,
+     "x1": 1210,
+     "y1": 1703,
+     "conf": 0.96445
+    }
+   ],
+   "rows": [
+    {
+     "name": "आरव शर्मा",
+     "phone_raw": "+91 90000 00049",
+     "phone_e164": "+919000000049",
+     "persons": 2,
+     "raw_line": "आरव शर्मा +91 90000 00049 2",
+     "confidence": null,
+     "line_conf": 0.8825333333333333
+    },
+    {
+     "name": "सुनीता मेहता",
+     "phone_raw": "9000000050",
+     "phone_e164": "+919000000050",
+     "persons": 4,
+     "raw_line": "सुनीता मेहता 9000000050 4",
+     "confidence": null,
+     "line_conf": 0.947175
+    },
+    {
+     "name": "रोहन कपूर",
+     "phone_raw": "+91-90000-00051",
+     "phone_e164": "+919000000051",
+     "persons": 1,
+     "raw_line": "रोहन कपूर +91-90000-00051 1",
+     "confidence": null,
+     "line_conf": 0.948
+    },
+    {
+     "name": "प्रिया नायर",
+     "phone_raw": "90000 00052",
+     "phone_e164": "+919000000052",
+     "persons": 2,
+     "raw_line": "प्रिया नायर 90000 00052 2",
+     "confidence": null,
+     "line_conf": 0.9614800000000001
+    },
+    {
+     "name": "Sharma Parivaar",
+     "phone_raw": "9000000053",
+     "phone_e164": "+919000000053",
+     "persons": 5,
+     "raw_line": "Sharma Parivaar 9000000053 5",
+     "confidence": null,
+     "line_conf": 0.94445
+    },
+    {
+     "name": "Verma Ji",
+     "phone_raw": "+91 90000 00054",
+     "phone_e164": "+919000000054",
+     "persons": 2,
+     "raw_line": "Verma Ji +91 90000 00054 2",
+     "confidence": null,
+     "line_conf": 0.9569500000000001
+    },
+    {
+     "name": "करण मल्होत्रा",
+     "phone_raw": "90000-00055",
+     "phone_e164": "+919000000055",
+     "persons": 1,
+     "raw_line": "करण मल्होत्रा 90000-00055 1",
+     "confidence": null,
+     "line_conf": 0.9087749999999999
+    },
+    {
+     "name": "दिव्या पटेल",
+     "phone_raw": "9000000056",
+     "phone_e164": "+919000000056",
+     "persons": 3,
+     "raw_line": "दिव्या पटेल 9000000056 3",
+     "confidence": null,
+     "line_conf": 0.9476
+    },
+    {
+     "name": "Gupta Family",
+     "phone_raw": "+91-90000-00057",
+     "phone_e164": "+919000000057",
+     "persons": 4,
+     "raw_line": "Gupta Family +91-90000-00057 4",
+     "confidence": null,
+     "line_conf": 0.9417249999999999
+    },
+    {
+     "name": "अर्जुन रेड्डी",
+     "phone_raw": "90000 00058",
+     "phone_e164": "+919000000058",
+     "persons": 2,
+     "raw_line": "अर्जुन रेड्डी 90000 00058 2",
+     "confidence": null,
+     "line_conf": 0.9341799999999999
+    },
+    {
+     "name": "नीता जोशी",
+     "phone_raw": "+91 90000 00059",
+     "phone_e164": "+919000000059",
+     "persons": 1,
+     "raw_line": "नीता जोशी +91 90000 00059 1",
+     "confidence": null,
+     "line_conf": 0.9547166666666667
+    },
+    {
+     "name": "Yadav Parivar",
+     "phone_raw": "9000000060",
+     "phone_e164": "+919000000060",
+     "persons": 3,
+     "raw_line": "Yadav Parivar 9000000060 3",
+     "confidence": null,
+     "line_conf": 0.96445
+    }
+   ]
+  },
+  "f_handwritten": {
+   "lines": [
+    {
+     "text": "Guest list",
+     "x0": 217,
+     "y0": 195,
+     "x1": 512,
+     "y1": 257,
+     "conf": 0.57755
+    },
+    {
+     "text": "Synthetic handwritten-style sample - OCR-SPIKE-1",
+     "x0": 216,
+     "y0": 281,
+     "x1": 940,
+     "y1": 327,
+     "conf": 0.90602
+    },
+    {
+     "text": "Name Phone",
+     "x0": 216,
+     "y0": 370,
+     "x1": 921,
+     "y1": 423,
+     "conf": 0.8574
+    },
+    {
+     "text": "Wo",
+     "x0": 1078,
+     "y0": 408,
+     "x1": 1556,
+     "y1": 473,
+     "conf": 0.2355
+    },
+    {
+     "text": "Devi",
+     "x0": 382,
+     "y0": 444,
+     "x1": 726,
+     "y1": 446,
+     "conf": 0.6702
+    },
+    {
+     "text": "Suman",
+     "x0": 209,
+     "y0": 427,
+     "x1": 357,
+     "y1": 510,
+     "conf": 0.5629
+    },
+    {
+     "text": "+41 40000 00061 2",
+     "x0": 961,
+     "y0": 493,
+     "x1": 1552,
+     "y1": 550,
+     "conf": 0.3044
+    },
+    {
+     "text": "Rameshwar Prasad 4000000062 4",
+     "x0": 194,
+     "y0": 580,
+     "x1": 1549,
+     "y1": 663,
+     "conf": 0.8059750000000001
+    },
+    {
+     "text": "Avil Kamar +d1-40000-00063 1",
+     "x0": 198,
+     "y0": 695,
+     "x1": 1540,
+     "y1": 780,
+     "conf": 0.71485
+    },
+    {
+     "text": "Meena Kumari 40000 D00G4 2",
+     "x0": 198,
+     "y0": 809,
+     "x1": 1539,
+     "y1": 894,
+     "conf": 0.5291
+    },
+    {
+     "text": "Sunil Yadav 4000000065 2",
+     "x0": 191,
+     "y0": 923,
+     "x1": 1540,
+     "y1": 1008,
+     "conf": 0.6834749999999999
+    },
+    {
+     "text": "Poonam Rai +a1 40000 00066 4",
+     "x0": 184,
+     "y0": 1044,
+     "x1": 1537,
+     "y1": 1122,
+     "conf": 0.65745
+    },
+    {
+     "text": "Dinesh Sahu 40000-00067 1",
+     "x0": 180,
+     "y0": 1154,
+     "x1": 1528,
+     "y1": 1239,
+     "conf": 0.6561
+    },
+    {
+     "text": "Kavita Devi a00000006% 2",
+     "x0": 182,
+     "y0": 1268,
+     "x1": 1531,
+     "y1": 1353,
+     "conf": 0.850625
+    },
+    {
+     "text": "WMavish Tiwari +d1-0000-00064 5",
+     "x0": 176,
+     "y0": 1384,
+     "x1": 1526,
+     "y1": 1469,
+     "conf": 0.61705
+    },
+    {
+     "text": "Reeva Gupta 40000 00070 Zz",
+     "x0": 158,
+     "y0": 1500,
+     "x1": 1525,
+     "y1": 1600,
+     "conf": 0.69092
+    },
+    {
+     "text": "Panka) Jha +a1 40000 0007 1",
+     "x0": 162,
+     "y0": 1618,
+     "x1": 1516,
+     "y1": 1703,
+     "conf": 0.5833333333333334
+    },
+    {
+     "text": "Sita Ram 4000000072 3",
+     "x0": 160,
+     "y0": 1732,
+     "x1": 1515,
+     "y1": 1819,
+     "conf": 0.782125
+    }
+   ],
+   "rows": [
+    {
+     "name": null,
+     "phone_raw": "41 40000 00061 2",
+     "phone_e164": null,
+     "persons": null,
+     "raw_line": "+41 40000 00061 2",
+     "confidence": null,
+     "line_conf": 0.3044
+    },
+    {
+     "name": "Rameshwar Prasad",
+     "phone_raw": "4000000062 4",
+     "phone_e164": null,
+     "persons": null,
+     "raw_line": "Rameshwar Prasad 4000000062 4",
+     "confidence": null,
+     "line_conf": 0.8059750000000001
+    },
+    {
+     "name": "Avil Kamar +d",
+     "phone_raw": "1-40000-00063 1",
+     "phone_e164": null,
+     "persons": null,
+     "raw_line": "Avil Kamar +d1-40000-00063 1",
+     "confidence": null,
+     "line_conf": 0.71485
+    },
+    {
+     "name": "Sunil Yadav",
+     "phone_raw": "4000000065 2",
+     "phone_e164": null,
+     "persons": null,
+     "raw_line": "Sunil Yadav 4000000065 2",
+     "confidence": null,
+     "line_conf": 0.6834749999999999
+    },
+    {
+     "name": "Poonam Rai +a",
+     "phone_raw": "1 40000 00066 4",
+     "phone_e164": null,
+     "persons": null,
+     "raw_line": "Poonam Rai +a1 40000 00066 4",
+     "confidence": null,
+     "line_conf": 0.65745
+    },
+    {
+     "name": "Dinesh Sahu",
+     "phone_raw": "40000-00067 1",
+     "phone_e164": null,
+     "persons": null,
+     "raw_line": "Dinesh Sahu 40000-00067 1",
+     "confidence": null,
+     "line_conf": 0.6561
+    },
+    {
+     "name": "Kavita Devi a",
+     "phone_raw": "00000006",
+     "phone_e164": null,
+     "persons": null,
+     "raw_line": "Kavita Devi a00000006% 2",
+     "confidence": null,
+     "line_conf": 0.850625
+    },
+    {
+     "name": "WMavish Tiwari +d",
+     "phone_raw": "1-0000-00064 5",
+     "phone_e164": null,
+     "persons": null,
+     "raw_line": "WMavish Tiwari +d1-0000-00064 5",
+     "confidence": null,
+     "line_conf": 0.61705
+    },
+    {
+     "name": "Reeva Gupta",
+     "phone_raw": "40000 00070",
+     "phone_e164": "+914000000070",
+     "persons": null,
+     "raw_line": "Reeva Gupta 40000 00070 Zz",
+     "confidence": null,
+     "line_conf": 0.69092
+    },
+    {
+     "name": "Panka) Jha +a",
+     "phone_raw": "1 40000 0007 1",
+     "phone_e164": null,
+     "persons": null,
+     "raw_line": "Panka) Jha +a1 40000 0007 1",
+     "confidence": null,
+     "line_conf": 0.5833333333333334
+    },
+    {
+     "name": "Sita Ram",
+     "phone_raw": "4000000072 3",
+     "phone_e164": null,
+     "persons": null,
+     "raw_line": "Sita Ram 4000000072 3",
+     "confidence": null,
+     "line_conf": 0.782125
+    }
+   ]
+  }
+ },
+ "easyocr": {
+  "a_typed_pdf": {
+   "lines": [
+    {
+     "text": "Kavita Rao +91 90000 00012 2",
+     "x0": 60,
+     "y0": 423,
+     "x1": 506.672,
+     "y1": 435,
+     "conf": 1
+    },
+    {
+     "text": "Sanjay Verma 9000000011 4",
+     "x0": 60,
+     "y0": 449,
+     "x1": 506.672,
+     "y1": 461,
+     "conf": 1
+    },
+    {
+     "text": "Neha Joshi +91 90000 00010 3",
+     "x0": 60,
+     "y0": 475,
+     "x1": 506.672,
+     "y1": 487,
+     "conf": 1
+    },
+    {
+     "text": "Arjun Reddy 90000-00009 1",
+     "x0": 60,
+     "y0": 501,
+     "x1": 506.672,
+     "y1": 513,
+     "conf": 1
+    },
+    {
+     "text": "Divya Patel +91-90000-00008 2",
+     "x0": 60,
+     "y0": 527,
+     "x1": 506.672,
+     "y1": 539,
+     "conf": 1
+    },
+    {
+     "text": "Karan Malhotra 9000000007 5",
+     "x0": 60,
+     "y0": 553,
+     "x1": 506.672,
+     "y1": 565,
+     "conf": 1
+    },
+    {
+     "text": "Ananya Iyer +91 90000 00006 2",
+     "x0": 60,
+     "y0": 579,
+     "x1": 506.672,
+     "y1": 591,
+     "conf": 1
+    },
+    {
+     "text": "Vikram Singh 90000 00005 3",
+     "x0": 60,
+     "y0": 605,
+     "x1": 506.672,
+     "y1": 617,
+     "conf": 1
+    },
+    {
+     "text": "Priya Nair 090000 00004 2",
+     "x0": 60,
+     "y0": 631,
+     "x1": 506.672,
+     "y1": 643,
+     "conf": 1
+    },
+    {
+     "text": "Rohan Kapoor +91-90000-00003 1",
+     "x0": 60,
+     "y0": 657,
+     "x1": 506.672,
+     "y1": 669,
+     "conf": 1
+    },
+    {
+     "text": "Sunita Sharma 9000000002 4",
+     "x0": 60,
+     "y0": 683,
+     "x1": 506.672,
+     "y1": 695,
+     "conf": 1
+    },
+    {
+     "text": "Aarav Mehta +91 90000 00001 2",
+     "x0": 60,
+     "y0": 709,
+     "x1": 506.672,
+     "y1": 721,
+     "conf": 1
+    },
+    {
+     "text": "Name Phone Persons",
+     "x0": 60,
+     "y0": 735,
+     "x1": 547.352,
+     "y1": 747,
+     "conf": 1
+    },
+    {
+     "text": "Synthetic test data only - OCR-SPIKE-1 (card t_e231ee78)",
+     "x0": 60,
+     "y0": 772,
+     "x1": 320.67,
+     "y1": 782,
+     "conf": 1
+    },
+    {
+     "text": "Guest List — Typed PDF (text layer)",
+     "x0": 60,
+     "y0": 790,
+     "x1": 332.0640000000001,
+     "y1": 806,
+     "conf": 1
+    }
+   ],
+   "rows": [
+    {
+     "name": "Kavita Rao",
+     "phone_raw": "+91 90000 00012",
+     "phone_e164": "+919000000012",
+     "persons": 2,
+     "raw_line": "Kavita Rao +91 90000 00012 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Sanjay Verma",
+     "phone_raw": "9000000011",
+     "phone_e164": "+919000000011",
+     "persons": 4,
+     "raw_line": "Sanjay Verma 9000000011 4",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Neha Joshi",
+     "phone_raw": "+91 90000 00010",
+     "phone_e164": "+919000000010",
+     "persons": 3,
+     "raw_line": "Neha Joshi +91 90000 00010 3",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Arjun Reddy",
+     "phone_raw": "90000-00009",
+     "phone_e164": "+919000000009",
+     "persons": 1,
+     "raw_line": "Arjun Reddy 90000-00009 1",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Divya Patel",
+     "phone_raw": "+91-90000-00008",
+     "phone_e164": "+919000000008",
+     "persons": 2,
+     "raw_line": "Divya Patel +91-90000-00008 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Karan Malhotra",
+     "phone_raw": "9000000007",
+     "phone_e164": "+919000000007",
+     "persons": 5,
+     "raw_line": "Karan Malhotra 9000000007 5",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Ananya Iyer",
+     "phone_raw": "+91 90000 00006",
+     "phone_e164": "+919000000006",
+     "persons": 2,
+     "raw_line": "Ananya Iyer +91 90000 00006 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Vikram Singh",
+     "phone_raw": "90000 00005",
+     "phone_e164": "+919000000005",
+     "persons": 3,
+     "raw_line": "Vikram Singh 90000 00005 3",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Priya Nair",
+     "phone_raw": "090000 00004",
+     "phone_e164": "+919000000004",
+     "persons": 2,
+     "raw_line": "Priya Nair 090000 00004 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Rohan Kapoor",
+     "phone_raw": "+91-90000-00003",
+     "phone_e164": "+919000000003",
+     "persons": 1,
+     "raw_line": "Rohan Kapoor +91-90000-00003 1",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Sunita Sharma",
+     "phone_raw": "9000000002",
+     "phone_e164": "+919000000002",
+     "persons": 4,
+     "raw_line": "Sunita Sharma 9000000002 4",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Aarav Mehta",
+     "phone_raw": "+91 90000 00001",
+     "phone_e164": "+919000000001",
+     "persons": 2,
+     "raw_line": "Aarav Mehta +91 90000 00001 2",
+     "confidence": null,
+     "line_conf": 1
+    }
+   ]
+  },
+  "b_scanned_pdf": {
+   "lines": [
+    {
+     "text": "Guest List Scanned PDF (image only)",
+     "x0": 95,
+     "y0": 109,
+     "x1": 940,
+     "y1": 167,
+     "conf": 0.8096000000000001
+    },
+    {
+     "text": "Synthetic test data only OCR-SPIKE-1 (card t_e231ee78)",
+     "x0": 98,
+     "y0": 174,
+     "x1": 726,
+     "y1": 204,
+     "conf": 0.8525499999999999
+    },
+    {
+     "text": "Name Phone Persons",
+     "x0": 97,
+     "y0": 289,
+     "x1": 1091,
+     "y1": 332,
+     "conf": 0.9999666666666668
+    },
+    {
+     "text": "Mohan Deshmukh +91 90000 00013 3",
+     "x0": 99,
+     "y0": 375,
+     "x1": 972,
+     "y1": 413,
+     "conf": 0.9324666666666667
+    },
+    {
+     "text": "Lakshmi Menon 9000000014 2",
+     "x0": 97,
+     "y0": 455,
+     "x1": 972,
+     "y1": 491,
+     "conf": 0.8759333333333333
+    },
+    {
+     "text": "Rahul Bansal +91-90000-00015 4",
+     "x0": 97,
+     "y0": 532,
+     "x1": 972,
+     "y1": 576,
+     "conf": 0.6648
+    },
+    {
+     "text": "Pooja Bhatt 90000 00016 1",
+     "x0": 98,
+     "y0": 610,
+     "x1": 969,
+     "y1": 651,
+     "conf": 0.8899666666666667
+    },
+    {
+     "text": "Suresh Gupta 9000000017 2",
+     "x0": 97,
+     "y0": 686,
+     "x1": 972,
+     "y1": 729,
+     "conf": 0.8140333333333333
+    },
+    {
+     "text": "Ritu Chawla +91 90000 00018 5",
+     "x0": 97,
+     "y0": 766,
+     "x1": 974,
+     "y1": 803,
+     "conf": 0.7973666666666667
+    },
+    {
+     "text": "Amit Tiwari 90000-00019 2",
+     "x0": 99,
+     "y0": 844,
+     "x1": 972,
+     "y1": 882,
+     "conf": 0.9397666666666668
+    },
+    {
+     "text": "Sneha Kulkarni 9000000020 1",
+     "x0": 97,
+     "y0": 923,
+     "x1": 967,
+     "y1": 959,
+     "conf": 0.9963333333333333
+    },
+    {
+     "text": "Manoj Yadav +91-90000-00021 3",
+     "x0": 98,
+     "y0": 1000,
+     "x1": 972,
+     "y1": 1041,
+     "conf": 0.8522333333333333
+    },
+    {
+     "text": "Geeta Pillai 90000 00022 2",
+     "x0": 97,
+     "y0": 1078,
+     "x1": 972,
+     "y1": 1115,
+     "conf": 0.9883333333333333
+    },
+    {
+     "text": "Nikhil Saxena +91 90000 00023 4",
+     "x0": 97,
+     "y0": 1156,
+     "x1": 972,
+     "y1": 1200,
+     "conf": 0.935
+    },
+    {
+     "text": "Shweta Mishra 9000000024 2",
+     "x0": 97,
+     "y0": 1234,
+     "x1": 972,
+     "y1": 1271,
+     "conf": 0.9338333333333333
+    }
+   ],
+   "rows": [
+    {
+     "name": "Mohan Deshmukh",
+     "phone_raw": "+91 90000 00013",
+     "phone_e164": "+919000000013",
+     "persons": 3,
+     "raw_line": "Mohan Deshmukh +91 90000 00013 3",
+     "confidence": null,
+     "line_conf": 0.9324666666666667
+    },
+    {
+     "name": "Lakshmi Menon",
+     "phone_raw": "9000000014",
+     "phone_e164": "+919000000014",
+     "persons": 2,
+     "raw_line": "Lakshmi Menon 9000000014 2",
+     "confidence": null,
+     "line_conf": 0.8759333333333333
+    },
+    {
+     "name": "Rahul Bansal",
+     "phone_raw": "+91-90000-00015",
+     "phone_e164": "+919000000015",
+     "persons": 4,
+     "raw_line": "Rahul Bansal +91-90000-00015 4",
+     "confidence": null,
+     "line_conf": 0.6648
+    },
+    {
+     "name": "Pooja Bhatt",
+     "phone_raw": "90000 00016",
+     "phone_e164": "+919000000016",
+     "persons": 1,
+     "raw_line": "Pooja Bhatt 90000 00016 1",
+     "confidence": null,
+     "line_conf": 0.8899666666666667
+    },
+    {
+     "name": "Suresh Gupta",
+     "phone_raw": "9000000017",
+     "phone_e164": "+919000000017",
+     "persons": 2,
+     "raw_line": "Suresh Gupta 9000000017 2",
+     "confidence": null,
+     "line_conf": 0.8140333333333333
+    },
+    {
+     "name": "Ritu Chawla",
+     "phone_raw": "+91 90000 00018",
+     "phone_e164": "+919000000018",
+     "persons": 5,
+     "raw_line": "Ritu Chawla +91 90000 00018 5",
+     "confidence": null,
+     "line_conf": 0.7973666666666667
+    },
+    {
+     "name": "Amit Tiwari",
+     "phone_raw": "90000-00019",
+     "phone_e164": "+919000000019",
+     "persons": 2,
+     "raw_line": "Amit Tiwari 90000-00019 2",
+     "confidence": null,
+     "line_conf": 0.9397666666666668
+    },
+    {
+     "name": "Sneha Kulkarni",
+     "phone_raw": "9000000020",
+     "phone_e164": "+919000000020",
+     "persons": 1,
+     "raw_line": "Sneha Kulkarni 9000000020 1",
+     "confidence": null,
+     "line_conf": 0.9963333333333333
+    },
+    {
+     "name": "Manoj Yadav",
+     "phone_raw": "+91-90000-00021",
+     "phone_e164": "+919000000021",
+     "persons": 3,
+     "raw_line": "Manoj Yadav +91-90000-00021 3",
+     "confidence": null,
+     "line_conf": 0.8522333333333333
+    },
+    {
+     "name": "Geeta Pillai",
+     "phone_raw": "90000 00022",
+     "phone_e164": "+919000000022",
+     "persons": 2,
+     "raw_line": "Geeta Pillai 90000 00022 2",
+     "confidence": null,
+     "line_conf": 0.9883333333333333
+    },
+    {
+     "name": "Nikhil Saxena",
+     "phone_raw": "+91 90000 00023",
+     "phone_e164": "+919000000023",
+     "persons": 4,
+     "raw_line": "Nikhil Saxena +91 90000 00023 4",
+     "confidence": null,
+     "line_conf": 0.935
+    },
+    {
+     "name": "Shweta Mishra",
+     "phone_raw": "9000000024",
+     "phone_e164": "+919000000024",
+     "persons": 2,
+     "raw_line": "Shweta Mishra 9000000024 2",
+     "confidence": null,
+     "line_conf": 0.9338333333333333
+    }
+   ]
+  },
+  "c_printed_photo": {
+   "lines": [
+    {
+     "text": "Guest List Printed Paper Photo",
+     "x0": 250,
+     "y0": 165,
+     "x1": 1219,
+     "y1": 293,
+     "conf": 0.9879249999999999
+    },
+    {
+     "text": "Synthetic test data only - OCR-SPIKE-1 (card t e231ee78)",
+     "x0": 244,
+     "y0": 232,
+     "x1": 1035,
+     "y1": 322,
+     "conf": 0.8284333333333334
+    },
+    {
+     "text": "Name Phone Persons",
+     "x0": 242,
+     "y0": 318,
+     "x1": 1499,
+     "y1": 446,
+     "conf": 0.9893000000000001
+    },
+    {
+     "text": "Deepak Chauhan +91 90000 00025 2",
+     "x0": 232,
+     "y0": 408,
+     "x1": 1326,
+     "y1": 526,
+     "conf": 0.9845666666666667
+    },
+    {
+     "text": "Rekha Sinha 9000000026 3",
+     "x0": 225,
+     "y0": 506,
+     "x1": 1322,
+     "y1": 624,
+     "conf": 0.7638333333333334
+    },
+    {
+     "text": "Imran Qureshi +91-90000-00027",
+     "x0": 217,
+     "y0": 606,
+     "x1": 1167,
+     "y1": 717,
+     "conf": 0.8901
+    },
+    {
+     "text": "Farah Khan 90000 00028 4",
+     "x0": 210,
+     "y0": 702,
+     "x1": 1310,
+     "y1": 824,
+     "conf": 0.9243333333333333
+    },
+    {
+     "text": "Rohit Shetty 9000000029 2",
+     "x0": 205,
+     "y0": 802,
+     "x1": 1309,
+     "y1": 921,
+     "conf": 0.9877750000000001
+    },
+    {
+     "text": "Meera Krishnan +91 90000 00030 3",
+     "x0": 196,
+     "y0": 899,
+     "x1": 1302,
+     "y1": 1020,
+     "conf": 0.985375
+    },
+    {
+     "text": "Ajay Gautam 90000-00031 1",
+     "x0": 184,
+     "y0": 997,
+     "x1": 1290,
+     "y1": 1116,
+     "conf": 0.9284250000000001
+    },
+    {
+     "text": "Pankaj Dubey 9000000032 5",
+     "x0": 180,
+     "y0": 1096,
+     "x1": 1293,
+     "y1": 1227,
+     "conf": 0.999925
+    },
+    {
+     "text": "Sarita Kumari +91-90000-00033 2",
+     "x0": 173,
+     "y0": 1200,
+     "x1": 1287,
+     "y1": 1319,
+     "conf": 0.9527
+    },
+    {
+     "text": "Vinod Agarwal 90000 00034 3",
+     "x0": 166,
+     "y0": 1299,
+     "x1": 1283,
+     "y1": 1421,
+     "conf": 0.9984666666666667
+    },
+    {
+     "text": "Nisha Pandey +91 90000 00035 2",
+     "x0": 160,
+     "y0": 1403,
+     "x1": 1277,
+     "y1": 1523,
+     "conf": 0.9887250000000001
+    },
+    {
+     "text": "Tarun Bhatia 9000000036 1",
+     "x0": 149,
+     "y0": 1503,
+     "x1": 1261,
+     "y1": 1615,
+     "conf": 0.8914666666666666
+    }
+   ],
+   "rows": [
+    {
+     "name": "Deepak Chauhan",
+     "phone_raw": "+91 90000 00025",
+     "phone_e164": "+919000000025",
+     "persons": 2,
+     "raw_line": "Deepak Chauhan +91 90000 00025 2",
+     "confidence": null,
+     "line_conf": 0.9845666666666667
+    },
+    {
+     "name": "Rekha Sinha",
+     "phone_raw": "9000000026",
+     "phone_e164": "+919000000026",
+     "persons": 3,
+     "raw_line": "Rekha Sinha 9000000026 3",
+     "confidence": null,
+     "line_conf": 0.7638333333333334
+    },
+    {
+     "name": "Imran Qureshi",
+     "phone_raw": "+91-90000-00027",
+     "phone_e164": "+919000000027",
+     "persons": null,
+     "raw_line": "Imran Qureshi +91-90000-00027",
+     "confidence": null,
+     "line_conf": 0.8901
+    },
+    {
+     "name": "Farah Khan",
+     "phone_raw": "90000 00028",
+     "phone_e164": "+919000000028",
+     "persons": 4,
+     "raw_line": "Farah Khan 90000 00028 4",
+     "confidence": null,
+     "line_conf": 0.9243333333333333
+    },
+    {
+     "name": "Rohit Shetty",
+     "phone_raw": "9000000029",
+     "phone_e164": "+919000000029",
+     "persons": 2,
+     "raw_line": "Rohit Shetty 9000000029 2",
+     "confidence": null,
+     "line_conf": 0.9877750000000001
+    },
+    {
+     "name": "Meera Krishnan",
+     "phone_raw": "+91 90000 00030",
+     "phone_e164": "+919000000030",
+     "persons": 3,
+     "raw_line": "Meera Krishnan +91 90000 00030 3",
+     "confidence": null,
+     "line_conf": 0.985375
+    },
+    {
+     "name": "Ajay Gautam",
+     "phone_raw": "90000-00031",
+     "phone_e164": "+919000000031",
+     "persons": 1,
+     "raw_line": "Ajay Gautam 90000-00031 1",
+     "confidence": null,
+     "line_conf": 0.9284250000000001
+    },
+    {
+     "name": "Pankaj Dubey",
+     "phone_raw": "9000000032",
+     "phone_e164": "+919000000032",
+     "persons": 5,
+     "raw_line": "Pankaj Dubey 9000000032 5",
+     "confidence": null,
+     "line_conf": 0.999925
+    },
+    {
+     "name": "Sarita Kumari",
+     "phone_raw": "+91-90000-00033",
+     "phone_e164": "+919000000033",
+     "persons": 2,
+     "raw_line": "Sarita Kumari +91-90000-00033 2",
+     "confidence": null,
+     "line_conf": 0.9527
+    },
+    {
+     "name": "Vinod Agarwal",
+     "phone_raw": "90000 00034",
+     "phone_e164": "+919000000034",
+     "persons": 3,
+     "raw_line": "Vinod Agarwal 90000 00034 3",
+     "confidence": null,
+     "line_conf": 0.9984666666666667
+    },
+    {
+     "name": "Nisha Pandey",
+     "phone_raw": "+91 90000 00035",
+     "phone_e164": "+919000000035",
+     "persons": 2,
+     "raw_line": "Nisha Pandey +91 90000 00035 2",
+     "confidence": null,
+     "line_conf": 0.9887250000000001
+    },
+    {
+     "name": "Tarun Bhatia",
+     "phone_raw": "9000000036",
+     "phone_e164": "+919000000036",
+     "persons": 1,
+     "raw_line": "Tarun Bhatia 9000000036 1",
+     "confidence": null,
+     "line_conf": 0.8914666666666666
+    }
+   ]
+  },
+  "d_whatsapp": {
+   "lines": [
+    {
+     "text": "Sharma Family Wedding",
+     "x0": 29,
+     "y0": 33,
+     "x1": 508,
+     "y1": 100,
+     "conf": 0.876
+    },
+    {
+     "text": "32 participants",
+     "x0": 33,
+     "y0": 97,
+     "x1": 217,
+     "y1": 135,
+     "conf": 0.8874
+    },
+    {
+     "text": "Meera (You)",
+     "x0": 41,
+     "y0": 203,
+     "x1": 213,
+     "y1": 241,
+     "conf": 0.6883
+    },
+    {
+     "text": "1. Rajesh Nair +91 90000 00037 (2)",
+     "x0": 54,
+     "y0": 280,
+     "x1": 710,
+     "y1": 330,
+     "conf": 0.8107
+    },
+    {
+     "text": "2. Isha Verma 9000000038 (3)",
+     "x0": 51,
+     "y0": 344,
+     "x1": 614,
+     "y1": 392,
+     "conf": 0.9747
+    },
+    {
+     "text": "3. Sameer Kulkarni +91-90000-00039 (1)",
+     "x0": 53,
+     "y0": 406,
+     "x1": 802,
+     "y1": 456,
+     "conf": 0.9125
+    },
+    {
+     "text": "4. Anjali Desai 90000 00040 (4)",
+     "x0": 52,
+     "y0": 470,
+     "x1": 636,
+     "y1": 518,
+     "conf": 0.7954
+    },
+    {
+     "text": "10.42",
+     "x0": 988,
+     "y0": 534,
+     "x1": 1046,
+     "y1": 560,
+     "conf": 0.9966
+    },
+    {
+     "text": "Rakesh",
+     "x0": 42,
+     "y0": 622,
+     "x1": 142,
+     "y1": 654,
+     "conf": 1
+    },
+    {
+     "text": "5. Harish Rao 9000000041 (2)",
+     "x0": 53,
+     "y0": 700,
+     "x1": 609,
+     "y1": 745,
+     "conf": 0.77985
+    },
+    {
+     "text": "6. Shalini Iyer +91 90000 00042 (1)",
+     "x0": 52,
+     "y0": 764,
+     "x1": 702,
+     "y1": 816,
+     "conf": 0.86
+    },
+    {
+     "text": "7. Mohit Arora 90000-00043 (3)",
+     "x0": 53,
+     "y0": 828,
+     "x1": 650,
+     "y1": 876,
+     "conf": 0.77965
+    },
+    {
+     "text": "8. Deepa Menon 9000000044 (2)",
+     "x0": 51,
+     "y0": 888,
+     "x1": 670,
+     "y1": 944,
+     "conf": 0.8549000000000001
+    },
+    {
+     "text": "10.44",
+     "x0": 988,
+     "y0": 954,
+     "x1": 1046,
+     "y1": 980,
+     "conf": 0.9719
+    },
+    {
+     "text": "Meera (You)",
+     "x0": 41,
+     "y0": 1041,
+     "x1": 211,
+     "y1": 1079,
+     "conf": 0.9967
+    },
+    {
+     "text": "9. Gaurav Kapoor +91-90000-00045 (1)",
+     "x0": 49,
+     "y0": 1117,
+     "x1": 782,
+     "y1": 1177,
+     "conf": 0.8409500000000001
+    },
+    {
+     "text": "10. Divya Reddy 90000 00046 (5)",
+     "x0": 54,
+     "y0": 1178,
+     "x1": 668,
+     "y1": 1234,
+     "conf": 0.7364999999999999
+    },
+    {
+     "text": "11. Naveen Sethi +91 90000 00047 (2)",
+     "x0": 55,
+     "y0": 1245,
+     "x1": 761,
+     "y1": 1291,
+     "conf": 0.8886499999999999
+    },
+    {
+     "text": "12. Kiran Bhatt 9000000048 (3)",
+     "x0": 53,
+     "y0": 1308,
+     "x1": 636,
+     "y1": 1356,
+     "conf": 0.9841
+    },
+    {
+     "text": "10.47",
+     "x0": 988,
+     "y0": 1374,
+     "x1": 1046,
+     "y1": 1398,
+     "conf": 0.9453
+    }
+   ],
+   "rows": [
+    {
+     "name": "Rajesh Nair",
+     "phone_raw": "+91 90000 00037",
+     "phone_e164": "+919000000037",
+     "persons": 2,
+     "raw_line": "1. Rajesh Nair +91 90000 00037 (2)",
+     "confidence": null,
+     "line_conf": 0.8107
+    },
+    {
+     "name": "Isha Verma",
+     "phone_raw": "9000000038",
+     "phone_e164": "+919000000038",
+     "persons": 3,
+     "raw_line": "2. Isha Verma 9000000038 (3)",
+     "confidence": null,
+     "line_conf": 0.9747
+    },
+    {
+     "name": "Sameer Kulkarni",
+     "phone_raw": "+91-90000-00039",
+     "phone_e164": "+919000000039",
+     "persons": 1,
+     "raw_line": "3. Sameer Kulkarni +91-90000-00039 (1)",
+     "confidence": null,
+     "line_conf": 0.9125
+    },
+    {
+     "name": "Anjali Desai",
+     "phone_raw": "90000 00040",
+     "phone_e164": "+919000000040",
+     "persons": 4,
+     "raw_line": "4. Anjali Desai 90000 00040 (4)",
+     "confidence": null,
+     "line_conf": 0.7954
+    },
+    {
+     "name": "Harish Rao",
+     "phone_raw": "9000000041",
+     "phone_e164": "+919000000041",
+     "persons": 2,
+     "raw_line": "5. Harish Rao 9000000041 (2)",
+     "confidence": null,
+     "line_conf": 0.77985
+    },
+    {
+     "name": "Shalini Iyer",
+     "phone_raw": "+91 90000 00042",
+     "phone_e164": "+919000000042",
+     "persons": 1,
+     "raw_line": "6. Shalini Iyer +91 90000 00042 (1)",
+     "confidence": null,
+     "line_conf": 0.86
+    },
+    {
+     "name": "Mohit Arora",
+     "phone_raw": "90000-00043",
+     "phone_e164": "+919000000043",
+     "persons": 3,
+     "raw_line": "7. Mohit Arora 90000-00043 (3)",
+     "confidence": null,
+     "line_conf": 0.77965
+    },
+    {
+     "name": "Deepa Menon",
+     "phone_raw": "9000000044",
+     "phone_e164": "+919000000044",
+     "persons": 2,
+     "raw_line": "8. Deepa Menon 9000000044 (2)",
+     "confidence": null,
+     "line_conf": 0.8549000000000001
+    },
+    {
+     "name": "Gaurav Kapoor",
+     "phone_raw": "+91-90000-00045",
+     "phone_e164": "+919000000045",
+     "persons": 1,
+     "raw_line": "9. Gaurav Kapoor +91-90000-00045 (1)",
+     "confidence": null,
+     "line_conf": 0.8409500000000001
+    },
+    {
+     "name": "Divya Reddy",
+     "phone_raw": "90000 00046",
+     "phone_e164": "+919000000046",
+     "persons": 5,
+     "raw_line": "10. Divya Reddy 90000 00046 (5)",
+     "confidence": null,
+     "line_conf": 0.7364999999999999
+    },
+    {
+     "name": "Naveen Sethi",
+     "phone_raw": "+91 90000 00047",
+     "phone_e164": "+919000000047",
+     "persons": 2,
+     "raw_line": "11. Naveen Sethi +91 90000 00047 (2)",
+     "confidence": null,
+     "line_conf": 0.8886499999999999
+    },
+    {
+     "name": "Kiran Bhatt",
+     "phone_raw": "9000000048",
+     "phone_e164": "+919000000048",
+     "persons": 3,
+     "raw_line": "12. Kiran Bhatt 9000000048 (3)",
+     "confidence": null,
+     "line_conf": 0.9841
+    }
+   ]
+  },
+  "e_hinglish_devanagari": {
+   "lines": [
+    {
+     "text": "Guest List Hinglish Devanagari",
+     "x0": 95,
+     "y0": 106,
+     "x1": 1113,
+     "y1": 192,
+     "conf": 0.7017666666666665
+    },
+    {
+     "text": "Synthetic test data only OCR SPIKE 1 (card t_e2३1ee78)",
+     "x0": 91,
+     "y0": 187,
+     "x1": 944,
+     "y1": 239,
+     "conf": 0.39035
+    },
+    {
+     "text": "नाम फ़ान Persons",
+     "x0": 97,
+     "y0": 289,
+     "x1": 1380,
+     "y1": 349,
+     "conf": 0.6523666666666667
+    },
+    {
+     "text": "आरव शर्मा +91 90000 00049 २",
+     "x0": 93,
+     "y0": 392,
+     "x1": 1214,
+     "y1": 469,
+     "conf": 0.7180333333333332
+    },
+    {
+     "text": "सुनीता मेहता 9000000050 4",
+     "x0": 88,
+     "y0": 499,
+     "x1": 1214,
+     "y1": 594,
+     "conf": 0.808925
+    },
+    {
+     "text": "रोहन कपूर +91-90000-00051",
+     "x0": 79,
+     "y0": 614,
+     "x1": 1054,
+     "y1": 706,
+     "conf": 0.8491666666666666
+    },
+    {
+     "text": "प्रिया नायर 90000 00052 २",
+     "x0": 91,
+     "y0": 739,
+     "x1": 1217,
+     "y1": 806,
+     "conf": 0.6524333333333333
+    },
+    {
+     "text": "Sharma Parivaar 9000000053 5",
+     "x0": 93,
+     "y0": 858,
+     "x1": 1216,
+     "y1": 921,
+     "conf": 0.7081666666666667
+    },
+    {
+     "text": "Verma Ji +91 90000 00054 २",
+     "x0": 96,
+     "y0": 972,
+     "x1": 1217,
+     "y1": 1032,
+     "conf": 0.8314666666666666
+    },
+    {
+     "text": "करण मल्हात्रा 90000-00055",
+     "x0": 93,
+     "y0": 1081,
+     "x1": 947,
+     "y1": 1149,
+     "conf": 0.63625
+    },
+    {
+     "text": "दिव्या पटेल 9000000056 3",
+     "x0": 88,
+     "y0": 1184,
+     "x1": 1217,
+     "y1": 1262,
+     "conf": 0.8185333333333333
+    },
+    {
+     "text": "Gupta Family +91-90000-00057 4",
+     "x0": 90,
+     "y0": 1308,
+     "x1": 1217,
+     "y1": 1389,
+     "conf": 0.8369333333333334
+    },
+    {
+     "text": "अर्जुन रेड्डी 90000 00058 २",
+     "x0": 91,
+     "y0": 1413,
+     "x1": 1217,
+     "y1": 1499,
+     "conf": 0.7282333333333334
+    },
+    {
+     "text": "नीता जोशी +91 90000 00059",
+     "x0": 86,
+     "y0": 1526,
+     "x1": 1055,
+     "y1": 1600,
+     "conf": 0.62035
+    },
+    {
+     "text": "Yadav Parivar 9000000060 3",
+     "x0": 93,
+     "y0": 1649,
+     "x1": 1217,
+     "y1": 1713,
+     "conf": 0.6725
+    }
+   ],
+   "rows": [
+    {
+     "name": "आरव शर्मा",
+     "phone_raw": "+91 90000 00049",
+     "phone_e164": "+919000000049",
+     "persons": null,
+     "raw_line": "आरव शर्मा +91 90000 00049 २",
+     "confidence": null,
+     "line_conf": 0.7180333333333332
+    },
+    {
+     "name": "सुनीता मेहता",
+     "phone_raw": "9000000050",
+     "phone_e164": "+919000000050",
+     "persons": 4,
+     "raw_line": "सुनीता मेहता 9000000050 4",
+     "confidence": null,
+     "line_conf": 0.808925
+    },
+    {
+     "name": "रोहन कपूर",
+     "phone_raw": "+91-90000-00051",
+     "phone_e164": "+919000000051",
+     "persons": null,
+     "raw_line": "रोहन कपूर +91-90000-00051",
+     "confidence": null,
+     "line_conf": 0.8491666666666666
+    },
+    {
+     "name": "प्रिया नायर",
+     "phone_raw": "90000 00052",
+     "phone_e164": "+919000000052",
+     "persons": null,
+     "raw_line": "प्रिया नायर 90000 00052 २",
+     "confidence": null,
+     "line_conf": 0.6524333333333333
+    },
+    {
+     "name": "Sharma Parivaar",
+     "phone_raw": "9000000053",
+     "phone_e164": "+919000000053",
+     "persons": 5,
+     "raw_line": "Sharma Parivaar 9000000053 5",
+     "confidence": null,
+     "line_conf": 0.7081666666666667
+    },
+    {
+     "name": "Verma Ji",
+     "phone_raw": "+91 90000 00054",
+     "phone_e164": "+919000000054",
+     "persons": null,
+     "raw_line": "Verma Ji +91 90000 00054 २",
+     "confidence": null,
+     "line_conf": 0.8314666666666666
+    },
+    {
+     "name": "करण मल्हात्रा",
+     "phone_raw": "90000-00055",
+     "phone_e164": "+919000000055",
+     "persons": null,
+     "raw_line": "करण मल्हात्रा 90000-00055",
+     "confidence": null,
+     "line_conf": 0.63625
+    },
+    {
+     "name": "दिव्या पटेल",
+     "phone_raw": "9000000056",
+     "phone_e164": "+919000000056",
+     "persons": 3,
+     "raw_line": "दिव्या पटेल 9000000056 3",
+     "confidence": null,
+     "line_conf": 0.8185333333333333
+    },
+    {
+     "name": "Gupta Family",
+     "phone_raw": "+91-90000-00057",
+     "phone_e164": "+919000000057",
+     "persons": 4,
+     "raw_line": "Gupta Family +91-90000-00057 4",
+     "confidence": null,
+     "line_conf": 0.8369333333333334
+    },
+    {
+     "name": "अर्जुन रेड्डी",
+     "phone_raw": "90000 00058",
+     "phone_e164": "+919000000058",
+     "persons": null,
+     "raw_line": "अर्जुन रेड्डी 90000 00058 २",
+     "confidence": null,
+     "line_conf": 0.7282333333333334
+    },
+    {
+     "name": "नीता जोशी",
+     "phone_raw": "+91 90000 00059",
+     "phone_e164": "+919000000059",
+     "persons": null,
+     "raw_line": "नीता जोशी +91 90000 00059",
+     "confidence": null,
+     "line_conf": 0.62035
+    },
+    {
+     "name": "Yadav Parivar",
+     "phone_raw": "9000000060",
+     "phone_e164": "+919000000060",
+     "persons": 3,
+     "raw_line": "Yadav Parivar 9000000060 3",
+     "confidence": null,
+     "line_conf": 0.6725
+    }
+   ]
+  },
+  "f_handwritten": {
+   "lines": [
+    {
+     "text": "Guest list",
+     "x0": 210,
+     "y0": 188,
+     "x1": 522,
+     "y1": 264,
+     "conf": 0.9911
+    },
+    {
+     "text": "Synthetic handwritten-style sample OCR-SPIKE-1",
+     "x0": 209,
+     "y0": 275,
+     "x1": 949,
+     "y1": 335,
+     "conf": 0.98485
+    },
+    {
+     "text": "Name Phone Persons",
+     "x0": 208,
+     "y0": 360,
+     "x1": 1563,
+     "y1": 453,
+     "conf": 0.9918
+    },
+    {
+     "text": "Suman Devi +q1 GD00 00061 2",
+     "x0": 201,
+     "y0": 457,
+     "x1": 1555,
+     "y1": 555,
+     "conf": 0.6648999999999999
+    },
+    {
+     "text": "Rameshwar Prasad Gddddddd62 4",
+     "x0": 186,
+     "y0": 568,
+     "x1": 1553,
+     "y1": 671,
+     "conf": 0.8028666666666666
+    },
+    {
+     "text": "Anil Kumar +G1-G0000-00063",
+     "x0": 191,
+     "y0": 688,
+     "x1": 1403,
+     "y1": 787,
+     "conf": 0.66635
+    },
+    {
+     "text": "Meena Kumari Gdd 00064 3",
+     "x0": 189,
+     "y0": 798,
+     "x1": 1547,
+     "y1": 901,
+     "conf": 0.6839333333333334
+    },
+    {
+     "text": "Sunil Yadav Gddddddd65 2",
+     "x0": 185,
+     "y0": 914,
+     "x1": 1548,
+     "y1": 1028,
+     "conf": 0.7426666666666666
+    },
+    {
+     "text": "Poonam Pani +q1 GDDDD DD066 4",
+     "x0": 177,
+     "y0": 1037,
+     "x1": 1544,
+     "y1": 1132,
+     "conf": 0.6621666666666667
+    },
+    {
+     "text": "Dinesh Sahu GDOoo-DDD6F",
+     "x0": 174,
+     "y0": 1145,
+     "x1": 1285,
+     "y1": 1242,
+     "conf": 0.48150000000000004
+    },
+    {
+     "text": "Kavita Devi Gddddddd68 2",
+     "x0": 171,
+     "y0": 1260,
+     "x1": 1538,
+     "y1": 1370,
+     "conf": 0.6412666666666667
+    },
+    {
+     "text": "Wamish Tiwari +M1-GODDD-DDDGq 5",
+     "x0": 166,
+     "y0": 1372,
+     "x1": 1535,
+     "y1": 1477,
+     "conf": 0.5509
+    },
+    {
+     "text": "Reena Gupta Gdodd ddd7d 2",
+     "x0": 152,
+     "y0": 1490,
+     "x1": 1532,
+     "y1": 1594,
+     "conf": 0.7561333333333332
+    },
+    {
+     "text": "Pankaj Jha +q1 GDODD 000F1 1",
+     "x0": 152,
+     "y0": 1604,
+     "x1": 1524,
+     "y1": 1706,
+     "conf": 0.6815666666666665
+    },
+    {
+     "text": "Sita Ram Gddddd0072 3",
+     "x0": 153,
+     "y0": 1725,
+     "x1": 1521,
+     "y1": 1821,
+     "conf": 0.5990000000000001
+    }
+   ],
+   "rows": [
+    {
+     "name": null,
+     "phone_raw": "00 00061 2",
+     "phone_e164": null,
+     "persons": null,
+     "raw_line": "Suman Devi +q1 GD00 00061 2",
+     "confidence": null,
+     "line_conf": 0.6648999999999999
+    },
+    {
+     "name": null,
+     "phone_raw": "0000-00063",
+     "phone_e164": null,
+     "persons": null,
+     "raw_line": "Anil Kumar +G1-G0000-00063",
+     "confidence": null,
+     "line_conf": 0.66635
+    }
+   ]
+  }
+ },
+ "paddleocr": {
+  "a_typed_pdf": {
+   "lines": [
+    {
+     "text": "Kavita Rao +91 90000 00012 2",
+     "x0": 60,
+     "y0": 423,
+     "x1": 506.672,
+     "y1": 435,
+     "conf": 1
+    },
+    {
+     "text": "Sanjay Verma 9000000011 4",
+     "x0": 60,
+     "y0": 449,
+     "x1": 506.672,
+     "y1": 461,
+     "conf": 1
+    },
+    {
+     "text": "Neha Joshi +91 90000 00010 3",
+     "x0": 60,
+     "y0": 475,
+     "x1": 506.672,
+     "y1": 487,
+     "conf": 1
+    },
+    {
+     "text": "Arjun Reddy 90000-00009 1",
+     "x0": 60,
+     "y0": 501,
+     "x1": 506.672,
+     "y1": 513,
+     "conf": 1
+    },
+    {
+     "text": "Divya Patel +91-90000-00008 2",
+     "x0": 60,
+     "y0": 527,
+     "x1": 506.672,
+     "y1": 539,
+     "conf": 1
+    },
+    {
+     "text": "Karan Malhotra 9000000007 5",
+     "x0": 60,
+     "y0": 553,
+     "x1": 506.672,
+     "y1": 565,
+     "conf": 1
+    },
+    {
+     "text": "Ananya Iyer +91 90000 00006 2",
+     "x0": 60,
+     "y0": 579,
+     "x1": 506.672,
+     "y1": 591,
+     "conf": 1
+    },
+    {
+     "text": "Vikram Singh 90000 00005 3",
+     "x0": 60,
+     "y0": 605,
+     "x1": 506.672,
+     "y1": 617,
+     "conf": 1
+    },
+    {
+     "text": "Priya Nair 090000 00004 2",
+     "x0": 60,
+     "y0": 631,
+     "x1": 506.672,
+     "y1": 643,
+     "conf": 1
+    },
+    {
+     "text": "Rohan Kapoor +91-90000-00003 1",
+     "x0": 60,
+     "y0": 657,
+     "x1": 506.672,
+     "y1": 669,
+     "conf": 1
+    },
+    {
+     "text": "Sunita Sharma 9000000002 4",
+     "x0": 60,
+     "y0": 683,
+     "x1": 506.672,
+     "y1": 695,
+     "conf": 1
+    },
+    {
+     "text": "Aarav Mehta +91 90000 00001 2",
+     "x0": 60,
+     "y0": 709,
+     "x1": 506.672,
+     "y1": 721,
+     "conf": 1
+    },
+    {
+     "text": "Name Phone Persons",
+     "x0": 60,
+     "y0": 735,
+     "x1": 547.352,
+     "y1": 747,
+     "conf": 1
+    },
+    {
+     "text": "Synthetic test data only - OCR-SPIKE-1 (card t_e231ee78)",
+     "x0": 60,
+     "y0": 772,
+     "x1": 320.67,
+     "y1": 782,
+     "conf": 1
+    },
+    {
+     "text": "Guest List — Typed PDF (text layer)",
+     "x0": 60,
+     "y0": 790,
+     "x1": 332.0640000000001,
+     "y1": 806,
+     "conf": 1
+    }
+   ],
+   "rows": [
+    {
+     "name": "Kavita Rao",
+     "phone_raw": "+91 90000 00012",
+     "phone_e164": "+919000000012",
+     "persons": 2,
+     "raw_line": "Kavita Rao +91 90000 00012 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Sanjay Verma",
+     "phone_raw": "9000000011",
+     "phone_e164": "+919000000011",
+     "persons": 4,
+     "raw_line": "Sanjay Verma 9000000011 4",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Neha Joshi",
+     "phone_raw": "+91 90000 00010",
+     "phone_e164": "+919000000010",
+     "persons": 3,
+     "raw_line": "Neha Joshi +91 90000 00010 3",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Arjun Reddy",
+     "phone_raw": "90000-00009",
+     "phone_e164": "+919000000009",
+     "persons": 1,
+     "raw_line": "Arjun Reddy 90000-00009 1",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Divya Patel",
+     "phone_raw": "+91-90000-00008",
+     "phone_e164": "+919000000008",
+     "persons": 2,
+     "raw_line": "Divya Patel +91-90000-00008 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Karan Malhotra",
+     "phone_raw": "9000000007",
+     "phone_e164": "+919000000007",
+     "persons": 5,
+     "raw_line": "Karan Malhotra 9000000007 5",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Ananya Iyer",
+     "phone_raw": "+91 90000 00006",
+     "phone_e164": "+919000000006",
+     "persons": 2,
+     "raw_line": "Ananya Iyer +91 90000 00006 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Vikram Singh",
+     "phone_raw": "90000 00005",
+     "phone_e164": "+919000000005",
+     "persons": 3,
+     "raw_line": "Vikram Singh 90000 00005 3",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Priya Nair",
+     "phone_raw": "090000 00004",
+     "phone_e164": "+919000000004",
+     "persons": 2,
+     "raw_line": "Priya Nair 090000 00004 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Rohan Kapoor",
+     "phone_raw": "+91-90000-00003",
+     "phone_e164": "+919000000003",
+     "persons": 1,
+     "raw_line": "Rohan Kapoor +91-90000-00003 1",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Sunita Sharma",
+     "phone_raw": "9000000002",
+     "phone_e164": "+919000000002",
+     "persons": 4,
+     "raw_line": "Sunita Sharma 9000000002 4",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Aarav Mehta",
+     "phone_raw": "+91 90000 00001",
+     "phone_e164": "+919000000001",
+     "persons": 2,
+     "raw_line": "Aarav Mehta +91 90000 00001 2",
+     "confidence": null,
+     "line_conf": 1
+    }
+   ]
+  },
+  "b_scanned_pdf": {
+   "lines": [
+    {
+     "text": "Guest List — Scanned PDF (image only)",
+     "x0": 94,
+     "y0": 107,
+     "x1": 936,
+     "y1": 163,
+     "conf": 0.9985
+    },
+    {
+     "text": "Synthetic test data only - OCR-SPIKE-1 (card t_e231ee78)",
+     "x0": 97,
+     "y0": 173,
+     "x1": 723,
+     "y1": 203,
+     "conf": 0.9873
+    },
+    {
+     "text": "Name Phone Persons",
+     "x0": 93,
+     "y0": 288,
+     "x1": 1089,
+     "y1": 329,
+     "conf": 1
+    },
+    {
+     "text": "Mohan Deshmukh +91 90000 00013 3",
+     "x0": 96,
+     "y0": 374,
+     "x1": 974,
+     "y1": 412,
+     "conf": 0.9995666666666666
+    },
+    {
+     "text": "Lakshmi Menon 9000000014 2",
+     "x0": 94,
+     "y0": 449,
+     "x1": 976,
+     "y1": 492,
+     "conf": 1
+    },
+    {
+     "text": "Rahul Bansal +91-90000-00015 4",
+     "x0": 96,
+     "y0": 528,
+     "x1": 977,
+     "y1": 569,
+     "conf": 1
+    },
+    {
+     "text": "Pooja Bhatt 90000 00016 1",
+     "x0": 94,
+     "y0": 604,
+     "x1": 974,
+     "y1": 649,
+     "conf": 0.9994000000000001
+    },
+    {
+     "text": "Suresh Gupta 9000000017 2",
+     "x0": 95,
+     "y0": 684,
+     "x1": 976,
+     "y1": 727,
+     "conf": 1
+    },
+    {
+     "text": "Ritu Chawla +91 90000 00018 5",
+     "x0": 96,
+     "y0": 761,
+     "x1": 976,
+     "y1": 803,
+     "conf": 0.9968
+    },
+    {
+     "text": "Amit Tiwari 90000-00019 2",
+     "x0": 94,
+     "y0": 840,
+     "x1": 976,
+     "y1": 883,
+     "conf": 0.9999666666666668
+    },
+    {
+     "text": "Sneha Kulkarni 9000000020 1",
+     "x0": 96,
+     "y0": 917,
+     "x1": 974,
+     "y1": 959,
+     "conf": 0.9999666666666668
+    },
+    {
+     "text": "Manoj Yadav +91-90000-00021 3",
+     "x0": 94,
+     "y0": 998,
+     "x1": 974,
+     "y1": 1038,
+     "conf": 0.9999333333333333
+    },
+    {
+     "text": "Geeta Pillai 90000 00022 2",
+     "x0": 97,
+     "y0": 1073,
+     "x1": 976,
+     "y1": 1117,
+     "conf": 0.9998666666666667
+    },
+    {
+     "text": "Nikhil Saxena +91 90000 00023 4",
+     "x0": 94,
+     "y0": 1153,
+     "x1": 977,
+     "y1": 1193,
+     "conf": 0.9895666666666667
+    },
+    {
+     "text": "Shweta Mishra 9000000024 2",
+     "x0": 97,
+     "y0": 1231,
+     "x1": 976,
+     "y1": 1272,
+     "conf": 1
+    }
+   ],
+   "rows": [
+    {
+     "name": "Mohan Deshmukh",
+     "phone_raw": "+91 90000 00013",
+     "phone_e164": "+919000000013",
+     "persons": 3,
+     "raw_line": "Mohan Deshmukh +91 90000 00013 3",
+     "confidence": null,
+     "line_conf": 0.9995666666666666
+    },
+    {
+     "name": "Lakshmi Menon",
+     "phone_raw": "9000000014",
+     "phone_e164": "+919000000014",
+     "persons": 2,
+     "raw_line": "Lakshmi Menon 9000000014 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Rahul Bansal",
+     "phone_raw": "+91-90000-00015",
+     "phone_e164": "+919000000015",
+     "persons": 4,
+     "raw_line": "Rahul Bansal +91-90000-00015 4",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Pooja Bhatt",
+     "phone_raw": "90000 00016",
+     "phone_e164": "+919000000016",
+     "persons": 1,
+     "raw_line": "Pooja Bhatt 90000 00016 1",
+     "confidence": null,
+     "line_conf": 0.9994000000000001
+    },
+    {
+     "name": "Suresh Gupta",
+     "phone_raw": "9000000017",
+     "phone_e164": "+919000000017",
+     "persons": 2,
+     "raw_line": "Suresh Gupta 9000000017 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Ritu Chawla",
+     "phone_raw": "+91 90000 00018",
+     "phone_e164": "+919000000018",
+     "persons": 5,
+     "raw_line": "Ritu Chawla +91 90000 00018 5",
+     "confidence": null,
+     "line_conf": 0.9968
+    },
+    {
+     "name": "Amit Tiwari",
+     "phone_raw": "90000-00019",
+     "phone_e164": "+919000000019",
+     "persons": 2,
+     "raw_line": "Amit Tiwari 90000-00019 2",
+     "confidence": null,
+     "line_conf": 0.9999666666666668
+    },
+    {
+     "name": "Sneha Kulkarni",
+     "phone_raw": "9000000020",
+     "phone_e164": "+919000000020",
+     "persons": 1,
+     "raw_line": "Sneha Kulkarni 9000000020 1",
+     "confidence": null,
+     "line_conf": 0.9999666666666668
+    },
+    {
+     "name": "Manoj Yadav",
+     "phone_raw": "+91-90000-00021",
+     "phone_e164": "+919000000021",
+     "persons": 3,
+     "raw_line": "Manoj Yadav +91-90000-00021 3",
+     "confidence": null,
+     "line_conf": 0.9999333333333333
+    },
+    {
+     "name": "Geeta Pillai",
+     "phone_raw": "90000 00022",
+     "phone_e164": "+919000000022",
+     "persons": 2,
+     "raw_line": "Geeta Pillai 90000 00022 2",
+     "confidence": null,
+     "line_conf": 0.9998666666666667
+    },
+    {
+     "name": "Nikhil Saxena",
+     "phone_raw": "+91 90000 00023",
+     "phone_e164": "+919000000023",
+     "persons": 4,
+     "raw_line": "Nikhil Saxena +91 90000 00023 4",
+     "confidence": null,
+     "line_conf": 0.9895666666666667
+    },
+    {
+     "name": "Shweta Mishra",
+     "phone_raw": "9000000024",
+     "phone_e164": "+919000000024",
+     "persons": 2,
+     "raw_line": "Shweta Mishra 9000000024 2",
+     "confidence": null,
+     "line_conf": 1
+    }
+   ]
+  },
+  "c_printed_photo": {
+   "lines": [
+    {
+     "text": "Guest List — Printed Paper Photo",
+     "x0": 252,
+     "y0": 165,
+     "x1": 1214,
+     "y1": 289,
+     "conf": 0.98
+    },
+    {
+     "text": "Synthetic test data only - OCR-SPIKE-1 (card t_e231ee78)",
+     "x0": 248,
+     "y0": 235,
+     "x1": 1030,
+     "y1": 317,
+     "conf": 0.9879
+    },
+    {
+     "text": "Name Phone Persons",
+     "x0": 238,
+     "y0": 316,
+     "x1": 1495,
+     "y1": 443,
+     "conf": 1
+    },
+    {
+     "text": "Deepak Chauhan +91 90000 00025 2",
+     "x0": 234,
+     "y0": 410,
+     "x1": 1330,
+     "y1": 529,
+     "conf": 0.9994666666666667
+    },
+    {
+     "text": "Rekha Sinha 9000000026 3",
+     "x0": 227,
+     "y0": 507,
+     "x1": 1323,
+     "y1": 625,
+     "conf": 1
+    },
+    {
+     "text": "Imran Qureshi +91-90000-00027 1",
+     "x0": 220,
+     "y0": 606,
+     "x1": 1316,
+     "y1": 723,
+     "conf": 0.9998999999999999
+    },
+    {
+     "text": "Farah Khan 90000 00028 4",
+     "x0": 212,
+     "y0": 702,
+     "x1": 1315,
+     "y1": 822,
+     "conf": 0.9999666666666668
+    },
+    {
+     "text": "Rohit Shetty 9000000029 2",
+     "x0": 202,
+     "y0": 801,
+     "x1": 1309,
+     "y1": 923,
+     "conf": 1
+    },
+    {
+     "text": "Meera Krishnan +91 90000 00030 3",
+     "x0": 197,
+     "y0": 903,
+     "x1": 1304,
+     "y1": 1020,
+     "conf": 0.9999666666666668
+    },
+    {
+     "text": "Ajay Gautam 90000-00031 1",
+     "x0": 189,
+     "y0": 1001,
+     "x1": 1295,
+     "y1": 1119,
+     "conf": 0.9972666666666666
+    },
+    {
+     "text": "Pankaj Dubey 9000000032 5",
+     "x0": 181,
+     "y0": 1100,
+     "x1": 1292,
+     "y1": 1219,
+     "conf": 1
+    },
+    {
+     "text": "Sarita Kumari +91-90000-00033 2",
+     "x0": 176,
+     "y0": 1201,
+     "x1": 1290,
+     "y1": 1322,
+     "conf": 1
+    },
+    {
+     "text": "Vinod Agarwal 90000 00034 3",
+     "x0": 165,
+     "y0": 1300,
+     "x1": 1282,
+     "y1": 1420,
+     "conf": 0.9999666666666668
+    },
+    {
+     "text": "Nisha Pandey +91 90000 00035 2",
+     "x0": 157,
+     "y0": 1401,
+     "x1": 1279,
+     "y1": 1525,
+     "conf": 0.9999666666666668
+    },
+    {
+     "text": "Tarun Bhatia 9000000036 1",
+     "x0": 153,
+     "y0": 1505,
+     "x1": 1268,
+     "y1": 1622,
+     "conf": 0.9998333333333335
+    }
+   ],
+   "rows": [
+    {
+     "name": "Deepak Chauhan",
+     "phone_raw": "+91 90000 00025",
+     "phone_e164": "+919000000025",
+     "persons": 2,
+     "raw_line": "Deepak Chauhan +91 90000 00025 2",
+     "confidence": null,
+     "line_conf": 0.9994666666666667
+    },
+    {
+     "name": "Rekha Sinha",
+     "phone_raw": "9000000026",
+     "phone_e164": "+919000000026",
+     "persons": 3,
+     "raw_line": "Rekha Sinha 9000000026 3",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Imran Qureshi",
+     "phone_raw": "+91-90000-00027",
+     "phone_e164": "+919000000027",
+     "persons": 1,
+     "raw_line": "Imran Qureshi +91-90000-00027 1",
+     "confidence": null,
+     "line_conf": 0.9998999999999999
+    },
+    {
+     "name": "Farah Khan",
+     "phone_raw": "90000 00028",
+     "phone_e164": "+919000000028",
+     "persons": 4,
+     "raw_line": "Farah Khan 90000 00028 4",
+     "confidence": null,
+     "line_conf": 0.9999666666666668
+    },
+    {
+     "name": "Rohit Shetty",
+     "phone_raw": "9000000029",
+     "phone_e164": "+919000000029",
+     "persons": 2,
+     "raw_line": "Rohit Shetty 9000000029 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Meera Krishnan",
+     "phone_raw": "+91 90000 00030",
+     "phone_e164": "+919000000030",
+     "persons": 3,
+     "raw_line": "Meera Krishnan +91 90000 00030 3",
+     "confidence": null,
+     "line_conf": 0.9999666666666668
+    },
+    {
+     "name": "Ajay Gautam",
+     "phone_raw": "90000-00031",
+     "phone_e164": "+919000000031",
+     "persons": 1,
+     "raw_line": "Ajay Gautam 90000-00031 1",
+     "confidence": null,
+     "line_conf": 0.9972666666666666
+    },
+    {
+     "name": "Pankaj Dubey",
+     "phone_raw": "9000000032",
+     "phone_e164": "+919000000032",
+     "persons": 5,
+     "raw_line": "Pankaj Dubey 9000000032 5",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Sarita Kumari",
+     "phone_raw": "+91-90000-00033",
+     "phone_e164": "+919000000033",
+     "persons": 2,
+     "raw_line": "Sarita Kumari +91-90000-00033 2",
+     "confidence": null,
+     "line_conf": 1
+    },
+    {
+     "name": "Vinod Agarwal",
+     "phone_raw": "90000 00034",
+     "phone_e164": "+919000000034",
+     "persons": 3,
+     "raw_line": "Vinod Agarwal 90000 00034 3",
+     "confidence": null,
+     "line_conf": 0.9999666666666668
+    },
+    {
+     "name": "Nisha Pandey",
+     "phone_raw": "+91 90000 00035",
+     "phone_e164": "+919000000035",
+     "persons": 2,
+     "raw_line": "Nisha Pandey +91 90000 00035 2",
+     "confidence": null,
+     "line_conf": 0.9999666666666668
+    },
+    {
+     "name": "Tarun Bhatia",
+     "phone_raw": "9000000036",
+     "phone_e164": "+919000000036",
+     "persons": 1,
+     "raw_line": "Tarun Bhatia 9000000036 1",
+     "confidence": null,
+     "line_conf": 0.9998333333333335
+    }
+   ]
+  },
+  "d_whatsapp": {
+   "lines": [
+    {
+     "text": "Sharma Family Wedding",
+     "x0": 31,
+     "y0": 39,
+     "x1": 499,
+     "y1": 90,
+     "conf": 1
+    },
+    {
+     "text": "32 participants",
+     "x0": 33,
+     "y0": 98,
+     "x1": 214,
+     "y1": 129,
+     "conf": 1
+    },
+    {
+     "text": "Meera (You)",
+     "x0": 39,
+     "y0": 203,
+     "x1": 208,
+     "y1": 238,
+     "conf": 1
+    },
+    {
+     "text": "1. Rajesh Nair — +91 90000 00037 (2)",
+     "x0": 53,
+     "y0": 283,
+     "x1": 705,
+     "y1": 323,
+     "conf": 0.9886
+    },
+    {
+     "text": "2. Isha Verma — 9000000038 (3)",
+     "x0": 48,
+     "y0": 345,
+     "x1": 609,
+     "y1": 387,
+     "conf": 0.9827
+    },
+    {
+     "text": "3. Sameer Kulkarni — +91-90000-00039 (1)",
+     "x0": 49,
+     "y0": 407,
+     "x1": 798,
+     "y1": 449,
+     "conf": 0.9929
+    },
+    {
+     "text": "4. Anjali Desai — 90000 00040 (4) 10:42",
+     "x0": 50,
+     "y0": 472,
+     "x1": 1049,
+     "y1": 561,
+     "conf": 0.9943
+    },
+    {
+     "text": "Rakesh",
+     "x0": 38,
+     "y0": 618,
+     "x1": 142,
+     "y1": 654,
+     "conf": 1
+    },
+    {
+     "text": "5. Harish Rao — 9000000041 (2)",
+     "x0": 50,
+     "y0": 699,
+     "x1": 606,
+     "y1": 742,
+     "conf": 0.9819
+    },
+    {
+     "text": "6. Shalini lyer — +91 90000 00042 (1)",
+     "x0": 50,
+     "y0": 764,
+     "x1": 698,
+     "y1": 809,
+     "conf": 0.9815
+    },
+    {
+     "text": "7. Mohit Arora — 90000-00043 (3)",
+     "x0": 48,
+     "y0": 825,
+     "x1": 644,
+     "y1": 870,
+     "conf": 0.9767
+    },
+    {
+     "text": "8. Deepa Menon — 9000000044 (2) 10:44",
+     "x0": 48,
+     "y0": 890,
+     "x1": 1049,
+     "y1": 980,
+     "conf": 0.99565
+    },
+    {
+     "text": "Meera (You)",
+     "x0": 39,
+     "y0": 1041,
+     "x1": 208,
+     "y1": 1076,
+     "conf": 1
+    },
+    {
+     "text": "9. Gaurav Kapoor — +91-90000-00045 (1)",
+     "x0": 50,
+     "y0": 1122,
+     "x1": 776,
+     "y1": 1162,
+     "conf": 0.9984
+    },
+    {
+     "text": "10. Divya Reddy — 90000 00046 (5)",
+     "x0": 52,
+     "y0": 1183,
+     "x1": 665,
+     "y1": 1227,
+     "conf": 0.9954
+    },
+    {
+     "text": "11. Naveen Sethi — +91 90000 00047 (2)",
+     "x0": 51,
+     "y0": 1245,
+     "x1": 758,
+     "y1": 1288,
+     "conf": 0.9966
+    },
+    {
+     "text": "12. Kiran Bhatt — 9000000048 (3) 10:47",
+     "x0": 52,
+     "y0": 1308,
+     "x1": 1048,
+     "y1": 1399,
+     "conf": 0.9858
+    }
+   ],
+   "rows": [
+    {
+     "name": "Rajesh Nair",
+     "phone_raw": "+91 90000 00037",
+     "phone_e164": "+919000000037",
+     "persons": 2,
+     "raw_line": "1. Rajesh Nair — +91 90000 00037 (2)",
+     "confidence": null,
+     "line_conf": 0.9886
+    },
+    {
+     "name": "Isha Verma",
+     "phone_raw": "9000000038",
+     "phone_e164": "+919000000038",
+     "persons": 3,
+     "raw_line": "2. Isha Verma — 9000000038 (3)",
+     "confidence": null,
+     "line_conf": 0.9827
+    },
+    {
+     "name": "Sameer Kulkarni",
+     "phone_raw": "+91-90000-00039",
+     "phone_e164": "+919000000039",
+     "persons": 1,
+     "raw_line": "3. Sameer Kulkarni — +91-90000-00039 (1)",
+     "confidence": null,
+     "line_conf": 0.9929
+    },
+    {
+     "name": "Anjali Desai",
+     "phone_raw": "90000 00040",
+     "phone_e164": "+919000000040",
+     "persons": 4,
+     "raw_line": "4. Anjali Desai — 90000 00040 (4) 10:42",
+     "confidence": null,
+     "line_conf": 0.9943
+    },
+    {
+     "name": "Harish Rao",
+     "phone_raw": "9000000041",
+     "phone_e164": "+919000000041",
+     "persons": 2,
+     "raw_line": "5. Harish Rao — 9000000041 (2)",
+     "confidence": null,
+     "line_conf": 0.9819
+    },
+    {
+     "name": "Shalini lyer",
+     "phone_raw": "+91 90000 00042",
+     "phone_e164": "+919000000042",
+     "persons": 1,
+     "raw_line": "6. Shalini lyer — +91 90000 00042 (1)",
+     "confidence": null,
+     "line_conf": 0.9815
+    },
+    {
+     "name": "Mohit Arora",
+     "phone_raw": "90000-00043",
+     "phone_e164": "+919000000043",
+     "persons": 3,
+     "raw_line": "7. Mohit Arora — 90000-00043 (3)",
+     "confidence": null,
+     "line_conf": 0.9767
+    },
+    {
+     "name": "Deepa Menon",
+     "phone_raw": "9000000044",
+     "phone_e164": "+919000000044",
+     "persons": 2,
+     "raw_line": "8. Deepa Menon — 9000000044 (2) 10:44",
+     "confidence": null,
+     "line_conf": 0.99565
+    },
+    {
+     "name": "Gaurav Kapoor",
+     "phone_raw": "+91-90000-00045",
+     "phone_e164": "+919000000045",
+     "persons": 1,
+     "raw_line": "9. Gaurav Kapoor — +91-90000-00045 (1)",
+     "confidence": null,
+     "line_conf": 0.9984
+    },
+    {
+     "name": "Divya Reddy",
+     "phone_raw": "90000 00046",
+     "phone_e164": "+919000000046",
+     "persons": 5,
+     "raw_line": "10. Divya Reddy — 90000 00046 (5)",
+     "confidence": null,
+     "line_conf": 0.9954
+    },
+    {
+     "name": "Naveen Sethi",
+     "phone_raw": "+91 90000 00047",
+     "phone_e164": "+919000000047",
+     "persons": 2,
+     "raw_line": "11. Naveen Sethi — +91 90000 00047 (2)",
+     "confidence": null,
+     "line_conf": 0.9966
+    },
+    {
+     "name": "Kiran Bhatt",
+     "phone_raw": "9000000048",
+     "phone_e164": "+919000000048",
+     "persons": 3,
+     "raw_line": "12. Kiran Bhatt — 9000000048 (3) 10:47",
+     "confidence": null,
+     "line_conf": 0.9858
+    }
+   ]
+  },
+  "e_hinglish_devanagari": {
+   "lines": [
+    {
+     "text": "Guest List — Hinglish / Devanagari",
+     "x0": 91,
+     "y0": 108,
+     "x1": 1110,
+     "y1": 180,
+     "conf": 0.9745
+    },
+    {
+     "text": "Synthetic test data only - OCR-SPIKE-1 (card t_e231ee78)",
+     "x0": 94,
+     "y0": 191,
+     "x1": 942,
+     "y1": 233,
+     "conf": 0.984
+    },
+    {
+     "text": "नाम फ्रोन Persons",
+     "x0": 89,
+     "y0": 270,
+     "x1": 1381,
+     "y1": 355,
+     "conf": 0.9986333333333333
+    },
+    {
+     "text": "आरव शर्मा +91 90000 00049 2",
+     "x0": 82,
+     "y0": 376,
+     "x1": 1220,
+     "y1": 472,
+     "conf": 0.9837000000000001
+    },
+    {
+     "text": "सुनीता ा मेहता 9000000050 4",
+     "x0": 87,
+     "y0": 495,
+     "x1": 1220,
+     "y1": 590,
+     "conf": 0.993575
+    },
+    {
+     "text": "रोहन कपूर +91-90000-00051 1",
+     "x0": 76,
+     "y0": 603,
+     "x1": 1218,
+     "y1": 711,
+     "conf": 0.9748333333333333
+    },
+    {
+     "text": "प्रिया नायर 90000 00052 2",
+     "x0": 79,
+     "y0": 721,
+     "x1": 1217,
+     "y1": 820,
+     "conf": 0.9741
+    },
+    {
+     "text": "Sharma Parivaar 9000000053 5",
+     "x0": 92,
+     "y0": 857,
+     "x1": 1217,
+     "y1": 917,
+     "conf": 0.9968666666666667
+    },
+    {
+     "text": "Verma Ji +91 90000 00054 2",
+     "x0": 90,
+     "y0": 972,
+     "x1": 1216,
+     "y1": 1031,
+     "conf": 0.9917666666666666
+    },
+    {
+     "text": "करण मल्होत्रा 90000-00055 1",
+     "x0": 83,
+     "y0": 1068,
+     "x1": 1213,
+     "y1": 1149,
+     "conf": 0.8044000000000001
+    },
+    {
+     "text": "दिव्या पटेल 9000000056 3",
+     "x0": 83,
+     "y0": 1175,
+     "x1": 1216,
+     "y1": 1263,
+     "conf": 0.9993666666666666
+    },
+    {
+     "text": "Gupta Family +91-90000-00057 4",
+     "x0": 92,
+     "y0": 1311,
+     "x1": 1215,
+     "y1": 1377,
+     "conf": 0.9963000000000001
+    },
+    {
+     "text": "अर्जन रेड़्ी 90000 00058 2",
+     "x0": 86,
+     "y0": 1404,
+     "x1": 1215,
+     "y1": 1502,
+     "conf": 0.9767333333333333
+    },
+    {
+     "text": "नीता जोशी +91 90000 00059 1",
+     "x0": 80,
+     "y0": 1514,
+     "x1": 1212,
+     "y1": 1606,
+     "conf": 0.8129666666666667
+    },
+    {
+     "text": "Yadav Parivar 9000000060 3",
+     "x0": 90,
+     "y0": 1652,
+     "x1": 1217,
+     "y1": 1710,
+     "conf": 0.9940666666666665
+    }
+   ],
+   "rows": [
+    {
+     "name": "आरव शर्मा",
+     "phone_raw": "+91 90000 00049",
+     "phone_e164": "+919000000049",
+     "persons": 2,
+     "raw_line": "आरव शर्मा +91 90000 00049 2",
+     "confidence": null,
+     "line_conf": 0.9837000000000001
+    },
+    {
+     "name": "सुनीता ा मेहता",
+     "phone_raw": "9000000050",
+     "phone_e164": "+919000000050",
+     "persons": 4,
+     "raw_line": "सुनीता ा मेहता 9000000050 4",
+     "confidence": null,
+     "line_conf": 0.993575
+    },
+    {
+     "name": "रोहन कपूर",
+     "phone_raw": "+91-90000-00051",
+     "phone_e164": "+919000000051",
+     "persons": 1,
+     "raw_line": "रोहन कपूर +91-90000-00051 1",
+     "confidence": null,
+     "line_conf": 0.9748333333333333
+    },
+    {
+     "name": "प्रिया नायर",
+     "phone_raw": "90000 00052",
+     "phone_e164": "+919000000052",
+     "persons": 2,
+     "raw_line": "प्रिया नायर 90000 00052 2",
+     "confidence": null,
+     "line_conf": 0.9741
+    },
+    {
+     "name": "Sharma Parivaar",
+     "phone_raw": "9000000053",
+     "phone_e164": "+919000000053",
+     "persons": 5,
+     "raw_line": "Sharma Parivaar 9000000053 5",
+     "confidence": null,
+     "line_conf": 0.9968666666666667
+    },
+    {
+     "name": "Verma Ji",
+     "phone_raw": "+91 90000 00054",
+     "phone_e164": "+919000000054",
+     "persons": 2,
+     "raw_line": "Verma Ji +91 90000 00054 2",
+     "confidence": null,
+     "line_conf": 0.9917666666666666
+    },
+    {
+     "name": "करण मल्होत्रा",
+     "phone_raw": "90000-00055",
+     "phone_e164": "+919000000055",
+     "persons": 1,
+     "raw_line": "करण मल्होत्रा 90000-00055 1",
+     "confidence": null,
+     "line_conf": 0.8044000000000001
+    },
+    {
+     "name": "दिव्या पटेल",
+     "phone_raw": "9000000056",
+     "phone_e164": "+919000000056",
+     "persons": 3,
+     "raw_line": "दिव्या पटेल 9000000056 3",
+     "confidence": null,
+     "line_conf": 0.9993666666666666
+    },
+    {
+     "name": "Gupta Family",
+     "phone_raw": "+91-90000-00057",
+     "phone_e164": "+919000000057",
+     "persons": 4,
+     "raw_line": "Gupta Family +91-90000-00057 4",
+     "confidence": null,
+     "line_conf": 0.9963000000000001
+    },
+    {
+     "name": "अर्जन रेड़्ी",
+     "phone_raw": "90000 00058",
+     "phone_e164": "+919000000058",
+     "persons": 2,
+     "raw_line": "अर्जन रेड़्ी 90000 00058 2",
+     "confidence": null,
+     "line_conf": 0.9767333333333333
+    },
+    {
+     "name": "नीता जोशी",
+     "phone_raw": "+91 90000 00059",
+     "phone_e164": "+919000000059",
+     "persons": 1,
+     "raw_line": "नीता जोशी +91 90000 00059 1",
+     "confidence": null,
+     "line_conf": 0.8129666666666667
+    },
+    {
+     "name": "Yadav Parivar",
+     "phone_raw": "9000000060",
+     "phone_e164": "+919000000060",
+     "persons": 3,
+     "raw_line": "Yadav Parivar 9000000060 3",
+     "confidence": null,
+     "line_conf": 0.9940666666666665
+    }
+   ]
+  },
+  "f_handwritten": {
+   "lines": [
+    {
+     "text": "Guest list",
+     "x0": 210,
+     "y0": 185,
+     "x1": 518,
+     "y1": 262,
+     "conf": 0.9627
+    },
+    {
+     "text": "Synthetic handwritten-style sample - OCR-SPIKE-1",
+     "x0": 210,
+     "y0": 273,
+     "x1": 946,
+     "y1": 335,
+     "conf": 0.9914
+    },
+    {
+     "text": "Name Phone Persons",
+     "x0": 206,
+     "y0": 360,
+     "x1": 1561,
+     "y1": 451,
+     "conf": 0.9992
+    },
+    {
+     "text": "Suman Devi +9190000 00061 2",
+     "x0": 203,
+     "y0": 458,
+     "x1": 1558,
+     "y1": 558,
+     "conf": 0.9893333333333333
+    },
+    {
+     "text": "Rameshwar Prasad 9000000062 4",
+     "x0": 188,
+     "y0": 570,
+     "x1": 1556,
+     "y1": 672,
+     "conf": 0.9991
+    },
+    {
+     "text": "Anil Kumar +91-90000-00063 1",
+     "x0": 190,
+     "y0": 684,
+     "x1": 1550,
+     "y1": 785,
+     "conf": 0.9886666666666667
+    },
+    {
+     "text": "Meena Kumari 90000 00064 3",
+     "x0": 190,
+     "y0": 799,
+     "x1": 1547,
+     "y1": 903,
+     "conf": 0.9973666666666666
+    },
+    {
+     "text": "Sunil Yadav 9000000065 2",
+     "x0": 184,
+     "y0": 912,
+     "x1": 1549,
+     "y1": 1017,
+     "conf": 0.9994
+    },
+    {
+     "text": "Poonam Rani +91 90000 00066 4",
+     "x0": 177,
+     "y0": 1032,
+     "x1": 1543,
+     "y1": 1129,
+     "conf": 0.9815999999999999
+    },
+    {
+     "text": "Dinesh Sahu 90000-00067 1",
+     "x0": 174,
+     "y0": 1143,
+     "x1": 1539,
+     "y1": 1245,
+     "conf": 0.9993666666666666
+    },
+    {
+     "text": "KavitaDevi 9000000068 2",
+     "x0": 172,
+     "y0": 1259,
+     "x1": 1537,
+     "y1": 1361,
+     "conf": 0.9999333333333333
+    },
+    {
+     "text": "ManishTiwari +91-90000-00069 5",
+     "x0": 167,
+     "y0": 1374,
+     "x1": 1534,
+     "y1": 1474,
+     "conf": 0.9998333333333335
+    },
+    {
+     "text": "ReenaGupta 90000 00070 2",
+     "x0": 153,
+     "y0": 1490,
+     "x1": 1533,
+     "y1": 1593,
+     "conf": 0.9997666666666666
+    },
+    {
+     "text": "Pankaj Jha +91 90000 00071 1",
+     "x0": 152,
+     "y0": 1605,
+     "x1": 1526,
+     "y1": 1710,
+     "conf": 0.9838666666666667
+    },
+    {
+     "text": "SitaRam 9000000072 3",
+     "x0": 153,
+     "y0": 1722,
+     "x1": 1522,
+     "y1": 1826,
+     "conf": 1
+    }
+   ],
+   "rows": [
+    {
+     "name": "Suman Devi",
+     "phone_raw": "+9190000 00061",
+     "phone_e164": "+919000000061",
+     "persons": 2,
+     "raw_line": "Suman Devi +9190000 00061 2",
+     "confidence": null,
+     "line_conf": 0.9893333333333333
+    },
+    {
+     "name": "Rameshwar Prasad",
+     "phone_raw": "9000000062",
+     "phone_e164": "+919000000062",
+     "persons": 4,
+     "raw_line": "Rameshwar Prasad 9000000062 4",
+     "confidence": null,
+     "line_conf": 0.9991
+    },
+    {
+     "name": "Anil Kumar",
+     "phone_raw": "+91-90000-00063",
+     "phone_e164": "+919000000063",
+     "persons": 1,
+     "raw_line": "Anil Kumar +91-90000-00063 1",
+     "confidence": null,
+     "line_conf": 0.9886666666666667
+    },
+    {
+     "name": "Meena Kumari",
+     "phone_raw": "90000 00064",
+     "phone_e164": "+919000000064",
+     "persons": 3,
+     "raw_line": "Meena Kumari 90000 00064 3",
+     "confidence": null,
+     "line_conf": 0.9973666666666666
+    },
+    {
+     "name": "Sunil Yadav",
+     "phone_raw": "9000000065",
+     "phone_e164": "+919000000065",
+     "persons": 2,
+     "raw_line": "Sunil Yadav 9000000065 2",
+     "confidence": null,
+     "line_conf": 0.9994
+    },
+    {
+     "name": "Poonam Rani",
+     "phone_raw": "+91 90000 00066",
+     "phone_e164": "+919000000066",
+     "persons": 4,
+     "raw_line": "Poonam Rani +91 90000 00066 4",
+     "confidence": null,
+     "line_conf": 0.9815999999999999
+    },
+    {
+     "name": "Dinesh Sahu",
+     "phone_raw": "90000-00067",
+     "phone_e164": "+919000000067",
+     "persons": 1,
+     "raw_line": "Dinesh Sahu 90000-00067 1",
+     "confidence": null,
+     "line_conf": 0.9993666666666666
+    },
+    {
+     "name": "KavitaDevi",
+     "phone_raw": "9000000068",
+     "phone_e164": "+919000000068",
+     "persons": 2,
+     "raw_line": "KavitaDevi 9000000068 2",
+     "confidence": null,
+     "line_conf": 0.9999333333333333
+    },
+    {
+     "name": "ManishTiwari",
+     "phone_raw": "+91-90000-00069",
+     "phone_e164": "+919000000069",
+     "persons": 5,
+     "raw_line": "ManishTiwari +91-90000-00069 5",
+     "confidence": null,
+     "line_conf": 0.9998333333333335
+    },
+    {
+     "name": "ReenaGupta",
+     "phone_raw": "90000 00070",
+     "phone_e164": "+919000000070",
+     "persons": 2,
+     "raw_line": "ReenaGupta 90000 00070 2",
+     "confidence": null,
+     "line_conf": 0.9997666666666666
+    },
+    {
+     "name": "Pankaj Jha",
+     "phone_raw": "+91 90000 00071",
+     "phone_e164": "+919000000071",
+     "persons": 1,
+     "raw_line": "Pankaj Jha +91 90000 00071 1",
+     "confidence": null,
+     "line_conf": 0.9838666666666667
+    },
+    {
+     "name": "SitaRam",
+     "phone_raw": "9000000072",
+     "phone_e164": "+919000000072",
+     "persons": 3,
+     "raw_line": "SitaRam 9000000072 3",
+     "confidence": null,
+     "line_conf": 1
+    }
+   ]
+  }
+ }
+}

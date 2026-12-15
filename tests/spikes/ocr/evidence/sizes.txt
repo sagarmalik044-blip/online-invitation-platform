@@ -1,0 +1,37 @@
+tesseract_install     237.88 MB  files=131  exists=True
+tessdata_best          71.92 MB  files=8  exists=True
+venv_tools             88.64 MB  files=2949  exists=True
+venv_easyocr         1012.19 MB  files=27173  exists=True
+venv_paddleocr        851.53 MB  files=26355  exists=True
+easyocr_models        299.17 MB  files=3  exists=True
+paddle_models         224.69 MB  files=56  exists=True
+node_modules          252.10 MB  files=3587  exists=True
+
+easyocr_models:
+      83152330  craft_mlt_25k.pth
+     215406870  devanagari.pth
+      15143997  english_g2.pth
+
+paddle_models:
+          1575  official_models\devanagari_PP-OCRv5_mobile_rec\.gitattributes
+          9323  official_models\devanagari_PP-OCRv5_mobile_rec\README.md
+         12970  official_models\devanagari_PP-OCRv5_mobile_rec\config.json
+        217712  official_models\devanagari_PP-OCRv5_mobile_rec\inference.json
+       7836203  official_models\devanagari_PP-OCRv5_mobile_rec\inference.pdiparams
+          5027  official_models\devanagari_PP-OCRv5_mobile_rec\inference.yml
+          1575  official_models\PP-OCRv5_server_det\.gitattributes
+         15912  official_models\PP-OCRv5_server_det\README.md
+          2871  official_models\PP-OCRv5_server_det\config.json
+        402480  official_models\PP-OCRv5_server_det\inference.json
+      87932887  official_models\PP-OCRv5_server_det\inference.pdiparams
+           903  official_models\PP-OCRv5_server_det\inference.yml
+          1575  official_models\PP-OCRv6_medium_det\.gitattributes
+         23247  official_models\PP-OCRv6_medium_det\README.md
+        312150  official_models\PP-OCRv6_medium_det\inference.json
+      61960476  official_models\PP-OCRv6_medium_det\inference.pdiparams
+           886  official_models\PP-OCRv6_medium_det\inference.yml
+          1575  official_models\PP-OCRv6_medium_rec\.gitattributes
+         23474  official_models\PP-OCRv6_medium_rec\README.md
+        221814  official_models\PP-OCRv6_medium_rec\inference.json
+      76465087  official_models\PP-OCRv6_medium_rec\inference.pdiparams
+        150580  official_models\PP-OCRv6_medium_rec\inference.yml

@@ -1,0 +1,73 @@
+{
+  "guestTickedSangeetWedding": {
+    "firstName": "Test Guest",
+    "salutation": "Shri",
+    "locale": "en",
+    "functionTicks": ["sangeet", "wedding"]
+  },
+  "guestHindiHaldi": {
+    "firstName": "Asha",
+    "nameInScript": "आशा",
+    "locale": "hi",
+    "functionTicks": ["haldi"]
+  },
+  "guestZeroTicks": {
+    "firstName": "Zero Tick Guest",
+    "locale": "en",
+    "functionTicks": []
+  },
+  "guestAllSections": {
+    "firstName": "All Sections Guest",
+    "locale": "en",
+    "functionTicks": ["haldi", "sangeet", "wedding", "reception"]
+  },
+  "guestMarathi": {
+    "firstName": "Sneha",
+    "nameInScript": "स्नेहा",
+    "salutation": "श्रीमती",
+    "locale": "mr",
+    "functionTicks": ["haldi", "wedding"]
+  },
+  "guestGujarati": {
+    "firstName": "Kriya",
+    "nameInScript": "ક્રિયા",
+    "locale": "gu",
+    "functionTicks": ["sangeet"]
+  },
+  "guestBengali": {
+    "firstName": "Ananya",
+    "nameInScript": "অনন্যা",
+    "locale": "bn",
+    "functionTicks": ["wedding"]
+  },
+  "guestTamil": {
+    "firstName": "Kavya",
+    "nameInScript": "காவ்யா",
+    "locale": "ta",
+    "functionTicks": ["haldi"]
+  },
+  "guestTelugu": {
+    "firstName": "Deepika",
+    "nameInScript": "దీపిక",
+    "locale": "te",
+    "functionTicks": ["reception"]
+  },
+  "guestHostOverride": {
+    "firstName": "Asha",
+    "salutation": "Shrimati",
+    "locale": "hi",
+    "nameTranslations": [
+      {
+        "language": "hi",
+        "text": "आशा",
+        "source": "engine"
+      },
+      {
+        "language": "hi",
+        "text": "आशा देवी",
+        "source": "host"
+      }
+    ],
+    "functionTicks": ["haldi", "wedding"]
+  }
+}

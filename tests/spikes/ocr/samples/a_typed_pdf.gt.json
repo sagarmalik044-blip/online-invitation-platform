@@ -1,0 +1,105 @@
+{
+  "sample": "a_typed_pdf",
+  "file": "a_typed_pdf.pdf",
+  "kind": "typed_pdf_text_layer",
+  "synthetic": true,
+  "required_fields": [
+    "name",
+    "phone"
+  ],
+  "optional_fields": [
+    "persons"
+  ],
+  "language": "en",
+  "header_row": [
+    "Name",
+    "Phone",
+    "Persons"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "name": "Aarav Mehta",
+      "phone_e164": "+919000000001",
+      "phone_printed": "+91 90000 00001",
+      "persons": 2
+    },
+    {
+      "id": 2,
+      "name": "Sunita Sharma",
+      "phone_e164": "+919000000002",
+      "phone_printed": "9000000002",
+      "persons": 4
+    },
+    {
+      "id": 3,
+      "name": "Rohan Kapoor",
+      "phone_e164": "+919000000003",
+      "phone_printed": "+91-90000-00003",
+      "persons": 1
+    },
+    {
+      "id": 4,
+      "name": "Priya Nair",
+      "phone_e164": "+919000000004",
+      "phone_printed": "090000 00004",
+      "persons": 2
+    },
+    {
+      "id": 5,
+      "name": "Vikram Singh",
+      "phone_e164": "+919000000005",
+      "phone_printed": "90000 00005",
+      "persons": 3
+    },
+    {
+      "id": 6,
+      "name": "Ananya Iyer",
+      "phone_e164": "+919000000006",
+      "phone_printed": "+91 90000 00006",
+      "persons": 2
+    },
+    {
+      "id": 7,
+      "name": "Karan Malhotra",
+      "phone_e164": "+919000000007",
+      "phone_printed": "9000000007",
+      "persons": 5
+    },
+    {
+      "id": 8,
+      "name": "Divya Patel",
+      "phone_e164": "+919000000008",
+      "phone_printed": "+91-90000-00008",
+      "persons": 2
+    },
+    {
+      "id": 9,
+      "name": "Arjun Reddy",
+      "phone_e164": "+919000000009",
+      "phone_printed": "90000-00009",
+      "persons": 1
+    },
+    {
+      "id": 10,
+      "name": "Neha Joshi",
+      "phone_e164": "+919000000010",
+      "phone_printed": "+91 90000 00010",
+      "persons": 3
+    },
+    {
+      "id": 11,
+      "name": "Sanjay Verma",
+      "phone_e164": "+919000000011",
+      "phone_printed": "9000000011",
+      "persons": 4
+    },
+    {
+      "id": 12,
+      "name": "Kavita Rao",
+      "phone_e164": "+919000000012",
+      "phone_printed": "+91 90000 00012",
+      "persons": 2
+    }
+  ]
+}

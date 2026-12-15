@@ -1,0 +1,2114 @@
+[
+  {
+    "name": ".gitmodules",
+    "path": ".gitmodules",
+    "sha": "53098f771f720bf80a8e05ac53f6c281da6cf2b5",
+    "size": 102,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/.gitmodules?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/.gitmodules",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/53098f771f720bf80a8e05ac53f6c281da6cf2b5",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/.gitmodules",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/.gitmodules?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/53098f771f720bf80a8e05ac53f6c281da6cf2b5",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/.gitmodules"
+    }
+  },
+  {
+    "name": "LICENSE",
+    "path": "LICENSE",
+    "sha": "d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe",
+    "size": 10173,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/LICENSE?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/LICENSE",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/LICENSE",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/LICENSE?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/LICENSE"
+    }
+  },
+  {
+    "name": "README.md",
+    "path": "README.md",
+    "sha": "4b1345ed197d9d62b7cd9e5ac9043c1ed7df1a58",
+    "size": 470,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/README.md?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/README.md",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/4b1345ed197d9d62b7cd9e5ac9043c1ed7df1a58",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/README.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/README.md?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/4b1345ed197d9d62b7cd9e5ac9043c1ed7df1a58",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/README.md"
+    }
+  },
+  {
+    "name": "afr.traineddata",
+    "path": "afr.traineddata",
+    "sha": "40ac7eabfe869e4d48d8410c1b5cdc7b88a7b39a",
+    "size": 12800552,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/afr.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/afr.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/40ac7eabfe869e4d48d8410c1b5cdc7b88a7b39a",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/afr.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/afr.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/40ac7eabfe869e4d48d8410c1b5cdc7b88a7b39a",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/afr.traineddata"
+    }
+  },
+  {
+    "name": "amh.traineddata",
+    "path": "amh.traineddata",
+    "sha": "a25f63e65b0023d95516356d5ab4158feee4fba5",
+    "size": 8389639,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/amh.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/amh.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/a25f63e65b0023d95516356d5ab4158feee4fba5",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/amh.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/amh.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/a25f63e65b0023d95516356d5ab4158feee4fba5",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/amh.traineddata"
+    }
+  },
+  {
+    "name": "ara.traineddata",
+    "path": "ara.traineddata",
+    "sha": "4b687c7d54c86cf6219aebe781b47284fd5d41f0",
+    "size": 12603724,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ara.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ara.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/4b687c7d54c86cf6219aebe781b47284fd5d41f0",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ara.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ara.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/4b687c7d54c86cf6219aebe781b47284fd5d41f0",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ara.traineddata"
+    }
+  },
+  {
+    "name": "asm.traineddata",
+    "path": "asm.traineddata",
+    "sha": "c2638071e3f0f8f195a59d4c27073da349a9f662",
+    "size": 11315350,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/asm.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/asm.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c2638071e3f0f8f195a59d4c27073da349a9f662",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/asm.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/asm.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c2638071e3f0f8f195a59d4c27073da349a9f662",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/asm.traineddata"
+    }
+  },
+  {
+    "name": "aze.traineddata",
+    "path": "aze.traineddata",
+    "sha": "f18d1e9a95b3df16b6229ab99afa010cef718c6e",
+    "size": 6281404,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/aze.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/aze.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f18d1e9a95b3df16b6229ab99afa010cef718c6e",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/aze.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/aze.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f18d1e9a95b3df16b6229ab99afa010cef718c6e",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/aze.traineddata"
+    }
+  },
+  {
+    "name": "aze_cyrl.traineddata",
+    "path": "aze_cyrl.traineddata",
+    "sha": "5c671e0342f24e065096406b48437c226133ff31",
+    "size": 4700277,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/aze_cyrl.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/aze_cyrl.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/5c671e0342f24e065096406b48437c226133ff31",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/aze_cyrl.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/aze_cyrl.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/5c671e0342f24e065096406b48437c226133ff31",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/aze_cyrl.traineddata"
+    }
+  },
+  {
+    "name": "bel.traineddata",
+    "path": "bel.traineddata",
+    "sha": "4421405ac619b62d53bb3a226ed6f1069953566e",
+    "size": 10870278,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/bel.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/bel.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/4421405ac619b62d53bb3a226ed6f1069953566e",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/bel.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/bel.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/4421405ac619b62d53bb3a226ed6f1069953566e",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/bel.traineddata"
+    }
+  },
+  {
+    "name": "ben.traineddata",
+    "path": "ben.traineddata",
+    "sha": "b16a79b0bf5a66e70a0f73165ed0eb92c688ee20",
+    "size": 11045427,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ben.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ben.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/b16a79b0bf5a66e70a0f73165ed0eb92c688ee20",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ben.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ben.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/b16a79b0bf5a66e70a0f73165ed0eb92c688ee20",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ben.traineddata"
+    }
+  },
+  {
+    "name": "bod.traineddata",
+    "path": "bod.traineddata",
+    "sha": "e6309bdc3ebfac9d7163a0de4da978c52ca23e38",
+    "size": 8623846,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/bod.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/bod.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/e6309bdc3ebfac9d7163a0de4da978c52ca23e38",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/bod.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/bod.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/e6309bdc3ebfac9d7163a0de4da978c52ca23e38",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/bod.traineddata"
+    }
+  },
+  {
+    "name": "bos.traineddata",
+    "path": "bos.traineddata",
+    "sha": "b217d3c2fda11ac8366104679bba533602c76b70",
+    "size": 5264248,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/bos.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/bos.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/b217d3c2fda11ac8366104679bba533602c76b70",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/bos.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/bos.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/b217d3c2fda11ac8366104679bba533602c76b70",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/bos.traineddata"
+    }
+  },
+  {
+    "name": "bre.traineddata",
+    "path": "bre.traineddata",
+    "sha": "d92118421479211ddae32474795f257134f72499",
+    "size": 15640760,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/bre.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/bre.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d92118421479211ddae32474795f257134f72499",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/bre.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/bre.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d92118421479211ddae32474795f257134f72499",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/bre.traineddata"
+    }
+  },
+  {
+    "name": "bul.traineddata",
+    "path": "bul.traineddata",
+    "sha": "72f4f79f886f1ee4af0fb432f1b39e57cc361ee1",
+    "size": 8844613,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/bul.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/bul.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/72f4f79f886f1ee4af0fb432f1b39e57cc361ee1",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/bul.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/bul.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/72f4f79f886f1ee4af0fb432f1b39e57cc361ee1",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/bul.traineddata"
+    }
+  },
+  {
+    "name": "cat.traineddata",
+    "path": "cat.traineddata",
+    "sha": "f68513407b07255f7b3a53215e9bc1fa55686e75",
+    "size": 3802329,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/cat.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/cat.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f68513407b07255f7b3a53215e9bc1fa55686e75",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/cat.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/cat.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f68513407b07255f7b3a53215e9bc1fa55686e75",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/cat.traineddata"
+    }
+  },
+  {
+    "name": "ceb.traineddata",
+    "path": "ceb.traineddata",
+    "sha": "afa487092c3a865ca6090d6097a7adbbdbe80a96",
+    "size": 3452674,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ceb.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ceb.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/afa487092c3a865ca6090d6097a7adbbdbe80a96",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ceb.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ceb.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/afa487092c3a865ca6090d6097a7adbbdbe80a96",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ceb.traineddata"
+    }
+  },
+  {
+    "name": "ces.traineddata",
+    "path": "ces.traineddata",
+    "sha": "d762752614325b5b60733804b70b8281ab9c8543",
+    "size": 10918912,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ces.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ces.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d762752614325b5b60733804b70b8281ab9c8543",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ces.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ces.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d762752614325b5b60733804b70b8281ab9c8543",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ces.traineddata"
+    }
+  },
+  {
+    "name": "chi_sim.traineddata",
+    "path": "chi_sim.traineddata",
+    "sha": "da7fa49ded2895ebe974c6ea3a6cc1af8595f1af",
+    "size": 13077423,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/chi_sim.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/chi_sim.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/da7fa49ded2895ebe974c6ea3a6cc1af8595f1af",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/chi_sim.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/chi_sim.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/da7fa49ded2895ebe974c6ea3a6cc1af8595f1af",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/chi_sim.traineddata"
+    }
+  },
+  {
+    "name": "chi_sim_vert.traineddata",
+    "path": "chi_sim_vert.traineddata",
+    "sha": "2284498de65d8ba930bc2ff71495dccbb5e69832",
+    "size": 13077507,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/chi_sim_vert.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/chi_sim_vert.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/2284498de65d8ba930bc2ff71495dccbb5e69832",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/chi_sim_vert.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/chi_sim_vert.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/2284498de65d8ba930bc2ff71495dccbb5e69832",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/chi_sim_vert.traineddata"
+    }
+  },
+  {
+    "name": "chi_tra.traineddata",
+    "path": "chi_tra.traineddata",
+    "sha": "c1dd109cd5bbec27381f578e9a425cef88466244",
+    "size": 12985735,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/chi_tra.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/chi_tra.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c1dd109cd5bbec27381f578e9a425cef88466244",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/chi_tra.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/chi_tra.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c1dd109cd5bbec27381f578e9a425cef88466244",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/chi_tra.traineddata"
+    }
+  },
+  {
+    "name": "chi_tra_vert.traineddata",
+    "path": "chi_tra_vert.traineddata",
+    "sha": "930343b23e1a4fa13fd2c666e0655bfaaeba8ec1",
+    "size": 12985521,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/chi_tra_vert.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/chi_tra_vert.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/930343b23e1a4fa13fd2c666e0655bfaaeba8ec1",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/chi_tra_vert.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/chi_tra_vert.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/930343b23e1a4fa13fd2c666e0655bfaaeba8ec1",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/chi_tra_vert.traineddata"
+    }
+  },
+  {
+    "name": "chr.traineddata",
+    "path": "chr.traineddata",
+    "sha": "87337066d1f6e85eefe33058d5a69b1988e4fa6d",
+    "size": 2258703,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/chr.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/chr.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/87337066d1f6e85eefe33058d5a69b1988e4fa6d",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/chr.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/chr.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/87337066d1f6e85eefe33058d5a69b1988e4fa6d",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/chr.traineddata"
+    }
+  },
+  {
+    "name": "configs",
+    "path": "configs",
+    "sha": "7dc88a07bad94e1a5ac28e54707f0905c9417022",
+    "size": 19,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/configs?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/configs",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/7dc88a07bad94e1a5ac28e54707f0905c9417022",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/configs",
+    "type": "symlink",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/configs?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/7dc88a07bad94e1a5ac28e54707f0905c9417022",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/configs"
+    }
+  },
+  {
+    "name": "cos.traineddata",
+    "path": "cos.traineddata",
+    "sha": "a9c0fec80af495e94a5d1400beea6fe97b8a0652",
+    "size": 8830216,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/cos.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/cos.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/a9c0fec80af495e94a5d1400beea6fe97b8a0652",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/cos.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/cos.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/a9c0fec80af495e94a5d1400beea6fe97b8a0652",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/cos.traineddata"
+    }
+  },
+  {
+    "name": "cym.traineddata",
+    "path": "cym.traineddata",
+    "sha": "ded660f6f9f1917be5c3e97e7a790da055975906",
+    "size": 8750784,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/cym.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/cym.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/ded660f6f9f1917be5c3e97e7a790da055975906",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/cym.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/cym.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/ded660f6f9f1917be5c3e97e7a790da055975906",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/cym.traineddata"
+    }
+  },
+  {
+    "name": "dan.traineddata",
+    "path": "dan.traineddata",
+    "sha": "c790ec5c7ae4b0134fce9daa4699334c27bac8fd",
+    "size": 9758142,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/dan.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/dan.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c790ec5c7ae4b0134fce9daa4699334c27bac8fd",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/dan.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/dan.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c790ec5c7ae4b0134fce9daa4699334c27bac8fd",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/dan.traineddata"
+    }
+  },
+  {
+    "name": "deu.traineddata",
+    "path": "deu.traineddata",
+    "sha": "6dd654880db617f3edfa00bc2ed9c9e3107b8fd0",
+    "size": 8628461,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/deu.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/deu.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/6dd654880db617f3edfa00bc2ed9c9e3107b8fd0",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/deu.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/deu.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/6dd654880db617f3edfa00bc2ed9c9e3107b8fd0",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/deu.traineddata"
+    }
+  },
+  {
+    "name": "deu_latf.traineddata",
+    "path": "deu_latf.traineddata",
+    "sha": "cc64c41d469dd0d2791e26d6da8c0fa5d4ef94c0",
+    "size": 12938047,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/deu_latf.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/deu_latf.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/cc64c41d469dd0d2791e26d6da8c0fa5d4ef94c0",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/deu_latf.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/deu_latf.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/cc64c41d469dd0d2791e26d6da8c0fa5d4ef94c0",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/deu_latf.traineddata"
+    }
+  },
+  {
+    "name": "div.traineddata",
+    "path": "div.traineddata",
+    "sha": "f1c2794521c8b430f1f29878485b197a6a0d9001",
+    "size": 4574116,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/div.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/div.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f1c2794521c8b430f1f29878485b197a6a0d9001",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/div.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/div.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f1c2794521c8b430f1f29878485b197a6a0d9001",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/div.traineddata"
+    }
+  },
+  {
+    "name": "dzo.traineddata",
+    "path": "dzo.traineddata",
+    "sha": "b24a17af8b1354e6947b327fcf5a8fc783932d2b",
+    "size": 3243805,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/dzo.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/dzo.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/b24a17af8b1354e6947b327fcf5a8fc783932d2b",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/dzo.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/dzo.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/b24a17af8b1354e6947b327fcf5a8fc783932d2b",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/dzo.traineddata"
+    }
+  },
+  {
+    "name": "ell.traineddata",
+    "path": "ell.traineddata",
+    "sha": "f6f73870885f4fd6e63371244c7f3d5904e1b276",
+    "size": 8945021,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ell.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ell.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f6f73870885f4fd6e63371244c7f3d5904e1b276",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ell.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ell.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f6f73870885f4fd6e63371244c7f3d5904e1b276",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ell.traineddata"
+    }
+  },
+  {
+    "name": "eng.traineddata",
+    "path": "eng.traineddata",
+    "sha": "176dc3220de7db34d3b3aecbfa42043a6038348b",
+    "size": 15400601,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/eng.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/eng.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/176dc3220de7db34d3b3aecbfa42043a6038348b",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/eng.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/eng.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/176dc3220de7db34d3b3aecbfa42043a6038348b",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/eng.traineddata"
+    }
+  },
+  {
+    "name": "enm.traineddata",
+    "path": "enm.traineddata",
+    "sha": "95c4bcce8e0325c81cba03351a322608e0330dff",
+    "size": 13281564,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/enm.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/enm.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/95c4bcce8e0325c81cba03351a322608e0330dff",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/enm.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/enm.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/95c4bcce8e0325c81cba03351a322608e0330dff",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/enm.traineddata"
+    }
+  },
+  {
+    "name": "epo.traineddata",
+    "path": "epo.traineddata",
+    "sha": "90aefd6d452e144ba48b5770341be7592cdda76a",
+    "size": 7402169,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/epo.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/epo.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/90aefd6d452e144ba48b5770341be7592cdda76a",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/epo.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/epo.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/90aefd6d452e144ba48b5770341be7592cdda76a",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/epo.traineddata"
+    }
+  },
+  {
+    "name": "equ.traineddata",
+    "path": "equ.traineddata",
+    "sha": "27b470378dc8718f1dc5a93931fefa3340336e4d",
+    "size": 2251950,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/equ.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/equ.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/27b470378dc8718f1dc5a93931fefa3340336e4d",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/equ.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/equ.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/27b470378dc8718f1dc5a93931fefa3340336e4d",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/equ.traineddata"
+    }
+  },
+  {
+    "name": "est.traineddata",
+    "path": "est.traineddata",
+    "sha": "0a5bc369b103b9486f0fc364262dccf2348d3871",
+    "size": 15833749,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/est.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/est.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/0a5bc369b103b9486f0fc364262dccf2348d3871",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/est.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/est.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/0a5bc369b103b9486f0fc364262dccf2348d3871",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/est.traineddata"
+    }
+  },
+  {
+    "name": "eus.traineddata",
+    "path": "eus.traineddata",
+    "sha": "1ad03ea7fee8bf4fb144b34568db3cf8cfd57096",
+    "size": 7933869,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/eus.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/eus.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/1ad03ea7fee8bf4fb144b34568db3cf8cfd57096",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/eus.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/eus.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/1ad03ea7fee8bf4fb144b34568db3cf8cfd57096",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/eus.traineddata"
+    }
+  },
+  {
+    "name": "fao.traineddata",
+    "path": "fao.traineddata",
+    "sha": "53ded67d0be8744a32327a8da92ee7b3b20bdcb4",
+    "size": 10030003,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/fao.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/fao.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/53ded67d0be8744a32327a8da92ee7b3b20bdcb4",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/fao.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/fao.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/53ded67d0be8744a32327a8da92ee7b3b20bdcb4",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/fao.traineddata"
+    }
+  },
+  {
+    "name": "fas.traineddata",
+    "path": "fas.traineddata",
+    "sha": "326a26e8522dce12596fc0de314710c5cc7055d0",
+    "size": 3325955,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/fas.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/fas.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/326a26e8522dce12596fc0de314710c5cc7055d0",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/fas.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/fas.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/326a26e8522dce12596fc0de314710c5cc7055d0",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/fas.traineddata"
+    }
+  },
+  {
+    "name": "fil.traineddata",
+    "path": "fil.traineddata",
+    "sha": "7fa2c5af5bdd9c9f308a0429727cb55c0dd41ccf",
+    "size": 8978743,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/fil.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/fil.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/7fa2c5af5bdd9c9f308a0429727cb55c0dd41ccf",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/fil.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/fil.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/7fa2c5af5bdd9c9f308a0429727cb55c0dd41ccf",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/fil.traineddata"
+    }
+  },
+  {
+    "name": "fin.traineddata",
+    "path": "fin.traineddata",
+    "sha": "5896d6214ad70a02b8ce4ef969d9d369398324f7",
+    "size": 14369979,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/fin.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/fin.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/5896d6214ad70a02b8ce4ef969d9d369398324f7",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/fin.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/fin.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/5896d6214ad70a02b8ce4ef969d9d369398324f7",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/fin.traineddata"
+    }
+  },
+  {
+    "name": "fra.traineddata",
+    "path": "fra.traineddata",
+    "sha": "f73e7dec0669dbac6443d8f83054b8b2a3146729",
+    "size": 3972885,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/fra.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/fra.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f73e7dec0669dbac6443d8f83054b8b2a3146729",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/fra.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/fra.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f73e7dec0669dbac6443d8f83054b8b2a3146729",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/fra.traineddata"
+    }
+  },
+  {
+    "name": "frm.traineddata",
+    "path": "frm.traineddata",
+    "sha": "b1cf37686d494bcdacd177417ffc3c8ccee1b3e9",
+    "size": 4043005,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/frm.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/frm.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/b1cf37686d494bcdacd177417ffc3c8ccee1b3e9",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/frm.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/frm.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/b1cf37686d494bcdacd177417ffc3c8ccee1b3e9",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/frm.traineddata"
+    }
+  },
+  {
+    "name": "fry.traineddata",
+    "path": "fry.traineddata",
+    "sha": "e085d033be5d871d74a9244ae3dc629c5bdb8bf3",
+    "size": 8442509,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/fry.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/fry.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/e085d033be5d871d74a9244ae3dc629c5bdb8bf3",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/fry.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/fry.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/e085d033be5d871d74a9244ae3dc629c5bdb8bf3",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/fry.traineddata"
+    }
+  },
+  {
+    "name": "gla.traineddata",
+    "path": "gla.traineddata",
+    "sha": "cef7956da4065d023625e759ff9e84a21598b9f5",
+    "size": 9599424,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/gla.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/gla.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/cef7956da4065d023625e759ff9e84a21598b9f5",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/gla.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/gla.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/cef7956da4065d023625e759ff9e84a21598b9f5",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/gla.traineddata"
+    }
+  },
+  {
+    "name": "gle.traineddata",
+    "path": "gle.traineddata",
+    "sha": "32f0536d856fa407650e819e31c7a16978bf971e",
+    "size": 3942458,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/gle.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/gle.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/32f0536d856fa407650e819e31c7a16978bf971e",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/gle.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/gle.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/32f0536d856fa407650e819e31c7a16978bf971e",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/gle.traineddata"
+    }
+  },
+  {
+    "name": "glg.traineddata",
+    "path": "glg.traineddata",
+    "sha": "ed95a43108559b215a43ffce9f58108326028d3c",
+    "size": 12709487,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/glg.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/glg.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/ed95a43108559b215a43ffce9f58108326028d3c",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/glg.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/glg.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/ed95a43108559b215a43ffce9f58108326028d3c",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/glg.traineddata"
+    }
+  },
+  {
+    "name": "grc.traineddata",
+    "path": "grc.traineddata",
+    "sha": "d556abf33b3347f0b7a50c55072fc59619f900aa",
+    "size": 5168122,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/grc.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/grc.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d556abf33b3347f0b7a50c55072fc59619f900aa",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/grc.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/grc.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d556abf33b3347f0b7a50c55072fc59619f900aa",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/grc.traineddata"
+    }
+  },
+  {
+    "name": "guj.traineddata",
+    "path": "guj.traineddata",
+    "sha": "2284f7e1c8aeecd01cc1a4c01315b1d739ba762a",
+    "size": 8515761,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/guj.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/guj.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/2284f7e1c8aeecd01cc1a4c01315b1d739ba762a",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/guj.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/guj.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/2284f7e1c8aeecd01cc1a4c01315b1d739ba762a",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/guj.traineddata"
+    }
+  },
+  {
+    "name": "hat.traineddata",
+    "path": "hat.traineddata",
+    "sha": "0f3d42574c4233a7c67ecda0b0d6329b2271e4f6",
+    "size": 12128251,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/hat.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/hat.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/0f3d42574c4233a7c67ecda0b0d6329b2271e4f6",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/hat.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/hat.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/0f3d42574c4233a7c67ecda0b0d6329b2271e4f6",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/hat.traineddata"
+    }
+  },
+  {
+    "name": "heb.traineddata",
+    "path": "heb.traineddata",
+    "sha": "0fc27335b628e0e7992c58804c0437662ec54b06",
+    "size": 3704077,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/heb.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/heb.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/0fc27335b628e0e7992c58804c0437662ec54b06",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/heb.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/heb.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/0fc27335b628e0e7992c58804c0437662ec54b06",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/heb.traineddata"
+    }
+  },
+  {
+    "name": "hin.traineddata",
+    "path": "hin.traineddata",
+    "sha": "bb1e1c2da68a2b56d74fdf49a9dd53e7198b3302",
+    "size": 11895564,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/hin.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/hin.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/bb1e1c2da68a2b56d74fdf49a9dd53e7198b3302",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/hin.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/hin.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/bb1e1c2da68a2b56d74fdf49a9dd53e7198b3302",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/hin.traineddata"
+    }
+  },
+  {
+    "name": "hrv.traineddata",
+    "path": "hrv.traineddata",
+    "sha": "0c81abc72092231abdd0221279b9f5d963ef649d",
+    "size": 11195424,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/hrv.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/hrv.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/0c81abc72092231abdd0221279b9f5d963ef649d",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/hrv.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/hrv.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/0c81abc72092231abdd0221279b9f5d963ef649d",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/hrv.traineddata"
+    }
+  },
+  {
+    "name": "hun.traineddata",
+    "path": "hun.traineddata",
+    "sha": "d2cd8ec070f4341f4cf75bdc7da08755c272ffc1",
+    "size": 12350405,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/hun.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/hun.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d2cd8ec070f4341f4cf75bdc7da08755c272ffc1",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/hun.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/hun.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d2cd8ec070f4341f4cf75bdc7da08755c272ffc1",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/hun.traineddata"
+    }
+  },
+  {
+    "name": "hye.traineddata",
+    "path": "hye.traineddata",
+    "sha": "33938b0d9c2e1befec0e485c75a4e2059c022b0b",
+    "size": 6372242,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/hye.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/hye.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/33938b0d9c2e1befec0e485c75a4e2059c022b0b",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/hye.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/hye.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/33938b0d9c2e1befec0e485c75a4e2059c022b0b",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/hye.traineddata"
+    }
+  },
+  {
+    "name": "iku.traineddata",
+    "path": "iku.traineddata",
+    "sha": "b964752686f526da8bbac7f10b78ff069539bd5f",
+    "size": 6139484,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/iku.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/iku.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/b964752686f526da8bbac7f10b78ff069539bd5f",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/iku.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/iku.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/b964752686f526da8bbac7f10b78ff069539bd5f",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/iku.traineddata"
+    }
+  },
+  {
+    "name": "ind.traineddata",
+    "path": "ind.traineddata",
+    "sha": "8df4926187c806b35607519eee0c5a6e970a630a",
+    "size": 8253606,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ind.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ind.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8df4926187c806b35607519eee0c5a6e970a630a",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ind.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ind.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8df4926187c806b35607519eee0c5a6e970a630a",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ind.traineddata"
+    }
+  },
+  {
+    "name": "isl.traineddata",
+    "path": "isl.traineddata",
+    "sha": "bbcd030b8113176ab168f8fcc3df66258a5c4b78",
+    "size": 9486436,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/isl.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/isl.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/bbcd030b8113176ab168f8fcc3df66258a5c4b78",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/isl.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/isl.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/bbcd030b8113176ab168f8fcc3df66258a5c4b78",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/isl.traineddata"
+    }
+  },
+  {
+    "name": "ita.traineddata",
+    "path": "ita.traineddata",
+    "sha": "8a09dcab553d22307b8110af0848ed71e5560cc8",
+    "size": 8863635,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ita.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ita.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8a09dcab553d22307b8110af0848ed71e5560cc8",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ita.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ita.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8a09dcab553d22307b8110af0848ed71e5560cc8",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ita.traineddata"
+    }
+  },
+  {
+    "name": "ita_old.traineddata",
+    "path": "ita_old.traineddata",
+    "sha": "25ead0d26f2f0d81b7e7f3864247a75c88820ed3",
+    "size": 9852171,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ita_old.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ita_old.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/25ead0d26f2f0d81b7e7f3864247a75c88820ed3",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ita_old.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ita_old.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/25ead0d26f2f0d81b7e7f3864247a75c88820ed3",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ita_old.traineddata"
+    }
+  },
+  {
+    "name": "jav.traineddata",
+    "path": "jav.traineddata",
+    "sha": "81e409548f90e43f4bf6fd50a32463553f743ffd",
+    "size": 8650382,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/jav.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/jav.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/81e409548f90e43f4bf6fd50a32463553f743ffd",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/jav.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/jav.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/81e409548f90e43f4bf6fd50a32463553f743ffd",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/jav.traineddata"
+    }
+  },
+  {
+    "name": "jpn.traineddata",
+    "path": "jpn.traineddata",
+    "sha": "d2a8eab80ba3aba7654ac789b82f70b64d1cf051",
+    "size": 14330109,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/jpn.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/jpn.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d2a8eab80ba3aba7654ac789b82f70b64d1cf051",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/jpn.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/jpn.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d2a8eab80ba3aba7654ac789b82f70b64d1cf051",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/jpn.traineddata"
+    }
+  },
+  {
+    "name": "jpn_vert.traineddata",
+    "path": "jpn_vert.traineddata",
+    "sha": "ea8e1ab655d629e7865f289f3a8ea6daeb50bb89",
+    "size": 14330809,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/jpn_vert.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/jpn_vert.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/ea8e1ab655d629e7865f289f3a8ea6daeb50bb89",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/jpn_vert.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/jpn_vert.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/ea8e1ab655d629e7865f289f3a8ea6daeb50bb89",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/jpn_vert.traineddata"
+    }
+  },
+  {
+    "name": "kan.traineddata",
+    "path": "kan.traineddata",
+    "sha": "8f2e98e1d36ee516a1638522e569d2c4d11ac86d",
+    "size": 10233763,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kan.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kan.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8f2e98e1d36ee516a1638522e569d2c4d11ac86d",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/kan.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kan.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8f2e98e1d36ee516a1638522e569d2c4d11ac86d",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kan.traineddata"
+    }
+  },
+  {
+    "name": "kat.traineddata",
+    "path": "kat.traineddata",
+    "sha": "8abab366b817b7f39a6330cfb6d90205cd32086e",
+    "size": 4487336,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kat.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kat.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8abab366b817b7f39a6330cfb6d90205cd32086e",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/kat.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kat.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8abab366b817b7f39a6330cfb6d90205cd32086e",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kat.traineddata"
+    }
+  },
+  {
+    "name": "kat_old.traineddata",
+    "path": "kat_old.traineddata",
+    "sha": "ec7fe2afe5bca3c257d3a692f606ba0bff4b24f9",
+    "size": 3174400,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kat_old.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kat_old.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/ec7fe2afe5bca3c257d3a692f606ba0bff4b24f9",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/kat_old.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kat_old.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/ec7fe2afe5bca3c257d3a692f606ba0bff4b24f9",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kat_old.traineddata"
+    }
+  },
+  {
+    "name": "kaz.traineddata",
+    "path": "kaz.traineddata",
+    "sha": "ef5f6c521b066935bf8a8d5c4d4c7e3436ee3315",
+    "size": 7528853,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kaz.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kaz.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/ef5f6c521b066935bf8a8d5c4d4c7e3436ee3315",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/kaz.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kaz.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/ef5f6c521b066935bf8a8d5c4d4c7e3436ee3315",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kaz.traineddata"
+    }
+  },
+  {
+    "name": "khm.traineddata",
+    "path": "khm.traineddata",
+    "sha": "4b5ab11f50df8205657f407f027a2a25edcbe6f1",
+    "size": 8104332,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/khm.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/khm.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/4b5ab11f50df8205657f407f027a2a25edcbe6f1",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/khm.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/khm.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/4b5ab11f50df8205657f407f027a2a25edcbe6f1",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/khm.traineddata"
+    }
+  },
+  {
+    "name": "kir.traineddata",
+    "path": "kir.traineddata",
+    "sha": "77c0efe7dfe613507717dad6a26172f7e5bb5733",
+    "size": 11948344,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kir.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kir.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/77c0efe7dfe613507717dad6a26172f7e5bb5733",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/kir.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kir.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/77c0efe7dfe613507717dad6a26172f7e5bb5733",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kir.traineddata"
+    }
+  },
+  {
+    "name": "kmr.traineddata",
+    "path": "kmr.traineddata",
+    "sha": "fa1780bb1b0c31eab4f17de9d3ee23f6a4cb6e42",
+    "size": 10196464,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kmr.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kmr.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/fa1780bb1b0c31eab4f17de9d3ee23f6a4cb6e42",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/kmr.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kmr.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/fa1780bb1b0c31eab4f17de9d3ee23f6a4cb6e42",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kmr.traineddata"
+    }
+  },
+  {
+    "name": "kor.traineddata",
+    "path": "kor.traineddata",
+    "sha": "c82615b5228c9981c33a0985b32224d97b7fb43a",
+    "size": 12528128,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kor.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kor.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c82615b5228c9981c33a0985b32224d97b7fb43a",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/kor.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kor.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c82615b5228c9981c33a0985b32224d97b7fb43a",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kor.traineddata"
+    }
+  },
+  {
+    "name": "kor_vert.traineddata",
+    "path": "kor_vert.traineddata",
+    "sha": "8d5ee900d7cb7b874cb46d615b7873969e783cd1",
+    "size": 3964469,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kor_vert.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kor_vert.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8d5ee900d7cb7b874cb46d615b7873969e783cd1",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/kor_vert.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/kor_vert.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8d5ee900d7cb7b874cb46d615b7873969e783cd1",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/kor_vert.traineddata"
+    }
+  },
+  {
+    "name": "lao.traineddata",
+    "path": "lao.traineddata",
+    "sha": "bdd2715bd1f76852b9430997eef890495e8637ef",
+    "size": 13532551,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/lao.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/lao.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/bdd2715bd1f76852b9430997eef890495e8637ef",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/lao.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/lao.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/bdd2715bd1f76852b9430997eef890495e8637ef",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/lao.traineddata"
+    }
+  },
+  {
+    "name": "lat.traineddata",
+    "path": "lat.traineddata",
+    "sha": "02b4059d9a5e53d110b072729183d63472d47ec9",
+    "size": 9705145,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/lat.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/lat.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/02b4059d9a5e53d110b072729183d63472d47ec9",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/lat.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/lat.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/02b4059d9a5e53d110b072729183d63472d47ec9",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/lat.traineddata"
+    }
+  },
+  {
+    "name": "lav.traineddata",
+    "path": "lav.traineddata",
+    "sha": "bb98786317620461b8253ee5c3f498f4ff9da6ef",
+    "size": 5623473,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/lav.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/lav.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/bb98786317620461b8253ee5c3f498f4ff9da6ef",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/lav.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/lav.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/bb98786317620461b8253ee5c3f498f4ff9da6ef",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/lav.traineddata"
+    }
+  },
+  {
+    "name": "lit.traineddata",
+    "path": "lit.traineddata",
+    "sha": "1f0b242ee68123ffbfe9eb63e90b2f6e4803c230",
+    "size": 10252680,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/lit.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/lit.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/1f0b242ee68123ffbfe9eb63e90b2f6e4803c230",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/lit.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/lit.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/1f0b242ee68123ffbfe9eb63e90b2f6e4803c230",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/lit.traineddata"
+    }
+  },
+  {
+    "name": "ltz.traineddata",
+    "path": "ltz.traineddata",
+    "sha": "8f4b19a1c6e84cae7255cdc74cb2377724816d68",
+    "size": 12721945,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ltz.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ltz.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8f4b19a1c6e84cae7255cdc74cb2377724816d68",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ltz.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ltz.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8f4b19a1c6e84cae7255cdc74cb2377724816d68",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ltz.traineddata"
+    }
+  },
+  {
+    "name": "mal.traineddata",
+    "path": "mal.traineddata",
+    "sha": "349b089a477374a6d3bc535f99c0c734b9275a71",
+    "size": 12524967,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mal.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mal.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/349b089a477374a6d3bc535f99c0c734b9275a71",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/mal.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mal.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/349b089a477374a6d3bc535f99c0c734b9275a71",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mal.traineddata"
+    }
+  },
+  {
+    "name": "mar.traineddata",
+    "path": "mar.traineddata",
+    "sha": "93d5e21d8c2eeeff34f7865bdef3c87fe472f26a",
+    "size": 13437670,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mar.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mar.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/93d5e21d8c2eeeff34f7865bdef3c87fe472f26a",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/mar.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mar.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/93d5e21d8c2eeeff34f7865bdef3c87fe472f26a",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mar.traineddata"
+    }
+  },
+  {
+    "name": "mkd.traineddata",
+    "path": "mkd.traineddata",
+    "sha": "24be6b1287c8675b747a512c3f71e6609f813a36",
+    "size": 3453054,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mkd.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mkd.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/24be6b1287c8675b747a512c3f71e6609f813a36",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/mkd.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mkd.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/24be6b1287c8675b747a512c3f71e6609f813a36",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mkd.traineddata"
+    }
+  },
+  {
+    "name": "mlt.traineddata",
+    "path": "mlt.traineddata",
+    "sha": "c53d788d276525896ee79609b97a94da06e33b4a",
+    "size": 5060029,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mlt.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mlt.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c53d788d276525896ee79609b97a94da06e33b4a",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/mlt.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mlt.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c53d788d276525896ee79609b97a94da06e33b4a",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mlt.traineddata"
+    }
+  },
+  {
+    "name": "mon.traineddata",
+    "path": "mon.traineddata",
+    "sha": "d56f13ede00ec99bda944c87cb62e5b6306be7d3",
+    "size": 8646663,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mon.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mon.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d56f13ede00ec99bda944c87cb62e5b6306be7d3",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/mon.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mon.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d56f13ede00ec99bda944c87cb62e5b6306be7d3",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mon.traineddata"
+    }
+  },
+  {
+    "name": "mri.traineddata",
+    "path": "mri.traineddata",
+    "sha": "55e52377e078992701d91d36790b21c6731c5514",
+    "size": 3610177,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mri.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mri.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/55e52377e078992701d91d36790b21c6731c5514",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/mri.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mri.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/55e52377e078992701d91d36790b21c6731c5514",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mri.traineddata"
+    }
+  },
+  {
+    "name": "msa.traineddata",
+    "path": "msa.traineddata",
+    "sha": "c4816abcc62dab52fe2bb74518b3927fb664e2c8",
+    "size": 8230552,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/msa.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/msa.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c4816abcc62dab52fe2bb74518b3927fb664e2c8",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/msa.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/msa.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c4816abcc62dab52fe2bb74518b3927fb664e2c8",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/msa.traineddata"
+    }
+  },
+  {
+    "name": "mya.traineddata",
+    "path": "mya.traineddata",
+    "sha": "4adbb96ab500fb339f988de33eb8bb5717e8e6a6",
+    "size": 14971060,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mya.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mya.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/4adbb96ab500fb339f988de33eb8bb5717e8e6a6",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/mya.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/mya.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/4adbb96ab500fb339f988de33eb8bb5717e8e6a6",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/mya.traineddata"
+    }
+  },
+  {
+    "name": "nep.traineddata",
+    "path": "nep.traineddata",
+    "sha": "2e552631af6d03efb9700819c2302481e31f27d3",
+    "size": 12387399,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/nep.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/nep.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/2e552631af6d03efb9700819c2302481e31f27d3",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/nep.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/nep.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/2e552631af6d03efb9700819c2302481e31f27d3",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/nep.traineddata"
+    }
+  },
+  {
+    "name": "nld.traineddata",
+    "path": "nld.traineddata",
+    "sha": "e4d30d0e558bab61d618b60722764a1a30596a04",
+    "size": 8903736,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/nld.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/nld.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/e4d30d0e558bab61d618b60722764a1a30596a04",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/nld.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/nld.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/e4d30d0e558bab61d618b60722764a1a30596a04",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/nld.traineddata"
+    }
+  },
+  {
+    "name": "nor.traineddata",
+    "path": "nor.traineddata",
+    "sha": "8913672c357f44d44b40540dfce7d0469fb7f991",
+    "size": 14312333,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/nor.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/nor.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8913672c357f44d44b40540dfce7d0469fb7f991",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/nor.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/nor.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8913672c357f44d44b40540dfce7d0469fb7f991",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/nor.traineddata"
+    }
+  },
+  {
+    "name": "oci.traineddata",
+    "path": "oci.traineddata",
+    "sha": "59da8803d1842ac8a2377d70cc47752fc25f0e17",
+    "size": 12917692,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/oci.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/oci.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/59da8803d1842ac8a2377d70cc47752fc25f0e17",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/oci.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/oci.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/59da8803d1842ac8a2377d70cc47752fc25f0e17",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/oci.traineddata"
+    }
+  },
+  {
+    "name": "ori.traineddata",
+    "path": "ori.traineddata",
+    "sha": "7cf73f62541de3eac181453614983e13d1dea0a6",
+    "size": 8110602,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ori.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ori.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/7cf73f62541de3eac181453614983e13d1dea0a6",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ori.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ori.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/7cf73f62541de3eac181453614983e13d1dea0a6",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ori.traineddata"
+    }
+  },
+  {
+    "name": "osd.traineddata",
+    "path": "osd.traineddata",
+    "sha": "527457ca8f8fe1fda7c2f88bce3c0e4be12be9d0",
+    "size": 10562727,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/osd.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/osd.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/527457ca8f8fe1fda7c2f88bce3c0e4be12be9d0",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/osd.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/osd.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/527457ca8f8fe1fda7c2f88bce3c0e4be12be9d0",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/osd.traineddata"
+    }
+  },
+  {
+    "name": "pan.traineddata",
+    "path": "pan.traineddata",
+    "sha": "bb8e64abf7cb56938dce621c149bdc20a9bbee03",
+    "size": 11893154,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/pan.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/pan.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/bb8e64abf7cb56938dce621c149bdc20a9bbee03",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/pan.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/pan.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/bb8e64abf7cb56938dce621c149bdc20a9bbee03",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/pan.traineddata"
+    }
+  },
+  {
+    "name": "pdf.ttf",
+    "path": "pdf.ttf",
+    "sha": "c33bafe3b0cec9adae7a435176936a6104f2291f",
+    "size": 19,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/pdf.ttf?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/pdf.ttf",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c33bafe3b0cec9adae7a435176936a6104f2291f",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/pdf.ttf",
+    "type": "symlink",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/pdf.ttf?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/c33bafe3b0cec9adae7a435176936a6104f2291f",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/pdf.ttf"
+    }
+  },
+  {
+    "name": "pol.traineddata",
+    "path": "pol.traineddata",
+    "sha": "6c149bd1f9bc6da3948ebc81be1a0d9de0a597f4",
+    "size": 11978867,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/pol.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/pol.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/6c149bd1f9bc6da3948ebc81be1a0d9de0a597f4",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/pol.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/pol.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/6c149bd1f9bc6da3948ebc81be1a0d9de0a597f4",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/pol.traineddata"
+    }
+  },
+  {
+    "name": "por.traineddata",
+    "path": "por.traineddata",
+    "sha": "01743fdba931e706f79d86620ce18424036220f2",
+    "size": 8159939,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/por.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/por.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/01743fdba931e706f79d86620ce18424036220f2",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/por.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/por.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/01743fdba931e706f79d86620ce18424036220f2",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/por.traineddata"
+    }
+  },
+  {
+    "name": "pus.traineddata",
+    "path": "pus.traineddata",
+    "sha": "18c502919b3c031cca8cc219ac54cbea90a12bdf",
+    "size": 11987930,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/pus.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/pus.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/18c502919b3c031cca8cc219ac54cbea90a12bdf",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/pus.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/pus.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/18c502919b3c031cca8cc219ac54cbea90a12bdf",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/pus.traineddata"
+    }
+  },
+  {
+    "name": "que.traineddata",
+    "path": "que.traineddata",
+    "sha": "8f10669b361bdfc1924938c361ba7b6db90f9e51",
+    "size": 10774587,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/que.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/que.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8f10669b361bdfc1924938c361ba7b6db90f9e51",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/que.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/que.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8f10669b361bdfc1924938c361ba7b6db90f9e51",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/que.traineddata"
+    }
+  },
+  {
+    "name": "ron.traineddata",
+    "path": "ron.traineddata",
+    "sha": "cafc0e00a05a68175c46c56f6ef3d717231878c2",
+    "size": 9595755,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ron.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ron.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/cafc0e00a05a68175c46c56f6ef3d717231878c2",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ron.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ron.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/cafc0e00a05a68175c46c56f6ef3d717231878c2",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ron.traineddata"
+    }
+  },
+  {
+    "name": "rus.traineddata",
+    "path": "rus.traineddata",
+    "sha": "702e3c43c863cf3325002c9d2cc38045e01314a9",
+    "size": 15301764,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/rus.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/rus.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/702e3c43c863cf3325002c9d2cc38045e01314a9",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/rus.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/rus.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/702e3c43c863cf3325002c9d2cc38045e01314a9",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/rus.traineddata"
+    }
+  },
+  {
+    "name": "san.traineddata",
+    "path": "san.traineddata",
+    "sha": "41a7c21605b0b8e2fd636a38e2969cb606162f06",
+    "size": 15136202,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/san.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/san.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/41a7c21605b0b8e2fd636a38e2969cb606162f06",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/san.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/san.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/41a7c21605b0b8e2fd636a38e2969cb606162f06",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/san.traineddata"
+    }
+  },
+  {
+    "name": "script",
+    "path": "script",
+    "sha": "c400f17942c0b28bb4909c6f382fb9856690e4da",
+    "size": 0,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/script?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/tree/main/script",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/trees/c400f17942c0b28bb4909c6f382fb9856690e4da",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/script?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/trees/c400f17942c0b28bb4909c6f382fb9856690e4da",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/tree/main/script"
+    }
+  },
+  {
+    "name": "sin.traineddata",
+    "path": "sin.traineddata",
+    "sha": "96c1864bea3a622997887f041761e3a3a84f6490",
+    "size": 8282713,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/sin.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/sin.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/96c1864bea3a622997887f041761e3a3a84f6490",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/sin.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/sin.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/96c1864bea3a622997887f041761e3a3a84f6490",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/sin.traineddata"
+    }
+  },
+  {
+    "name": "slk.traineddata",
+    "path": "slk.traineddata",
+    "sha": "09b2dbe22141bd9973d91507f6ed261392527a29",
+    "size": 11542252,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/slk.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/slk.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/09b2dbe22141bd9973d91507f6ed261392527a29",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/slk.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/slk.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/09b2dbe22141bd9973d91507f6ed261392527a29",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/slk.traineddata"
+    }
+  },
+  {
+    "name": "slv.traineddata",
+    "path": "slv.traineddata",
+    "sha": "28da1ff38ea817481cb38616c9afd26dcafbf6d6",
+    "size": 5879151,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/slv.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/slv.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/28da1ff38ea817481cb38616c9afd26dcafbf6d6",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/slv.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/slv.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/28da1ff38ea817481cb38616c9afd26dcafbf6d6",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/slv.traineddata"
+    }
+  },
+  {
+    "name": "snd.traineddata",
+    "path": "snd.traineddata",
+    "sha": "66c2b387b4b0596d9869d88ea68d146950b0d4d2",
+    "size": 11981538,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/snd.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/snd.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/66c2b387b4b0596d9869d88ea68d146950b0d4d2",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/snd.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/snd.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/66c2b387b4b0596d9869d88ea68d146950b0d4d2",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/snd.traineddata"
+    }
+  },
+  {
+    "name": "spa.traineddata",
+    "path": "spa.traineddata",
+    "sha": "18ceb5679049d25f9e5486a1571359829530e7e0",
+    "size": 13570187,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/spa.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/spa.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/18ceb5679049d25f9e5486a1571359829530e7e0",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/spa.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/spa.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/18ceb5679049d25f9e5486a1571359829530e7e0",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/spa.traineddata"
+    }
+  },
+  {
+    "name": "spa_old.traineddata",
+    "path": "spa_old.traineddata",
+    "sha": "344d09416d0344be4709f7b5b330a5874dfd28b4",
+    "size": 9476925,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/spa_old.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/spa_old.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/344d09416d0344be4709f7b5b330a5874dfd28b4",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/spa_old.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/spa_old.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/344d09416d0344be4709f7b5b330a5874dfd28b4",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/spa_old.traineddata"
+    }
+  },
+  {
+    "name": "sqi.traineddata",
+    "path": "sqi.traineddata",
+    "sha": "45c642b46a964c3b69348bca741978ac2bb998ce",
+    "size": 4631498,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/sqi.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/sqi.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/45c642b46a964c3b69348bca741978ac2bb998ce",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/sqi.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/sqi.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/45c642b46a964c3b69348bca741978ac2bb998ce",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/sqi.traineddata"
+    }
+  },
+  {
+    "name": "srp.traineddata",
+    "path": "srp.traineddata",
+    "sha": "f353b2ec90eb6ffc1343a469c04b967bfa440b40",
+    "size": 9345851,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/srp.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/srp.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f353b2ec90eb6ffc1343a469c04b967bfa440b40",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/srp.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/srp.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f353b2ec90eb6ffc1343a469c04b967bfa440b40",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/srp.traineddata"
+    }
+  },
+  {
+    "name": "srp_latn.traineddata",
+    "path": "srp_latn.traineddata",
+    "sha": "76c5c17f14fa9b73cf9a9db6f5961492ce74f72d",
+    "size": 9831713,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/srp_latn.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/srp_latn.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/76c5c17f14fa9b73cf9a9db6f5961492ce74f72d",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/srp_latn.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/srp_latn.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/76c5c17f14fa9b73cf9a9db6f5961492ce74f72d",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/srp_latn.traineddata"
+    }
+  },
+  {
+    "name": "sun.traineddata",
+    "path": "sun.traineddata",
+    "sha": "d8551203bc8b87163e5862b6d40bef14c4d73bd0",
+    "size": 4132820,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/sun.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/sun.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d8551203bc8b87163e5862b6d40bef14c4d73bd0",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/sun.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/sun.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d8551203bc8b87163e5862b6d40bef14c4d73bd0",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/sun.traineddata"
+    }
+  },
+  {
+    "name": "swa.traineddata",
+    "path": "swa.traineddata",
+    "sha": "af6272eaa471eb63ee69c86ab66083f648c9622d",
+    "size": 4914855,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/swa.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/swa.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/af6272eaa471eb63ee69c86ab66083f648c9622d",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/swa.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/swa.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/af6272eaa471eb63ee69c86ab66083f648c9622d",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/swa.traineddata"
+    }
+  },
+  {
+    "name": "swe.traineddata",
+    "path": "swe.traineddata",
+    "sha": "3d8beb8153194cda278c055a45cf4d808bc37469",
+    "size": 14325549,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/swe.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/swe.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/3d8beb8153194cda278c055a45cf4d808bc37469",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/swe.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/swe.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/3d8beb8153194cda278c055a45cf4d808bc37469",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/swe.traineddata"
+    }
+  },
+  {
+    "name": "syr.traineddata",
+    "path": "syr.traineddata",
+    "sha": "e53e8855703092fae154376c6fe90427c3d2db91",
+    "size": 12498294,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/syr.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/syr.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/e53e8855703092fae154376c6fe90427c3d2db91",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/syr.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/syr.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/e53e8855703092fae154376c6fe90427c3d2db91",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/syr.traineddata"
+    }
+  },
+  {
+    "name": "tam.traineddata",
+    "path": "tam.traineddata",
+    "sha": "8fbaab122ac77d816de3cc8b58ec314db64ca96e",
+    "size": 6023201,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tam.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tam.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8fbaab122ac77d816de3cc8b58ec314db64ca96e",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/tam.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tam.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/8fbaab122ac77d816de3cc8b58ec314db64ca96e",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tam.traineddata"
+    }
+  },
+  {
+    "name": "tat.traineddata",
+    "path": "tat.traineddata",
+    "sha": "ac08e8f9bf5b0ee999ec6e379146e738942c7529",
+    "size": 7585204,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tat.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tat.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/ac08e8f9bf5b0ee999ec6e379146e738942c7529",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/tat.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tat.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/ac08e8f9bf5b0ee999ec6e379146e738942c7529",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tat.traineddata"
+    }
+  },
+  {
+    "name": "tel.traineddata",
+    "path": "tel.traineddata",
+    "sha": "1c413574a26db896ba3baa4e33f4d17e55f290bd",
+    "size": 9098795,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tel.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tel.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/1c413574a26db896ba3baa4e33f4d17e55f290bd",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/tel.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tel.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/1c413574a26db896ba3baa4e33f4d17e55f290bd",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tel.traineddata"
+    }
+  },
+  {
+    "name": "tessconfigs",
+    "path": "tessconfigs",
+    "sha": "3decf1c8252ba6dbeef0bf908f4b0aab7f18d113",
+    "size": 0,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tessconfigs?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessconfigs/tree/3decf1c8252ba6dbeef0bf908f4b0aab7f18d113",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessconfigs/git/trees/3decf1c8252ba6dbeef0bf908f4b0aab7f18d113",
+    "download_url": null,
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tessconfigs?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessconfigs/git/trees/3decf1c8252ba6dbeef0bf908f4b0aab7f18d113",
+      "html": "https://github.com/tesseract-ocr/tessconfigs/tree/3decf1c8252ba6dbeef0bf908f4b0aab7f18d113"
+    }
+  },
+  {
+    "name": "tgk.traineddata",
+    "path": "tgk.traineddata",
+    "sha": "f2fe50409726f24eec78653f54da85e7e13af263",
+    "size": 4602842,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tgk.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tgk.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f2fe50409726f24eec78653f54da85e7e13af263",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/tgk.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tgk.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/f2fe50409726f24eec78653f54da85e7e13af263",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tgk.traineddata"
+    }
+  },
+  {
+    "name": "tha.traineddata",
+    "path": "tha.traineddata",
+    "sha": "b975c85f60f82febe6f8c5a52a3eb74f3ceb01b9",
+    "size": 7614571,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tha.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tha.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/b975c85f60f82febe6f8c5a52a3eb74f3ceb01b9",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/tha.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tha.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/b975c85f60f82febe6f8c5a52a3eb74f3ceb01b9",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tha.traineddata"
+    }
+  },
+  {
+    "name": "tir.traineddata",
+    "path": "tir.traineddata",
+    "sha": "1001e49c7aa955aa868cdbf13270d4ae36010d64",
+    "size": 2410256,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tir.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tir.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/1001e49c7aa955aa868cdbf13270d4ae36010d64",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/tir.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tir.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/1001e49c7aa955aa868cdbf13270d4ae36010d64",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tir.traineddata"
+    }
+  },
+  {
+    "name": "ton.traineddata",
+    "path": "ton.traineddata",
+    "sha": "234fef71961a2f354c98f1ddfd35b648f30aaad8",
+    "size": 3729371,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ton.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ton.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/234fef71961a2f354c98f1ddfd35b648f30aaad8",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ton.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ton.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/234fef71961a2f354c98f1ddfd35b648f30aaad8",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ton.traineddata"
+    }
+  },
+  {
+    "name": "tur.traineddata",
+    "path": "tur.traineddata",
+    "sha": "297ecddbccd5e597037d2be34043bb0a0c53f3be",
+    "size": 7456265,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tur.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tur.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/297ecddbccd5e597037d2be34043bb0a0c53f3be",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/tur.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/tur.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/297ecddbccd5e597037d2be34043bb0a0c53f3be",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/tur.traineddata"
+    }
+  },
+  {
+    "name": "uig.traineddata",
+    "path": "uig.traineddata",
+    "sha": "9a6b9bf3fd0642c19b8918d93d0c20761ffe7ce3",
+    "size": 13074609,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/uig.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/uig.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/9a6b9bf3fd0642c19b8918d93d0c20761ffe7ce3",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/uig.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/uig.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/9a6b9bf3fd0642c19b8918d93d0c20761ffe7ce3",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/uig.traineddata"
+    }
+  },
+  {
+    "name": "ukr.traineddata",
+    "path": "ukr.traineddata",
+    "sha": "be88f63252a3d9e81cdac161e11e4e8498129cfa",
+    "size": 10859081,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ukr.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ukr.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/be88f63252a3d9e81cdac161e11e4e8498129cfa",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ukr.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/ukr.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/be88f63252a3d9e81cdac161e11e4e8498129cfa",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/ukr.traineddata"
+    }
+  },
+  {
+    "name": "urd.traineddata",
+    "path": "urd.traineddata",
+    "sha": "3815f0640b06255391f69e5b184052c442ee3d34",
+    "size": 7994323,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/urd.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/urd.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/3815f0640b06255391f69e5b184052c442ee3d34",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/urd.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/urd.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/3815f0640b06255391f69e5b184052c442ee3d34",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/urd.traineddata"
+    }
+  },
+  {
+    "name": "uzb.traineddata",
+    "path": "uzb.traineddata",
+    "sha": "5b240340e79802aed87f57cdff0a35ad6a7c10f7",
+    "size": 12953454,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/uzb.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/uzb.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/5b240340e79802aed87f57cdff0a35ad6a7c10f7",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/uzb.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/uzb.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/5b240340e79802aed87f57cdff0a35ad6a7c10f7",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/uzb.traineddata"
+    }
+  },
+  {
+    "name": "uzb_cyrl.traineddata",
+    "path": "uzb_cyrl.traineddata",
+    "sha": "6826c8a36371683d0b29cf2d5b6a717b92f46e7e",
+    "size": 4325478,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/uzb_cyrl.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/uzb_cyrl.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/6826c8a36371683d0b29cf2d5b6a717b92f46e7e",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/uzb_cyrl.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/uzb_cyrl.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/6826c8a36371683d0b29cf2d5b6a717b92f46e7e",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/uzb_cyrl.traineddata"
+    }
+  },
+  {
+    "name": "vie.traineddata",
+    "path": "vie.traineddata",
+    "sha": "28bc301dc848861eb6ba734b866152b2a04732fc",
+    "size": 12435550,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/vie.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/vie.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/28bc301dc848861eb6ba734b866152b2a04732fc",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/vie.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/vie.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/28bc301dc848861eb6ba734b866152b2a04732fc",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/vie.traineddata"
+    }
+  },
+  {
+    "name": "yid.traineddata",
+    "path": "yid.traineddata",
+    "sha": "875531660a3b205f3a01519e0aae82186ec8c6ce",
+    "size": 3278995,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/yid.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/yid.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/875531660a3b205f3a01519e0aae82186ec8c6ce",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/yid.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/yid.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/875531660a3b205f3a01519e0aae82186ec8c6ce",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/yid.traineddata"
+    }
+  },
+  {
+    "name": "yor.traineddata",
+    "path": "yor.traineddata",
+    "sha": "d3c5893d8ca442a6a1e2e05c012f34d9419068d8",
+    "size": 3736121,
+    "url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/yor.traineddata?ref=main",
+    "html_url": "https://github.com/tesseract-ocr/tessdata_best/blob/main/yor.traineddata",
+    "git_url": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d3c5893d8ca442a6a1e2e05c012f34d9419068d8",
+    "download_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/yor.traineddata",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/tesseract-ocr/tessdata_best/contents/yor.traineddata?ref=main",
+      "git": "https://api.github.com/repos/tesseract-ocr/tessdata_best/git/blobs/d3c5893d8ca442a6a1e2e05c012f34d9419068d8",
+      "html": "https://github.com/tesseract-ocr/tessdata_best/blob/main/yor.traineddata"
+    }
+  }
+]

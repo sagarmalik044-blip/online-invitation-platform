@@ -1,0 +1,37 @@
+[
+  {
+    "sample": "b_scanned_pdf",
+    "image": "C:/Users/sagar/Downloads/New folder/tests/spikes/ocr/evidence/pages/b_scanned_pdf.png",
+    "tesseract_lang": "eng",
+    "easyocr_langs": ["en"],
+    "paddle_lang": "en"
+  },
+  {
+    "sample": "c_printed_photo",
+    "image": "C:/Users/sagar/Downloads/New folder/tests/spikes/ocr/samples/c_printed_photo.jpg",
+    "tesseract_lang": "eng",
+    "easyocr_langs": ["en"],
+    "paddle_lang": "en"
+  },
+  {
+    "sample": "d_whatsapp",
+    "image": "C:/Users/sagar/Downloads/New folder/tests/spikes/ocr/samples/d_whatsapp.png",
+    "tesseract_lang": "eng",
+    "easyocr_langs": ["en"],
+    "paddle_lang": "en"
+  },
+  {
+    "sample": "e_hinglish_devanagari",
+    "image": "C:/Users/sagar/Downloads/New folder/tests/spikes/ocr/samples/e_hinglish_devanagari.png",
+    "tesseract_lang": "eng+hin",
+    "easyocr_langs": ["en", "hi"],
+    "paddle_lang": "hi"
+  },
+  {
+    "sample": "f_handwritten",
+    "image": "C:/Users/sagar/Downloads/New folder/tests/spikes/ocr/samples/f_handwritten.jpg",
+    "tesseract_lang": "eng",
+    "easyocr_langs": ["en"],
+    "paddle_lang": "en"
+  }
+]

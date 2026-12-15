@@ -1,0 +1,101 @@
+{
+  "sample": "d_whatsapp",
+  "file": "d_whatsapp.png",
+  "kind": "whatsapp_chat_screenshot",
+  "synthetic": true,
+  "required_fields": [
+    "name",
+    "phone"
+  ],
+  "optional_fields": [
+    "persons"
+  ],
+  "language": "en",
+  "header_row": null,
+  "rows": [
+    {
+      "id": 1,
+      "name": "Rajesh Nair",
+      "phone_e164": "+919000000037",
+      "phone_printed": "+91 90000 00037",
+      "persons": 2
+    },
+    {
+      "id": 2,
+      "name": "Isha Verma",
+      "phone_e164": "+919000000038",
+      "phone_printed": "9000000038",
+      "persons": 3
+    },
+    {
+      "id": 3,
+      "name": "Sameer Kulkarni",
+      "phone_e164": "+919000000039",
+      "phone_printed": "+91-90000-00039",
+      "persons": 1
+    },
+    {
+      "id": 4,
+      "name": "Anjali Desai",
+      "phone_e164": "+919000000040",
+      "phone_printed": "90000 00040",
+      "persons": 4
+    },
+    {
+      "id": 5,
+      "name": "Harish Rao",
+      "phone_e164": "+919000000041",
+      "phone_printed": "9000000041",
+      "persons": 2
+    },
+    {
+      "id": 6,
+      "name": "Shalini Iyer",
+      "phone_e164": "+919000000042",
+      "phone_printed": "+91 90000 00042",
+      "persons": 1
+    },
+    {
+      "id": 7,
+      "name": "Mohit Arora",
+      "phone_e164": "+919000000043",
+      "phone_printed": "90000-00043",
+      "persons": 3
+    },
+    {
+      "id": 8,
+      "name": "Deepa Menon",
+      "phone_e164": "+919000000044",
+      "phone_printed": "9000000044",
+      "persons": 2
+    },
+    {
+      "id": 9,
+      "name": "Gaurav Kapoor",
+      "phone_e164": "+919000000045",
+      "phone_printed": "+91-90000-00045",
+      "persons": 1
+    },
+    {
+      "id": 10,
+      "name": "Divya Reddy",
+      "phone_e164": "+919000000046",
+      "phone_printed": "90000 00046",
+      "persons": 5
+    },
+    {
+      "id": 11,
+      "name": "Naveen Sethi",
+      "phone_e164": "+919000000047",
+      "phone_printed": "+91 90000 00047",
+      "persons": 2
+    },
+    {
+      "id": 12,
+      "name": "Kiran Bhatt",
+      "phone_e164": "+919000000048",
+      "phone_printed": "9000000048",
+      "persons": 3
+    }
+  ]
+}
