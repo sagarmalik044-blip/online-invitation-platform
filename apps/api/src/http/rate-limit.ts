@@ -209,7 +209,12 @@ export function createAuthRateLimit(options: AuthRateLimitOptions): AuthRateLimi
       }
     }
 
-    const rules = rulesFor({ method, path, ip: clientIp(c), ...(email === undefined ? {} : { email }) });
+    const rules = rulesFor({
+      method,
+      path,
+      ip: clientIp(c),
+      ...(email === undefined ? {} : { email }),
+    });
     if (rules.length === 0) {
       await next();
       return;

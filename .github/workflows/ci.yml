@@ -283,6 +283,10 @@ jobs:
         env:
           DATABASE_URL: postgresql://app_dev@127.0.0.1:5432/ih_test
           APP_API_DATABASE_URL: postgresql://app_api@127.0.0.1:5432/ih_test
+          # CI-1: the suite also reads these two; unset, they fall back to the local
+          # `ih_p505` default and every test fails with "database ih_p505 does not exist".
+          ADMIN_DATABASE_URL: postgresql://app_dev@127.0.0.1:5432/ih_test
+          APP_DATABASE_URL: postgresql://app_api@127.0.0.1:5432/ih_test
           VALKEY_URL: redis://127.0.0.1:6379
         run: pnpm test:integration
 

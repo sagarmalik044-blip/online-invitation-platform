@@ -119,7 +119,8 @@ const memberships = [
 const flags = [
   { key: 'payments.enabled', owner: 'payments', value: true, kill: true },
   { key: 'gifts.enabled', owner: 'gifts', value: true, kill: true },
-  { key: 'ai.enabled', owner: 'ai', value: true, kill: true },
+  // OQ-08 (2026-12-15): AI is optional and OFF by default — the R1 flow runs with no AI.
+  { key: 'ai.enabled', owner: 'ai', value: false, kill: true },
   { key: 'uploads.enabled', owner: 'media', value: true, kill: true },
   { key: 'three_d.enabled', owner: 'templates', value: true, kill: true },
   // The platform WhatsApp API is not built at launch (OD-14, Bible section 25).

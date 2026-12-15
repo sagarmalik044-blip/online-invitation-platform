@@ -92,7 +92,9 @@ export const FLAG_REGISTRY = [
     key: 'ai.enabled',
     ownerModule: 'ai',
     type: 'BOOLEAN',
-    defaultValue: true,
+    // OQ-08 (2026-12-15, owner's direction): AI is optional and OFF by default — the R1 flow
+    // runs with no AI. The admin enables it explicitly; the kill switch stays registered.
+    defaultValue: false,
     safeValue: false,
     killSwitch: true,
     adminScreen: '/features',

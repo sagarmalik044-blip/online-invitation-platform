@@ -84,7 +84,9 @@ describe('rulesFor (API_CONVENTIONS §7 class table)', () => {
         email: 'a@example.com',
       }),
     ).toHaveLength(2);
-    expect(rulesFor({ method: 'GET', path: '/auth/magic-link/verify', ip: '198.51.100.7' })).toEqual([
+    expect(
+      rulesFor({ method: 'GET', path: '/auth/magic-link/verify', ip: '198.51.100.7' }),
+    ).toEqual([
       {
         key: 'rl:auth:ip:198.51.100.7',
         windowSeconds: 900,
@@ -142,7 +144,11 @@ describe('the auth rate-limit middleware', () => {
       app.request('/v1/auth/sign-up/email', {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.99' },
-        body: JSON.stringify({ email: 'signup@example.invalid', password: 'x'.repeat(10), name: 'Sign Up' }),
+        body: JSON.stringify({
+          email: 'signup@example.invalid',
+          password: 'x'.repeat(10),
+          name: 'Sign Up',
+        }),
       });
 
     for (let attempt = 1; attempt <= 5; attempt += 1) {
