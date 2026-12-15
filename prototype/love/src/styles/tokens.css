@@ -1,0 +1,45 @@
+/* Design tokens measured from the reference (LOVEINVITE-SPEC-V2 §2/§6). */
+:root {
+  --cream: #faf6f0;
+  --cream-2: #f7f2ea;
+  --cream-3: #fbf8f3;
+  --white: #ffffff;
+  --ink: #1c1917;
+  --ink-warm: #2d1407;
+  --ink-soft: #38322c;
+  --wine: #59262f;
+  --wine-2: #7a1f3d;
+  --wine-deep: #6b1828;
+  --gold: #b08d57;
+  --gold-2: #c9953a;
+  --line: #ebdcc8;
+  --line-2: #e2d5c3;
+  --mute: #57534e;
+  --mute-2: #78716c;
+  --stone: #292524;
+  --story-mute: #bba59d;
+  --story-ink: #2b2320;
+  --navy: #1f2d44;
+  --ice: #93b9e6;
+
+  --f-display: 'Cinzel', 'Times New Roman', serif;
+  --f-deco: 'Cinzel Decorative', 'Cinzel', serif;
+  --f-cormorant: 'Cormorant Garamond', 'Georgia', serif;
+  --f-playfair: 'Playfair Display', 'Georgia', serif;
+  --f-poppins: 'Poppins', system-ui, sans-serif;
+  --f-label: 'Montserrat', system-ui, sans-serif;
+  --f-script: 'Great Vibes', cursive;
+  --f-italiana: 'Italiana', 'Times New Roman', serif;
+
+  --snap: 150ms;
+  --ease-snap: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.font-cinzel { font-family: var(--f-display); }
+.font-deco { font-family: var(--f-deco); }
+.font-cormorant { font-family: var(--f-cormorant); }
+.font-playfair { font-family: var(--f-playfair); }
+.font-poppins { font-family: var(--f-poppins); }
+.font-montserrat { font-family: var(--f-label); }
+.font-vibes { font-family: var(--f-script); }
+.font-italiana { font-family: var(--f-italiana); }

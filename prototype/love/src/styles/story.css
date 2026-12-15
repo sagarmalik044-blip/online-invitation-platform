@@ -1,0 +1,159 @@
+/* Pinned story — the reference's mechanics (tdy-story.css): each step is a scroll-driven
+   view-timeline (--st1..3); the rail and the visual layer animate against the same timeline
+   (cover 22%–78%), while the rail and the visual box stay sticky. Written from the behaviour, not copied. */
+.story { padding: 40px 0 20px; background: var(--white); timeline-scope: --st1, --st2, --st3; }
+.story-wrap { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
+@media (min-width: 760px) { .story-wrap { padding: 0 32px; } }
+
+.story-head {
+  display: flex; justify-content: space-between; gap: 16px;
+  padding-top: 14px; border-top: 1px solid var(--wine); margin-bottom: 36px;
+}
+.story-head span { font-size: 11.5px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--wine); }
+.story-head span:last-child { color: var(--mute-2); font-weight: 500; letter-spacing: 0.12em; text-align: right; }
+
+.story-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+.story-rail, .story-vis { display: none; }
+
+.story-steps { display: flex; flex-direction: column; gap: 22px; }
+.story-step { border-top: 1px solid var(--line); }
+.story-step > summary { display: flex; align-items: center; gap: 14px; padding: 14px 0 6px; cursor: pointer; list-style: none; }
+.story-step > summary::-webkit-details-marker { display: none; }
+.story-step > summary:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; }
+.step-n { min-width: 30px; font-size: 26px; font-weight: 500; line-height: 1; color: var(--gold); }
+.story-step h3 { flex: 1; margin: 0; font-size: 24px; font-weight: 400; font-style: italic; line-height: 1.15; color: var(--ink); }
+.step-chev { flex: 0 0 auto; color: var(--mute-2); transition: transform 0.2s; }
+.story-step[open] .step-chev { transform: rotate(180deg); }
+.step-body { display: flex; flex-direction: column; gap: 12px; padding-bottom: 26px; }
+.step-body p { max-width: 42ch; font-size: 15.5px; line-height: 1.65; color: var(--mute); }
+.step-link { align-self: flex-start; font-size: 13px; font-weight: 600; color: var(--wine); text-decoration: underline; text-underline-offset: 4px; }
+.step-mobile-vis { margin-top: 6px; padding: 18px; border-radius: 20px; background: linear-gradient(180deg, #f7f1e6, #efe6d6); overflow: hidden; }
+
+/* mobile (<1080): the reference stacks the three steps as sticky cards, each fully open */
+@media (max-width: 1079px) {
+  .story-steps { gap: 22px; }
+  .story-steps::after { content: ""; display: block; flex: 0 0 calc(40vh - 22px); height: calc(40vh - 22px); }
+  .story-step {
+    position: sticky; top: calc(65px + 12px + var(--k) * 64px); z-index: calc(1 + var(--k));
+    border: 0; border-radius: 24px; background: #fbf7f2; padding: 24px 20px 20px;
+    box-shadow: 0 14px 40px -24px rgba(62, 16, 22, 0.35), 0 0 0 1px rgba(43, 35, 32, 0.06);
+  }
+  .story-step.step-1 { --k: 0; }
+  .story-step.step-2 { --k: 1; }
+  .story-step.step-3 { --k: 2; }
+  .story-step > summary { pointer-events: none; padding: 14px 0 6px; }
+  .step-chev { display: none; }
+  .step-body { padding-bottom: 10px; }
+  .step-mobile-vis { margin-top: 10px; padding: 18px 12px; }
+}
+
+@media (min-width: 1080px) {
+  .story-grid { grid-template-columns: 180px minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .story-rail { display: flex; flex-direction: column; position: sticky; top: 130px; }
+  .rail-row { display: flex; gap: 14px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--story-mute); }
+  .rail-n { font-family: var(--f-cormorant); font-size: 20px; }
+  .story-vis {
+    display: block; position: sticky; top: 110px; height: min(640px, calc(100vh - 140px));
+    border-radius: 0; overflow: hidden; background: transparent;
+  }
+  .story-vis .story-layer { position: absolute; inset: 0; padding: 36px; display: flex; align-items: center; justify-content: center; }
+  .story-step { min-height: 78vh; border-top: 0; display: flex; flex-direction: column; justify-content: center; }
+  .story-step > summary { pointer-events: none; padding: 0 0 6px; }
+  .story-step .step-n { font-size: 40px; line-height: 1; }
+  .story-step h3 { font-size: 46px; line-height: 1.1; font-weight: 400; font-style: italic; color: var(--story-ink); }
+  .story-step .step-chev { display: none; }
+  .story-step .step-body { display: flex !important; flex-direction: column; gap: 18px; padding: 0; }
+  .story-step .step-body p { font-size: 15px; line-height: 1.7; }
+  .step-mobile-vis { display: none; }
+
+  /* the layers and the rail default to the reference's fallback: only the first layer is visible */
+  .story-layer.layer-2, .story-layer.layer-3 { opacity: 0; }
+
+  @supports (animation-timeline: view()) {
+    .story-step:nth-child(1) { view-timeline-name: --st1; }
+    .story-step:nth-child(2) { view-timeline-name: --st2; }
+    .story-step:nth-child(3) { view-timeline-name: --st3; }
+    .story-layer { animation-name: t5-vshow; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-range: cover 22% cover 78%; }
+    .story-layer.layer-1 { animation-timeline: --st1; }
+    .story-layer.layer-2 { animation-timeline: --st2; }
+    .story-layer.layer-3 { animation-timeline: --st3; }
+    .rail-row { animation-name: t5-ixon; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-range: cover 22% cover 78%; }
+    .rail-row:nth-child(1) { animation-timeline: --st1; }
+    .rail-row:nth-child(2) { animation-timeline: --st2; }
+    .rail-row:nth-child(3) { animation-timeline: --st3; }
+  }
+
+  /* the JS driver (Story.tsx) owns opacity/transform/filter and the rail colour while it runs */
+  .story.story-js .story-layer, .story.story-js .rail-row { animation: none !important; }
+}
+
+/* ---- the three visual layers (our own artwork) --------------------------------------------- */
+.sv { width: 100%; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+/* the markup carries the natural width/height attributes; without this the intrinsic height
+   wins over the CSS width and every photo inside a visual renders at its full 1022 px */
+.sv img { height: auto; }
+
+.sv-deck { position: relative; width: 100%; height: 300px; }
+.sv-cover { position: absolute; top: 10px; left: 50%; width: 118px; border-radius: 12px; box-shadow: 0 18px 40px -18px rgba(62, 16, 22, 0.45); }
+.sv-c1 { transform: translateX(-50%) translateX(-88px) rotate(-8deg); opacity: 0.9; }
+.sv-c2 { transform: translateX(-50%) rotate(-1deg); z-index: 2; }
+.sv-c3 { transform: translateX(-50%) translateX(88px) rotate(7deg); opacity: 0.9; }
+.sv-tiers { width: 100%; }
+.sv-kicker { text-align: center; font-size: 10px; text-transform: uppercase; letter-spacing: 0.2em; color: var(--gold); }
+.sv-tier-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 11px; color: var(--mute); }
+.sv-tier-row em { display: block; font-size: 12px; font-style: italic; color: var(--wine); }
+
+.sv-card { width: 100%; max-width: 340px; padding: 18px; border-radius: 14px; background: #fffdf9; box-shadow: 0 18px 40px -26px rgba(62, 16, 22, 0.4), 0 0 0 1px rgba(43, 35, 32, 0.05); }
+.sv-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.sv-card-head b { font-size: 16px; font-weight: 600; color: var(--ink); }
+.sv-card-head span { font-size: 9.5px; color: #2e7d32; }
+.sv-field { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(235, 220, 200, 0.55); }
+.sv-field small { font-size: 9px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--mute-2); }
+.sv-field span { font-size: 12px; color: var(--ink-soft); }
+.sv-draft { width: 100%; max-width: 340px; display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 14px; background: #fffdf9; box-shadow: 0 18px 40px -26px rgba(62, 16, 22, 0.4), 0 0 0 1px rgba(43, 35, 32, 0.05); }
+.sv-mini-phone { flex: 0 0 auto; width: 58px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(43, 35, 32, 0.1); }
+.sv-draft-copy b { font-size: 15px; font-weight: 600; color: var(--ink); }
+.sv-draft-copy p { margin-top: 2px; font-size: 10.5px; line-height: 1.5; color: var(--mute); }
+.sv-btns { display: flex; gap: 6px; margin-top: 8px; font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.1em; }
+.sv-btns span { padding: 5px 8px; border-radius: 9999px; background: var(--cream); border: 1px solid var(--line); color: var(--ink-warm); }
+
+.sv-chat { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; background: linear-gradient(180deg, #e9e2d3, #ded3bf); }
+.sv-chat-head { display: flex; align-items: center; gap: 9px; padding-bottom: 8px; border-bottom: 1px solid rgba(45, 20, 7, 0.12); }
+.sv-chat-head i { width: 22px; height: 22px; border-radius: 50%; background: #8a6a3f; }
+.sv-chat-head b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.1; }
+.sv-chat-head small { font-size: 8.5px; color: var(--mute); }
+.sv-bubble { padding: 8px 10px; border-radius: 12px; font-size: 10.5px; line-height: 1.4; }
+.sv-bubble-in { background: #fffdf8; border-top-left-radius: 3px; align-self: flex-start; }
+.sv-bubble-out { background: #d8f0c8; align-self: flex-end; }
+.sv-link-card { display: flex; gap: 8px; align-items: center; }
+.sv-link-card img { width: 30px; border-radius: 4px; }
+.sv-link-card b { display: block; font-size: 11px; color: var(--ink); }
+.sv-link-card small { display: block; font-size: 8.5px; color: var(--mute-2); }
+.sv-reply { width: 100%; max-width: 300px; border-radius: 8px; align-self: flex-start; }
+.sv-rsv { margin-top: 2px; padding: 12px; border-radius: 12px; background: #fffdf8; }
+.sv-rsv-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid rgba(45, 20, 7, 0.1); }
+.sv-rsv-head b { font-size: 13px; color: var(--ink); }
+.sv-rsv-head span { font-size: 8px; letter-spacing: 0.12em; color: #2e7d32; }
+.sv-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(45, 20, 7, 0.07); font-size: 10px; color: var(--mute); }
+.sv-row b { color: var(--ink); }
+
+/* With prefers-reduced-motion the pinned story becomes three stacked static panels (spec §7). */
+@media (prefers-reduced-motion: reduce) {
+  .story-grid { display: block; }
+  .story-rail, .story-vis { display: none !important; }
+  .story-step {
+    display: block !important;
+    position: static !important;
+    min-height: 0 !important;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 6px 0 40px;
+  }
+  .story-step > summary { pointer-events: auto; padding: 14px 0 6px; }
+  .story-step .step-body { display: flex !important; flex-direction: column; gap: 12px; padding: 0 0 16px; }
+  .story-step h3 { font-size: 30px; }
+  .step-mobile-vis { display: block !important; }
+  .step-chev { display: none; }
+}
