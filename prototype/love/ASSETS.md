@@ -1,4 +1,4 @@
-# ASSET-MANIFEST — prototype/love (current build, after HYGIENE-1)
+# ASSET-MANIFEST — prototype/love (current build, after LOVE-11)
 
 Every asset this prototype ships, with its origin and licence. House rules apply (L-32 downloads, OD-28 /
 L-31 / L-38): the licence is read at the source, versions are pinned, every shipped file has a row in a
@@ -74,7 +74,15 @@ The templates section is **incomplete (L-39)**.
 | Asset | Source | Licence | Used in |
 |---|---|---|---|
 | `index.html` favicon (inline SVG data URI) | this project's own mark | ours | browser tab |
-| `src/styles/*.css`, `src/components/*.tsx`, `src/lib/price.ts`, `src/lib/text.ts` | this project | ours (no reference code) | the page |
+| `src/styles/*.css`, `src/components/*.tsx`, `src/i18n.tsx`, `src/lib/price.ts`, `src/lib/text.ts` | this project | ours (no reference code) | the page, sticky language switcher (OD-10a), detailed guide + restored blocks (LOVE-11: `Guide.tsx`, `Capabilities.tsx`, `Customise.tsx`, `Personalise.tsx`, `Gifts.tsx`, `Gallery.tsx`) |
+| `src/content/site.json` + `src/content/languages.json` + `src/content/{hi,mr,gu,bn,ta,te}.json` | written for this project — English source dictionary, the seven-language config and the six best-effort translations (native review pending, OQ-13) | ours (no reference copy) | every visible string through `src/i18n.tsx`; no external data file (LOVE-11 adds `guide`, `capabilities`, `customise`, `personalise`, `gifts`, `gallery` — 165 strings per dictionary) |
+
+No new font package, image, remote URL or npm dependency was added by LOVE-10 or LOVE-11: the non-Latin scripts use
+the system script face through the `--f-indic` stack in `src/styles/language.css` (Nirmala UI on Windows /
+Noto script faces elsewhere), so the eight self-hosted Latin families and F04 (0 remote URLs) stay as they
+were. **LOVE-11's gallery tiles reuse six existing sticker files** (`lri-sticker-swans/locket/envelope/rings/
+bouquet/villa.webp`) on CSS tinted grounds — no new art file, `public/art/` stays at 52 files = 52 manifest
+rows, and `MANIFEST.md` is still excluded from `dist/`.
 
 No image is imported through JS/CSS bundling: every art file lives in `public/art/` and is served from
 `/art/...` (so each has a manifest row by construction). `checks.mjs` F05 proves the reference's name, copy,
@@ -84,27 +92,52 @@ prices and counts are absent from the shipped bundle; F12 proves the brand mark 
 
 | Tool | Version | Source / licence | Used for |
 |---|---|---|---|
-| `playwright-core` | 1.65.1 (devDependency) | npm, Apache-2.0 | `scripts/love4…love9-capture.mjs`, `copy1-capture.mjs` and diagnostics (captures, console, geometry) |
+| `playwright-core` | 1.65.1 (devDependency) | npm, Apache-2.0 | `scripts/love4…love10-capture.mjs`, `copy1-capture.mjs` and diagnostics (captures, console, geometry) |
 | Python + Pillow + numpy | Python 3.14.9, Pillow 13.0.0, numpy 2.5.4 (Hermes environment) | PSF / HPND / BSD | `scripts/clean-art.py` (LAUD-01 crops); this script is optional and documented in the manifest |
+| Python stdlib (`scripts/validate-i18n.py`) | Python 3.14.9 (Hermes environment) | PSF | LOVE-10 read-only dictionary validator: shape, `{placeholders}`, shared structure, forbidden/faith/rupee scans for the six translated dictionaries |
 | Windows Defender (`MpCmdRun.exe`) | system | Windows | scans of the new files (2026-12-14): clean |
 
 ## 5. Notes that belong with the rows
 
-- **All copy, numbers and labels live in `src/content/site.json`** (R-1, HYGIENE-1 / P-20): seven inside
+- **All copy, numbers and labels live in the content dictionaries** (R-1, HYGIENE-1 / P-20, LOVE-10): the
+  English source is `src/content/site.json`, and each other launch language is `src/content/<code>.json`
+  with the same shape (`hi, mr, gu, bn, ta, te`). Seven inside
   rows, languages, shagun, comparison, FAQ, plans (with one `plans.price` block — OD-31), stickers
   (including the 390 placement `stickersMobile`), the story visuals (`story.visualLabels` +
   `story.visuals.brief` / `.chat`: brief fields, draft buttons, chat link card, RSVP rows; the tier row
   reads the plan names from `plans.cards`), `plans.currencySymbol`, `plans.listPriceLabel`,
-  `plans.offLabel` (`src/lib/price.ts` reads the symbol from there too), `footer.contactLabel`,
-  `comparison.featureLabel` + `tableAria`, and every `aria-label` / `alt` (header, hero, inside,
-  templates, reviews). `index.html` keeps only `%SITE_TITLE%` / `%SITE_DESCRIPTION%` / `%SITE_NOSCRIPT%`
+  `plans.offLabel` (`src/lib/price.ts` reads the symbol from the dictionary it is given), `footer.contactLabel`,
+  `comparison.featureLabel` + `tableAria`, the `switcher` labels, and every `aria-label` / `alt` (header, hero,
+  inside, templates, reviews). Structural values — sticker geometry, template `id`/`art`, plan `id`, the
+  `plans.price` block, `currencySymbol`, rating value/stars and nav/footer `href`s — are single-source in
+  `site.json` and copied over every loaded translation by `withSharedData()` in `src/i18n.tsx`.
+  `index.html` keeps only `%SITE_TITLE%` / `%SITE_DESCRIPTION%` / `%SITE_NOSCRIPT%`
   placeholders; the `siteMeta` plugin in `vite.config.ts` fills them from `brand.metaTitle` /
-  `brand.metaDescription` / `brand.noscript` at build time. **One-line exemption:** the decorative glyphs
-  (`✦`, `→`, `✓`, `✕`) and the inline favicon SVG stay in components/styles — they are `aria-hidden`
-  ornaments, not copy.
+  `brand.metaDescription` / `brand.noscript` at build time (English first paint), and
+  `LangProvider` updates `document.title` + the meta description for the active language. **One-line
+  exemption:** the decorative glyphs (`✦`, `→`, `✓`, `✕`) and the inline favicon SVG stay in
+  components/styles — they are `aria-hidden` ornaments, not copy.
+- **Languages (OD-10 / OD-10a, LOVE-10):** `src/content/languages.json` lists the seven launch languages in
+  their own script — English, हिन्दी, मराठी, ગુજરાતી, বাংলা, தமிழ், తెలుగు — with code, endonym, locale,
+  ISO 15924 script and `review: "native"`. `src/components/LanguageSwitcher.tsx` sits in the sticky header
+  on every screen, opens a `role="dialog"` + `role="listbox"` popup, switches dictionary with one click
+  (no reload), sets `documentElement.lang`, stores the choice in `localStorage` (`ih.lang`), glows once at
+  the start of a visit (`sessionStorage` `ih.lang-glow`, skipped under `prefers-reduced-motion`), and is
+  keyboard operable (Arrow/Home/End, Enter/Space, Tab/Shift+Tab focus trap, Esc + ✕ close and return focus,
+  click-outside close). Translations are best effort with native review pending for all six (OQ-13).
 - **OD-31 price:** `plans.price = { mrpPaise: 168800, discountPct: 23 }` → `src/lib/price.ts` computes
   ₹1,300 final, ₹1,688 list, "23% off". `F09` sees 0 price literals in the bundle because they are computed
-  at runtime; `F10` asserts the OD-31 price and the LOVE-9 review wall (11/11 PASS after FIX-LAUD-09; see README).
+  at runtime; `F10` asserts the OD-31 price and the LOVE-9 review wall (13/13 PASS after LOVE-11; see README).
+- **LOVE-11 (OD-36 / OD-34) detailed guide blocks:** `site.json` (and the six translations, same shape —
+  F13/F14) carry `guide` (8 steps × `what`/`from`/`how`/`preview`/`impact` + `fields` labels + `note`),
+  `capabilities` (6 items, 3 function chips, greeting templates `{name}`), `customise` (5 swatch names, 3
+  sample field values, card wording), `personalise` (3 guests + captions, functions + when, greeting/foot
+  `{name}` templates), `gifts` (6 sample wishes + link) and `gallery` (6 alt/caption pairs + badges).
+  Structural values stay in the components: the five palette hexes (`Customise.tsx`), the three guests'
+  function sets (`Personalise.tsx`), the wish card tilts (`Gifts.tsx`) and the six gallery tile files/tones
+  (`Gallery.tsx`). The card-import step says **local OCR, no AI call, no API cost, 98 % gate** (OD-34); no
+  "AI reads your card" wording ships. Plan attributions in `guide.steps[].from` mirror `plans.cards[].features`
+  as printed; no price, art, inside-row or shagun-band copy changed.
 - **Sample reviews (LOVE-9):** the review wall's average line (`4.8 ★★★★★ · Verified reviews`) and its eight
   cards live in `site.json` `sampleReviews` — sample reviews for the prototype, flagged by a one-line code
   comment in `Reviews.tsx`/`Templates.tsx` and by `sampleReviews.note` (code only, never rendered: "Sample

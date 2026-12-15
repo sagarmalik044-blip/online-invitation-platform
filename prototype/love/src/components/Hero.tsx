@@ -1,10 +1,10 @@
 import { useState, type CSSProperties } from 'react';
-import site from '../content/site.json';
-
-const h = site.hero;
-const mobileById = Object.fromEntries(h.stickersMobile.map((m) => [m.id, m]));
+import { useLang } from '../i18n';
 
 export default function Hero() {
+  const { c } = useLang();
+  const h = c.hero;
+  const mobileById = Object.fromEntries(h.stickersMobile.map((m) => [m.id, m]));
   const [paused, setPaused] = useState(false);
 
   return (

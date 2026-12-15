@@ -1,11 +1,11 @@
-import site from '../content/site.json';
+import { useLang } from '../i18n';
 import { fill } from '../lib/text';
 
-const d = site.reviews;
-// sampleReviews (site.json) are sample reviews for the prototype — replace them with real verified reviews before launch.
-const s = site.sampleReviews;
-
 export default function Reviews() {
+  const { c } = useLang();
+  const d = c.reviews;
+  // sampleReviews (site.json) are sample reviews for the prototype — replace them with real verified reviews before launch.
+  const s = c.sampleReviews;
   return (
     <section id="reviews" className="reviews" aria-labelledby="reviews-title">
       <div className="wrap wrap-7xl">

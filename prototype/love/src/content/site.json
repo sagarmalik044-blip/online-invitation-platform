@@ -24,6 +24,11 @@
       "menu": "Menu"
     }
   },
+  "switcher": {
+    "label": "Language: {name}. Change language",
+    "list": "Choose a language",
+    "close": "Close language list"
+  },
   "hero": {
     "line1": "One beautiful link",
     "line2": "for every guest",
@@ -125,6 +130,261 @@
       { "n": "03", "title": "No platform fee, with a ledger", "body": "No fee or commission on gifts at launch. The shagun ledger keeps what guests declare and what the host confirms." }
     ]
   },
+    "guide": {
+      "eyebrow": "Detailed guide",
+      "heading": "Every piece, step by step.",
+      "lead": "What each part of the invitation is, where it comes from, how you get it, what you see and what it changes — from choosing a design to the day after.",
+      "fields": {
+        "what": "What it is",
+        "from": "Where it comes from",
+        "how": "How you get it",
+        "preview": "What you see",
+        "impact": "What it changes"
+      },
+      "steps": [
+        {
+          "n": "01",
+          "title": "Choose a template",
+          "what": "A design from the collection, made for your occasion and every function of it.",
+          "from": "The template collection: every plan starts from a design here.",
+          "how": "Browse the collection, open any design for its full preview, then choose it with your plan.",
+          "preview": "A full-height cover preview with the design's name and couple, before you commit.",
+          "impact": "One purchase covers one event with all its functions. The collection is growing; more designs are on the way."
+        },
+        {
+          "n": "02",
+          "title": "Customise",
+          "what": "Your names, dates, venues, functions, photos, music and wording, edited in the studio.",
+          "from": "The studio, in every plan: Classic edits every section; Signature adds photos and music; Atelier adds version history with restore.",
+          "how": "Type your details, or upload a document or photo and check the details it fills in — then edit every section yourself.",
+          "preview": "Every change shows live, and drafts save as you go; review a private draft before it goes live.",
+          "impact": "One edit updates the invitation for every guest — nothing to reprint."
+        },
+        {
+          "n": "03",
+          "title": "Personalise for each guest",
+          "what": "One invitation that becomes each guest's own: their name, only the functions they are invited to, and their language.",
+          "from": "Signature adds the personal greeting by name and seven languages; Atelier adds guest import from a PDF or a photo.",
+          "how": "Build your guest list, tick the functions each guest is invited to, and add their name in their own script.",
+          "preview": "Three guests, three invitations — see them below: Riya sees every function, Mr Mehta only the wedding.",
+          "impact": "Each guest sees only what is theirs. The name is on the page, never in the URL."
+        },
+        {
+          "n": "04",
+          "title": "RSVP and functions",
+          "what": "Every ceremony in one invitation, each with its own RSVP and live head-count.",
+          "from": "Every plan includes functions with live countdowns and RSVP into your console; Signature makes each ceremony its own section; Atelier adds live RSVP counts in the host console.",
+          "how": "Guests reply from the invitation in a tap, function by function. Reminders go to guests who have not replied, on your schedule.",
+          "preview": "Each function with its time and a Reply button; answers land in the host console as they arrive.",
+          "impact": "A live head-count for every ceremony, without calling round."
+        },
+        {
+          "n": "05",
+          "title": "Blessings and shagun",
+          "what": "A blessing wall of guests' wishes, and shagun sent from the guest's own UPI app to the host's.",
+          "from": "Atelier lists the guests' wishes wall. Shagun is part of the invitation at launch — no platform fee (see Shagun above).",
+          "how": "Guests leave a wish on the wall, with moderation. For shagun they pay by QR or a copied UPI ID, and see the verified payee name.",
+          "preview": "A wall of wishes with names, and a shagun card with the host's UPI — a sample wall is below.",
+          "impact": "The platform never holds the gift money and takes no fee on gifts; the ledger records what guests declare and the host confirms."
+        },
+        {
+          "n": "06",
+          "title": "Photo gallery",
+          "what": "One shared gallery for the event's photos: uploads, likes and a report button on every photo.",
+          "from": "Signature adds the photo gallery; the event's photo download is priced per event.",
+          "how": "Guests upload while the link is live. Every photo is scanned at upload, and you are notified as photos arrive.",
+          "preview": "A protected view: no download button for guests, and previews can carry a watermark (sample below). Buy the event's download to unlock the set.",
+          "impact": "Everyone's photos in one place; the host pays once per event for the download."
+        },
+        {
+          "n": "07",
+          "title": "Start from your card",
+          "what": "Upload a photo or PDF of your printed card and its details are read for you to check.",
+          "from": "A studio upload, listed in Signature and Atelier.",
+          "how": "A local OCR engine reads the card — no AI call, no API cost. You check and correct every field; nothing is saved until you confirm.",
+          "preview": "An example card shows the fields found — names, date, venue, functions — with Confirm and Edit.",
+          "impact": "Accuracy is measured on the required fields: if the OCR pass falls below 98 %, an AI fallback may be used for the failing fields only."
+        },
+        {
+          "n": "08",
+          "title": "Publish and share",
+          "what": "Publish one invitation and send each guest their personal link.",
+          "from": "Every plan includes one responsive guest link; Signature adds a private draft to review before it goes live; Atelier adds co-hosts and version history.",
+          "how": "Share each guest's link on WhatsApp, Instagram DM or Messenger, or by email. The platform never sends from your personal accounts.",
+          "preview": "A live preview before it goes out, then each guest's own page — their name, their functions, their language.",
+          "impact": "The link stays live until 24 hours after the event day, then becomes a promotional page. One edit reaches every guest."
+        }
+      ],
+      "note": "Plan names and what each includes are listed under Plans."
+    },
+    "capabilities": {
+      "eyebrow": "What every invitation does",
+      "heading": "Every guest, greeted by name.",
+      "lead": "Six things one link does for every guest. Type a name to see the greeting.",
+      "tryLabel": "Type a guest's name",
+      "tryHint": "The invitation greets them as you type.",
+      "sampleName": "Riya",
+      "dear": "Dear {name},",
+      "invited": "You are invited to",
+      "couple": "Aarav & Meera",
+      "functions": [
+        "Mehendi",
+        "Sangeet",
+        "Wedding"
+      ],
+      "cardNote": "A personal invitation for {name}",
+      "items": [
+        {
+          "t": "A link of their own",
+          "d": "Each guest gets a private link that knows their name — on the page, never in the URL."
+        },
+        {
+          "t": "Every function in one",
+          "d": "Mehndi, sangeet, wedding: each guest sees the functions they are invited to."
+        },
+        {
+          "t": "In their language",
+          "d": "Seven languages at launch; each guest reads the invitation in theirs."
+        },
+        {
+          "t": "Replies in a tap",
+          "d": "RSVP per function, with a live head-count for every ceremony."
+        },
+        {
+          "t": "Shagun by UPI",
+          "d": "Blessings reach the host's own UPI — no platform fee at launch."
+        },
+        {
+          "t": "One photo gallery",
+          "d": "Guests upload as they happen; the host unlocks the set with the event's photo download."
+        }
+      ]
+    },
+    "customise": {
+      "eyebrow": "Make it yours",
+      "heading": "Change a word or a colour, and watch the card follow.",
+      "lead": "A small preview of the studio: your names, date and venue, and a palette. Every change shows live.",
+      "names": "Names",
+      "namesValue": "Aarav & Meera",
+      "date": "Date",
+      "dateValue": "14–16 February 2027",
+      "venue": "Venue",
+      "venueValue": "Udaipur",
+      "colours": "Colours",
+      "swatches": [
+        "Ivory and gold",
+        "Maroon and gold",
+        "Navy and honey",
+        "Emerald and leaf",
+        "Plum and honey"
+      ],
+      "together": "Together with their families",
+      "request": "invite you to celebrate their wedding",
+      "note": "A preview of the studio. In the studio you edit every section, and the preview updates live."
+    },
+    "personalise": {
+      "eyebrow": "For each guest",
+      "heading": "One invitation. Each guest sees their own.",
+      "lead": "Their name, only the functions they are invited to, and their language — from one guest list.",
+      "couple": "Aarav & Meera",
+      "dear": "Dear {name},",
+      "invited": "You are invited to",
+      "reply": "Reply",
+      "foot": "A personal invitation for {name}",
+      "functions": {
+        "mehendi": "Mehendi",
+        "sangeet": "Sangeet",
+        "wedding": "Wedding"
+      },
+      "when": {
+        "mehendi": "Thursday, 10 December · 4 pm",
+        "sangeet": "Friday, 11 December · 7 pm",
+        "wedding": "Saturday, 12 December · 7 pm"
+      },
+      "guests": [
+        {
+          "name": "Riya",
+          "caption": "Family: every function"
+        },
+        {
+          "name": "Mr Mehta",
+          "caption": "A colleague: the wedding only"
+        },
+        {
+          "name": "Ananya",
+          "caption": "A friend: sangeet and wedding"
+        }
+      ],
+      "langNote": "Every guest can switch the invitation to one of seven languages."
+    },
+    "gifts": {
+      "eyebrow": "Gifts and blessings",
+      "heading": "Wishes on the wall, shagun to the host.",
+      "lead": "Guests leave their wishes on the invitation's blessing wall. Shagun goes straight to the host's own UPI — the platform holds no gift money and takes no fee at launch.",
+      "wall": "A sample blessing wall",
+      "wishes": [
+        {
+          "t": "Wishing you a lifetime of laughter, together.",
+          "by": "Meera"
+        },
+        {
+          "t": "So happy for you both. See you at the sangeet!",
+          "by": "Arjun"
+        },
+        {
+          "t": "Many blessings from all of us in Pune.",
+          "by": "The Kapoor family"
+        },
+        {
+          "t": "May every year be sweeter than this day.",
+          "by": "Nani"
+        },
+        {
+          "t": "Cannot wait to dance at the wedding.",
+          "by": "Kabir's cousins"
+        },
+        {
+          "t": "With love and every good wish.",
+          "by": "Mr Mehta"
+        }
+      ],
+      "link": "See how shagun works"
+    },
+    "gallery": {
+      "eyebrow": "Photo gallery",
+      "heading": "Every guest's photos, in one place.",
+      "lead": "While the link is live, guests upload, view and like the event's photos. Every photo is scanned at upload and carries a report button — likes only, no comments.",
+      "protected": "Protected viewing",
+      "note": "Sample images.",
+      "watermark": "Preview",
+      "likes": "likes",
+      "items": [
+        {
+          "alt": "An embroidered swan motif on soft cream",
+          "caption": "The sangeet"
+        },
+        {
+          "alt": "An embroidered locket motif",
+          "caption": "The engagement"
+        },
+        {
+          "alt": "An embroidered envelope motif",
+          "caption": "The invitation"
+        },
+        {
+          "alt": "Two embroidered rings with leaves and pearls",
+          "caption": "The rings"
+        },
+        {
+          "alt": "An embroidered flower bouquet",
+          "caption": "The bouquet"
+        },
+        {
+          "alt": "An embroidered villa motif",
+          "caption": "The venue"
+        }
+      ]
+    },
   "story": {
     "left": "How it works",
     "right": "Three steps. You make it yours.",

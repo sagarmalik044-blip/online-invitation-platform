@@ -1,8 +1,8 @@
-import site from '../content/site.json';
-
-const d = site.inside;
+import { useLang } from '../i18n';
 
 export default function Inside() {
+  const { c } = useLang();
+  const d = c.inside;
   return (
     <section id="inside" className="inside" aria-labelledby="inside-title">
       <div className="wrap wrap-6xl">

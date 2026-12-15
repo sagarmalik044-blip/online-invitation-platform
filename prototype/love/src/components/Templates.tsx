@@ -1,19 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import site from '../content/site.json';
+import { useLang } from '../i18n';
 import { fill } from '../lib/text';
 
-const data = site.templates;
-// Same rating line as the reviews section — one source in site.json; sampleReviews must be replaced with real verified reviews before launch.
-const rating = site.sampleReviews;
-const N = data.cards.length;
 const CARD_W = 230;
 const GAP = 24;
 const STEP = CARD_W + GAP; // 254 px, measured from the reference (w 230 + gap 24)
 const MAX_DIST = 310; // reference falloff radius (px)
 
-function circDist(i: number, pos: number) {
-  return ((((i - pos + N / 2) % N) + N) % N) - N / 2;
+function circDist(i: number, pos: number, n: number) {
+  return ((((i - pos + n / 2) % n) + n) % n) - n / 2;
 }
 
 /* Large preview of a cover (the 471:1022 artwork upscaled from the 230 px coverflow card),
@@ -33,6 +29,9 @@ function PreviewModal({
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const { c } = useLang();
+  const data = c.templates;
+  const N = data.cards.length;
   const card = data.cards[index]!;
 
   useEffect(() => {
@@ -133,6 +132,12 @@ function PreviewModal({
 }
 
 export default function Templates() {
+  const { c } = useLang();
+  const data = c.templates;
+  // Same rating line as the reviews section — one source in the dictionary (sampleReviews); the
+  // sample review wall must be replaced with real verified reviews before launch.
+  const rating = c.sampleReviews;
+  const N = data.cards.length;
   const viewportRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<(HTMLButtonElement | null)[]>([]);
   const pos = useRef(0);
@@ -155,7 +160,7 @@ export default function Templates() {
     for (let i = 0; i < N; i++) {
       const el = cardsRef.current[i];
       if (!el) continue;
-      const d = circDist(i, pos.current);
+      const d = circDist(i, pos.current, N);
       const distPx = Math.abs(d) * step;
       const norm = Math.min(distPx / MAX_DIST, 1);
       const scale = 1.08 - 0.26 * norm;

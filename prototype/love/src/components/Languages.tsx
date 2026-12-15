@@ -1,8 +1,8 @@
-import site from '../content/site.json';
-
-const d = site.languages;
+import { useLang } from '../i18n';
 
 export default function Languages() {
+  const { c } = useLang();
+  const d = c.languages;
   return (
     <section id="languages" className="languages" aria-labelledby="languages-title">
       <div className="wrap wrap-5xl">

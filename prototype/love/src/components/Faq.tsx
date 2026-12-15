@@ -1,9 +1,9 @@
-import site from '../content/site.json';
+import { useLang } from '../i18n';
 import { fillPrice } from '../lib/price';
 
-const d = site.faq;
-
 export default function Faq() {
+  const { c } = useLang();
+  const d = c.faq;
   return (
     <section id="faq" className="faq" aria-labelledby="faq-title">
       <div className="wrap faq-wrap">
@@ -25,7 +25,7 @@ export default function Faq() {
                   </svg>
                 </span>
               </summary>
-              <p className="faq-a font-poppins">{fillPrice(item.a)}</p>
+              <p className="faq-a font-poppins">{fillPrice(item.a, c.plans)}</p>
             </details>
           ))}
         </div>

@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
-import site from '../content/site.json';
-
-const d = site.footer;
-const brand = site.brand;
+import { useLang } from '../i18n';
 
 /* below 1024 the footer columns are collapsible rows; on desktop they are always open
    (a closed <details> does not render its children, whatever the child's own display) */
@@ -18,6 +15,9 @@ function useDesktop() {
 }
 
 export default function Footer() {
+  const { c: dict } = useLang();
+  const d = dict.footer;
+  const brand = dict.brand;
   const desktop = useDesktop();
   return (
     <footer id="footer" className="site-footer">

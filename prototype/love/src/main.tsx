@@ -38,10 +38,18 @@ import './styles/base.css';
 import './styles/sections.css';
 import './styles/story.css';
 import './styles/motion.css';
+import './styles/language.css';
 import App from './App';
+import { LangProvider, bootLang } from './i18n';
 
-createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+// OD-10a: the remembered language is loaded before the first render, so a reload in Hindi
+// (or any of the seven) never flashes English first.
+void bootLang().then((initial) => {
+  createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <LangProvider initial={initial}>
+        <App />
+      </LangProvider>
+    </React.StrictMode>,
+  );
+});
