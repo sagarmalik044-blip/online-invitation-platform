@@ -1,8 +1,8 @@
-import site from '../content/site.json';
-
-const d = site.shagun;
+import { useLang } from '../i18n';
 
 export default function Shagun() {
+  const { c } = useLang();
+  const d = c.shagun;
   return (
     <section id="shagun" className="shagun" aria-labelledby="shagun-title">
       <div className="wrap wrap-5xl">

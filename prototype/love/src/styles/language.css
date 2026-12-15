@@ -1,0 +1,91 @@
+/* OD-10 / OD-10a — the sticky language switcher and the non-Latin script rules.
+   Loaded last in main.tsx so the script rules win over the component sheets. */
+
+.header-end { display: flex; align-items: center; gap: 8px; min-width: 0; }
+@media (min-width: 1024px) { .header-end { gap: 20px; } }
+
+/* ---- switcher button (inside the sticky header, so it never scrolls away) ------------------ */
+.lang { position: relative; display: flex; }
+.lang-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-width: 44px; min-height: 44px; padding: 0 10px;
+  border-radius: 9999px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.72); color: var(--ink-soft);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+.lang-btn:hover { background: var(--white); border-color: var(--gold-2); color: var(--wine-2); }
+.lang-btn > svg:first-child { flex: 0 0 auto; color: var(--gold); }
+.lang-btn-name { font-size: 12px; font-weight: 600; line-height: 1; }
+.lang-caret { flex: 0 0 auto; color: var(--mute-2); transition: transform 0.2s; }
+.lang-btn[aria-expanded='true'] { background: var(--white); border-color: var(--gold-2); color: var(--wine-2); }
+.lang-btn[aria-expanded='true'] .lang-caret { transform: rotate(180deg); }
+
+/* ---- popup: dialog + listbox of the seven endonyms ----------------------------------------- */
+.lang-pop {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 60;
+  width: 224px; padding: 10px;
+  border-radius: 16px; border: 1px solid var(--line);
+  background: var(--white);
+  box-shadow: 0 22px 50px -18px rgba(62, 16, 22, 0.35), 0 0 0 1px rgba(43, 35, 32, 0.04);
+  text-align: left;
+}
+.lang-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 0 4px 8px; }
+.lang-pop-title { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; color: var(--mute-2); }
+.lang-close { width: 44px; height: 44px; margin: -8px -8px -8px 0; display: grid; place-items: center; border-radius: 50%; color: var(--mute); }
+.lang-close:hover { background: var(--cream-2); color: var(--ink-warm); }
+.lang-listbox { display: flex; flex-direction: column; gap: 2px; }
+.lang-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 44px; padding: 0 12px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; line-height: 1.2; color: var(--ink);
+  cursor: pointer; user-select: none;
+}
+.lang-option:hover { background: var(--cream-2); }
+.lang-option.is-current { background: rgba(122, 31, 61, 0.07); color: var(--wine-2); font-weight: 600; }
+.lang-option.is-current svg { flex: 0 0 auto; color: var(--gold-2); }
+.lang-option:focus-visible { outline: 2px solid var(--gold-2); outline-offset: -2px; }
+
+@media (max-width: 419px) {
+  .lang-btn { gap: 4px; padding: 0 8px; }
+  .lang-btn > svg:first-child { display: none; }
+  .lang-btn-name { font-size: 11.5px; }
+}
+
+/* ---- non-Latin launch languages (OD-10) -----------------------------------------------------
+   The eight Latin families carry Latin glyphs; Hindi/Marathi (Deva), Gujarati, Bengali, Tamil
+   and Telugu render in the system script face (Nirmala UI on Windows; Noto script faces where
+   installed). Tracking and all-caps are Latin display habits that harm Indic shaping, and the
+   matras need more leading on multi-line display headings. */
+html:not([lang='en']) {
+  --f-indic: 'Nirmala UI', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'Noto Sans Bengali', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Kohinoor Devanagari', 'Shruti', 'Latha', 'Gautami', system-ui, sans-serif;
+  --f-display: 'Cinzel', var(--f-indic), serif;
+  --f-deco: 'Cinzel Decorative', 'Cinzel', var(--f-indic), serif;
+  --f-cormorant: 'Cormorant Garamond', var(--f-indic), Georgia, serif;
+  --f-playfair: 'Playfair Display', var(--f-indic), Georgia, serif;
+  --f-poppins: 'Poppins', var(--f-indic), sans-serif;
+  --f-label: 'Montserrat', var(--f-indic), sans-serif;
+  --f-script: 'Great Vibes', var(--f-indic), cursive;
+}
+html:not([lang='en']) body,
+html:not([lang='en']) body * { letter-spacing: 0 !important; }
+html:not([lang='en']) :is(h1, h2, h3, p, li, summary) { overflow-wrap: anywhere; }
+html:not([lang='en']) :is(h1, h2, h3, .hero-script) { line-height: 1.22; font-style: normal; }
+
+/* Longer translated labels: the fixed-width script CTA would wrap inside its pill, so
+   non-Latin CTAs size to their text and stay on one line. */
+html:not([lang='en']) .cta-pill { width: auto; min-width: 230px; max-width: calc(100vw - 32px); padding: 0 24px; font-size: 20px; white-space: nowrap; }
+html:not([lang='en']) .pv-use, html:not([lang='en']) .inside-co-cta { min-width: 0; }
+html:not([lang='en']) .atelier-cta { font-size: 22px; white-space: nowrap; padding: 0 18px; }
+html:not([lang='en']) .hero-title { font-size: 30px; }
+html:not([lang='en']) .hero-script { font-size: 32px; }
+@media (min-width: 640px) {
+  html:not([lang='en']) .cta-pill { font-size: 22px; padding: 0 28px; }
+  html:not([lang='en']) .hero-title { font-size: 40px; }
+  html:not([lang='en']) .hero-script { font-size: 44px; }
+}
+@media (min-width: 1024px) {
+  html:not([lang='en']) .cta-pill { font-size: 23px; padding: 0 30px; }
+  html:not([lang='en']) .hero-title { font-size: 50px; }
+  html:not([lang='en']) .hero-script { font-size: 62px; }
+}

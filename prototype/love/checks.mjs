@@ -13,6 +13,13 @@
  * F10 was aligned with the owner's OD-31 price block and LOVE-9 review wall by the chief's LAUD-09 ruling
  * (2026-12-14): the old row required the removed slot strings ("price not set", "none published yet").
  *
+ * F13 was added by LOVE-10 (2026-12-15, OD-10 / OD-10a / OD-36): the sticky seven-language switcher and its
+ * translated dictionaries. Existing rows were not changed.
+ *
+ * F14 was added by LOVE-11 (2026-12-15, OD-36): the detailed on-site guide (8 steps x 5 answers) and its
+ * restored LOVE-style blocks (capabilities, customise, personalise, gifts, gallery), plus the honest
+ * OCR wording (OD-34: local OCR, no AI call). Existing rows were not changed.
+ *
  * Usage:  node checks.mjs [--no-build]
  * Exit:   0 = every row PASS, 1 = at least one FAIL.
  */
@@ -247,6 +254,368 @@ if (fs.existsSync(path.join(dist, 'index.html'))) {
   const wrongLogo = logoFiles.filter((f) => f !== 'logo.svg');
   const htmlLogo = /<img[^>]+src="\/art\/logo\.svg"/.test(html) || bundle.includes('/art/logo.svg');
   add({ id: 'F12', check: 'brand mark is ours (logo.svg only; no reference logo.png)', value: `art logo files: ${logoFiles.join(', ') || 'none'}; header uses logo.svg: ${htmlLogo ? 'yes' : 'no'}`, tolerance: 'logo.svg only', status: logoFiles.length === 1 && logoFiles[0] === 'logo.svg' && htmlLogo && wrongLogo.length === 0 ? 'PASS' : 'FAIL' });
+
+  // --- F13: OD-10 / OD-10a — sticky language switcher, seven launch languages, translations -----
+  // Added by LOVE-10 (owner instruction 2026-12-15, OD-36). Existing rows untouched.
+  {
+    const fails = [];
+    const LANGS = [
+      { code: 'en', endonym: 'English' },
+      { code: 'hi', endonym: 'हिन्दी' },
+      { code: 'mr', endonym: 'मराठी' },
+      { code: 'gu', endonym: 'ગુજરાતી' },
+      { code: 'bn', endonym: 'বাংলা' },
+      { code: 'ta', endonym: 'தமிழ்' },
+      { code: 'te', endonym: 'తెలుగు' },
+    ];
+    let config = null;
+    let enDict = null;
+    try {
+      config = JSON.parse(fs.readFileSync(path.join(root, 'src/content/languages.json'), 'utf8'));
+      enDict = JSON.parse(fs.readFileSync(path.join(root, 'src/content/site.json'), 'utf8'));
+    } catch (e) {
+      fails.push(`languages.json / site.json unreadable: ${e.message}`);
+    }
+    const confLangs = config?.languages ?? [];
+    if (confLangs.length !== 7) fails.push(`languages.json has ${confLangs.length} languages (want 7)`);
+    for (let i = 0; i < LANGS.length; i++) {
+      const want = LANGS[i];
+      const got = confLangs[i];
+      if (!got || got.code !== want.code || got.endonym !== want.endonym) fails.push(`language ${i}: ${JSON.stringify(got)} != ${want.code}/${want.endonym}`);
+    }
+    const keysOf = (o) => Object.keys(o).sort().join(',');
+    const shapeDiff = (a, b, p = '') => {
+      if (typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b)) return `${p}: type`;
+      if (a && typeof a === 'object' && !Array.isArray(a)) {
+        if (keysOf(a) !== keysOf(b)) return `${p}: keys`;
+        for (const k of Object.keys(a)) {
+          const r = shapeDiff(a[k], b[k], p ? `${p}.${k}` : k);
+          if (r) return r;
+        }
+      } else if (Array.isArray(a)) {
+        if (a.length !== b.length) return `${p}: length`;
+        for (let i = 0; i < a.length; i++) {
+          const r = shapeDiff(a[i], b[i], `${p}[${i}]`);
+          if (r) return r;
+        }
+      }
+      return null;
+    };
+    const tokens = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+    const tokenDiff = (a, b, p = '') => {
+      if (typeof a === 'string') return typeof b === 'string' && tokens(a) === tokens(b) ? null : `${p}: placeholders`;
+      if (a && typeof a === 'object') {
+        for (const k of Object.keys(a)) {
+          const r = tokenDiff(a[k], b?.[k], p ? `${p}.${k}` : k);
+          if (r) return r;
+        }
+      } else if (Array.isArray(a)) {
+        for (let i = 0; i < a.length; i++) {
+          const r = tokenDiff(a[i], b?.[i], `${p}[${i}]`);
+          if (r) return r;
+        }
+      }
+      return null;
+    };
+    for (const l of LANGS.slice(1)) {
+      let d = null;
+      try {
+        d = JSON.parse(fs.readFileSync(path.join(root, `src/content/${l.code}.json`), 'utf8'));
+      } catch {
+        fails.push(`${l.code}.json unreadable`);
+        continue;
+      }
+      if (enDict) {
+        const bd = shapeDiff(enDict, d);
+        if (bd) fails.push(`${l.code}.json shape: ${bd}`);
+        const td = tokenDiff(enDict, d);
+        if (td) fails.push(`${l.code}.json ${td}`);
+      }
+      if (d.plans?.price?.mrpPaise !== 168800 || d.plans?.price?.discountPct !== 23) fails.push(`${l.code}.json plans.price not the shared OD-31 block`);
+      if (!d.switcher?.label || !d.switcher?.list || !d.switcher?.close) fails.push(`${l.code}.json switcher labels missing`);
+    }
+
+    let browser = null;
+    let server = null;
+    let rmCtx = null;
+    try {
+      const http = await import('node:http');
+      const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.md': 'text/markdown; charset=utf-8' };
+      server = http.createServer((req, res) => {
+        const p = decodeURIComponent((req.url || '/').split('?')[0]);
+        const relPath = p === '/' ? 'index.html' : p.replace(/^\/+/, '');
+        const file = path.join(dist, relPath);
+        if (!file.startsWith(dist) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+        res.writeHead(200, { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
+        fs.createReadStream(file).pipe(res);
+      });
+      await new Promise((ok, no) => { server.once('error', no); server.listen(0, '127.0.0.1', ok); });
+      const port = server.address().port;
+      const { chromium } = await import('playwright-core');
+      const chrome = process.env.LOVE_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+      browser = await chromium.launch({ executablePath: chrome, args: ['--headless=new', '--force-device-scale-factor=1', '--hide-scrollbars'] });
+      const url = `http://127.0.0.1:${port}/`;
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+      const page = await ctx.newPage();
+      await page.goto(url, { waitUntil: 'load' });
+      await page.waitForSelector('.lang-btn', { timeout: 15000 });
+      const init = await page.evaluate(() => {
+        const h = document.querySelector('.site-header');
+        const b = document.querySelector('.lang-btn');
+        const r = b.getBoundingClientRect();
+        const cs = getComputedStyle(h);
+        return { lang: document.documentElement.lang, sticky: cs.position, top: cs.top, btnText: b.querySelector('.lang-btn-name')?.textContent?.trim(), label: b.getAttribute('aria-label'), h: Math.round(r.height), w: Math.round(r.width), glow: b.classList.contains('is-glow'), anim: getComputedStyle(b).animationName };
+      });
+      if (init.lang !== 'en') fails.push(`initial html lang ${init.lang}`);
+      if (init.sticky !== 'sticky' || init.top !== '0px') fails.push(`header not sticky (${init.sticky}/${init.top})`);
+      if (init.btnText !== 'English') fails.push(`button endonym ${init.btnText}`);
+      if (!/^Language: English\. Change language$/.test(init.label || '')) fails.push(`button aria-label ${init.label}`);
+      if (init.h < 44 || init.w < 44) fails.push(`button target ${init.w}x${init.h} < 44`);
+      if (!init.glow || init.anim !== 'lang-glow') fails.push(`start-of-visit glow missing (class ${init.glow}, anim ${init.anim})`);
+      await page.evaluate(() => document.fonts.ready);
+
+      await page.click('.lang-btn');
+      await page.waitForSelector('.lang-pop[role="dialog"]');
+      const open = await page.evaluate(() => {
+        const pop = document.querySelector('.lang-pop');
+        const opts = [...pop.querySelectorAll('[role="option"]')];
+        return {
+          dialog: pop.getAttribute('role'),
+          listbox: pop.querySelectorAll('[role="listbox"]').length,
+          opts: opts.map((o) => ({ code: o.dataset.code, text: o.querySelector('.lang-option-endonym')?.textContent?.trim(), lang: o.getAttribute('lang'), sel: o.getAttribute('aria-selected'), h: Math.round(o.getBoundingClientRect().height) })),
+          activeRole: document.activeElement?.getAttribute('role'),
+          expanded: document.querySelector('.lang-btn').getAttribute('aria-expanded'),
+        };
+      });
+      if (open.dialog !== 'dialog' || open.listbox !== 1) fails.push('popup roles dialog/listbox missing');
+      if (open.opts.length !== 7) fails.push(`${open.opts.length} language options (want 7)`);
+      for (let i = 0; i < LANGS.length; i++) {
+        const want = LANGS[i];
+        const got = open.opts[i];
+        if (!got || got.code !== want.code || got.text !== want.endonym || got.lang !== want.code) fails.push(`option ${i}: ${JSON.stringify(got)}`);
+        if (got && got.h < 44) fails.push(`option ${want.code} target ${got.h}px < 44`);
+      }
+      if (open.activeRole !== 'option') fails.push(`focus not moved into the list (active ${open.activeRole})`);
+      if (open.expanded !== 'true') fails.push('aria-expanded not true when open');
+
+      await page.keyboard.press('ArrowDown');
+      const k1 = await page.evaluate(() => document.activeElement?.dataset?.code);
+      await page.keyboard.press('End');
+      const k2 = await page.evaluate(() => document.activeElement?.dataset?.code);
+      await page.keyboard.press('Home');
+      const k3 = await page.evaluate(() => document.activeElement?.dataset?.code);
+      if (k1 !== 'hi') fails.push(`ArrowDown from en focused ${k1}`);
+      if (k2 !== 'te') fails.push(`End focused ${k2}`);
+      if (k3 !== 'en') fails.push(`Home focused ${k3}`);
+      await page.keyboard.press('Shift+Tab');
+      const trap = await page.evaluate(() => ({ inside: !!document.activeElement?.closest('.lang-pop'), tag: document.activeElement?.tagName }));
+      if (!trap.inside) fails.push(`Shift+Tab escaped the dialog (${JSON.stringify(trap)})`);
+      await page.keyboard.press('Escape');
+      const esc = await page.evaluate(() => ({ open: !!document.querySelector('.lang-pop'), focus: document.activeElement?.className || '', expanded: document.querySelector('.lang-btn').getAttribute('aria-expanded') }));
+      if (esc.open || esc.expanded !== 'false' || !/lang-btn/.test(esc.focus)) fails.push(`Esc did not close / return focus (${JSON.stringify(esc)})`);
+
+      await page.focus('.lang-btn');
+      await page.keyboard.press('ArrowDown');
+      await page.waitForSelector('.lang-pop');
+      await page.evaluate(() => { window.__ihMarker = 'stay'; });
+      await page.click('.lang-option[data-code="hi"]');
+      await page.waitForFunction(() => document.documentElement.lang === 'hi', null, { timeout: 5000 });
+      const hi = await page.evaluate(() => ({
+        lang: document.documentElement.lang,
+        marker: window.__ihMarker,
+        stored: localStorage.getItem('ih.lang'),
+        title: document.title,
+        h1: document.querySelector('.hero-title')?.innerText || '',
+        btn: document.querySelector('.lang-btn-name')?.textContent?.trim(),
+        nav: [...document.querySelectorAll('.site-nav a')].map((a) => a.textContent.trim()).slice(0, 2),
+        pop: !!document.querySelector('.lang-pop'),
+      }));
+      if (hi.marker !== 'stay') fails.push('page reloaded on switch');
+      if (hi.stored !== 'hi') fails.push(`localStorage ih.lang = ${hi.stored}`);
+      if (!/[\u0900-\u097F]/.test(hi.h1) || !/[\u0900-\u097F]/.test(hi.title)) fails.push('copy did not switch to Hindi');
+      if (hi.btn !== 'हिन्दी') fails.push(`button after switch ${hi.btn}`);
+      if (hi.nav[0] !== 'होम') fails.push(`nav after switch ${JSON.stringify(hi.nav)}`);
+      if (hi.pop) fails.push('popup stayed open after choosing');
+
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.waitForFunction(() => document.documentElement.lang === 'hi', null, { timeout: 5000 });
+      const remembered = await page.evaluate(() => ({ lang: document.documentElement.lang, h1: document.querySelector('.hero-title')?.innerText || '', stored: localStorage.getItem('ih.lang') }));
+      if (remembered.lang !== 'hi' || !/[\u0900-\u097F]/.test(remembered.h1) || remembered.stored !== 'hi') fails.push(`reload did not keep Hindi (${JSON.stringify(remembered).slice(0, 120)})`);
+
+      await page.click('.lang-btn');
+      await page.waitForSelector('.lang-pop');
+      await page.click('.lang-close');
+      const closed = await page.evaluate(() => ({ open: !!document.querySelector('.lang-pop'), focus: document.activeElement?.className || '' }));
+      if (closed.open || !/lang-btn/.test(closed.focus)) fails.push(`close button did not close / return focus (${JSON.stringify(closed)})`);
+      await page.click('.lang-btn');
+      await page.waitForSelector('.lang-pop');
+      await page.click('.lang-option[data-code="en"]');
+      await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
+      const back = await page.evaluate(() => ({ lang: document.documentElement.lang, h1: document.querySelector('.hero-title')?.innerText || '', stored: localStorage.getItem('ih.lang') }));
+      if (back.lang !== 'en' || !/ONE BEAUTIFUL LINK/i.test(back.h1) || back.stored !== 'en') fails.push(`switch back to English failed (${JSON.stringify(back).slice(0, 120)})`);
+
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.waitForSelector('.lang-btn');
+      const again = await page.evaluate(() => document.querySelector('.lang-btn').classList.contains('is-glow'));
+      if (again) fails.push('glow repeated on a second load in the same session');
+      await ctx.close();
+
+      rmCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+      const rmPage = await rmCtx.newPage();
+      await rmPage.goto(url, { waitUntil: 'load' });
+      await rmPage.waitForSelector('.lang-btn');
+      await rmPage.evaluate(() => document.fonts.ready);
+      const rm = await rmPage.evaluate(() => {
+        const b = document.querySelector('.lang-btn');
+        return { glow: b.classList.contains('is-glow'), anim: getComputedStyle(b).animationName, endonym: b.querySelector('.lang-btn-name')?.textContent?.trim() };
+      });
+      if (rm.glow || rm.anim !== 'none') fails.push(`reduced-motion glow not suppressed (${JSON.stringify(rm)})`);
+      if (rm.endonym !== 'English') fails.push('switcher missing under reduced motion');
+    } catch (e) {
+      fails.push(`browser run failed: ${String(e.message || e).slice(0, 160)}`);
+    } finally {
+      try { if (rmCtx) await rmCtx.close(); } catch { /* already closed */ }
+      try { if (browser) await browser.close(); } catch { /* already closed */ }
+      try { if (server) await new Promise((r) => server.close(r)); } catch { /* already closed */ }
+    }
+    const ok = fails.length === 0;
+    add({
+      id: 'F13',
+      check: 'OD-10 / OD-10a sticky language switcher (7 endonyms in own script, one-click switch, html lang, remembered, keyboard/Esc/trap, glow, reduced motion)',
+      value: ok ? 'dialog+listbox 7/7 endonyms; en→hi one click (no reload, html lang, localStorage), remembered on reload; Arrow/Home/End/Tab/Esc; glow once; reduced-motion off' : fails.slice(0, 3).join('; '),
+      tolerance: '7 launch languages, one-click switch, a11y + glow',
+      status: ok ? 'PASS' : 'FAIL',
+    });
+  }
+
+  // --- F14: OD-36 — the detailed guide and its restored LOVE-style blocks (LOVE-11) ------------
+  // Added by LOVE-11 (2026-12-15). Existing rows untouched. Checks every dictionary (8 guide steps
+  // with the 5 answers, 6 capabilities, 5 swatches, 3 guest cards, 6 wishes, 6 gallery tiles), the
+  // honest OCR wording (OD-34: local OCR, no AI call, 98 % gate; no "AI reads your card") and the
+  // rendered DOM at 1440 (structure, images loaded, anchors, the greeting and customise previews).
+  {
+    const fails = [];
+    const GUIDE_TITLES = ['Choose a template', 'Customise', 'Personalise for each guest', 'RSVP and functions', 'Blessings and shagun', 'Photo gallery', 'Start from your card', 'Publish and share'];
+    const FIELDS = ['what', 'from', 'how', 'preview', 'impact'];
+    const DICTS = ['site', 'hi', 'mr', 'gu', 'bn', 'ta', 'te'];
+    const dicts = {};
+    for (const l of DICTS) {
+      try {
+        const d = JSON.parse(fs.readFileSync(path.join(root, l === 'site' ? 'src/content/site.json' : `src/content/${l}.json`), 'utf8'));
+        dicts[l] = d;
+        const g = d.guide;
+        if (!Array.isArray(g?.steps) || g.steps.length !== 8) fails.push(`${l}: guide.steps ${g?.steps?.length} (want 8)`);
+        else {
+          for (let i = 0; i < 8; i++) {
+            const s = g.steps[i] ?? {};
+            for (const k of ['n', 'title', ...FIELDS]) if (typeof s[k] !== 'string' || s[k].trim().length < 2) fails.push(`${l}: guide.steps[${i}].${k} missing`);
+            if (l === 'site' && s.title !== GUIDE_TITLES[i]) fails.push(`site: guide.steps[${i}].title "${s.title}" != "${GUIDE_TITLES[i]}"`);
+          }
+          if (FIELDS.some((k) => typeof g.fields?.[k] !== 'string' || !g.fields[k].trim())) fails.push(`${l}: guide.fields missing`);
+        }
+        if (d.capabilities?.items?.length !== 6) fails.push(`${l}: capabilities.items ${d.capabilities?.items?.length} (want 6)`);
+        if (d.capabilities?.functions?.length !== 3) fails.push(`${l}: capabilities.functions ${d.capabilities?.functions?.length} (want 3)`);
+        if (d.customise?.swatches?.length !== 5) fails.push(`${l}: customise.swatches ${d.customise?.swatches?.length} (want 5)`);
+        if (d.personalise?.guests?.length !== 3) fails.push(`${l}: personalise.guests ${d.personalise?.guests?.length} (want 3)`);
+        if (d.gifts?.wishes?.length !== 6) fails.push(`${l}: gifts.wishes ${d.gifts?.wishes?.length} (want 6)`);
+        if (d.gallery?.items?.length !== 6) fails.push(`${l}: gallery.items ${d.gallery?.items?.length} (want 6)`);
+      } catch (e) {
+        fails.push(`${l}.json unreadable: ${e.message}`);
+      }
+    }
+    const en = dicts.site;
+    const ocrStep = en?.guide?.steps?.[6] ?? {};
+    const ocrText = [ocrStep.what, ocrStep.how, ocrStep.preview, ocrStep.impact].join(' ');
+    if (!/local OCR/i.test(ocrText) || !/no AI call/i.test(ocrText) || !/no API cost/i.test(ocrText) || !/98 %/.test(ocrText)) fails.push('guide step 07 lacks the honest OCR wording (local OCR, no AI call, 98 % gate)');
+    if (/AI reads your card|our AI provider|processed by our AI/i.test(JSON.stringify(en))) fails.push('old "AI reads your card" wording is back');
+
+    let browser = null;
+    let server = null;
+    try {
+      const http = await import('node:http');
+      const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.md': 'text/markdown; charset=utf-8' };
+      server = http.createServer((req, res) => {
+        const p = decodeURIComponent((req.url || '/').split('?')[0]);
+        const relPath = p === '/' ? 'index.html' : p.replace(/^\/+/, '');
+        const file = path.join(dist, relPath);
+        if (!file.startsWith(dist) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+        res.writeHead(200, { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
+        fs.createReadStream(file).pipe(res);
+      });
+      await new Promise((ok, no) => { server.once('error', no); server.listen(0, '127.0.0.1', ok); });
+      const port = server.address().port;
+      const { chromium } = await import('playwright-core');
+      const chrome = process.env.LOVE_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+      if (!fs.existsSync(chrome)) throw new Error(`Chrome not found at ${chrome}`);
+      browser = await chromium.launch({ executablePath: chrome, args: ['--headless=new', '--force-device-scale-factor=1', '--hide-scrollbars'] });
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+      const page = await ctx.newPage();
+      await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' });
+      await page.waitForSelector('#guide .guide-card', { timeout: 15000 });
+      await page.evaluate(() => document.fonts.ready);
+      // the gallery images are loading="lazy": bring the section into view so they load before counting
+      await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('#gallery')?.scrollIntoView(); });
+      await page.waitForFunction(() => {
+        const imgs = [...document.querySelectorAll('#gallery .gl-item img')];
+        return imgs.length === 6 && imgs.every((i) => i.complete && i.naturalWidth > 0);
+      }, null, { timeout: 8000 }).catch(() => {});
+      const dom = await page.evaluate(() => {
+        const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
+        const cards = [...document.querySelectorAll('#guide .guide-card')];
+        const anchors = [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href'));
+        return {
+          guideCards: cards.length,
+          rows: cards.map((c) => c.querySelectorAll('.guide-row').length),
+          guideTitles: cards.map((c) => norm(c.querySelector('h3')?.textContent)),
+          labels: cards[0] ? [...cards[0].querySelectorAll('.guide-row dt')].map((d) => norm(d.textContent)) : [],
+          caps: document.querySelectorAll('#capabilities .caps-item').length,
+          swatches: document.querySelectorAll('#customise .cz-sw').length,
+          ps: document.querySelectorAll('#personalise .ps-card').length,
+          psFns: [...document.querySelectorAll('#personalise .ps-card')].map((c) => c.querySelectorAll('.ps-fn').length),
+          gifts: document.querySelectorAll('#gifts .gf-card').length,
+          gallery: document.querySelectorAll('#gallery .gl-item').length,
+          galleryLoaded: [...document.querySelectorAll('#gallery .gl-item img')].filter((i) => i.complete && i.naturalWidth > 0).length,
+          watermarks: [...document.querySelectorAll('#gallery .gl-wm')].map((e) => norm(e.textContent)),
+          sections: ['guide', 'capabilities', 'customise', 'personalise', 'gifts', 'gallery'].map((id) => !!document.getElementById(id)),
+          badAnchors: anchors.filter((h) => h !== '#' && !document.getElementById(h.slice(1))),
+          body: document.body.innerText,
+        };
+      });
+      if (dom.guideCards !== 8) fails.push(`rendered ${dom.guideCards} guide cards (want 8)`);
+      if (!dom.rows.every((n) => n === 5)) fails.push(`guide rows per card ${JSON.stringify(dom.rows)} (want 5 each)`);
+      if (dom.guideTitles.join('|') !== GUIDE_TITLES.join('|')) fails.push(`guide titles ${JSON.stringify(dom.guideTitles)}`);
+      if (dom.labels.join('|') !== ['What it is', 'Where it comes from', 'How you get it', 'What you see', 'What it changes'].join('|')) fails.push(`guide field labels ${JSON.stringify(dom.labels)}`);
+      if (dom.caps !== 6) fails.push(`rendered ${dom.caps} capability items (want 6)`);
+      if (dom.swatches !== 5) fails.push(`rendered ${dom.swatches} colour swatches (want 5)`);
+      if (dom.ps !== 3 || dom.psFns.join('/') !== '3/1/2') fails.push(`rendered ${dom.ps} guest cards with ${dom.psFns.join('/')} functions (want 3 cards 3/1/2)`);
+      if (dom.gifts !== 6) fails.push(`rendered ${dom.gifts} wish cards (want 6)`);
+      if (dom.gallery !== 6 || dom.galleryLoaded !== 6) fails.push(`rendered ${dom.gallery} gallery tiles, ${dom.galleryLoaded} loaded (want 6)`);
+      if (!dom.watermarks.every((w) => w === 'Preview')) fails.push(`gallery watermarks ${JSON.stringify(dom.watermarks)}`);
+      if (!dom.sections.every(Boolean)) fails.push(`missing sections ${JSON.stringify(dom.sections)}`);
+      if (dom.badAnchors.length) fails.push(`bad anchors ${dom.badAnchors.join(', ')}`);
+      if (/AI reads your card|our AI provider|processed by our AI/i.test(dom.body)) fails.push('old AI claim in the rendered DOM');
+      await page.fill('#caps-name', 'Aarav');
+      const typed = await page.evaluate(() => (document.querySelector('#capabilities .caps-dear')?.textContent || '').trim());
+      if (typed !== 'Dear Aarav,') fails.push(`capabilities greeting after typing: "${typed}"`);
+      await page.fill('#customise .cz-input >> nth=0', 'Kabir & Sara');
+      const cz = await page.evaluate(() => (document.querySelector('#customise .cz-names')?.textContent || '').trim());
+      if (cz !== 'Kabir & Sara') fails.push(`customise preview after typing: "${cz}"`);
+      await ctx.close();
+    } catch (e) {
+      fails.push(`browser run failed: ${String(e.message || e).slice(0, 160)}`);
+    } finally {
+      try { if (browser) await browser.close(); } catch { /* already closed */ }
+      try { if (server) await new Promise((r) => server.close(r)); } catch { /* already closed */ }
+    }
+    const ok = fails.length === 0;
+    add({
+      id: 'F14',
+      check: 'OD-36 detailed guide + restored blocks (8 steps × 5 answers, capabilities, customise, personalise, gifts, gallery, honest OCR wording)',
+      value: ok ? '8 guide steps × 5 answers; 6 capabilities; 5 swatches; 3 guest cards (3/1/2 functions); 6 wishes; 6 gallery tiles loaded; greeting + customise preview follow input; 7 dictionaries carry the blocks; 0 bad anchors' : fails.slice(0, 3).join('; '),
+      tolerance: '8 steps × 5 answers; restored blocks render; OD-34 OCR wording; 0 bad anchors',
+      status: ok ? 'PASS' : 'FAIL',
+    });
+  }
 } else {
   add({ id: 'F03', check: 'dist/ exists', value: 'dist/index.html missing', tolerance: 'present', status: 'FAIL' });
 }

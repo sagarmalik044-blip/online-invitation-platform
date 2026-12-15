@@ -1,8 +1,8 @@
-import site from '../content/site.json';
-
-const d = site.atelier;
+import { useLang } from '../i18n';
 
 export default function Atelier() {
+  const { c } = useLang();
+  const d = c.atelier;
   return (
     <section id="atelier" className="atelier" aria-labelledby="atelier-title">
       <div className="wrap atelier-card">

@@ -1,13 +1,12 @@
 import { Fragment, useEffect, useRef } from 'react';
-import site from '../content/site.json';
-import { inr, finalPaise } from '../lib/price';
-
-const d = site.story;
-const v = d.visualLabels;
-const b = d.visuals.brief;
-const c = d.visuals.chat;
+import { useLang } from '../i18n';
+import { inr, finalPaiseOf } from '../lib/price';
 
 function ChooseVisual() {
+  const { c: dict } = useLang();
+  const v = dict.story.visualLabels;
+  const plans = dict.plans;
+  const finalPaise = finalPaiseOf(plans);
   return (
     <div className="sv sv-choose">
       <div className="sv-deck" aria-hidden="true">
@@ -18,8 +17,8 @@ function ChooseVisual() {
       <div className="sv-tiers">
         <p className="sv-kicker font-montserrat">{v.deck}</p>
         <div className="sv-tier-row font-poppins">
-          {site.plans.cards.map((card) => (
-            <Fragment key={card.id}><span>{card.name}</span><em className="font-cormorant">{inr(finalPaise)}</em></Fragment>
+          {plans.cards.map((card) => (
+            <Fragment key={card.id}><span>{card.name}</span><em className="font-cormorant">{inr(finalPaise, plans)}</em></Fragment>
           ))}
         </div>
       </div>
@@ -28,6 +27,9 @@ function ChooseVisual() {
 }
 
 function BriefVisual() {
+  const { c: dict } = useLang();
+  const v = dict.story.visualLabels;
+  const b = dict.story.visuals.brief;
   return (
     <div className="sv sv-brief">
       <div className="sv-card">
@@ -54,6 +56,9 @@ function BriefVisual() {
 }
 
 function ChatVisual() {
+  const { c: dict } = useLang();
+  const v = dict.story.visualLabels;
+  const c = dict.story.visuals.chat;
   return (
     <div className="sv sv-chat">
       <div className="sv-chat-head">
@@ -168,6 +173,8 @@ function usePinnedStory(root: React.RefObject<HTMLElement | null>) {
 }
 
 export default function Story() {
+  const { c: dict } = useLang();
+  const d = dict.story;
   const root = useRef<HTMLElement>(null);
   usePinnedStory(root);
 

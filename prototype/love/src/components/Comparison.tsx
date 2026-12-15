@@ -1,8 +1,8 @@
-import site from '../content/site.json';
-
-const d = site.comparison;
+import { useLang } from '../i18n';
 
 export default function Comparison() {
+  const { c } = useLang();
+  const d = c.comparison;
   return (
     <section id="comparison" className="comparison" aria-labelledby="comparison-title">
       <div className="wrap wrap-5xl">

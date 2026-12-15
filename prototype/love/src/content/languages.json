@@ -1,0 +1,12 @@
+{
+  "_note": "OD-10 launch languages (English, Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu) for the prototype/love sticky switcher (OD-10a). Languages are data (R-1): code, endonym (its own name in its own script, shown in the switcher), locale and ISO 15924 script. `review: native` marks words drafted without a native speaker — every translated dictionary carries the same note and waits for native review (OQ-13). The English dictionary is src/content/site.json; every other code loads src/content/<code>.json.",
+  "languages": [
+    { "code": "en", "endonym": "English", "locale": "en-IN", "script": "Latn", "review": "" },
+    { "code": "hi", "endonym": "हिन्दी", "locale": "hi-IN", "script": "Deva", "review": "native" },
+    { "code": "mr", "endonym": "मराठी", "locale": "mr-IN", "script": "Deva", "review": "native" },
+    { "code": "gu", "endonym": "ગુજરાતી", "locale": "gu-IN", "script": "Gujr", "review": "native" },
+    { "code": "bn", "endonym": "বাংলা", "locale": "bn-IN", "script": "Beng", "review": "native" },
+    { "code": "ta", "endonym": "தமிழ்", "locale": "ta-IN", "script": "Taml", "review": "native" },
+    { "code": "te", "endonym": "తెలుగు", "locale": "te-IN", "script": "Telu", "review": "native" }
+  ]
+}

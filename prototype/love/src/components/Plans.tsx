@@ -1,9 +1,11 @@
-import site from '../content/site.json';
-import { fillPrice, finalPaise, inr, mrpPaise, rupees } from '../lib/price';
-
-const d = site.plans;
+import { useLang } from '../i18n';
+import { fillPrice, finalPaiseOf, inr, rupees } from '../lib/price';
 
 export default function Plans() {
+  const { c } = useLang();
+  const d = c.plans;
+  const finalPaise = finalPaiseOf(d);
+  const mrpPaise = d.price.mrpPaise;
   return (
     <section id="plans" className="plans" aria-labelledby="plans-title">
       <div className="wrap wrap-5xl">
@@ -27,9 +29,9 @@ export default function Plans() {
                 <span className="price-val font-cormorant">{rupees(finalPaise)}</span>
                 <span className="price-meta">
                   <del className="price-was font-cormorant">
-                    <span className="sr-only">{d.listPriceLabel}{' '}</span>{inr(mrpPaise)}
+                    <span className="sr-only">{d.listPriceLabel}{' '}</span>{inr(mrpPaise, d)}
                   </del>
-                  <span className="price-off font-montserrat">{fillPrice(d.offLabel)}</span>
+                  <span className="price-off font-montserrat">{fillPrice(d.offLabel, d)}</span>
                 </span>
               </p>
 
@@ -56,7 +58,7 @@ export default function Plans() {
           ))}
         </div>
 
-        <p className="plans-note font-poppins">{fillPrice(d.priceNote)}</p>
+        <p className="plans-note font-poppins">{fillPrice(d.priceNote, d)}</p>
       </div>
     </section>
   );
