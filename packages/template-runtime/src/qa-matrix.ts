@@ -322,9 +322,9 @@ export interface RunTemplateQaInput {
   readonly asOf: string;
   readonly measurements: QaMeasurements;
   readonly matrix?: QaMatrixConfig;
-  readonly startedAt?: string;
-  readonly finishedAt?: string;
-  readonly triggeredBy?: string;
+  readonly startedAt?: string | null;
+  readonly finishedAt?: string | null;
+  readonly triggeredBy?: string | null;
 }
 
 // ------------------------------------------------------------------------------------ runner
@@ -541,7 +541,8 @@ export function runTemplateQa(input: RunTemplateQaInput): TemplateQaResult {
   });
   const assetBytes = networkProbe.assets.reduce((sum, asset) => sum + asset.bytes, 0);
   const initialTransferBytes = measurements.guestJsGzipBytes + assetBytes;
-  const estimatedLoadMs = config.network.latencyMs + (initialTransferBytes * 8) / config.network.downKbps;
+  const estimatedLoadMs =
+    config.network.latencyMs + (initialTransferBytes * 8) / config.network.downKbps;
   if (initialTransferBytes > config.network.maxInitialTransferBytes) {
     findings.push(
       qaFinding(
@@ -603,7 +604,13 @@ export function runTemplateQa(input: RunTemplateQaInput): TemplateQaResult {
       ),
     );
   } else {
-    const specs = buildCellSpecs(config, defaultLocale, declaredLanguages, functionIds, combinations);
+    const specs = buildCellSpecs(
+      config,
+      defaultLocale,
+      declaredLanguages,
+      functionIds,
+      combinations,
+    );
     for (const spec of specs) {
       const id = cellId(spec);
       const phone = config.devices.find((device) => device.id === spec.device);
@@ -654,6 +661,16 @@ export function runTemplateQa(input: RunTemplateQaInput): TemplateQaResult {
 
       if (payload !== null) {
         const payloadJson = JSON.stringify(payload);
+        // Text comparisons below run against the HTML-escaped markup, so decode the
+        // standard entities first — a name or function like "Dance & Party" renders as
+        // "Dance &amp; Party" and must still match (engine bug fixed in TPL-COPY-1).
+        const htmlText = html
+          .replaceAll('&amp;', '&')
+          .replaceAll('&lt;', '<')
+          .replaceAll('&gt;', '>')
+          .replaceAll('&quot;', '"')
+          .replaceAll('&#39;', "'")
+          .replaceAll('&#x27;', "'");
 
         // render: document shell, viewport meta, tier marker
         if (
@@ -750,7 +767,7 @@ export function runTemplateQa(input: RunTemplateQaInput): TemplateQaResult {
         }
         const letterListed = manifest.sections.some((section) => section.id === 'letter');
         const letterHidden = content.sections?.hidden.includes('letter') ?? false;
-        if (letterListed && !letterHidden && !html.includes(name)) {
+        if (letterListed && !letterHidden && !htmlText.includes(name)) {
           cellFindings.push(
             qaFinding(
               'language',
@@ -785,9 +802,19 @@ export function runTemplateQa(input: RunTemplateQaInput): TemplateQaResult {
         const tickedKinds = new Set(
           content.functions.filter((fn) => spec.ticks.includes(fn.id)).map((fn) => fn.kind),
         );
+        // Shared text between ticked and unticked functions (e.g. both dress codes
+        // "Formal") is not a leak: collect what the ticked set itself prints and only
+        // flag an unticked function's text when the ticked set does not print it too
+        // (fixes the TPL-COPY-1 false positive; the payload check stays exact).
+        const tickedTexts = new Set<string>();
+        for (const fn of content.functions) {
+          if (!spec.ticks.includes(fn.id)) continue;
+          tickedTexts.add(fn.name);
+          if (fn.dressCode !== undefined) tickedTexts.add(fn.dressCode);
+        }
         for (const fn of content.functions) {
           if (spec.ticks.includes(fn.id)) {
-            if (!html.includes(fn.name)) {
+            if (!htmlText.includes(fn.name)) {
               cellFindings.push(
                 qaFinding(
                   'combination',
@@ -801,10 +828,16 @@ export function runTemplateQa(input: RunTemplateQaInput): TemplateQaResult {
             continue;
           }
           const leaks: string[] = [];
-          if (html.includes(fn.name) || payloadJson.includes(fn.name)) leaks.push('name');
+          if (
+            !tickedTexts.has(fn.name) &&
+            (htmlText.includes(fn.name) || payloadJson.includes(fn.name))
+          ) {
+            leaks.push('name');
+          }
           if (
             fn.dressCode !== undefined &&
-            (html.includes(fn.dressCode) || payloadJson.includes(fn.dressCode))
+            !tickedTexts.has(fn.dressCode) &&
+            (htmlText.includes(fn.dressCode) || payloadJson.includes(fn.dressCode))
           ) {
             leaks.push('dressCode');
           }
@@ -961,7 +994,14 @@ export function runTemplateQa(input: RunTemplateQaInput): TemplateQaResult {
     ? 'FAILED'
     : 'PASSED';
 
-  const checksRun: QaCheckType[] = ['render', 'perf_budget', 'licence', 'language', 'combination', 'webview'];
+  const checksRun: QaCheckType[] = [
+    'render',
+    'perf_budget',
+    'licence',
+    'language',
+    'combination',
+    'webview',
+  ];
   const matrix: QaMatrixManifest = {
     matrixVersion: QA_MATRIX_VERSION,
     scope: 'engine-in-memory',

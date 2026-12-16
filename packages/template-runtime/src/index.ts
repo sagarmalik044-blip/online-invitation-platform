@@ -19,6 +19,8 @@ export {
   motionPresetSchema,
   motionSchema,
   NOT_LICENCE_CLEAN_NOTE,
+  paletteExtraKeySchema,
+  paletteExtraSchema,
   paletteSchema,
   parseTemplatePackage,
   perfBudgetSchema,
@@ -49,6 +51,7 @@ export type {
   MotionPreset,
   MotionTokens,
   Palette,
+  PaletteExtra,
   PerfBudget,
   ScriptFonts,
   TemplateDataSchema,
@@ -158,18 +161,25 @@ export {
   SECTION_IDS,
   SECTION_LIBRARY,
   SECTION_REGISTRY_VERSION,
+  registeredLookKeys,
+  sectionDefinitionFor,
   sectionInstanceKey,
   sectionPropsSchema,
 } from './registry.ts';
 export type {
+  ResolvedSectionDefinition,
   SectionA11yContract,
   SectionDefinition,
   SectionId,
+  SectionLookDefinition,
   SectionPropsSchema,
   SectionPropSchema,
   SectionReducedMotion,
   SectionReducedMotionMode,
 } from './registry.ts';
+
+export { LOOK_COMPONENTS, lookKeysOf, buildLookCss } from './looks.ts';
+export type { LookProps } from './looks.ts';
 
 // TPL-ENGINE-5: asset intake pipeline, licence gate and QA matrix runner (server/engine entry;
 // deliberately NOT exported from `@inv/template-runtime/client` — the guest bundle stays lean).

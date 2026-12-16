@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "0",
+  "templateId": "loveinvite-chateau-keyhole",
+  "couple": {
+    "bride": {
+      "name": "Camille"
+    },
+    "groom": {
+      "name": "Étienne"
+    }
+  },
+  "event": {
+    "title": "Étienne & Camille — A Lake Geneva Wedding",
+    "date": {
+      "local": "2031-09-12T16:00",
+      "timeZone": "Europe/Zurich"
+    }
+  },
+  "venue": {
+    "name": "Villa du Lac",
+    "address": "Quai du Mont-Blanc 21, 1201 Geneva, Switzerland",
+    "mapsUrl": "https://maps.google.com/?q=Quai+du+Mont-Blanc+21,+Geneva"
+  },
+  "functions": [
+    {
+      "id": "ceremony",
+      "name": "Wedding Ceremony",
+      "kind": "ceremony",
+      "startsAt": {
+        "local": "2031-09-12T16:00",
+        "timeZone": "Europe/Zurich"
+      },
+      "venue": {
+        "name": "St. Maurice Chapel",
+        "address": "Lakeside, Château grounds",
+        "mapsUrl": "https://maps.google.com/?q=Villa+du+Lac,+Geneva"
+      },
+      "dressCode": "Formal"
+    },
+    {
+      "id": "cocktail",
+      "name": "Cocktail Hour",
+      "kind": "cocktail",
+      "startsAt": {
+        "local": "2031-09-12T17:00",
+        "timeZone": "Europe/Zurich"
+      },
+      "venue": {
+        "name": "Castle Gardens",
+        "address": "Villa du Lac, Geneva"
+      },
+      "dressCode": "Formal"
+    },
+    {
+      "id": "gala",
+      "name": "Gala Dinner",
+      "kind": "gala",
+      "startsAt": {
+        "local": "2031-09-12T19:00",
+        "timeZone": "Europe/Zurich"
+      },
+      "venue": {
+        "name": "Counts Grand Hall",
+        "address": "Villa du Lac, Geneva"
+      },
+      "dressCode": "Black tie"
+    },
+    {
+      "id": "dance",
+      "name": "Dance & Party",
+      "kind": "dance",
+      "startsAt": {
+        "local": "2031-09-12T20:30",
+        "timeZone": "Europe/Zurich"
+      },
+      "venue": {
+        "name": "Lakeside Pavilion",
+        "address": "Villa du Lac, Geneva"
+      },
+      "dressCode": "Black tie"
+    }
+  ],
+  "families": [
+    {
+      "side": "groom",
+      "role": "Parents",
+      "names": "Mr. & Mrs. Moreau"
+    },
+    {
+      "side": "bride",
+      "role": "Parents",
+      "names": "Mr. & Mrs. Laurent"
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Wedding Planner",
+      "role": "Events by Léa",
+      "phone": "00000 00003"
+    }
+  ],
+  "variation": "emerald",
+  "sections": {
+    "hidden": []
+  },
+  "music": {
+    "source": "none"
+  }
+}

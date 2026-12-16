@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { AppError } from '../../kernel/result.ts';
 import type { ExtractStreamEvent, ExtractionResult } from './contracts.ts';
@@ -71,6 +73,8 @@ async function makeFakeService(
     maxQueue: 64,
     acquireTimeoutMs: 2000,
     jobTimeoutMs: 5000,
+    recentSampleCap: 200,
+    replacementRetry: { initialRetryMs: 250, maxRetryMs: 5000 },
     autoscale: {
       saturationHighWatermark: 0.8,
       pressureSamplesToSignal: 8,
@@ -162,7 +166,10 @@ describe('extractInstant with a fake OCR runner', () => {
         }
       }
       // A later request sees none of the earlier request's rows.
-      const after = await service.extractInstant({ buffer: pngWithMarker(3), filename: 'again.png' });
+      const after = await service.extractInstant({
+        buffer: pngWithMarker(3),
+        filename: 'again.png',
+      });
       expect(after.rows[0]?.phoneE164).toBe(`+91${phoneForMarker(3)}`);
       expect(JSON.stringify(after)).not.toContain(phoneForMarker(1));
     } finally {
@@ -283,7 +290,10 @@ describe('extractStream', () => {
       expect(complete.summary.needsReview).toBe(false);
       expect(complete.summary.documentClass).toBe('ocr');
 
-      const instant = await service.extractInstant({ buffer: pngWithMarker(5), filename: 'stream.png' });
+      const instant = await service.extractInstant({
+        buffer: pngWithMarker(5),
+        filename: 'stream.png',
+      });
       expect(instant.rows).toEqual([first.row, second.row]);
     } finally {
       await shutdown();
@@ -297,6 +307,8 @@ describe('extractStream', () => {
       maxQueue: 4,
       acquireTimeoutMs: 1000,
       jobTimeoutMs: 5000,
+      recentSampleCap: 200,
+      replacementRetry: { initialRetryMs: 250, maxRetryMs: 5000 },
       autoscale: {
         saturationHighWatermark: 0.8,
         pressureSamplesToSignal: 8,
@@ -323,7 +335,10 @@ describe('extractStream', () => {
     const service = createImportExtractService({}, { runner: pool });
     await pool.start();
     try {
-      const result = await service.extractInstant({ buffer: pngWithMarker(1), filename: 'notes.png' });
+      const result = await service.extractInstant({
+        buffer: pngWithMarker(1),
+        filename: 'notes.png',
+      });
       expect(result.documentClass).toBe('handwritten_suspected');
       expect(result.needsReview).toBe(true);
       expect(result.issues).toContain('handwritten_suspected');
@@ -337,4 +352,39 @@ describe('extractStream', () => {
       await service.shutdown();
     }
   });
+});
+
+describe('warmup fail-closed (AUD3-07 #2)', () => {
+  it('fails warmup loudly when the OCR binary is missing', async () => {
+    const service = createImportExtractService({
+      ocr: { bin: path.join(tmpdir(), 'ih-missing-ocr-bin', 'tesseract.exe') },
+      pool: { size: 1 },
+    });
+    try {
+      const error = await captureError(service.warmup());
+      expect(error.code).toBe('DEPENDENCY_UNAVAILABLE');
+      expect(error.retryable).toBe(true);
+      expect(error.details?.reason).toBe('worker_init_failed');
+      expect(String(error.details?.warmupError)).toContain('warm-up');
+    } finally {
+      await service.shutdown();
+    }
+  }, 30_000);
+
+  it('fails the first request loudly too when warmup was never called', async () => {
+    const service = createImportExtractService({
+      ocr: { bin: path.join(tmpdir(), 'ih-missing-ocr-bin', 'tesseract.exe') },
+      pool: { size: 1 },
+    });
+    try {
+      const error = await captureError(
+        service.extractInstant({ buffer: pngWithMarker(1), filename: 'missing-engine.png' }),
+      );
+      expect(error.code).toBe('DEPENDENCY_UNAVAILABLE');
+      expect(error.retryable).toBe(true);
+      expect(error.details?.reason).toBe('worker_init_failed');
+    } finally {
+      await service.shutdown();
+    }
+  }, 30_000);
 });

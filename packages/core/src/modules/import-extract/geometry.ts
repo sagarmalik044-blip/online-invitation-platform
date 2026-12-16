@@ -132,7 +132,8 @@ export function itemsToLines(
     const last = clusters[clusters.length - 1];
     if (
       last !== undefined &&
-      Math.abs(point.yp - last.sum / last.n) <= tolerance * config.geometry.clustering.clusterLinkFactor
+      Math.abs(point.yp - last.sum / last.n) <=
+        tolerance * config.geometry.clustering.clusterLinkFactor
     ) {
       last.items.push(point.it);
       last.sum += point.yp;

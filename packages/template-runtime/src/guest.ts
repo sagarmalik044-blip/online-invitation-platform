@@ -16,7 +16,12 @@ import type {
   StoryEntry,
   Venue,
 } from './content.ts';
-import { SECTION_LIBRARY, sectionInstanceKey, type SectionId } from './registry.ts';
+import {
+  sectionDefinitionFor,
+  sectionInstanceKey,
+  SECTION_LIBRARY,
+  type SectionId,
+} from './registry.ts';
 import {
   baseLanguage,
   directionForLocale,
@@ -206,11 +211,17 @@ export function parseGuestContext(input: unknown): GuestContext {
 export interface EffectiveFonts {
   readonly display: string;
   readonly body: string;
+  /** Accent/script face for this locale (script display for non-Latin, else `fonts.accent`). */
+  readonly accent: string;
+  /** UI face for this locale (script body for non-Latin, else `fonts.ui`). */
+  readonly ui: string;
   readonly script: ScriptCode | null;
 }
 
 export interface ResolvedTheme {
   readonly palette: Palette;
+  /** Extra named colours (`--ih-x-<key>`) for designed looks; empty when the theme has none. */
+  readonly paletteExtra: Readonly<Record<string, string>>;
   /** The manifest's full font token data (base pair + per-script pairs). */
   readonly fonts: Fonts;
   /** The pair the renderer emits as `--ih-font-display` / `--ih-font-body` for this locale. */
@@ -222,6 +233,8 @@ export interface ResolvedTheme {
 export interface ComposedSection {
   readonly key: string;
   readonly id: SectionId;
+  /** Registered design look of this section instance (e.g. `gate`, `keyhole`, `deco`). */
+  readonly look?: string | undefined;
   readonly ceremonyKind?: string | undefined;
   readonly version: number;
 }
@@ -306,6 +319,8 @@ function resolveTheme(
   const { fonts, geometry, motion } = manifest.theme;
   const script = scriptForLocale(locale);
   const scriptEntry = script !== null ? fonts.scripts?.[script] : undefined;
+  const baseDisplay = scriptEntry?.display ?? fonts.display;
+  const baseBody = scriptEntry?.body ?? fonts.body;
   return {
     palette: {
       ground: override.ground ?? base.ground,
@@ -316,10 +331,15 @@ function resolveTheme(
       accentInk: override.accentInk ?? base.accentInk,
       border: override.border ?? base.border,
     },
+    paletteExtra: { ...(manifest.theme.paletteExtra ?? {}) },
     fonts,
     effectiveFonts: {
-      display: scriptEntry?.display ?? fonts.display,
-      body: scriptEntry?.body ?? fonts.body,
+      display: baseDisplay,
+      body: baseBody,
+      // A non-Latin script uses its own display/body faces for the accent and UI roles so
+      // Devanagari/Tamil/… never fall through to a Latin-only script face (FR-REN-03).
+      accent: scriptEntry !== undefined ? baseDisplay : (fonts.accent ?? fonts.display),
+      ui: scriptEntry !== undefined ? baseBody : (fonts.ui ?? fonts.body),
       script,
     },
     geometry,
@@ -404,14 +424,16 @@ export function composeGuestView(input: ComposeGuestViewInput): GuestViewPayload
       composed.push({
         key,
         id: section.id,
+        ...(section.look !== undefined ? { look: section.look } : {}),
         ceremonyKind: section.ceremonyKind,
-        version: section.version ?? SECTION_LIBRARY[section.id].version,
+        version: section.version ?? sectionDefinitionFor(section).version,
       });
     } else {
       composed.push({
         key,
         id: section.id,
-        version: section.version ?? SECTION_LIBRARY[section.id].version,
+        ...(section.look !== undefined ? { look: section.look } : {}),
+        version: section.version ?? sectionDefinitionFor(section).version,
       });
     }
   }
@@ -440,6 +462,8 @@ export function composeGuestView(input: ComposeGuestViewInput): GuestViewPayload
       mime: asset.mime,
       bytes: asset.bytes,
       ...(asset.ceremonyKind !== undefined ? { ceremonyKind: asset.ceremonyKind } : {}),
+      ...(asset.role !== undefined ? { role: asset.role } : {}),
+      ...(asset.part !== undefined ? { part: asset.part } : {}),
     }));
   const assetIds = new Set(assets.map((asset) => asset.id));
   const gallery =

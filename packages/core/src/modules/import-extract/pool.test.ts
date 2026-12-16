@@ -64,6 +64,8 @@ function makePool(options: Partial<OcrPoolOptions> & { factory: OcrWorkerFactory
     maxQueue: 16,
     acquireTimeoutMs: 2000,
     jobTimeoutMs: 5000,
+    recentSampleCap: 200,
+    replacementRetry: { initialRetryMs: 20, maxRetryMs: 40 },
     autoscale: BASE_POLICY,
     ...options,
   });
@@ -203,6 +205,183 @@ describe('OcrPool: overload fails fast and retryable (no queue UI, no hang)', ()
   });
 });
 
+describe('OcrPool: failed slot replacement (AUD3-07 #3)', () => {
+  function hangingHandle(): OcrWorkerHandle {
+    return {
+      recognize: () => new Promise<OcrExecutionResult>(() => undefined),
+      dispose: async () => undefined,
+      isAlive: () => true,
+    };
+  }
+
+  function healthyHandle(): OcrWorkerHandle {
+    return {
+      recognize: async (imagePath: string) => item(imagePath),
+      dispose: async () => undefined,
+      isAlive: () => true,
+    };
+  }
+
+  it('retries a failed replacement with backoff and restores capacity', async () => {
+    let calls = 0;
+    const factory: OcrWorkerFactory = async () => {
+      const index = calls;
+      calls += 1;
+      if (index === 1) throw new TypeError('temporary factory failure');
+      return index === 0 ? hangingHandle() : healthyHandle();
+    };
+    const pool = makePool({
+      size: 1,
+      jobTimeoutMs: 30,
+      factory,
+      replacementRetry: { initialRetryMs: 10, maxRetryMs: 20 },
+    });
+    await pool.start();
+    try {
+      const hung = await captureError(pool.recognize('hang'));
+      expect(hung.code).toBe('DEPENDENCY_UNAVAILABLE');
+      expect(hung.httpStatus).toBe(504);
+      await waitUntil(() => calls >= 3 && pool.snapshot().available === 1, 1500);
+      const snap = pool.snapshot();
+      expect(snap.deadSlots).toBe(0);
+      expect(snap.replacementFailures).toBe(1);
+      const result = await pool.recognize('after-retry');
+      expect(result.items[0]?.text).toBe('after-retry');
+    } finally {
+      await pool.dispose();
+    }
+  });
+
+  it('re-attempts a dead slot on the next recognize, before the backoff timer', async () => {
+    let calls = 0;
+    const factory: OcrWorkerFactory = async () => {
+      const index = calls;
+      calls += 1;
+      if (index === 1) throw new TypeError('factory unavailable');
+      return index === 0 ? hangingHandle() : healthyHandle();
+    };
+    const pool = makePool({
+      size: 1,
+      jobTimeoutMs: 30,
+      acquireTimeoutMs: 1000,
+      factory,
+      replacementRetry: { initialRetryMs: 60_000, maxRetryMs: 60_000 },
+    });
+    await pool.start();
+    try {
+      const timedOut = await captureError(pool.recognize('hang'));
+      expect(timedOut.httpStatus).toBe(504);
+      await waitUntil(() => calls >= 2 && pool.snapshot().deadSlots === 1, 1000);
+      expect(pool.snapshot().available).toBe(0);
+      const result = await pool.recognize('next-request');
+      expect(result.items[0]?.text).toBe('next-request');
+      expect(calls).toBeGreaterThanOrEqual(3);
+      expect(pool.snapshot().available).toBe(1);
+      expect(pool.snapshot().deadSlots).toBe(0);
+    } finally {
+      await pool.dispose();
+    }
+  });
+
+  it('re-attempts at once when a request lands while a replacement attempt is in flight', async () => {
+    let calls = 0;
+    let rejectInFlight: ((reason: unknown) => void) | null = null;
+    const factory: OcrWorkerFactory = () => {
+      const index = calls;
+      calls += 1;
+      if (index === 0) return Promise.resolve(hangingHandle());
+      if (index === 1) {
+        return new Promise<OcrWorkerHandle>((_resolve, reject) => {
+          rejectInFlight = reject;
+        });
+      }
+      return Promise.resolve(healthyHandle());
+    };
+    const pool = makePool({
+      size: 1,
+      jobTimeoutMs: 30,
+      acquireTimeoutMs: 1000,
+      factory,
+      replacementRetry: { initialRetryMs: 60_000, maxRetryMs: 60_000 },
+    });
+    await pool.start();
+    try {
+      const timedOut = await captureError(pool.recognize('hang'));
+      expect(timedOut.httpStatus).toBe(504);
+      await waitUntil(() => calls === 2 && pool.snapshot().deadSlots === 1, 1000);
+      // Replacement attempt #2 is still pending (slot.replacing === true): a request
+      // arriving now lands in the microtask window the backoff timer used to absorb.
+      const nextRequest = pool.recognize('during-replacement');
+      expect(calls).toBe(2);
+      expect(rejectInFlight).not.toBeNull();
+      rejectInFlight!(new TypeError('factory unavailable'));
+      const result = await nextRequest;
+      expect(result.items[0]?.text).toBe('during-replacement');
+      expect(calls).toBeGreaterThanOrEqual(3);
+      expect(pool.snapshot().available).toBe(1);
+      expect(pool.snapshot().deadSlots).toBe(0);
+    } finally {
+      await pool.dispose();
+    }
+  });
+
+  it('reports a slot whose worker died as deadSlots before replacement starts', async () => {
+    let alive = true;
+    const handle: OcrWorkerHandle = {
+      recognize: async (imagePath: string) => item(imagePath),
+      dispose: async () => undefined,
+      isAlive: () => alive,
+    };
+    const pool = makePool({ size: 1, factory: async () => handle });
+    await pool.start();
+    try {
+      expect(pool.snapshot().deadSlots).toBe(0);
+      expect(pool.snapshot().available).toBe(1);
+      alive = false;
+      expect(pool.snapshot().available).toBe(0);
+      expect(pool.snapshot().deadSlots).toBe(1);
+    } finally {
+      await pool.dispose();
+    }
+  });
+
+  it('emits the replacement-failure counter and dead-slot gauge', async () => {
+    const metrics = createRecordingMetrics();
+    let calls = 0;
+    const factory: OcrWorkerFactory = async () => {
+      const index = calls;
+      calls += 1;
+      if (index === 1) throw new TypeError('factory unavailable');
+      return index === 0 ? hangingHandle() : healthyHandle();
+    };
+    const pool = makePool({
+      size: 1,
+      jobTimeoutMs: 30,
+      factory,
+      metrics,
+      replacementRetry: { initialRetryMs: 60_000, maxRetryMs: 60_000 },
+    });
+    await pool.start();
+    try {
+      await captureError(pool.recognize('hang'));
+      await waitUntil(() => calls >= 2 && pool.snapshot().deadSlots === 1, 1000);
+      expect(
+        metrics.samples.some(
+          (sample) => sample.name === POOL_METRICS.replacementFailures && sample.kind === 'counter',
+        ),
+      ).toBe(true);
+      expect(
+        metrics.samples.some(
+          (sample) =>
+            sample.name === POOL_METRICS.deadSlots && sample.kind === 'gauge' && sample.value === 1,
+        ),
+      ).toBe(true);
+    } finally {
+      await pool.dispose();
+    }
+  });
+});
+
 describe('OcrPool: auto-scale hook', () => {
   const poolPolicy: AutoscalePolicy = {
     saturationHighWatermark: 0.5,
@@ -266,27 +445,36 @@ describe('OcrPool: auto-scale hook', () => {
       size: 4,
       inFlight: 4,
       available: 0,
+      deadSlots: 0,
       queueDepth: 2,
       saturation: 1,
       completed: 0,
       failed: 0,
       rejected: 0,
       pressureEvents: 8,
+      replacementFailures: 0,
       waitMsP50: 0,
       waitMsP95: 0,
       jobMsP50: 0,
       jobMsP95: 0,
     };
     const now = 100_000;
-    expect(evaluateScaleRule({ ...base, queueDepth: 0, inFlight: 0, saturation: 0 }, BASE_POLICY, now, 0).action).toBe('none');
-    expect(evaluateScaleRule({ ...base, pressureEvents: 1 }, BASE_POLICY, now, 0).action).toBe('none');
+    expect(
+      evaluateScaleRule({ ...base, queueDepth: 0, inFlight: 0, saturation: 0 }, BASE_POLICY, now, 0)
+        .action,
+    ).toBe('none');
+    expect(evaluateScaleRule({ ...base, pressureEvents: 1 }, BASE_POLICY, now, 0).action).toBe(
+      'none',
+    );
     expect(evaluateScaleRule(base, BASE_POLICY, now, now - 500).action).toBe('none'); // cooldown
     expect(evaluateScaleRule(base, BASE_POLICY, now, 0).action).toBe('add_slot');
     expect(
-      evaluateScaleRule(base, { ...BASE_POLICY, maxSlots: 4, nodeQueueDepthThreshold: 2 }, now, 0).action,
+      evaluateScaleRule(base, { ...BASE_POLICY, maxSlots: 4, nodeQueueDepthThreshold: 2 }, now, 0)
+        .action,
     ).toBe('add_node');
     expect(
-      evaluateScaleRule(base, { ...BASE_POLICY, maxSlots: 4, nodeQueueDepthThreshold: 8 }, now, 0).action,
+      evaluateScaleRule(base, { ...BASE_POLICY, maxSlots: 4, nodeQueueDepthThreshold: 8 }, now, 0)
+        .action,
     ).toBe('hold_at_max');
   });
 });
@@ -294,7 +482,9 @@ describe('OcrPool: auto-scale hook', () => {
 describe('OcrPool: metrics', () => {
   it('emits saturation/queue gauges and completion counters', async () => {
     const metrics = createRecordingMetrics();
-    const { factory } = factoryOf(() => ({ recognize: async (imagePath: string) => item(imagePath) }));
+    const { factory } = factoryOf(() => ({
+      recognize: async (imagePath: string) => item(imagePath),
+    }));
     const pool = makePool({ size: 1, factory, metrics });
     await pool.start();
     try {

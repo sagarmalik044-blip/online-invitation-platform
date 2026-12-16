@@ -90,14 +90,42 @@ describe('route → policy coverage (P5-09)', () => {
     }
   });
 
-  it('the guarded contract operations are auth/session, the protected example and the three ceremony routes', () => {
+  it('the guarded contract operations are auth/session, /v1/me, the seven events-core routes, the three ceremony routes, the six studio routes, the seven guest routes and the seven P6-06 link routes', () => {
     const guarded = ROUTE_POLICIES.filter((entry) => entry.policy !== 'public');
     expect(guarded.map((entry) => `${entry.method} ${entry.path}`).sort()).toEqual([
       'DELETE /v1/events/{eventId}/ceremonies/{ceremonyId}',
+      'DELETE /v1/events/{eventId}/guests/{guestId}',
       'GET /v1/auth/session',
+      'GET /v1/events',
       'GET /v1/events/{eventId}',
+      'GET /v1/events/{eventId}/calendar.ics',
+      'GET /v1/events/{eventId}/guests',
+      'GET /v1/events/{eventId}/guests/{guestId}/link',
+      'GET /v1/events/{eventId}/invitation/draft',
+      'GET /v1/events/{eventId}/invitation/revisions',
+      'GET /v1/events/{eventId}/link-lifetime',
+      'GET /v1/events/{eventId}/public-link',
+      'GET /v1/internal/links/{token}/resolve',
+      'GET /v1/me',
+      'PATCH /v1/events/{eventId}',
       'PATCH /v1/events/{eventId}/ceremonies/{ceremonyId}',
+      'PATCH /v1/events/{eventId}/guests/{guestId}',
+      'PATCH /v1/me',
+      'POST /v1/events',
+      'POST /v1/events/{eventId}/archive',
       'POST /v1/events/{eventId}/ceremonies',
+      'POST /v1/events/{eventId}/guests',
+      'POST /v1/events/{eventId}/guests/{guestId}/link/regenerate',
+      'POST /v1/events/{eventId}/guests/{guestId}/link/revoke',
+      'POST /v1/events/{eventId}/guests:bulk-delete',
+      'POST /v1/events/{eventId}/guests:set-ceremonies',
+      'POST /v1/events/{eventId}/invitation/publish',
+      'POST /v1/events/{eventId}/invitation/revisions/{revisionId}/restore',
+      'POST /v1/events/{eventId}/invitation/unpublish',
+      'POST /v1/events/{eventId}/links:generate',
+      'PUT /v1/events/{eventId}/guests/{guestId}/ceremonies',
+      'PUT /v1/events/{eventId}/invitation/draft',
+      'PUT /v1/events/{eventId}/public-link',
     ]);
   });
 

@@ -13,7 +13,9 @@ import { SLOT_LIBRARY, type SlotKey } from './slots.ts';
  *   stringKeys          every user-facing string the component reads from the template's
  *                       `strings` bundle — no literal copy lives in the renderer (R-1)
  *   a11y                the landmark/heading/label contract the component renders
- *   reducedMotion       what the section does under `prefers-reduced-motion: reduce`
+ *   reducedMotion       the section's reduced-motion contract: v1 base sections render static
+ *                       markup (no animation), so the note records what the mode means when an
+ *                       animation lands — or that none exists yet (TPL-ENGINE-2R F2)
  *   ceremonyBound       true when the section is bound to one function kind through
  *                       `ceremonyKind` (ticked-only support, FR-REN-09)
  *   engineInjected      true only for `functionsEmpty` (never listed in a manifest)
@@ -97,6 +99,91 @@ export interface SectionDefinition {
   readonly reducedMotion: SectionReducedMotion;
   readonly ceremonyBound: boolean;
   readonly engineInjected: boolean;
+  /**
+   * Registered design looks for this section (TPL-COPY-1 round 2). A manifest section may
+   * name `look`; the look's own definition (slots, string keys, a11y, reduced motion)
+   * replaces the base one for that instance, and `render.ts` renders the matching
+   * look component. Looks are data-driven components in the registry — never code in a
+   * template (ADR-003).
+   */
+  readonly looks?: Readonly<Record<string, SectionLookDefinition>>;
+}
+
+/** One registered design look of a section (e.g. `cover:gate`, `hero:royal`). */
+export interface SectionLookDefinition {
+  readonly id: string;
+  readonly version: 1;
+  readonly summary: string;
+  readonly allowedSlots: readonly SlotKey[];
+  readonly requiredSlots: readonly SlotKey[];
+  readonly stringKeys: readonly string[];
+  readonly a11y: SectionA11yContract;
+  readonly reducedMotion: SectionReducedMotion;
+}
+
+/** The definition that applies to one manifest section instance (look when named). */
+export interface ResolvedSectionDefinition {
+  readonly id: SectionId;
+  readonly look?: string | undefined;
+  readonly version: 1;
+  readonly summary: string;
+  readonly allowedSlots: readonly SlotKey[];
+  readonly requiredSlots: readonly SlotKey[];
+  readonly stringKeys: readonly string[];
+  readonly a11y: SectionA11yContract;
+  readonly reducedMotion: SectionReducedMotion;
+  readonly ceremonyBound: boolean;
+  readonly engineInjected: boolean;
+}
+
+/**
+ * Resolve one section instance to its effective definition: the registered look when the
+ * instance names one, else the base section definition.
+ */
+export function sectionDefinitionFor(section: {
+  readonly id: SectionId;
+  readonly look?: string | undefined;
+}): ResolvedSectionDefinition {
+  const base = SECTION_LIBRARY[section.id];
+  const look = section.look === undefined ? undefined : base.looks?.[section.look];
+  if (section.look !== undefined && look !== undefined) {
+    return {
+      id: base.id,
+      look: look.id,
+      version: look.version,
+      summary: look.summary,
+      allowedSlots: look.allowedSlots,
+      requiredSlots: look.requiredSlots,
+      stringKeys: look.stringKeys,
+      a11y: look.a11y,
+      reducedMotion: look.reducedMotion,
+      ceremonyBound: base.ceremonyBound,
+      engineInjected: base.engineInjected,
+    };
+  }
+  return {
+    id: base.id,
+    version: base.version,
+    summary: base.summary,
+    allowedSlots: base.allowedSlots,
+    requiredSlots: base.requiredSlots,
+    stringKeys: base.stringKeys,
+    a11y: base.a11y,
+    reducedMotion: base.reducedMotion,
+    ceremonyBound: base.ceremonyBound,
+    engineInjected: base.engineInjected,
+  };
+}
+
+/** Every registered look key (`<section>:<look>`), for tests and the engine docs. */
+export function registeredLookKeys(): string[] {
+  const keys: string[] = [];
+  for (const id of SECTION_IDS) {
+    const looks = SECTION_LIBRARY[id].looks;
+    if (looks === undefined) continue;
+    for (const look of Object.keys(looks)) keys.push(`${id}:${look}`);
+  }
+  return keys;
 }
 
 export const SECTION_LIBRARY: Readonly<Record<SectionId, SectionDefinition>> = {
@@ -116,10 +203,72 @@ export const SECTION_LIBRARY: Readonly<Record<SectionId, SectionDefinition>> = {
     },
     reducedMotion: {
       mode: 'static-fallback',
-      note: 'A gateway/door animation resolves straight to this static cover; no tap gate',
+      note: 'v1 renders a static cover (no gateway animation yet, no tap gate); a gateway animation would resolve straight to this static cover',
     },
     ceremonyBound: false,
     engineInjected: false,
+    looks: {
+      gate: {
+        id: 'gate',
+        version: 1,
+        summary:
+          'Full-screen night peacock gate cover: gate art parts (backdrop, doorLeft, doorRight, doorMask), gold fireflies and the vignette — the captured reference frame of the opening screen',
+        allowedSlots: ['couple.bride.name', 'couple.groom.name'],
+        requiredSlots: ['couple.bride.name', 'couple.groom.name'],
+        stringKeys: [],
+        a11y: {
+          region: 'header',
+          heading: 'h1',
+          labelledBy: 'none',
+          focusable: false,
+          note: 'The h1 is the couple names (visually hidden — the gate screen is painted art with no visible words in the reference capture); the tap-to-open gate interaction is the guest runtime (P6-08)',
+        },
+        reducedMotion: {
+          mode: 'static-fallback',
+          note: 'The firefly drift (ih-gate-dust keyframes) is turned off; the static gate screen is the whole fallback (no tap gate)',
+        },
+      },
+      keyhole: {
+        id: 'keyhole',
+        version: 1,
+        summary:
+          'Emerald double-door cover: two gradient halves with gold hairline frames and corner marks, centre seam, gold keyhole emblem, kicker, script names, invitation lines and a gold TAP TO OPEN pill',
+        allowedSlots: ['couple.bride.name', 'couple.groom.name'],
+        requiredSlots: ['couple.bride.name', 'couple.groom.name'],
+        stringKeys: ['keyhole.kicker', 'keyhole.dear', 'keyhole.line', 'keyhole.tap'],
+        a11y: {
+          region: 'header',
+          heading: 'h1',
+          labelledBy: 'none',
+          focusable: false,
+          note: 'The h1 is the couple names; the keyhole emblem and the tap pill are visual (static cover until the guest runtime gate lands)',
+        },
+        reducedMotion: {
+          mode: 'static-fallback',
+          note: 'v1 dust and leaf dots are static (no falling animation yet); the static cover screen is shown in full',
+        },
+      },
+      deco: {
+        id: 'deco',
+        version: 1,
+        summary:
+          'Art-Deco gateway cover: marble ground, line-art stepped frame, sunburst arch, diamond initials monogram, tracked caps eyebrow + date and a TAP TO OPEN button',
+        allowedSlots: ['couple.bride.name', 'couple.groom.name', 'event.date'],
+        requiredSlots: ['couple.bride.name', 'couple.groom.name', 'event.date'],
+        stringKeys: ['deco.eyebrow', 'deco.tap'],
+        a11y: {
+          region: 'header',
+          heading: 'h1',
+          labelledBy: 'none',
+          focusable: false,
+          note: 'The h1 is the couple names (visually hidden — the gate drawing carries the initials monogram); the date is a <time dateTime>',
+        },
+        reducedMotion: {
+          mode: 'static-fallback',
+          note: 'v1 gate drawing is static (no shine/twinkle animation yet); it is shown fully drawn',
+        },
+      },
+    },
   },
   letter: {
     id: 'letter',
@@ -153,9 +302,74 @@ export const SECTION_LIBRARY: Readonly<Record<SectionId, SectionDefinition>> = {
       focusable: false,
       note: 'The date renders inside <time dateTime> so assistive tech gets a machine date',
     },
-    reducedMotion: { mode: 'instant', note: 'Reveal transition collapses to instant' },
+    reducedMotion: {
+      mode: 'instant',
+      note: 'v1 renders static (no reveal transition yet); a reveal animation would collapse to instant',
+    },
     ceremonyBound: false,
     engineInjected: false,
+    looks: {
+      royal: {
+        id: 'royal',
+        version: 1,
+        summary:
+          'Royal hero: sunset sky art behind a sunburst, Ganesh emblem and blessing line, the couple names in the display serif with a script ampersand, falling rose petals, the palace art band and a scroll cue',
+        allowedSlots: ['couple.bride.name', 'couple.groom.name'],
+        requiredSlots: ['couple.bride.name', 'couple.groom.name'],
+        stringKeys: ['royal.blessing', 'royal.scroll'],
+        a11y: {
+          region: 'section',
+          heading: 'h2',
+          labelledBy: 'heading',
+          focusable: false,
+          note: 'Section is named by its h2 (the couple names); the Ganesh emblem is decorative; the scroll cue is a visual span until the guest runtime scrolls',
+        },
+        reducedMotion: {
+          mode: 'static-fallback',
+          note: 'The falling petals (ih-royal-fall keyframes) stay still and the reveal is instant; the static sky, names and palace remain',
+        },
+      },
+      keyhole: {
+        id: 'keyhole',
+        version: 1,
+        summary:
+          'Watercolour hero: the couple artwork full-bleed, script names stacked with an ampersand, WEDDING DAY caps, a gold hairline divider with a diamond and the joined caps line',
+        allowedSlots: ['couple.bride.name', 'couple.groom.name'],
+        requiredSlots: ['couple.bride.name', 'couple.groom.name'],
+        stringKeys: ['keyhole.day', 'keyhole.join'],
+        a11y: {
+          region: 'section',
+          heading: 'h2',
+          labelledBy: 'heading',
+          focusable: false,
+          note: 'Section is named by its h2 (the couple names); the artwork behind the text is decorative (alt empty)',
+        },
+        reducedMotion: {
+          mode: 'static-fallback',
+          note: 'v1 leaves are static (no falling animation yet); the watercolour and the names are unchanged',
+        },
+      },
+      deco: {
+        id: 'deco',
+        version: 1,
+        summary:
+          'Chandelier hero: two-line tracked caps tagline, the Art-Deco gold frame art with the couple photo inside, names in tracked caps, the full date and the city',
+        allowedSlots: ['couple.bride.name', 'couple.groom.name', 'event.date', 'venue.name'],
+        requiredSlots: ['couple.bride.name', 'couple.groom.name', 'event.date'],
+        stringKeys: ['deco.tagline', 'deco.guest'],
+        a11y: {
+          region: 'section',
+          heading: 'h2',
+          labelledBy: 'heading',
+          focusable: false,
+          note: 'Section is named by its h2 (the couple names); the date renders in <time dateTime>; the frame and photo are decorative',
+        },
+        reducedMotion: {
+          mode: 'instant',
+          note: 'v1 renders static (no reveal transition yet); a reveal animation would collapse to instant',
+        },
+      },
+    },
   },
   countdown: {
     id: 'countdown',
@@ -191,7 +405,7 @@ export const SECTION_LIBRARY: Readonly<Record<SectionId, SectionDefinition>> = {
     },
     reducedMotion: {
       mode: 'static-fallback',
-      note: 'No scratch gesture: the date is shown directly',
+      note: 'v1 shows the date directly (no scratch surface yet); a scratch gesture would be replaced by this static date',
     },
     ceremonyBound: false,
     engineInjected: false,
@@ -246,7 +460,10 @@ export const SECTION_LIBRARY: Readonly<Record<SectionId, SectionDefinition>> = {
       focusable: false,
       note: 'Entry titles are h3 under the section h2; an entry without a title has no heading',
     },
-    reducedMotion: { mode: 'instant', note: 'Entry reveal collapses to instant' },
+    reducedMotion: {
+      mode: 'instant',
+      note: 'v1 renders static (no entry reveal yet); an entry reveal animation would collapse to instant',
+    },
     ceremonyBound: false,
     engineInjected: false,
   },
@@ -298,7 +515,7 @@ export const SECTION_LIBRARY: Readonly<Record<SectionId, SectionDefinition>> = {
     },
     reducedMotion: {
       mode: 'static-fallback',
-      note: 'The unroll/scroll choreography is dropped; the timeline is shown in full as a static list',
+      note: 'v1 renders the timeline as a static list (no unroll/scroll choreography yet); a scroll choreography would be dropped in favour of this static list',
     },
     ceremonyBound: true,
     engineInjected: false,
@@ -317,7 +534,10 @@ export const SECTION_LIBRARY: Readonly<Record<SectionId, SectionDefinition>> = {
       focusable: false,
       note: 'Each tile is role=img with aria-label from the host alt text slot and data-asset-id for the later storage resolver',
     },
-    reducedMotion: { mode: 'instant', note: 'Tile reveal collapses to instant' },
+    reducedMotion: {
+      mode: 'instant',
+      note: 'v1 renders static tiles (no tile reveal yet); a tile reveal animation would collapse to instant',
+    },
     ceremonyBound: false,
     engineInjected: false,
   },

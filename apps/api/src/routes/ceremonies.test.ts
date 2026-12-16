@@ -222,9 +222,8 @@ function buildApp(options: { repository?: CeremonyRepository | null; replayed?: 
     settings: null,
     auth: stubAuth(),
     resolvePrincipal,
-    // The P5-09 example's lookup is deliberately dead here: ceremony routes must not run
-    // through the `event:read` guard (proves the middleware path match is exact).
-    eventResource: async () => null,
+    // No `events` repository: the per-event GET lookup is dead here, so ceremony routes
+    // must not run through the `event:read` guard (proves the middleware path match is exact).
     ceremonies: repository,
   });
   return { app, calls: fake.calls };

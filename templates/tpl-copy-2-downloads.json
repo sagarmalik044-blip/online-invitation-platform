@@ -1,0 +1,889 @@
+{
+  "batch": "TPL-COPY-2",
+  "designs": [
+    {
+      "batch": "TPL-COPY-2",
+      "design": 48,
+      "slug": "loveinvite-leela-gates",
+      "source": "https://48.loveinvite.in/",
+      "downloadedAt": "2026-12-16",
+      "method": "curl one file at a time (HTTPS 200)",
+      "count": 29,
+      "totalBytes": 6235604,
+      "files": [
+        {
+          "file": "couple-image-2.png",
+          "bytes": 31206,
+          "sha256": "2d29dafb7930737c7b84faa628cdcc322be50722f88112261cf926d090f71287",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1215,
+            "height": 2160
+          },
+          "url": "https://48.loveinvite.in/assets/couple-image-2.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "Couple-image.webp",
+          "bytes": 151560,
+          "sha256": "9364c49f57379ba95197e0fcd92fff0678b45391e605021ff71f83a61eff9da9",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1215,
+            "height": 2160
+          },
+          "url": "https://48.loveinvite.in/assets/Couple-image.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "flower-1.webp",
+          "bytes": 133840,
+          "sha256": "285bae2320d0ff1fcb8cb0fcfc243f3895d0f563853f78a6517504f9f70c8d42",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1215,
+            "height": 2160
+          },
+          "url": "https://48.loveinvite.in/assets/flower-1.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "flower-2.png",
+          "bytes": 104667,
+          "sha256": "529e0bfe09176ed5eec462505a18a578342ff3e31d7a26958c0ebc246e5f0307",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1215,
+            "height": 2160
+          },
+          "url": "https://48.loveinvite.in/assets/flower-2.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "flower-3.webp",
+          "bytes": 237226,
+          "sha256": "78ce4d10c2c7e9940a9419f10e485bc3f079ee1d64ba7e6859bfdaac04940c2e",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1215,
+            "height": 2160
+          },
+          "url": "https://48.loveinvite.in/assets/flower-3.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "flower-fountain.webp",
+          "bytes": 166118,
+          "sha256": "f99f9feac3260098a00cb4017c1925cfe15d703912b22ed92c501a39ae7ceb4f",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1215,
+            "height": 2160
+          },
+          "url": "https://48.loveinvite.in/assets/flower-fountain.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "flower-port.webp",
+          "bytes": 237104,
+          "sha256": "3d49b46d3074a42281cac117b256a1b16833812f0d81f7dc67a7dc1ac0bc10ae",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1215,
+            "height": 2160
+          },
+          "url": "https://48.loveinvite.in/assets/flower-port.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "footer-floral-bg.webp",
+          "bytes": 328014,
+          "sha256": "11ac494c2b34705267272fce555500504d3ab356f34051fc98d4c88db8822c95",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://48.loveinvite.in/assets/footer-floral-bg.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gallery/couple-1.png",
+          "bytes": 297911,
+          "sha256": "90e090768a60106c1337d5e40f6fc43cb1d81632dd0876010d0bf93aab7f6b95",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://48.loveinvite.in/assets/gallery/couple-1.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gallery/couple-2.webp",
+          "bytes": 261700,
+          "sha256": "61ba7e7e074dc60a7d4fe60ae6d9d8971eb37e58d971af7d899603451f75d8f3",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://48.loveinvite.in/assets/gallery/couple-2.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gallery/couple-3.webp",
+          "bytes": 196200,
+          "sha256": "69884e9699da638af61c6b065f70f475c00ce24edd31d3b2e008c15a347acc9f",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://48.loveinvite.in/assets/gallery/couple-3.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gallery/couple-4.png",
+          "bytes": 312632,
+          "sha256": "d05a644e593275f2ad2ff84ddb870c6e64266c97f0ced7c585a6500d45a532ab",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://48.loveinvite.in/assets/gallery/couple-4.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gallery/couple-5.png",
+          "bytes": 214058,
+          "sha256": "2cd66fb916a1eeae75ffd38ec29973cd5b39a1d6faded1ffda6364c24515cc10",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://48.loveinvite.in/assets/gallery/couple-5.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "garden-bg.webp",
+          "bytes": 122814,
+          "sha256": "28166373aeb16bb3a450bb58773b63625cb9fd94410d18ff9e7e2c37a3ed0b68",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://48.loveinvite.in/assets/garden-bg.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gate-image.webp",
+          "bytes": 257488,
+          "sha256": "ed1ba9d741ee3366bad15d775a470dfa06f90feaebe63684891bfd7ca112134e",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://48.loveinvite.in/assets/gate-image.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gift-bg.png",
+          "bytes": 58136,
+          "sha256": "58c2a9c6c13238c547f2e9fc49895dfffb43e7744d17988cf0d32aae93cdcf50",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1215,
+            "height": 2160
+          },
+          "url": "https://48.loveinvite.in/assets/gift-bg.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gift-box.webp",
+          "bytes": 174928,
+          "sha256": "797ad47e75f8d1efbc13e10ca9a987b52bbc294226c1f2b88a27ca1ceda64a03",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1215,
+            "height": 2160
+          },
+          "url": "https://48.loveinvite.in/assets/gift-box.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "hero-section-faststart.mp4",
+          "bytes": 887610,
+          "sha256": "e3d77ab5228e8ee779474d8092fdd64d844f432bff59590d7278b9185faf2b45",
+          "mime": "video/mp4",
+          "pixels": null,
+          "durationSec": 7.234,
+          "url": "https://48.loveinvite.in/assets/hero-section-faststart.mp4",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "intro-gate-faststart.mp4",
+          "bytes": 847694,
+          "sha256": "5d8dd11035732c83e13762411eabe26fad1d78dc4834aafe20c0ea275dfef8cf",
+          "mime": "video/mp4",
+          "pixels": null,
+          "durationSec": 6.267,
+          "url": "https://48.loveinvite.in/assets/intro-gate-faststart.mp4",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "leaf.webp",
+          "bytes": 37796,
+          "sha256": "907d8c351f600750c1fc52b7293b2df2176727901f857596d80cce9e4b7baead",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 768,
+            "height": 768
+          },
+          "url": "https://48.loveinvite.in/assets/leaf.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "peacoack-2.webp",
+          "bytes": 124140,
+          "sha256": "bcdb5901f6ebb0d9d83a36b394f76b41d23b0f270244453fe886d657267a158a",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1215,
+            "height": 1061
+          },
+          "url": "https://48.loveinvite.in/assets/peacoack-2.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "peacoack.png",
+          "bytes": 40294,
+          "sha256": "a92a566b87b52ca0062887a11e3c3a65ed5858eb0789fabd8a73e006951508a6",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1215,
+            "height": 2160
+          },
+          "url": "https://48.loveinvite.in/assets/peacoack.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "reception-bg.webp",
+          "bytes": 69934,
+          "sha256": "901fad7ecd0eba818ff60b85fdd190bbc8631156dee9571407cbb7a254ef975f",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 736,
+            "height": 1308
+          },
+          "url": "https://48.loveinvite.in/assets/reception-bg.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "registry-floral-bg.webp",
+          "bytes": 246636,
+          "sha256": "58ad8028960dd60405f4c7f8c8f68bc2be7cb9b03a4627903d3143e94b36cf8e",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://48.loveinvite.in/assets/registry-floral-bg.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "ring-bg.webp",
+          "bytes": 114582,
+          "sha256": "918e49f66659e2b8bf23ad3996d9fda41d9f6967d4f0a38ec63fbd44a07f53fe",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://48.loveinvite.in/assets/ring-bg.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "sangeet-bg.webp",
+          "bytes": 100518,
+          "sha256": "9bdf359ba7088ed1db7524ed29dd985c70c6a427da345e2cd15adaaa20bb06d0",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://48.loveinvite.in/assets/sangeet-bg.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "story-floral-bg.webp",
+          "bytes": 231008,
+          "sha256": "f1579b22e3435e1042cc45ec2e373a29f2323b26f06c2f36c87c4f725cfbdf9c",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://48.loveinvite.in/assets/story-floral-bg.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "supporter.webp",
+          "bytes": 156648,
+          "sha256": "228ac3ff37d787d394f3c2034382eb41c15456ac2a4d65c19a4149b84bdbbe51",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1215,
+            "height": 2160
+          },
+          "url": "https://48.loveinvite.in/assets/supporter.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "wedding-bg.webp",
+          "bytes": 93142,
+          "sha256": "b9c7ca1bfe470f38b90f57e0b4ce14a78174313a33ce624f7348a492169a7623",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://48.loveinvite.in/assets/wedding-bg.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        }
+      ]
+    },
+    {
+      "batch": "TPL-COPY-2",
+      "design": 49,
+      "slug": "loveinvite-ganesh-palace",
+      "source": "https://49.loveinvite.in/",
+      "downloadedAt": "2026-12-16",
+      "method": "node fetch one file at a time (HTTPS 200)",
+      "count": 31,
+      "totalBytes": 8992616,
+      "files": [
+        {
+          "file": "bank-card-bg.webp",
+          "bytes": 99496,
+          "sha256": "401d1fa806d6d23b17dddf7f991c19bdabe7fcdb6fe1bedb0e0939efa4a8c2c7",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://49.loveinvite.in/assets/bank-card-bg.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bg-1.png",
+          "bytes": 76985,
+          "sha256": "5ee05e290d1dd31bfcd9f7fe33a4d03eb3f019d452f331e39e0fcfe94bf341e0",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://49.loveinvite.in/assets/bg-1.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bg-2.png",
+          "bytes": 84834,
+          "sha256": "04c5fcd7052647a8edec84bec69eb60c5de138b59d86ee83fe519a6a91efa43c",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1027,
+            "height": 1447
+          },
+          "url": "https://49.loveinvite.in/assets/bg-2.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bg-3.png",
+          "bytes": 34710,
+          "sha256": "0f33bf4df695a44ffd2fd5635e96aaca01853ad6bf0e98bb8ace383647660d68",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://49.loveinvite.in/assets/bg-3.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bg-4.png",
+          "bytes": 474608,
+          "sha256": "6fedb0e957312d11d20bda734db0c3734acda7d50ab224fd98da23403c885fcb",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://49.loveinvite.in/assets/bg-4.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bg-5.png",
+          "bytes": 97852,
+          "sha256": "0dbf50c3a6cb109b1ab0d8c8f5cc6776158b77a84203e92fd9b3c0c435128d75",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://49.loveinvite.in/assets/bg-5.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bg-6.png",
+          "bytes": 220455,
+          "sha256": "0c2b56ffdde39a2027039929943c19d24a9886314f22f63c7998113ccf559809",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://49.loveinvite.in/assets/bg-6.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bg-7.png",
+          "bytes": 315613,
+          "sha256": "7729da41d7ac769bd69c091a5d0ac446ab69dca6ddc0defffb309eeab2851724",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://49.loveinvite.in/assets/bg-7.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bg-8.webp",
+          "bytes": 282462,
+          "sha256": "ea93a855d40eceb783353c8c132c2ae2d5cf120737e435e04184285d52e2dbff",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://49.loveinvite.in/assets/bg-8.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bg-9.png",
+          "bytes": 107240,
+          "sha256": "1a8c70c9a57b8571f5068f86e406c20cc96ead863be16cf229dd2869d12d6544",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://49.loveinvite.in/assets/bg-9.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bird1.png",
+          "bytes": 32915,
+          "sha256": "4467340d8f9f7dc0ddc8b32a321c735ea94ea14a4d84467eeaef5b8ab3439cba",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1079,
+            "height": 876
+          },
+          "url": "https://49.loveinvite.in/assets/bird1.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bird2.webp",
+          "bytes": 125664,
+          "sha256": "e5dde07c97720bfc562667c943fb1718867ede4ecc0aaab4fbdcae27e6aafd0a",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1080,
+            "height": 916
+          },
+          "url": "https://49.loveinvite.in/assets/bird2.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bird3.png",
+          "bytes": 70907,
+          "sha256": "01a693b110f014278557b079d0d461fcee84436281c76eb9baf4d7db7375c37a",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1080,
+            "height": 1258
+          },
+          "url": "https://49.loveinvite.in/assets/bird3.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bird4.webp",
+          "bytes": 437356,
+          "sha256": "13aa72285eee3249a59b9799725de978b39c0ea4cf0b010a093afa201ca48bbe",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://49.loveinvite.in/assets/bird4.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bottom-river.webp",
+          "bytes": 100196,
+          "sha256": "dd84c618cf059b9261dfa887144db9931cb5fd535e73fbf674743ef8326bde99",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://49.loveinvite.in/assets/bottom-river.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "bride.webp",
+          "bytes": 270512,
+          "sha256": "261382180070ebae6097784cf4f202ac1b8aa4cb1bfdb744b3b5e5e4b3b33060",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://49.loveinvite.in/assets/bride.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "couple-1.webp",
+          "bytes": 129332,
+          "sha256": "c62b8e0001bb8873c3f4dc65134b97e30f29dc7d70f94abf2b66fae3f96dae14",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1080,
+            "height": 1350
+          },
+          "url": "https://49.loveinvite.in/assets/couple-1.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "flower-1.png",
+          "bytes": 62196,
+          "sha256": "25965ffed82058e1e37254a87127dee8206eae89e81a355622662623e8a053bf",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1080,
+            "height": 579
+          },
+          "url": "https://49.loveinvite.in/assets/flower-1.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "footer-faststart.mp4",
+          "bytes": 565223,
+          "sha256": "ddab2aa51c92d32749cd68464c45dc767527bc0a007b15086553c049d7f6bb65",
+          "mime": "video/mp4",
+          "pixels": null,
+          "durationSec": 8.7,
+          "url": "https://49.loveinvite.in/assets/footer-faststart.mp4",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gallery/couple-1.png",
+          "bytes": 297911,
+          "sha256": "90e090768a60106c1337d5e40f6fc43cb1d81632dd0876010d0bf93aab7f6b95",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://49.loveinvite.in/assets/gallery/couple-1.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gallery/couple-2.webp",
+          "bytes": 261700,
+          "sha256": "61ba7e7e074dc60a7d4fe60ae6d9d8971eb37e58d971af7d899603451f75d8f3",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://49.loveinvite.in/assets/gallery/couple-2.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gallery/couple-3.webp",
+          "bytes": 196200,
+          "sha256": "69884e9699da638af61c6b065f70f475c00ce24edd31d3b2e008c15a347acc9f",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://49.loveinvite.in/assets/gallery/couple-3.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gallery/couple-4.png",
+          "bytes": 312632,
+          "sha256": "d05a644e593275f2ad2ff84ddb870c6e64266c97f0ced7c585a6500d45a532ab",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://49.loveinvite.in/assets/gallery/couple-4.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "gallery/couple-5.png",
+          "bytes": 214058,
+          "sha256": "2cd66fb916a1eeae75ffd38ec29973cd5b39a1d6faded1ffda6364c24515cc10",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://49.loveinvite.in/assets/gallery/couple-5.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "groom.webp",
+          "bytes": 195768,
+          "sha256": "a1fa74713ff3148be17c5cc0b02e1aa9733d287f6ada13d9ba4b1b84f971bec5",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://49.loveinvite.in/assets/groom.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "hero-faststart.mp4",
+          "bytes": 1545106,
+          "sha256": "0132305e6c178c71ade3cdf42f9cee026d38cdba33effd42da11801aaae03857",
+          "mime": "video/mp4",
+          "pixels": null,
+          "durationSec": 8.4,
+          "url": "https://49.loveinvite.in/assets/hero-faststart.mp4",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "intro-arch-poster.png",
+          "bytes": 476441,
+          "sha256": "0ec9be9acb50233344b2c00498feaff0a1821d246418bd8778c628c5ece57a68",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://49.loveinvite.in/assets/intro-arch-poster.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "intro-faststart.mp4",
+          "bytes": 1730058,
+          "sha256": "1ac3c9da4e847fecc8d25397c87a1a7b7d6d0bcb9017f3398b43238a59d9ca33",
+          "mime": "video/mp4",
+          "pixels": null,
+          "durationSec": 6.367,
+          "url": "https://49.loveinvite.in/assets/intro-faststart.mp4",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "leaf.webp",
+          "bytes": 37796,
+          "sha256": "907d8c351f600750c1fc52b7293b2df2176727901f857596d80cce9e4b7baead",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 768,
+            "height": 768
+          },
+          "url": "https://49.loveinvite.in/assets/leaf.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "m1.png",
+          "bytes": 122602,
+          "sha256": "cd59fda965afe409e8c8ed2466ed07369b4d572737307080c67d36cfbb39e560",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1080,
+            "height": 1920
+          },
+          "url": "https://49.loveinvite.in/assets/m1.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "top-3.png",
+          "bytes": 13788,
+          "sha256": "936253b54623f5cdb6d3f0dbbef3cf0aa29e0842e131339287c30174dba42bfb",
+          "mime": "image/png",
+          "pixels": {
+            "width": 1080,
+            "height": 280
+          },
+          "url": "https://49.loveinvite.in/assets/top-3.png",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        }
+      ]
+    },
+    {
+      "batch": "TPL-COPY-2",
+      "design": 50,
+      "slug": "loveinvite-starry-serenade",
+      "source": "https://50.loveinvite.in/",
+      "downloadedAt": "2026-12-16",
+      "method": "node fetch one file at a time (HTTPS 200)",
+      "count": 6,
+      "totalBytes": 1195730,
+      "files": [
+        {
+          "file": "images/chateau.webp",
+          "bytes": 262546,
+          "sha256": "a9d9fb634537d2a72a01ac9717660ea070ec50322d0e110b6759ce8391bb6ec8",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://50.loveinvite.in/assets/images/chateau.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "images/couple-watercolor.webp",
+          "bytes": 107474,
+          "sha256": "5183a33c8541b9661f4bd94d25d49915214bd69675df58953ffa58f510847cec",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 625,
+            "height": 1024
+          },
+          "url": "https://50.loveinvite.in/assets/images/couple-watercolor.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "images/dress-code-bg.webp",
+          "bytes": 322020,
+          "sha256": "9377f5dee8e24c0c06c03d7ace8d495cd733449f807800764194818203a91830",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://50.loveinvite.in/assets/images/dress-code-bg.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "images/footer-bg.webp",
+          "bytes": 270888,
+          "sha256": "661cc2e67211a11cee18919a4096a552bf16a277f63b1a32747bc0d20ed20243",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://50.loveinvite.in/assets/images/footer-bg.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "images/gift-box.webp",
+          "bytes": 42410,
+          "sha256": "96d99ca5763f10f415887d0ebab1d2fdc67636de51b883247db4b17469b3807d",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 500,
+            "height": 500
+          },
+          "url": "https://50.loveinvite.in/assets/images/gift-box.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        },
+        {
+          "file": "images/intro-bg.webp",
+          "bytes": 190392,
+          "sha256": "623494fa6369c506d1d43d789b0ef9b9577deffbecd82e0867ec3a4c2d441336",
+          "mime": "image/webp",
+          "pixels": {
+            "width": 1024,
+            "height": 1024
+          },
+          "url": "https://50.loveinvite.in/assets/images/intro-bg.webp",
+          "httpStatus": 200,
+          "defender": "found no threats"
+        }
+      ]
+    }
+  ]
+}

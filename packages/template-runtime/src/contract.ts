@@ -1,5 +1,10 @@
 import { z } from '@inv/contracts';
-import { SECTION_IDS, SECTION_LIBRARY, sectionInstanceKey } from './registry.ts';
+import {
+  SECTION_IDS,
+  SECTION_LIBRARY,
+  sectionDefinitionFor,
+  sectionInstanceKey,
+} from './registry.ts';
 import { scriptForLocale } from './scripts.ts';
 import { SLOT_KEYS, SLOT_LIBRARY, type SlotKey } from './slots.ts';
 
@@ -130,27 +135,32 @@ const paletteOverrideSchema = z
 
 export const THEME_TOKENS_VERSION = '1' as const;
 
-/** One script's font pair; at least one of `display`/`body` must be set. */
-export const scriptFontsSchema = z
-  .strictObject({
-    display: fontFamilySchema.optional(),
-    body: fontFamilySchema.optional(),
-  })
-  .refine((entry) => entry.display !== undefined || entry.body !== undefined, {
-    message: 'a script font entry must set display and/or body',
-  });
+/**
+ * One script's font pair: both `display` and `body` are required (TPL-ENGINE-2R F4). An entry
+ * with only one of the two would silently fall back to the Latin base face for the missing
+ * role, so the contract refuses it instead.
+ */
+export const scriptFontsSchema = z.strictObject({
+  display: fontFamilySchema,
+  body: fontFamilySchema,
+});
 
 export type ScriptFonts = z.infer<typeof scriptFontsSchema>;
 
 /**
  * Theme fonts v1: the base `display`/`body` pair (Latin) plus per-script pairs for the six
  * scripts of the seven launch languages (OD-10; FR-REN-03). The package contract requires a
- * non-Latin script font for every non-Latin language a template declares, so a template in
- * Hindi has to name a Devanagari face rather than fall through to tofu.
+ * complete non-Latin script font pair (both `display` and `body`) for every non-Latin
+ * language a template declares, so a template in Hindi has to name a Devanagari face rather
+ * than fall through to tofu.
  */
 export const fontsSchema = z.strictObject({
   display: fontFamilySchema,
   body: fontFamilySchema,
+  /** Accent/script face (e.g. the names script); falls back to display. TPL-COPY-1 r2. */
+  accent: fontFamilySchema.optional(),
+  /** UI face (small caps labels, buttons); falls back to body. TPL-COPY-1 r2. */
+  ui: fontFamilySchema.optional(),
   scripts: z
     .strictObject({
       latin: scriptFontsSchema.optional(),
@@ -164,6 +174,26 @@ export const fontsSchema = z.strictObject({
 });
 
 export type Fonts = z.infer<typeof fontsSchema>;
+
+/**
+ * Named extra colours beyond the seven palette roles (TPL-COPY-1 r2): a template's designed
+ * screens need exact measured tones (a night gate indigo, a marble warm black, a gold
+ * hairline) that are not one of the seven roles. Data only — emitted as
+ * `--ih-x-<key>` custom properties; a look component never names a colour literal (R-1).
+ */
+export const paletteExtraKeySchema = z
+  .string()
+  .min(1)
+  .max(24)
+  .regex(/^[a-z][a-zA-Z0-9]*$/, 'paletteExtra key must be camelCase starting lower-case');
+
+export const paletteExtraSchema = z
+  .record(paletteExtraKeySchema, hexColorSchema)
+  .refine((extra) => Object.keys(extra).length <= 48, {
+    message: 'paletteExtra allows at most 48 named colours',
+  });
+
+export type PaletteExtra = z.infer<typeof paletteExtraSchema>;
 
 /**
  * Geometry / spacing tokens v1: the page measure, the spacing scale and the corner radii —
@@ -276,6 +306,8 @@ export type MotionTokens = z.infer<typeof motionSchema>;
 export const themeSchema = z.strictObject({
   tokensVersion: z.literal('1'),
   palette: paletteSchema,
+  /** Optional named extra colours for designed looks (`--ih-x-<key>`), TPL-COPY-1 r2. */
+  paletteExtra: paletteExtraSchema.optional(),
   fonts: fontsSchema,
   geometry: geometrySchema,
   motion: motionSchema,
@@ -303,6 +335,8 @@ export const templateSectionSchema = z.strictObject({
   id: z.enum(SECTION_IDS),
   optional: z.boolean(),
   ceremonyKind: ceremonyKindSchema.optional(),
+  /** Registered design look of that section (e.g. `gate`, `keyhole`, `deco`). */
+  look: slugSchema.optional(),
   /** Pinned section version; when omitted the registry's current version is used. */
   version: z.number().int().min(1).max(999).optional(),
 });
@@ -320,6 +354,35 @@ export const assetKindSchema = z.enum([
   'previewVideo',
 ]);
 export type AssetKind = z.infer<typeof assetKindSchema>;
+
+/**
+ * Art roles v1 (TPL-COPY-1): a section id names the section whose art an image paints. The
+ * renderer resolves one image per role (plus `ceremonyKind` for the two ceremony-bound
+ * sections) and paints it behind the section's own registered component — the template
+ * stays data (an asset id, a content hash and a role), never code. Roles are the 17
+ * template sections (the engine-injected `functionsEmpty` has no art).
+ */
+export const ART_ROLE_IDS = [
+  'cover',
+  'letter',
+  'hero',
+  'countdown',
+  'scratchReveal',
+  'couple',
+  'family',
+  'story',
+  'ceremonyCard',
+  'ceremonyScroll',
+  'gallery',
+  'venue',
+  'rsvp',
+  'blessings',
+  'shagun',
+  'contacts',
+  'finale',
+] as const;
+export const artRoleSchema = z.enum(ART_ROLE_IDS);
+export type ArtRole = z.infer<typeof artRoleSchema>;
 
 /**
  * Licence clearance state of one template asset (TPL-ENGINE-5; OD-35; OD-29; L-6; FR-REN-12).
@@ -341,9 +404,7 @@ export const licenceStateSchema = z.enum(LICENCE_STATES);
 /** The OD-35 / OD-29 rights note marker a `third_party_authorised` row must carry. */
 export const NOT_LICENCE_CLEAN_NOTE = /not\s+licen[cs]e[- ]clean/i;
 
-const isoDateSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be YYYY-MM-DD');
+const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be YYYY-MM-DD');
 
 const termsUrlSchema = z
   .string()
@@ -380,7 +441,8 @@ export const assetLicenceSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['termsUrl'],
-        message: 'licence_clean requires a termsUrl (the licence the asset was read from; FR-REN-12)',
+        message:
+          'licence_clean requires a termsUrl (the licence the asset was read from; FR-REN-12)',
       });
     }
   });
@@ -418,6 +480,19 @@ export const assetRefSchema = z.strictObject({
     .regex(/^[a-z]+\/[a-z0-9.+-]+$/, 'mime must be a lower-case type/subtype'),
   bytes: z.number().int().min(1).max(50_000_000),
   ceremonyKind: ceremonyKindSchema.optional(),
+  /** Section whose art this image paints (TPL-COPY-1); unique per role (+ part + ceremonyKind). */
+  role: artRoleSchema.optional(),
+  /**
+   * Named art part inside one role (TPL-COPY-1 r2): a designed look paints several pieces
+   * of art (e.g. cover `backdrop`, `doorLeft`, `doorRight`, `doorMask`). Unique per
+   * role + part + ceremonyKind; a role with no part is the plain single image of a section.
+   */
+  part: z
+    .string()
+    .min(1)
+    .max(32)
+    .regex(/^[a-z][a-zA-Z0-9]*$/, 'art part must be camelCase starting lower-case')
+    .optional(),
   licence: assetLicenceSchema.optional(),
 });
 
@@ -524,11 +599,19 @@ export const templateManifestSchema = z
       }
 
       const definition = SECTION_LIBRARY[section.id];
-      if (section.version !== undefined && section.version !== definition.version) {
+      if (section.look !== undefined && definition.looks?.[section.look] === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['sections', index, 'look'],
+          message: `section '${section.id}' has no registered look '${section.look}'`,
+        });
+      }
+      const effective = sectionDefinitionFor(section);
+      if (section.version !== undefined && section.version !== effective.version) {
         ctx.addIssue({
           code: 'custom',
           path: ['sections', index, 'version'],
-          message: `section '${section.id}' version ${section.version} is not registered (v${definition.version} is)`,
+          message: `section '${section.id}' version ${section.version} is not registered (v${effective.version} is)`,
         });
       }
 
@@ -571,6 +654,7 @@ export const templateManifestSchema = z
     }
 
     const seenAssets = new Set<string>();
+    const seenArtRoles = new Set<string>();
     manifest.assets.forEach((asset, index) => {
       if (seenAssets.has(asset.id)) {
         ctx.addIssue({
@@ -580,6 +664,37 @@ export const templateManifestSchema = z
         });
       }
       seenAssets.add(asset.id);
+
+      // Art roles (TPL-COPY-1): one image per section role (+ optional part), and the two
+      // ceremony-bound sections take their art per ceremonyKind (so each kind can have its
+      // own painting).
+      if (asset.role !== undefined) {
+        const ceremonyBound = asset.role === 'ceremonyCard' || asset.role === 'ceremonyScroll';
+        if (ceremonyBound && asset.ceremonyKind === undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['assets', index, 'role'],
+            message: `art role '${asset.role}' requires a ceremonyKind`,
+          });
+        }
+        if (!ceremonyBound && asset.ceremonyKind !== undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['assets', index, 'role'],
+            message: `art role '${asset.role}' is not ceremony-bound; ceremonyKind is only allowed on ceremony art`,
+          });
+        }
+        const partLabel = asset.part === undefined ? '' : ` part '${asset.part}'`;
+        const key = `${asset.role}|${asset.part ?? ''}|${asset.ceremonyKind ?? ''}`;
+        if (seenArtRoles.has(key)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['assets', index, 'role'],
+            message: `art role '${asset.role}'${partLabel}${asset.ceremonyKind !== undefined ? ` (${asset.ceremonyKind})` : ''} is already assigned to another asset`,
+          });
+        }
+        seenArtRoles.add(key);
+      }
     });
   });
 
@@ -705,7 +820,7 @@ export const templatePackageSchema = z
     // functions (FRONTEND_ARCHITECTURE §4.5), so its neutral-line key is always required.
     const requiredKeys = new Set<string>(SECTION_LIBRARY.functionsEmpty.stringKeys);
     for (const section of manifest.sections) {
-      for (const key of SECTION_LIBRARY[section.id].stringKeys) requiredKeys.add(key);
+      for (const key of sectionDefinitionFor(section).stringKeys) requiredKeys.add(key);
     }
     for (const locale of manifest.languages) {
       const bundle = strings[locale];
@@ -725,7 +840,7 @@ export const templatePackageSchema = z
     // the template declares (a typo in dataSchema would otherwise fail open at render time).
     const declaredSlots = new Set<string>(pkg.dataSchema.slots.map((slot) => slot.key));
     manifest.sections.forEach((section, index) => {
-      for (const slot of SECTION_LIBRARY[section.id].allowedSlots) {
+      for (const slot of sectionDefinitionFor(section).allowedSlots) {
         if (!declaredSlots.has(slot)) {
           ctx.addIssue({
             code: 'custom',

@@ -1,0 +1,24 @@
+{
+  "guest-en": {
+    "firstName": "Isabelle Dupont",
+    "salutation": "Mme.",
+    "locale": "en",
+    "functionTicks": ["ceremony", "cocktail", "gala", "dance"]
+  },
+  "guest-hi": {
+    "firstName": "Isabelle Dupont",
+    "salutation": "श्रीमती",
+    "locale": "hi",
+    "functionTicks": ["ceremony", "cocktail", "gala", "dance"]
+  },
+  "guest-ceremony-only": {
+    "firstName": "Hugo Martin",
+    "locale": "en",
+    "functionTicks": ["ceremony"]
+  },
+  "guest-zero": {
+    "firstName": "Chloé Petit",
+    "locale": "en",
+    "functionTicks": []
+  }
+}

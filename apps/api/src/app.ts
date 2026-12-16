@@ -11,12 +11,22 @@ import {
 } from './http/policy-guard.ts';
 import type { AuthRateLimit } from './http/rate-limit.ts';
 import { nextRequestId, redactPath, resolveRequestId } from './http/request-id.ts';
+import { createServiceGuard } from './http/service-guard.ts';
 import type { ApiEnv } from './http/types.ts';
 import type { CeremonyRepository } from './modules/ceremonies/repository.ts';
+import type { CustomizationRepository } from './modules/customization/repository.ts';
+import type { EventRepository } from './modules/events/repository.ts';
+import type { GuestsRepository } from './modules/guests/repository.ts';
+import type { LinksRepository } from './modules/links/repository.ts';
+import type { UserProfileRepository } from './modules/users/repository.ts';
 import { registerAuthRoutes } from './routes/auth.ts';
 import { registerCeremonyRoutes } from './routes/ceremonies.ts';
-import { registerEventReadExampleRoutes } from './routes/events-example.ts';
+import { registerEventRoutes } from './routes/events.ts';
+import { registerGuestRoutes } from './routes/guests.ts';
 import { registerHealthRoutes } from './routes/health.ts';
+import { registerInvitationRoutes } from './routes/invitations.ts';
+import { registerLinkRoutes } from './routes/links.ts';
+import { registerMeRoutes } from './routes/me.ts';
 import type { ReadinessProbes } from './runtime/readiness.ts';
 import type { SettingsReader } from './runtime/settings.ts';
 
@@ -65,12 +75,12 @@ export interface CreateAppOptions {
    */
   readonly resolvePrincipal?: PrincipalResolver;
   /**
-   * Ownership lookup for the protected example route `GET /v1/events/{eventId}` (P5-09).
-   * P5-17 wires `serve.ts` to the ceremonies repository (migration 005 grants `events` SELECT
-   * to `app_api` with RLS); an app built without a lookup resolves every event to not-found.
-   * The actor is passed so the store can run the read inside its tenant context.
+   * The events core repository (P6-02), wired in `serve.ts` to PostgreSQL as `app_api`
+   * (RLS tenant context per transaction). `null`/omitted keeps the routes and the OpenAPI
+   * document mounted without a database: the guard's ownership lookup resolves every
+   * resource to not-found (404).
    */
-  readonly eventResource?: (eventId: string, actor: Actor) => Promise<ResourceRef | null>;
+  readonly events?: EventRepository | null;
   /**
    * The feature-flag client (P5-10), wired in `serve.ts` to `stack.flags` (provider backed
    * by `flag_versions` with a 15 s in-process cache). `null`/omitted means a flag check
@@ -84,6 +94,39 @@ export interface CreateAppOptions {
    * resolves every event to not-found (404), like the P5-09 example before its store landed.
    */
   readonly ceremonies?: CeremonyRepository | null;
+  /**
+   * The users module's own-profile repository (P6-01), wired in `serve.ts` to PostgreSQL as
+   * `app_api`. `null`/omitted keeps `GET`/`PATCH /v1/me` mounted in the OpenAPI document
+   * without a database; a guarded request then answers `503 DEPENDENCY_UNAVAILABLE`.
+   */
+  readonly users?: UserProfileRepository | null;
+  /**
+   * The customization module's repository (P6-04: the invitation draft, revisions, publish,
+   * unpublish), wired in `serve.ts` to PostgreSQL as `app_api` under migration 007's RLS and
+   * grants. `null`/omitted keeps the six studio routes and the OpenAPI document mounted
+   * without a database; a guarded request then answers `503 DEPENDENCY_UNAVAILABLE`.
+   */
+  readonly customization?: CustomizationRepository | null;
+  /**
+   * The guests module's repository (P6-05: manual guest CRUD, E.164 phone, dedupe, soft
+   * delete, per-guest ceremony ticks), wired in `serve.ts` to PostgreSQL as `app_api` under
+   * migration 008's RLS and grants. `null`/omitted keeps the seven guest routes and the
+   * OpenAPI document mounted without a database; a guarded request then answers
+   * `503 DEPENDENCY_UNAVAILABLE`.
+   */
+  readonly guests?: GuestsRepository | null;
+  /**
+   * The invitations module's links repository (P6-06: personal links, public link, resolver),
+   * wired in `serve.ts` to PostgreSQL as `app_api` under migration 009's RLS and grants.
+   * `null`/omitted keeps the seven link routes and the OpenAPI document mounted without a
+   * database; a request the guard lets through then answers `503 DEPENDENCY_UNAVAILABLE`.
+   */
+  readonly links?: LinksRepository | null;
+  /**
+   * The interim service credential for `/v1/internal/*` (P6-06; PHASE6-PLAN §6 G1): the value
+   * of `INTERNAL_SERVICE_TOKEN`. `null`/omitted → the internal routes answer 503 (fail closed).
+   */
+  readonly internalServiceToken?: string | null;
 }
 
 /** Cloudflare's published always-pass test sitekey (ENVIRONMENTS §1: test keys locally). */
@@ -159,6 +202,7 @@ export function createApp(options: CreateAppOptions = {}): OpenAPIHono<ApiEnv> {
     auth: options.auth ?? null,
     authRateLimit: options.authRateLimit ?? null,
     flags: options.flags ?? null,
+    users: options.users ?? null,
   };
 
   const app = new OpenAPIHono<ApiEnv>({
@@ -250,17 +294,195 @@ export function createApp(options: CreateAppOptions = {}): OpenAPIHono<ApiEnv> {
     });
   }
 
-  // P5-09 protected example: `GET /v1/events/{eventId}` (ENDPOINT_CATALOGUE_R1 §5). The
-  // ownership lookup is injected; a missing lookup resolves every event to not-found.
-  const eventResource = options.eventResource ?? (async () => null);
+  // P6-02: the events core (ENDPOINT_CATALOGUE_R1 §5 lines 94–105) — seven guarded routes.
+  // POST/GET on the collection are decided on the caller's personal workspace (`event:create`
+  // / `event:read`); every per-event route on the event row the repository loads under RLS
+  // (`event:read`, `event:update`, `event:archive`). The guard is the single enforcement
+  // point; the handlers never re-check.
+  const events = options.events ?? null;
+  const eventResourceLookup = (eventId: string, actor: Actor): Promise<ResourceRef | null> =>
+    events === null ? Promise.resolve(null) : events.loadEventResource(eventId, actor);
+  const workspaceResourceLookup = (actor: Actor): Promise<ResourceRef | null> =>
+    events === null ? Promise.resolve(null) : events.loadCreateWorkspaceResource(actor);
+
+  const eventsCollectionReadGuard = guard({
+    action: 'event:read',
+    resource: ({ actor }) => workspaceResourceLookup(actor),
+  });
+  const eventsCollectionCreateGuard = guard({
+    action: 'event:create',
+    resource: ({ actor }) => workspaceResourceLookup(actor),
+  });
+  v1.use('/events', async (c, next) => {
+    if (c.req.path !== '/v1/events') {
+      await next();
+      return;
+    }
+    if (c.req.method === 'GET') return eventsCollectionReadGuard(c, next);
+    if (c.req.method === 'POST') return eventsCollectionCreateGuard(c, next);
+    await next();
+  });
+
+  const eventReadGuard = guard({
+    action: 'event:read',
+    resource: ({ c, actor }) => eventResourceLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const eventUpdateGuard = guard({
+    action: 'event:update',
+    resource: ({ c, actor }) => eventResourceLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const eventArchiveGuard = guard({
+    action: 'event:archive',
+    resource: ({ c, actor }) => eventResourceLookup(c.req.param('eventId') ?? '', actor),
+  });
+  v1.use('/events/:eventId', async (c, next) => {
+    if (c.req.method === 'GET') return eventReadGuard(c, next);
+    if (c.req.method === 'PATCH') return eventUpdateGuard(c, next);
+    await next();
+  });
+  v1.use('/events/:eventId/archive', eventArchiveGuard);
+  v1.use('/events/:eventId/link-lifetime', eventReadGuard);
+  v1.use('/events/:eventId/calendar.ics', eventReadGuard);
+  registerEventRoutes(v1, { repository: events, clock });
+
+  // P6-04: the studio backend — the invitation draft, revisions, publish and unpublish
+  // (ENDPOINT_CATALOGUE_R1 §6 lines 111–116). The resource each action is decided on is the
+  // parent event (the events module's ownership lookup: workspace owner on their own event);
+  // `invitation:read` / `invitation:edit` / `invitation:publish` / `invitation:unpublish` are
+  // the customization module's four actions. The entitlement check publish needs is internal
+  // (`entitlement:check` in the entitlements service inside the publish transaction).
+  const customization = options.customization ?? null;
+  const invitationReadGuard = guard({
+    action: 'invitation:read',
+    resource: ({ c, actor }) => eventResourceLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const invitationEditGuard = guard({
+    action: 'invitation:edit',
+    resource: ({ c, actor }) => eventResourceLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const invitationPublishGuard = guard({
+    action: 'invitation:publish',
+    resource: ({ c, actor }) => eventResourceLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const invitationUnpublishGuard = guard({
+    action: 'invitation:unpublish',
+    resource: ({ c, actor }) => eventResourceLookup(c.req.param('eventId') ?? '', actor),
+  });
+  v1.use('/events/:eventId/invitation/draft', async (c, next) => {
+    if (c.req.method === 'GET') return invitationReadGuard(c, next);
+    if (c.req.method === 'PUT') return invitationEditGuard(c, next);
+    await next();
+  });
+  v1.use('/events/:eventId/invitation/revisions', invitationReadGuard);
+  v1.use('/events/:eventId/invitation/revisions/:revisionId/restore', invitationEditGuard);
+  v1.use('/events/:eventId/invitation/publish', invitationPublishGuard);
+  v1.use('/events/:eventId/invitation/unpublish', invitationUnpublishGuard);
+  registerInvitationRoutes(v1, { repository: customization });
+
+  // P6-05: the guests core — manual guest CRUD, soft delete, per-guest ceremony ticks
+  // (ENDPOINT_CATALOGUE_R1 §7 lines 125–131). Every action is decided on the parent event
+  // (the guests repository's ownership lookup under RLS); a guest id that is not in the
+  // event answers 404 from the repository. The path checks keep each guard exact: the
+  // `/guests` middleware must not catch `/guests/{guestId}` or `/guests:bulk-delete`, and
+  // the `/guests/{guestId}` middleware must not catch `/guests/{guestId}/ceremonies`.
+  const GUEST_COLLECTION_PATH = /^\/v1\/events\/[^/]+\/guests$/;
+  const GUEST_ITEM_PATH = /^\/v1\/events\/[^/]+\/guests\/[^/]+$/;
+  const guests = options.guests ?? null;
+  const guestEventLookup = (eventId: string, actor: Actor): Promise<ResourceRef | null> =>
+    guests === null ? Promise.resolve(null) : guests.loadEventResource(eventId, actor);
+  const guestReadGuard = guard({
+    action: 'guest:read',
+    resource: ({ c, actor }) => guestEventLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const guestCreateGuard = guard({
+    action: 'guest:create',
+    resource: ({ c, actor }) => guestEventLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const guestUpdateGuard = guard({
+    action: 'guest:update',
+    resource: ({ c, actor }) => guestEventLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const guestDeleteGuard = guard({
+    action: 'guest:delete',
+    resource: ({ c, actor }) => guestEventLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const guestCeremonyGuard = guard({
+    action: 'guest:ceremony.set',
+    resource: ({ c, actor }) => guestEventLookup(c.req.param('eventId') ?? '', actor),
+  });
+  v1.use('/events/:eventId/guests', async (c, next) => {
+    if (!GUEST_COLLECTION_PATH.test(c.req.path)) {
+      await next();
+      return;
+    }
+    if (c.req.method === 'GET') return guestReadGuard(c, next);
+    if (c.req.method === 'POST') return guestCreateGuard(c, next);
+    await next();
+  });
+  v1.use('/events/:eventId/guests/:guestId', async (c, next) => {
+    if (!GUEST_ITEM_PATH.test(c.req.path)) {
+      await next();
+      return;
+    }
+    if (c.req.method === 'PATCH') return guestUpdateGuard(c, next);
+    if (c.req.method === 'DELETE') return guestDeleteGuard(c, next);
+    await next();
+  });
+  v1.use('/events/:eventId/guests/:guestId/ceremonies', guestCeremonyGuard);
+  v1.use('/events/:eventId/guests:bulk-delete', guestDeleteGuard);
+  v1.use('/events/:eventId/guests:set-ceremonies', guestCeremonyGuard);
+  registerGuestRoutes(v1, { repository: guests });
+
+  // P6-06: the invitations module's links (ENDPOINT_CATALOGUE_R1 §9 lines 153–158, §10 line
+  // 171). The six host routes are decided on the parent event (the links repository's
+  // ownership lookup under RLS): `link:generate` / `link:read` / `link:revoke` /
+  // `link:regenerate` / `public_link:read` / `public_link:update` — owner on own event only.
+  // The internal resolver is gated by the service guard: interim bearer credential
+  // (`INTERNAL_SERVICE_TOKEN`, G1 seam), `system` actor, `can()` → `link.resolve`.
+  const links = options.links ?? null;
+  const linkEventLookup = (eventId: string, actor: Actor): Promise<ResourceRef | null> =>
+    links === null ? Promise.resolve(null) : links.loadEventResource(eventId, actor);
+  const linkGenerateGuard = guard({
+    action: 'link:generate',
+    resource: ({ c, actor }) => linkEventLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const linkReadGuard = guard({
+    action: 'link:read',
+    resource: ({ c, actor }) => linkEventLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const linkRevokeGuard = guard({
+    action: 'link:revoke',
+    resource: ({ c, actor }) => linkEventLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const linkRegenerateGuard = guard({
+    action: 'link:regenerate',
+    resource: ({ c, actor }) => linkEventLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const publicLinkReadGuard = guard({
+    action: 'public_link:read',
+    resource: ({ c, actor }) => linkEventLookup(c.req.param('eventId') ?? '', actor),
+  });
+  const publicLinkUpdateGuard = guard({
+    action: 'public_link:update',
+    resource: ({ c, actor }) => linkEventLookup(c.req.param('eventId') ?? '', actor),
+  });
+  v1.use('/events/:eventId/links:generate', linkGenerateGuard);
+  v1.use('/events/:eventId/guests/:guestId/link', linkReadGuard);
+  v1.use('/events/:eventId/guests/:guestId/link/revoke', linkRevokeGuard);
+  v1.use('/events/:eventId/guests/:guestId/link/regenerate', linkRegenerateGuard);
+  v1.use('/events/:eventId/public-link', async (c, next) => {
+    if (c.req.method === 'GET') return publicLinkReadGuard(c, next);
+    if (c.req.method === 'PUT') return publicLinkUpdateGuard(c, next);
+    await next();
+  });
   v1.use(
-    '/events/:eventId',
-    guard({
-      action: 'event:read',
-      resource: ({ c, actor }) => eventResource(c.req.param('eventId') ?? '', actor),
-    }),
+    '/internal/links/:token/resolve',
+    createServiceGuard(
+      { clock, logger, serviceToken: options.internalServiceToken ?? null },
+      { action: 'link.resolve', job: 'service:link.resolve' },
+    ),
   );
-  registerEventReadExampleRoutes(v1);
+  registerLinkRoutes(v1, { repository: links });
 
   // P5-17 "Hello module": the event's functions (ceremonies) — three guarded operations.
   // The parent event is the resource the policy decides on; the ownership lookup is the
@@ -298,6 +520,24 @@ export function createApp(options: CreateAppOptions = {}): OpenAPIHono<ApiEnv> {
     await next();
   });
   registerCeremonyRoutes(v1, { repository: ceremonies });
+
+  // P6-01: `GET`/`PATCH /v1/me` — the caller's own profile (ENDPOINT_CATALOGUE_R1 §2;
+  // FR-USER-01). Both are self-only (`user:read` / `user:update`): the guard's default
+  // resource is the caller's own session, so the decision is made on the actor's own
+  // account. The path check keeps this exact: a future `/me/...` sub-route (orders,
+  // exports, ...) gets its own policy row instead of inheriting these.
+  const meReadGuard = guard({ action: 'user:read' });
+  const meUpdateGuard = guard({ action: 'user:update' });
+  v1.use('/me', async (c, next) => {
+    if (c.req.path !== '/v1/me') {
+      await next();
+      return;
+    }
+    if (c.req.method === 'GET') return meReadGuard(c, next);
+    if (c.req.method === 'PATCH') return meUpdateGuard(c, next);
+    await next();
+  });
+  registerMeRoutes(v1, { repository: deps.users });
   app.route('/v1', v1);
 
   registerErrorHandling(app, { logger, newRequestId });

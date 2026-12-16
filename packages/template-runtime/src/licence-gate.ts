@@ -1,8 +1,4 @@
-import {
-  NOT_LICENCE_CLEAN_NOTE,
-  type LicenceState,
-  type TemplatePackage,
-} from './contract.ts';
+import { NOT_LICENCE_CLEAN_NOTE, type LicenceState, type TemplatePackage } from './contract.ts';
 
 /**
  * Licence gate — the publish-gate hook (TPL-ENGINE-5; OD-35; OD-29; L-6; FR-REN-12).

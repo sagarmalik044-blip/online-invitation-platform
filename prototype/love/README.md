@@ -152,8 +152,8 @@ WhatsApp-support claim is made (COPY-1).
   (every section Δ0, docs 12,472 / 14,695). Switched-language heights @1440: hi max Δ 6.4 %, mr 7.4 %,
   gu 7.9 %, bn 6.4 %, te 6.4 % — all within ±8 %; **ta** runs longer (+8.8 % doc; 8 text-heavy
   sections 10–18 % above English at the same font size — long agglutinative words wrap more lines;
-  recorded in Known gaps, not hidden). Console 0; no horizontal overflow in any of the 7 languages at
-  1440 / 1280 / 1024 / 390.
+  recorded in Known gaps with the accepted exception (AUDIT-3 AUD3-05), not hidden). Console 0; no
+  horizontal overflow in any of the 7 languages at 1440 / 1280 / 1024 / 390.
 
 ## The invitation page — removed (OD-32)
 
@@ -314,6 +314,13 @@ for hi/mr/gu/bn (te: customise +11.2 %, gifts +8.8 %; ta +15–28.9 %, the same 
   dictionary is +8.8 % on the whole page (LOVE-10 measurement) and the six new sections run +15 % to
   +28.9 % above English at the same font size (longer script words wrap more lines); te customise
   +11.2 % and gifts +8.8 %; hi/mr/gu/bn new sections stay within ±6.4 %. Recorded, not hidden.
+  **Accepted exception (ih-chief, 2026-12-16 · AUDIT-3 AUD3-05):** the ±8 % height bar measures
+  the **English** page against the reference mirror; Tamil is translated copy, not a mirror
+  measurement, so no check and no tolerance is changed. The Tamil gap at 1440 — whole page +8.8 %,
+  8 text-heavy sections 10–18 % above English at the same font size (LOVE-10), the six LOVE-11
+  sections +15–28.9 % — is accepted as a documented known-gap exception for script-length
+  languages. A Tamil typography improvement (line-height / letter-spacing / font-size tuning) is
+  optional and no card is opened now; if typography work is taken up later it can include it.
 - **Gallery tiles are sample illustrations, not event photos:** the six tiles reuse the six existing
   sticker files under OD-29 (no new art, the 52-file manifest is unchanged) on tinted grounds, each
   with a "Preview" watermark, a like heart with no count and the "Sample images." note — the section

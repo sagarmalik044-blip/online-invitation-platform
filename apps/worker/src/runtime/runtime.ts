@@ -5,9 +5,11 @@ import {
   createFlagProvider,
   createFlagVersionStore,
   createIdGenerator,
+  createSecretBox,
   fromPgPool,
+  parseTokenKeyRing,
 } from '@inv/core';
-import type { Clock, FlagClient, IdGenerator, SqlPool } from '@inv/core';
+import type { Clock, FlagClient, IdGenerator, SecretBox, SqlPool } from '@inv/core';
 import { Pool } from 'pg';
 import type { ScheduleDeclaration, WorkerConfig } from '../config/worker-config.ts';
 import { loadWorkerConfig } from '../config/worker-config.ts';
@@ -273,6 +275,12 @@ export function loadRuntimeEnvironment(source: Record<string, string | undefined
   analyticsDatabaseUrl: string | undefined;
   metricsPort: number;
   config: WorkerConfig;
+  /**
+   * The token key ring (P6-06, ADR-002 §1) built from TOKEN_ENCRYPTION_KEYS +
+   * TOKEN_ENCRYPTION_ACTIVE_KID, or null when neither is configured. Exactly one of the two
+   * set, or a malformed ring, fails the boot (fail closed) — the same rule as the API.
+   */
+  tokenSecretBox: SecretBox | null;
 } {
   const env = parseEnv(source);
   if (env.DATABASE_URL === undefined) {
@@ -281,11 +289,23 @@ export function loadRuntimeEnvironment(source: Record<string, string | undefined
   if (env.VALKEY_URL === undefined) {
     throw new TypeError('VALKEY_URL is required (ENVIRONMENTS §4: fail closed)');
   }
+  const keys = env.TOKEN_ENCRYPTION_KEYS;
+  const activeKid = env.TOKEN_ENCRYPTION_ACTIVE_KID;
+  if ((keys === undefined) !== (activeKid === undefined)) {
+    throw new TypeError(
+      'TOKEN_ENCRYPTION_KEYS and TOKEN_ENCRYPTION_ACTIVE_KID must be set together',
+    );
+  }
+  const tokenSecretBox =
+    keys === undefined || activeKid === undefined
+      ? null
+      : createSecretBox(parseTokenKeyRing({ keysJson: keys, activeKid }));
   return {
     databaseUrl: env.DATABASE_URL,
     valkeyUrl: env.VALKEY_URL,
     analyticsDatabaseUrl: env.ANALYTICS_DATABASE_URL,
     metricsPort: env.WORKER_METRICS_PORT,
     config: loadWorkerConfig(),
+    tokenSecretBox,
   };
 }

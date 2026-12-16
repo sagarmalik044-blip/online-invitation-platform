@@ -197,3 +197,38 @@ packs, plus poppler `pdftoppm` 24.04.0) are in `tests/spikes/ocr/DOWNLOADS.md` r
 the deployment-image install is documented in `docs/ai/IMPORT-EXTRACT.md` §5.
 `pnpm license:check` sees only allowlisted licences for #28–#31.
 
+**P6-05 (2026-12-16, card `t_22d7ac9a`)** adds `libphonenumber-js@1.13.18` as a direct
+dependency of `@inv/api` (`pnpm --filter @inv/api add --save-exact --offline
+libphonenumber-js@1.13.18`) for the guest E.164 normalisation (`apps/api/src/modules/guests/phone.ts`;
+ADR-011 §2). It is the **same version already row 28** (same integrity
+`sha512-2Llz3WJHYERXg0S23G9oSK2FX2eVDwjJlNiCaujI7CPedP44tFfChBv6f63hzuHQJnkIXoMOxQZ0M+XmEKjc3Q==`,
+same Defender-scanned `libphonenumber-js@1.13.18` directory) — no new package was downloaded.
+
+---
+
+## AUD3-FIX-A — OCR tools for the CI unit job (2026-12-16, card `t_d1f99678`)
+
+AUD3-03: on a clean checkout the EXT-1 import-extract tests (`packages/core/src/modules/
+import-extract/accuracy.test.ts`, `crash-safety.test.ts`) failed with `tessdata_best directory
+not found` because the OCR tools the EXT-1 numbers were measured with are not in git (correctly —
+they are binaries; `tests/spikes/ocr/.gitignore`). The `unit` job in `.github/workflows/ci.yml`
+now installs the same measured tools before running the tests, and `tooling/ocr-tools/setup.mjs`
+downloads + SHA-256-verifies the 7 `tessdata_best` packs from a pinned commit. The 7 packs are
+the same files already recorded in `tests/spikes/ocr/DOWNLOADS.md` rows 2–8 (licence Apache-2.0:
+"All data in the repository are licensed under the Apache-2.0 License" in the tessdata_best
+README; Defender directory scan "found no threats", exit 0).
+
+| # | Artifact | Version | Source | Integrity (SHA-256) | Licence (read from the download) | Defender scan | Local path / purpose |
+|---|---|---|---|---|---|---|---|
+| 32 | Tesseract OCR source tarball | 5.4.0 (`refs/tags/5.4.0`) | `https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.4.0.tar.gz` | `30ceffd9b86780f01cbf4eaf9b7fc59abddfcbaf5bbd52f9a633c6528cb183fd` (1,900,009 B; `sha256sum -c` OK on Windows + WSL) | **Apache-2.0** — `tesseract-5.4.0/LICENSE`, "Apache License / Version 2.0, January 2004" | `MpCmdRun -Scan -ScanType 3 -File` on the `.tar.gz` → "found no threats.", exit 0 | built + installed to `/usr/local/bin/tesseract` by the CI unit job (`cmake -DBUILD_TRAINING_TOOLS=OFF`); recipe run in WSL2 Ubuntu 26.04 → `tesseract 5.4.0` (leptonica 1.86.0), 65 s on 16 cores |
+| 33 | `tessdata_best` 7 packs (`eng, hin, mar, guj, ben, tam, tel`) — pinned commit | tesseract-ocr/tessdata_best @ `e12c65a915945e4c28e237a9b52bc4a8f39a0cec` | `https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/<lang>.traineddata` | same 7 SHA-256 pins as `tests/spikes/ocr/DOWNLOADS.md` rows 2–8 (`eng 8280aed0…`, `hin bd2e65a2…`, `mar 79940545…`, `guj 8cbb1d13…`, `ben 1cd01292…`, `tam 4b9ce859…`, `tel 81b0a1cf…`); re-downloaded from the pinned commit by `setup.mjs` → all 7 match (75,417,019 B with `configs/tsv`) | **Apache-2.0** — tessdata_best README (same as rows 2–8) | same directory scan as rows 2–8 ("found no threats", exit 0); the pinned-commit download is SHA-256-verified by `setup.mjs` | `tests/spikes/ocr/tools/tessdata_best/` (default `--dest`); downloaded by `node tooling/ocr-tools/setup.mjs` in the CI unit job and in a clean-snapshot proof |
+| 34 | `configs/tsv` | written by `setup.mjs` | content `tessedit_create_tsv 1\n` (22 B) — copied from the Tesseract 5.4.0 tree because `--tessdata-dir` replaces the config search path | `59d079bb75d8b3d7c839a3564580cb559e362c93a9d70f234e421c0c3e767e04` | Apache-2.0 (part of #32) | n/a (22-byte text file) | `<dest>/configs/tsv` — required for Tesseract `tsv` output |
+
+Notes:
+
+- poppler `pdftoppm` is installed from the Ubuntu archive (`apt-get install poppler-utils`) in the
+  same CI step; it is a subprocess binary, not vendored (licence note in `docs/ai/IMPORT-EXTRACT.md` §5).
+- `setup.mjs` is idempotent (keeps a file whose SHA-256 matches) and fails closed (exit 1, no
+  overwrite) on a hash mismatch.
+
+

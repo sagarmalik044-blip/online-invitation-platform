@@ -37,7 +37,7 @@ import type {
   ExtractionResult,
   ExtractionSummary,
 } from './contracts.ts';
-import { ExtractionInputSchema, ExtractionResultSchema } from './contracts.ts';
+import { ExtractionResultSchema, extractionInputSchema } from './contracts.ts';
 import {
   engineUnavailable,
   payloadTooLarge,
@@ -56,11 +56,7 @@ import type {
   PoolSnapshot,
   ScaleSignal,
 } from './ocr-pool.ts';
-import {
-  createOcrPool,
-  createTesseractWorkerFactory,
-  describeScaleRule,
-} from './ocr-pool.ts';
+import { createOcrPool, createTesseractWorkerFactory, describeScaleRule } from './ocr-pool.ts';
 import { extractTextLayerPage, openPdf, rasterisePdfPage } from './pdf.ts';
 
 export type DetectedKind = 'pdf' | 'png' | 'jpeg';
@@ -268,10 +264,7 @@ async function* runDocument(
             performance.now() + config.timeouts.pdfTextLayerMs,
           );
           const page = await withDeadline(opened.doc.getPage(pageNumber), textDeadline);
-          const textPage = await withDeadline(
-            extractTextLayerPage(page, config),
-            textDeadline,
-          );
+          const textPage = await withDeadline(extractTextLayerPage(page, config), textDeadline);
           if (textPage.chars >= config.pdf.textLayer.minCharsPerPage) {
             textLayerPages += 1;
             pages.push({
@@ -335,7 +328,12 @@ async function* runDocument(
       lineIndex += 1;
       const fields = parseLine(line.text, config, rules);
       if (fields === null) continue;
-      candidates.push({ page: pageLines.page, lineIndex: currentIndex, lineConf: line.conf, fields });
+      candidates.push({
+        page: pageLines.page,
+        lineIndex: currentIndex,
+        lineConf: line.conf,
+        fields,
+      });
       candidateRows += 1;
       if (fields.phoneE164 !== null) validPhones += 1;
       if (pageLines.source === 'ocr') {
@@ -431,6 +429,7 @@ export function createImportExtractService(
 ): ImportExtractService {
   const config = resolveExtractionConfig(overrides);
   const rules = compileRules(config);
+  const inputSchema = extractionInputSchema(config.caps);
 
   let pool: OcrPool | null = null;
   let runner: OcrRunner;
@@ -442,12 +441,16 @@ export function createImportExtractService(
       warmup: config.pool.warmup,
       ocrJobMs: config.timeouts.ocrJobMs,
       workerStartMs: config.timeouts.workerStartMs,
+      envAllowList: config.subprocess.envAllowList,
+      errorMessageMaxChars: config.ocr.errorMessageMaxChars,
     });
     pool = createOcrPool({
       size: config.pool.size,
       maxQueue: config.pool.maxQueue,
       acquireTimeoutMs: config.timeouts.poolAcquireMs,
       jobTimeoutMs: config.timeouts.ocrJobMs,
+      recentSampleCap: config.pool.recentSampleCap,
+      replacementRetry: config.pool.replacement,
       autoscale: config.pool.autoscale,
       factory,
       ...(options.metrics === undefined ? {} : { metrics: options.metrics }),
@@ -476,7 +479,7 @@ export function createImportExtractService(
   async function* extractStream(
     input: ExtractionInput,
   ): AsyncGenerator<ExtractStreamEvent, void, void> {
-    const parsed = ExtractionInputSchema.safeParse(input);
+    const parsed = inputSchema.safeParse(input);
     if (!parsed.success) {
       throw validationFailed('The extraction input is invalid.', {
         fields: parsed.error.issues.map((issue) => issue.path.join('.')),

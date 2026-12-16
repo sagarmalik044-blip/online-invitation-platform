@@ -28,10 +28,7 @@ export function payloadTooLarge(message: string, details?: Record<string, unknow
   });
 }
 
-export function unsupportedMediaType(
-  message: string,
-  details?: Record<string, unknown>,
-): AppError {
+export function unsupportedMediaType(message: string, details?: Record<string, unknown>): AppError {
   return new AppError('UNSUPPORTED_MEDIA_TYPE', {
     message,
     ...(details === undefined ? {} : { details }),

@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "0",
+  "templateId": "taptopromise-midnight-royale",
+  "couple": {
+    "bride": {
+      "name": "Layla"
+    },
+    "groom": {
+      "name": "Omar"
+    }
+  },
+  "event": {
+    "title": "Layla & Omar — Midnight Royale",
+    "date": {
+      "local": "2027-04-17T20:00",
+      "timeZone": "Asia/Dubai"
+    }
+  },
+  "venue": {
+    "name": "The Onyx Ballroom",
+    "address": "Sheikh Zayed Road, Dubai, UAE",
+    "mapsUrl": "https://maps.google.com/?q=Sheikh+Zayed+Road,+Dubai"
+  },
+  "functions": [
+    {
+      "id": "katb",
+      "name": "Katb al-Kitab",
+      "kind": "katb",
+      "startsAt": {
+        "local": "2027-04-15T18:00",
+        "timeZone": "Asia/Dubai"
+      },
+      "venue": {
+        "name": "The Family Majlis",
+        "address": "Al Wasl Road, Dubai"
+      },
+      "dressCode": "Close family only"
+    },
+    {
+      "id": "ceremony",
+      "name": "Ceremony",
+      "kind": "ceremony",
+      "startsAt": {
+        "local": "2027-04-17T20:00",
+        "timeZone": "Asia/Dubai"
+      },
+      "venue": {
+        "name": "The Onyx Ballroom",
+        "address": "Sheikh Zayed Road, Dubai",
+        "mapsUrl": "https://maps.google.com/?q=Sheikh+Zayed+Road,+Dubai"
+      },
+      "dressCode": "Formal"
+    },
+    {
+      "id": "reception",
+      "name": "Reception",
+      "kind": "reception",
+      "startsAt": {
+        "local": "2027-04-17T22:00",
+        "timeZone": "Asia/Dubai"
+      },
+      "venue": {
+        "name": "The Sky Terrace",
+        "address": "Sheikh Zayed Road, Dubai"
+      },
+      "dressCode": "Formal"
+    },
+    {
+      "id": "brunch",
+      "name": "Brunch",
+      "kind": "brunch",
+      "startsAt": {
+        "local": "2027-04-18T12:30",
+        "timeZone": "Asia/Dubai"
+      },
+      "venue": {
+        "name": "The Sky Terrace",
+        "address": "Sheikh Zayed Road, Dubai"
+      },
+      "dressCode": "Casual elegant"
+    }
+  ],
+  "gallery": [
+    {
+      "assetId": "hero-couple-art",
+      "alt": "The couple beneath the chandeliers"
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Wedding Coordinator",
+      "role": "Events by Rania",
+      "phone": "00000 00004"
+    }
+  ],
+  "variation": "midnight",
+  "sections": {
+    "hidden": []
+  },
+  "music": {
+    "source": "none"
+  }
+}

@@ -4,8 +4,11 @@
  *
  * On this card the setting store is this module's default config file plus the
  * `overrides` a caller (P6-23, the import wiring) passes in from admin settings later.
- * The algorithm never reads the wall clock, never reads the environment and never
- * mutates a config object: `resolveExtractionConfig()` returns a fresh, validated copy.
+ * The algorithm never reads the wall clock, never reads configuration from the
+ * environment and never mutates a config object: `resolveExtractionConfig()` returns a
+ * fresh, validated copy. (The only environment use is the narrow allow-list in
+ * `subprocess.envAllowList`, used for the OCR worker process and forwarded to the external
+ * OCR/PDF subprocesses — see `env.ts`.)
  */
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -36,13 +39,12 @@ export const ExtractionConfigSchema = z.object({
     maxBytes: z.number().int().positive(),
     maxPages: z.number().int().positive(),
     maxRows: z.number().int().positive(),
+    filenameMaxLength: z.number().int().positive(),
+    contentTypeMaxLength: z.number().int().positive(),
   }),
   formats: z.object({
     allowedExtensions: CsvStringList,
-    extensionKinds: z.record(
-      z.string().min(1),
-      z.enum(['pdf', 'png', 'jpeg']),
-    ),
+    extensionKinds: z.record(z.string().min(1), z.enum(['pdf', 'png', 'jpeg'])),
     signaturesHex: z.object({
       pdf: z.string().min(2),
       png: z.string().min(2),
@@ -67,6 +69,7 @@ export const ExtractionConfigSchema = z.object({
       bin: z.string().min(1),
       dpi: z.number().int().positive(),
       format: z.literal('png'),
+      maxBufferBytes: z.number().int().positive(),
     }),
   }),
   ocr: z.object({
@@ -77,7 +80,12 @@ export const ExtractionConfigSchema = z.object({
     ompThreadLimit: z.number().int().min(0),
     extraArgs: z.array(z.string()),
     maxStdoutBytes: z.number().int().positive(),
+    errorMessageMaxChars: z.number().int().positive(),
     inputErrorPattern: z.string().min(1),
+  }),
+  subprocess: z.object({
+    /** Environment variables used for the OCR worker process and its OCR/rasteriser children. */
+    envAllowList: z.array(z.string().min(1)),
   }),
   geometry: z.object({
     defaultLineHeightPx: z.number().positive(),
@@ -125,10 +133,15 @@ export const ExtractionConfigSchema = z.object({
   pool: z.object({
     size: z.number().int().positive(),
     maxQueue: z.number().int().nonnegative(),
+    recentSampleCap: z.number().int().positive(),
     warmup: z.object({
       enabled: z.boolean(),
       width: z.number().int().positive(),
       height: z.number().int().positive(),
+    }),
+    replacement: z.object({
+      initialRetryMs: z.number().int().positive(),
+      maxRetryMs: z.number().int().positive(),
     }),
     autoscale: z.object({
       saturationHighWatermark: z.number().min(0).max(1),

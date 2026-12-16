@@ -3,7 +3,9 @@
   "caps": {
     "maxBytes": 15728640,
     "maxPages": 20,
-    "maxRows": 5000
+    "maxRows": 5000,
+    "filenameMaxLength": 255,
+    "contentTypeMaxLength": 120
   },
   "formats": {
     "allowedExtensions": [".pdf", ".png", ".jpg", ".jpeg"],
@@ -36,7 +38,8 @@
     "raster": {
       "bin": "pdftoppm",
       "dpi": 150,
-      "format": "png"
+      "format": "png",
+      "maxBufferBytes": 4194304
     }
   },
   "ocr": {
@@ -47,7 +50,26 @@
     "ompThreadLimit": 1,
     "extraArgs": [],
     "maxStdoutBytes": 33554432,
+    "errorMessageMaxChars": 400,
     "inputErrorPattern": "Error during processing|cannot read input file|Unsupported|Leptonica Error|libpng error|JPEG datastream|Premature end|Error in pixRead"
+  },
+  "subprocess": {
+    "envAllowList": [
+      "PATH",
+      "SystemRoot",
+      "TEMP",
+      "TMP",
+      "TMPDIR",
+      "HOME",
+      "LANG",
+      "LC_ALL",
+      "LD_LIBRARY_PATH",
+      "TESSDATA_PREFIX",
+      "XDG_CONFIG_HOME",
+      "XDG_CACHE_HOME",
+      "FONTCONFIG_PATH",
+      "FONTCONFIG_FILE"
+    ]
   },
   "geometry": {
     "defaultLineHeightPx": 20,
@@ -122,10 +144,15 @@
   "pool": {
     "size": 4,
     "maxQueue": 64,
+    "recentSampleCap": 200,
     "warmup": {
       "enabled": true,
       "width": 64,
       "height": 32
+    },
+    "replacement": {
+      "initialRetryMs": 250,
+      "maxRetryMs": 5000
     },
     "autoscale": {
       "saturationHighWatermark": 0.8,

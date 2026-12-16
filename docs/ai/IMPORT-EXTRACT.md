@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Card | `t_65ba3a22` (EXT-1), owner `ih-ai`, 2026-12-15 |
+| Card | `t_65ba3a22` (EXT-1), owner `ih-ai`, 2026-12-15 · hardened by `t_7813e682` (AUD3-FIX-C2, 2026-12-16 — closes AUD3-07 #1–#4) |
 | Decisions | **OD-34** (no-AI first, required-field accuracy, 98 % gate, traceable) · **OD-37** (instant host result, no queue UI, no other tenant's data) · ADR-011 §2/§4 · ADR-004 module boundary |
 | Module | `packages/core/src/modules/import-extract/` (public surface `index.ts`; exported from `@inv/core`) |
 | Golden set | `tests/golden/import-extract/` (6 synthetic samples + `.gt.json` ground truth) |
@@ -35,7 +35,13 @@ input {buffer (PDF|PNG|JPEG), filename, contentType?}
   sources/flags, caps, timeouts, geometry factors, header words, persons bounds, handwritten
   thresholds, pool size/queue/autoscale policy are all data. `resolveExtractionConfig` deep-merges
   admin-shaped overrides and freezes the result; `compileRules` fails closed on a bad regex.
-  No `process.env` read in the module (`pnpm config:check` stays clean); the P6-23 wiring passes
+  **Environment:** configuration is never read from the environment (`pnpm config:check` sees
+  0 keyed `process.env` reads in the module). The OCR worker process is forked with only the
+  variables allow-listed in `subprocess.envAllowList` (PATH, SystemRoot, TEMP/TMP/TMPDIR,
+  HOME, locale, LD_LIBRARY_PATH, XDG_*, fontconfig, TESSDATA_PREFIX); the Tesseract
+  subprocess it spawns gets the same allow-list plus `OMP_THREAD_LIMIT` (from
+  `ocr.ompThreadLimit`), and `pdftoppm` gets the allow-list — none of the three receives
+  the API's `DATABASE_URL`/`AUTH_SECRET`/`VALKEY_URL` (AUD3-07 #1); the P6-23 wiring passes
   the binary/tessdata paths and admin settings as overrides.
 - **Pure module boundary (ADR-004):** `index.ts` is the only public surface; `contracts.ts`
   (zod), `events.ts` (publishes none; names `ai.extraction_completed` / `ai.extraction_failed`
@@ -52,6 +58,10 @@ input {buffer (PDF|PNG|JPEG), filename, contentType?}
   forked during `warmup()`; each runs one tiny warm-up OCR pass so the Tesseract binary and
   tessdata packs are in the OS page cache before the first host request. (The Tesseract CLI
   has no daemon mode; the kept-warm unit is the worker process that owns the call.)
+  **Warm-up fails closed** (AUD3-07 #2): a missing binary or missing tessdata pack makes the
+  worker answer `ready ok:false`; `warmup()` — and an unwarmed first request — rejects with
+  retryable `DEPENDENCY_UNAVAILABLE` (`details.reason = 'worker_init_failed'`) instead of
+  booting a misconfigured deployment silently.
 - **Synchronous request-scoped call**: `service.extractInstant(input)` returns all rows in one
   request; the host never sees a queue, a position or another tenant's data.
 - **Streaming**: `service.extractStream(input)` is an `AsyncIterable` of
@@ -61,21 +71,28 @@ input {buffer (PDF|PNG|JPEG), filename, contentType?}
   over-cap → `PAYLOAD_TOO_LARGE` (413).
 - **Hard timeout per request**: `timeouts.requestMs` (30 s default) → `DEPENDENCY_UNAVAILABLE`
   with HTTP 504 (retryable). Per OCR job `timeouts.ocrJobMs` (15 s) kills the slot's worker,
-  replaces it and fails the job with 504. Acquire wait `timeouts.poolAcquireMs` (5 s) and a full
-  queue (`pool.maxQueue`, 64) fail fast with `RATE_LIMITED` (429, retryable,
-  `retryAfterSeconds`) — clean retryable error, never a hang, no queue UI in any error path.
+  replaces it and fails the job with 504; a failed slot replacement is retried with exponential
+  backoff (`pool.replacement`, 250 ms → 5 s default) and re-attempted on the next request, so
+  pool capacity never shrinks permanently; `poolSnapshot()` reports `deadSlots` /
+  `replacementFailures` and the pool emits `import_extract_pool_dead_slots` /
+  `import_extract_pool_slot_replacement_failures` metrics (AUD3-07 #3). Acquire wait
+  `timeouts.poolAcquireMs` (5 s) and a full queue (`pool.maxQueue`, 64) fail fast with
+  `RATE_LIMITED` (429, retryable, `retryAfterSeconds`) — clean retryable error, never a hang,
+  no queue UI in any error path.
 - **Idempotent retry**: same bytes + config → identical rows and summary (tested on the OCR
   sample c).
 - **Tenant isolation**: every request has its own temp dir (`mkdtemp`), deadline, dedupe set
   and row buffer; workers receive only a job id + image path and keep nothing after the call.
   Tested with 16 concurrent requests whose markers/phones are disjoint — no row of request A
   appears in B, and a later request sees none of the earlier ones.
-- **Auto-scale hook**: `poolSnapshot()` (`size, inFlight, available, queueDepth, saturation,
-  completed, failed, rejected, pressureEvents, waitMsP50/P95, jobMsP50/P95`), metrics through
-  the kernel `MetricsSink` (`POOL_METRICS`: `import_extract_pool_saturation`,
-  `import_extract_pool_queue_depth`, `import_extract_pool_in_flight`, `import_extract_pool_size`,
-  `import_extract_pool_wait_ms`, `import_extract_ocr_job_ms`, counters `…_completed/failed/
-  rejected`, `import_extract_pool_scale_signal`), and `onScaleSignal` + `evaluateScaleRule`:
+- **Auto-scale hook**: `poolSnapshot()` (`size, inFlight, available, deadSlots, queueDepth,
+  saturation, completed, failed, rejected, pressureEvents, replacementFailures,
+  waitMsP50/P95, jobMsP50/P95`), metrics through the kernel `MetricsSink` (`POOL_METRICS`:
+  `import_extract_pool_saturation`, `import_extract_pool_queue_depth`,
+  `import_extract_pool_in_flight`, `import_extract_pool_available`, `import_extract_pool_size`,
+  `import_extract_pool_dead_slots`, `import_extract_pool_wait_ms`, `import_extract_ocr_job_ms`,
+  counters `…_completed/failed/rejected`, `import_extract_pool_slot_replacement_failures`,
+  `import_extract_pool_scale_signal`), and `onScaleSignal` + `evaluateScaleRule`:
 
   1. pressure = `saturation >= saturationHighWatermark` (0.8) OR `queueDepth > 0`;
   2. after `pressureSamplesToSignal` (8) pressure samples, outside `signalCooldownMs` (10 s):
@@ -88,7 +105,7 @@ input {buffer (PDF|PNG|JPEG), filename, contentType?}
 
 ## 3. OD-34 golden-set gate (test output)
 
-Command: `pnpm --dir packages/core test` (13 files, 99 tests, ~13 s) — `accuracy.test.ts` runs
+Command: `pnpm --dir packages/core test` (14 files, 111 tests, ~15–20 s) — `accuracy.test.ts` runs
 the real pipeline (pdf.js text layer, `pdftoppm`, Tesseract 5.4.0 + `tessdata_best`) over
 `tests/golden/import-extract/` (6 synthetic samples, 12 rows each).
 
@@ -108,8 +125,14 @@ the real pipeline (pdf.js text layer, `pdftoppm`, Tesseract 5.4.0 + `tessdata_be
   result), the worker stays healthy and the next real request (sample d) succeeds with 12/12
   valid phones.
 - `pool.test.ts` covers bounded concurrency, 429 overload fail-fast, 504 job timeout with
-  worker replacement, autoscale signals (add_slot / add_node), metrics and isolation;
-  `service.test.ts` covers instant isolation/idempotency/streaming/timeout/validation.
+  worker replacement, failed-replacement retry/backoff, dead-slot re-attempt on the next
+  request (also while a replacement attempt is in flight), a dead worker counted in
+  `deadSlots`, autoscale signals (add_slot / add_node), metrics and isolation;
+  `service.test.ts` covers instant isolation/idempotency/streaming/timeout/validation, the
+  handwritten flag and warmup fail-closed (missing OCR binary); `accuracy.test.ts` also
+  proves warmup fail-closed on a missing tessdata directory; `env.test.ts` proves only
+  allow-listed variables reach a child process — including a forked OCR worker process
+  (`workerForkOptions`).
 
 ## 4. Load / capacity proof (OD-37) — real numbers on this machine
 
@@ -199,6 +222,31 @@ RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils c
 
 Dependency record rows appended to `tooling/DOWNLOADS.md` (§ "EXT-1 import-extract").
 
+### Test + CI tool setup (AUD3-FIX-A / AUD3-03)
+
+A clean checkout has no OCR binaries and no `tessdata_best`, so `accuracy.test.ts` and
+`crash-safety.test.ts` failed on a fresh clone (`tessdata_best directory not found`). The CI
+`unit` job now installs the measured tools before the tests and `tooling/ocr-tools/setup.mjs`
+provisions the pinned tessdata:
+
+- `node tooling/ocr-tools/setup.mjs` — downloads the 7 `tessdata_best` packs from
+  tesseract-ocr/tessdata_best @ `e12c65a915945e4c28e237a9b52bc4a8f39a0cec` into
+  `tests/spikes/ocr/tools/tessdata_best` (or `--dest <dir>`), verifies every SHA-256 pin and
+  writes `configs/tsv`; idempotent, fail-closed on a hash mismatch; `--check` verifies only.
+  Pins are recorded in `tooling/DOWNLOADS.md` § "AUD3-FIX-A — OCR tools for the CI unit job"
+  (rows 32–34).
+- CI `unit` job: `apt-get install poppler-utils` + Tesseract 5.4.0 built from the pinned source
+  tarball into `/usr/local/bin/tesseract`, then `node tooling/ocr-tools/setup.mjs`, then
+  `pnpm test:unit` and the turbo test step.
+- Local fresh checkout: `node tooling/ocr-tools/setup.mjs`, then `pnpm --dir packages/core test`
+  (Tesseract 5.4.0 + `pdftoppm` installed, as for the deployment image).
+- `test-support.ts` resolves the tools from fixed paths (no env read): tesseract
+  `C:/Program Files/Tesseract-OCR/tesseract.exe` → `/usr/bin/tesseract` →
+  `/usr/local/bin/tesseract`; tessdata `tests/spikes/ocr/tools/tessdata_best` →
+  `C:/Program Files/Tesseract-OCR/tessdata_best` → `/usr/share/tesseract-ocr/tessdata_best`;
+  pdftoppm `C:/Program Files/MiKTeX/miktex/bin/x64/pdftoppm.exe` → `/usr/bin/pdftoppm` →
+  `/usr/local/bin/pdftoppm`.
+
 ## 6. Hook exposed for P6-23 (guest import wiring)
 
 No `apps/api` route, no DB schema, no guest module was touched (as the card requires). P6-23
@@ -222,16 +270,17 @@ publishes `ai.extraction_completed` / `ai.extraction_failed` (names exported as
 `IMPORT_EXTRACT_EVENT_NAMES`), enforces its own policy/quota/flags, and passes the admin
 settings (caps, timeouts, OCR languages, binary paths, pool policy) as config overrides (R-1).
 
-## 7. Gates (2026-12-15)
+## 7. Gates (2026-12-15; re-run 2026-12-16 after AUD3-FIX-C2 hardening, round 2)
 
 | Gate | Result |
 |---|---|
-| `pnpm boundary` | **PASS** — no dependency violations found (183 modules, 577 deps) |
-| `pnpm config:check` | **PASS** — env reads declared, registry/seed agree, no literal user-facing string (0 env reads in module) |
-| `python -I tools/xref_check.py` | **PASS, 0 errors** (after fixing 3 pre-existing link/path findings in the OCR-SPIKE-1 docs created by the previous ih-ai card; see card comment) |
-| `pnpm --dir packages/core test` | **PASS** — 13 files, 99 tests, ~13 s (includes real OCR accuracy + crash-safety) |
-| `pnpm turbo typecheck lint test --force` | **PASS** — 23/23 tasks successful, 0 cached (`@inv/core`: 13 test files, 99 tests, incl. real OCR accuracy + crash-safety; `.turbo` log 2026-12-15 19:5x) |
+| `pnpm boundary` | **PASS** — no dependency violations found (226 modules / 752 deps at this run; counts move with other cards in the shared checkout) |
+| `pnpm config:check` | **PASS** — env reads declared, registry/seed agree, no literal user-facing string (193 source files, **0 keyed env reads in module**) |
+| `python -I tools/xref_check.py` | **PASS — 0 errors** (2026-12-16 round-2 working tree) |
+| `pnpm --dir packages/core test` | **PASS** — 14 files, 111 tests, 14.81 s standalone (20.16 s inside turbo; includes real OCR accuracy + crash-safety + warmup fail-closed) |
+| `pnpm turbo typecheck lint test --force --concurrency=4 --filter=@inv/core` | **PASS** — 4/4 tasks successful, 0 cached, 25.1 s (2026-12-16 round 2). The unfiltered `pnpm turbo typecheck lint test --force --concurrency=4` aborts at 5/18 tasks on `@inv/contracts#test` alone (`src/events.test.ts:141`, 1 failed / 36 passed — an untracked test vs the uncommitted `templateId` change in `packages/contracts/src/schemas/events.ts`, foreign card P6-04, not this module) |
 | `pnpm license:check` | **PASS** — every licence on the allowlist (17 expressions, 648 packages); our packages are MIT / Apache-2.0 |
+| `prettier --check` on module + doc | **PASS** — all matched files use Prettier code style |
 
 ## 8. Honest limits
 
@@ -250,3 +299,17 @@ settings (caps, timeouts, OCR languages, binary paths, pool policy) as config ov
   spread. They are pasted as measured, not best-of.
 - `pdftoppm` (poppler) is GPL-2.0-or-later invoked as a separate executable; confirm the
   licence position for the deployment image before shipping it (noted in §5).
+- `pnpm config:check` matches keyed `process.env` reads only; it cannot see computed or
+  spread access. The module's only environment access is the config-driven allow-list in
+  `env.ts` / `ocr-worker.mjs` / `ocr-pool.ts` (`subprocess.envAllowList`), reviewed as
+  data — not a keyed read. A spread guard in `tooling/config-check` is a separate tooling
+  follow-up.
+- AUD3-FIX-C2 hardening (AUD3-07): #1 subprocess env narrowed to `subprocess.envAllowList`
+  (the forked OCR worker process itself, the Tesseract child plus `OMP_THREAD_LIMIT`, and
+  `pdftoppm`); #2 warm-up fails closed (`worker_init_failed`) on a missing binary or
+  tessdata dir; #3 failed slot replacement retried with backoff + re-attempted on the next
+  request (including while a replacement attempt is in flight), with `deadSlots` /
+  `replacementFailures` in the snapshot and metrics; #4 remaining literal caps moved into
+  config (`caps.filenameMaxLength`, `caps.contentTypeMaxLength`,
+  `pdf.raster.maxBufferBytes`, `ocr.errorMessageMaxChars`, `pool.recentSampleCap`,
+  `pool.replacement`).

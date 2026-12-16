@@ -19,6 +19,7 @@ adapters land in `src/jobs/<queue>/<job>.ts` with their module cards and registe
 | Shutdown | `src/runtime/runtime.ts` + host | stop schedulers/relay → stop intake → drain ≤ configured 30 s (CI_CD §7 step 4 budget: ≤ 60 s) |
 | Metrics | `src/runtime/metrics.ts`, `metrics-server.ts` | Prometheus text on `127.0.0.1:WORKER_METRICS_PORT/metrics` (default 9464) |
 | Feature flags | `@inv/core` `kernel/flags` wired in `src/runtime/runtime.ts` | OpenFeature-compatible provider over `flag_versions`, 15 s in-process cache; exposed as `runtime.flags` and `JobContext.flags`; failures counted in `worker_flag_evaluation_failed_total` and logged as `flags.evaluation_failed` |
+| Product jobs | `src/jobs/<queue>/<job>.ts`, registered in `src/jobs/index.ts` → `main.ts` | **`events.end-scheduler`** (P6-02): cron `*/15`, payload `{asOf}`, PUBLISHED → ENDED when the event's end anchor has passed, appending `event.ended` in the same transaction (`runJobIdempotent`, scope `job:events.events.end-scheduler`). Runs as `app_worker` (migration 006: `SELECT, UPDATE ON events`, `SELECT ON ceremonies`). **`invitations.publish-fanout`** (P6-04): trigger `invitation.version_published`; validates the outbox envelope + payload, reads the `invitation_versions` snapshot as `app_worker` under RLS (migration 007; `SELECT` only), checks it against the payload, then calls the shell-warm hook (P6-08's typed port; the default `NOOP_SHELL_WARM_HOOK` never fakes a warm), idempotent on the outbox event id (scope `job:invitations.invitations.publish-fanout`); a hook failure propagates and retries. Registers no other job; a catalogue job without a handler stays unregistered |
 
 ## Catalogue parity
 
@@ -109,8 +110,11 @@ the boot closed instead of writing product data into the analytics instance.
 2. **`LISTEN outbox_new` has no trigger.** Migration 001 creates no `NOTIFY outbox_new`
    trigger, so the listener is silent today and the 250 ms poll is the wake mechanism. The
    channel is wired so a future trigger speeds it up; correctness does not depend on it.
-3. **No product job handlers yet.** Module cards add them under `src/jobs/**`; until then the
-   boot log says `worker.skeleton_mode` and schedules wait for their handler.
+3. **Product job handlers arrive one by one.** Registered so far: **`events.end-scheduler`**
+   (P6-02, `src/jobs/events/end-scheduler.ts`) and **`invitations.publish-fanout`** (P6-04,
+   `src/jobs/invitations/publish-fanout.ts`); every other catalogue job stays unregistered
+   until its module card adds the adapter under `src/jobs/**`. Until then the boot log's
+   `worker_schedules_declared` / `worker_schedules_registered` counts show what is live.
 4. **Retry window wording.** Rows that say "up to ~6 h" cannot be produced by the declared
    base 2 s / cap 10 min / attempts: the maximum is ~1.5 h. The declared policy is implemented
    as written; the wording is flagged for ih-architect.

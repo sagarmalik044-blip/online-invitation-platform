@@ -7,8 +7,10 @@ claim without evidence behind it.
 ## 1. Board in one line
 
 **53 cards done · 1 running · 4 blocked (all superseded or parked by design, none failing) · the register carries
-open rows: LAUD-10, LAUD-11 and REQ-01..08 (older `prototype/web` rows remain open too; AUDIT-1's AUD1-01..07 and
-LAUD-01..09 are closed).** 27 of the 53 completed in the last 24 hours. Nothing committed yet — `main` is `dda6e18`
+open rows: REQ-01, REQ-06 and the TPL-COPY-1 review rows TPLC1-01..07 (older `prototype/web` rows remain open too;
+AUDIT-1's AUD1-01..07 and LAUD-01..11 are closed; REQ-02..05, REQ-07 and REQ-08 closed — LAUD-10/REQ-04 by
+HYGIENE-1 `t_650fdf69`, LAUD-11/REQ-05 by DOC-1b `t_8aeaaf54`, REQ-02/03 by COPY-1 `t_75f17a03`, REQ-07/08 by
+CODE-1 `t_5b67700c`).** 27 of the 53 completed in the last 24 hours. Nothing committed yet — `main` is `dda6e18`
 plus the working tree (see §5, risk 1).
 
 Conformance state (independent requirements audit, read-only): `docs/orchestration/REQUIREMENTS-MATRIX-2026-12-14.md` — 148 requirement rows: 47 MET · 21 PARTLY MET · 7 NOT MET · 73 NOT YET DUE; its gaps are the register's REQ-01..08 rows.
@@ -50,7 +52,8 @@ Conformance state (independent requirements audit, read-only): `docs/orchestrati
 - **AUDIT-1** (backend): 7/7 gates green; fresh-DB migrations; negative controls reproduced; 6 spot-checks confirmed;
   findings 3 S2 + 4 S3 → **AUD1-01 fixed (FIX-AUD1-01), AUD1-02 ruled accepted (test window; bound unchanged),
   AUD1-04 fixed (FIX-AUD1-04), S3 fixed (FIX-AUD1-DOCS)**.
-- **AUDIT-2 / 2b** (prototype): LAUD-01..08 closed by AUDIT-2b; AUDIT-2c done — LAUD-09 closed by FIX-LAUD-09 (F10 aligned to OD-31 + LOVE-9); **LAUD-10 and LAUD-11 remain open**.
+- **AUDIT-2 / 2b** (prototype): LAUD-01..08 closed by AUDIT-2b; AUDIT-2c done — LAUD-09 closed by FIX-LAUD-09 (F10 aligned to OD-31 + LOVE-9); LAUD-10 closed by HYGIENE-1 `t_650fdf69` (MANIFEST kept out of `dist/`, 404 on preview); LAUD-11 closed by DOC-1b `t_8aeaaf54` (README/ASSETS → eight families; residual `src/main.tsx:4` comment still says "nine").
+- **Review gate (from 2026-12-15)**: `docs/orchestration/REVIEW-GATE-RULES-2026-12-15.md` — no card is done without the ih-quality gate (APPROVED review); the owner-ordered AUDIT-3 (`t_84c93b1d`, `docs/orchestration/AUDIT-3-REVIEW-GAP-2026-12-15.md`) audited the review-gap cards and routed the fix cards (AUD3-01..09).
 
 ## 3. Running now
 - **P5-17 "Hello module"** (ih-api): the Phase 5 exit slice — contract → policy → repo → migration 005 → tests → every

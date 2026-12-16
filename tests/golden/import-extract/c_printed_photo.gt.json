@@ -3,19 +3,10 @@
   "file": "c_printed_photo.jpg",
   "kind": "printed_paper_photo_angle",
   "synthetic": true,
-  "required_fields": [
-    "name",
-    "phone"
-  ],
-  "optional_fields": [
-    "persons"
-  ],
+  "required_fields": ["name", "phone"],
+  "optional_fields": ["persons"],
   "language": "en",
-  "header_row": [
-    "Name",
-    "Phone",
-    "Persons"
-  ],
+  "header_row": ["Name", "Phone", "Persons"],
   "rows": [
     {
       "id": 1,

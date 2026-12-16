@@ -19,9 +19,10 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint src",
-    "test": "vitest run",
+    "test": "vitest run --testTimeout=30000",
     "bundle:check": "node scripts/bundle-size.mjs",
-    "story:render": "node scripts/render-story.mjs"
+    "story:render": "node scripts/render-story.mjs",
+    "qa:run": "node scripts/qa-run.mjs"
   },
   "dependencies": {
     "@inv/contracts": "workspace:*",

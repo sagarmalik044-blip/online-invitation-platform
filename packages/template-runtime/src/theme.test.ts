@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildLookCss,
   buildThemeCss,
   composeGuestView,
   geometrySchema,
@@ -85,7 +86,7 @@ describe('theme tokens v1 schema', () => {
     expect(themeSchema.safeParse(theme).success).toBe(false);
   });
 
-  it('accepts font pairs for all six scripts and rejects an empty script entry', () => {
+  it('accepts font pairs for all six scripts and requires both display and body in a script entry', () => {
     const theme = JSON.parse(JSON.stringify(fixtureTheme())) as Json;
     const fonts = theme['fonts'] as Json;
     const scripts: Json = {};
@@ -96,6 +97,12 @@ describe('theme tokens v1 schema', () => {
     expect(themeSchema.safeParse(theme).success).toBe(true);
 
     scripts['devanagari'] = {};
+    expect(themeSchema.safeParse(theme).success).toBe(false);
+    // TPL-ENGINE-2R F4: a body-only or display-only entry would fall back to the Latin base
+    // face for the missing role, so both faces are required.
+    scripts['devanagari'] = { body: 'Sans Face' };
+    expect(themeSchema.safeParse(theme).success).toBe(false);
+    scripts['devanagari'] = { display: 'Serif Face' };
     expect(themeSchema.safeParse(theme).success).toBe(false);
     scripts['devanagari'] = { body: 'Bad; } body{display:none' };
     expect(themeSchema.safeParse(theme).success).toBe(false);
@@ -278,5 +285,74 @@ describe('theme tokens render as CSS custom properties (R-1)', () => {
     const css = buildThemeCss(payload.theme);
     expect(css).toContain('--ih-max-width:50rem');
     expect(css).toContain('--ih-motion-reveal-ms:777ms');
+  });
+
+  it('emits every preset delay and easing token, and collapses delays under reduced motion (TPL-ENGINE-2R F3)', () => {
+    const draft = loadFixturePackageJson();
+    const manifest = draft['manifest'] as Json;
+    const motion = (manifest['theme'] as Json)['motion'] as Json;
+    const reveal = (motion['presets'] as Json)['reveal'] as Json;
+    reveal['delayMs'] = 300;
+    reveal['easing'] = 'linear';
+    const parsed = parseTemplatePackage(draft);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    const { content, guests } = loadFixture();
+    const payload = composeGuestView({
+      template: parsed.value,
+      content,
+      guest: guests['guestAllSections']!,
+    });
+    const css = buildThemeCss(payload.theme);
+    expect(css).toContain('--ih-motion-reveal-ms:450ms');
+    expect(css).toContain('--ih-motion-reveal-delay:300ms');
+    expect(css).toContain('--ih-motion-reveal-easing:linear');
+    // Presets without their own delay/easing fall back to 0ms and the theme easing.
+    expect(css).toContain('--ih-motion-cover-delay:0ms');
+    expect(css).toContain('--ih-motion-cover-easing:cubic-bezier(0.4, 0, 0.2, 1)');
+
+    // Reduced motion collapses the delay to 0ms alongside the duration.
+    const mediaStart = css.indexOf('@media (prefers-reduced-motion: reduce)');
+    const mediaBlock = css.slice(mediaStart, css.indexOf('.ih-inv[data-tier="static"]'));
+    expect(mediaStart).toBeGreaterThan(-1);
+    expect(mediaBlock).toContain('--ih-motion-reveal-ms:0ms');
+    expect(mediaBlock).toContain('--ih-motion-reveal-delay:0ms');
+    expect(mediaBlock).not.toContain('--ih-motion-reveal-delay:300ms');
+  });
+
+  it('base sections are static and only the gate cover and royal hero looks animate (TPL-ENGINE-2R F2)', () => {
+    const { template, content, guests } = loadFixture();
+    const payload = composeGuestView({
+      template,
+      content,
+      guest: guests['guestAllSections']!,
+    });
+
+    // A look-less page has no @keyframes; its only `animation:` declarations are the
+    // reduced-motion blocks' `animation:none!important` switches.
+    const plainCss = buildThemeCss(payload.theme);
+    expect(plainCss).not.toContain('@keyframes');
+    expect(plainCss).not.toMatch(/animation:(?!none!important)/);
+
+    // The two registered looks that animate use our own keyframes; the other four looks and
+    // every base section stay static (registry reduced-motion notes say so).
+    const gateAndRoyal = buildLookCss(['cover:gate', 'hero:royal']);
+    expect(gateAndRoyal).toContain('@keyframes ih-gate-dust');
+    expect(gateAndRoyal).toContain('@keyframes ih-royal-fall');
+    for (const key of ['cover:keyhole', 'cover:deco', 'hero:keyhole', 'hero:deco']) {
+      const lookCss = buildLookCss([key]);
+      expect(lookCss, key).not.toContain('@keyframes');
+      expect(lookCss, key).not.toMatch(/animation:(?!none!important)/);
+    }
+
+    // Look CSS is appended after the reduced-motion media block; the `!important` in that
+    // block still wins over the look's normal `animation:` declaration.
+    const fullCss = buildThemeCss(payload.theme, ['cover:gate', 'hero:royal']);
+    const mediaStart = fullCss.indexOf('@media (prefers-reduced-motion: reduce)');
+    const mediaBlock = fullCss.slice(mediaStart, fullCss.indexOf('.ih-inv[data-tier="static"]'));
+    expect(mediaBlock).toContain(
+      '.ih-inv,.ih-inv *{animation:none!important;transition:none!important}',
+    );
   });
 });

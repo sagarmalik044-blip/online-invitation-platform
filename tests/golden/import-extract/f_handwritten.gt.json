@@ -3,19 +3,10 @@
   "file": "f_handwritten.jpg",
   "kind": "handwritten_note_photo",
   "synthetic": true,
-  "required_fields": [
-    "name",
-    "phone"
-  ],
-  "optional_fields": [
-    "persons"
-  ],
+  "required_fields": ["name", "phone"],
+  "optional_fields": ["persons"],
   "language": "en",
-  "header_row": [
-    "Name",
-    "Phone",
-    "Persons"
-  ],
+  "header_row": ["Name", "Phone", "Persons"],
   "rows": [
     {
       "id": 1,

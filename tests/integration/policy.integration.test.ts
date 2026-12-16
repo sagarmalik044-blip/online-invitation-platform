@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { createApp } from '@inv/api';
-import { errorEnvelopeSchema, eventReadExampleResponseSchema } from '@inv/contracts';
+import { errorEnvelopeSchema, eventDetailSchema } from '@inv/contracts';
 import { SystemClock, idOf, type ResourceRef } from '@inv/core';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserPrincipalResolver } from '../../apps/api/src/auth/principal.ts';
 import { createAuthServer, type AuthHandler } from '../../apps/api/src/auth/server.ts';
 import { createNullLogger } from '../../apps/api/src/http/logger.ts';
+import type { EventRepository } from '../../apps/api/src/modules/events/repository.ts';
 
 /**
  * P5-09 — the policy guard on the real stack.
@@ -40,6 +41,54 @@ let ownEventId = '';
 let otherTenantEventId = '';
 const eventResources = new Map<string, ResourceRef>();
 
+/**
+ * P6-02: the guard's ownership lookup + the GET detail body come from the events repository
+ * seam. This card's proof is the policy decision on fabricated resources (no event rows in
+ * the DB), so the lookup reads the same `eventResources` map as P5-09 did; the real
+ * PostgreSQL path is `events.integration.test.ts`.
+ */
+function eventRepository(): EventRepository {
+  const unreachable = async (): Promise<never> => {
+    throw new Error('not used by the policy integration test');
+  };
+  return {
+    loadCreateWorkspaceResource: async () => null,
+    loadEventResource: async (eventId) => eventResources.get(eventId) ?? null,
+    getEventDetail: async ({ eventId }) => {
+      const resource = eventResources.get(eventId);
+      if (resource === undefined) return null;
+      return {
+        event: {
+          eventId,
+          workspaceId: resource.workspaceId ?? idOf<'WorkspaceId'>(workspaceId),
+          ownerUserId: userId,
+          slug: 'policy-it-event',
+          title: 'Policy IT event',
+          type: 'wedding',
+          childEvent: false,
+          timezone: 'Asia/Kolkata',
+          startsAt: '2026-12-12T14:00:00.000Z',
+          endsAt: null,
+          status: 'DRAFT',
+          language: 'en',
+          lockVersion: 0,
+          createdAt: '2026-12-14T00:00:00.000Z',
+          updatedAt: '2026-12-14T00:00:00.000Z',
+          venue: null,
+          readiness: { items: [], ready: true },
+        },
+        etag: '"0"',
+      };
+    },
+    createEvent: unreachable,
+    listEvents: unreachable,
+    updateEvent: unreachable,
+    archiveEvent: unreachable,
+    getLinkLifetime: unreachable,
+    getCalendar: unreachable,
+  };
+}
+
 function buildApp() {
   return createApp({
     clock: new SystemClock(),
@@ -48,7 +97,7 @@ function buildApp() {
     probes: {},
     auth,
     resolvePrincipal: createUserPrincipalResolver(authPool),
-    eventResource: async (eventId) => eventResources.get(eventId) ?? null,
+    events: eventRepository(),
   });
 }
 
@@ -161,9 +210,8 @@ describe('P5-09 policy guard on the real stack (app_api, real session, RLS membe
     const res = await buildApp().request(`/v1/events/${ownEventId}`, { headers: { cookie } });
 
     expect(res.status).toBe(200);
-    expect(eventReadExampleResponseSchema.parse(await res.json())).toEqual({
-      eventId: ownEventId,
-    });
+    // P6-02: the events module replaced the P5-09 example body with the full event detail.
+    expect(eventDetailSchema.parse(await res.json()).eventId).toBe(ownEventId);
   });
 
   it('refuses another tenant’s event with 403 FORBIDDEN', async () => {

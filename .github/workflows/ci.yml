@@ -40,6 +40,9 @@ env:
   OSV_SCANNER_LINUX_SHA256: 'fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8'
   OASDIFF_VERSION: '1.42.0'
   OASDIFF_LINUX_SHA256: '38e86350eac8a1cb6e0dfe2e87b0fee04ebb44f552e2db693ce7284cbaed9462'
+  # AUD3-FIX-A (AUD3-03): measured OCR tool versions for the EXT-1 unit tests.
+  TESSERACT_VERSION: '5.4.0'
+  TESSERACT_SOURCE_SHA256: '30ceffd9b86780f01cbf4eaf9b7fc59abddfcbaf5bbd52f9a633c6528cb183fd'
   TURBO_TELEMETRY_DISABLED: '1'
   DO_NOT_TRACK: '1'
 
@@ -157,10 +160,20 @@ jobs:
   # `test:unit` vitest project is the unit layer P5-12 built.
   # LOCAL: executed here — `pnpm test:unit` 3 files / 6 tests pass; `pnpm turbo
   # test --force` 8/8 tasks.
+  # AUD3-FIX-A (AUD3-03): `packages/core/src/modules/import-extract/accuracy.test.ts` and
+  # `crash-safety.test.ts` run the REAL OCR pipeline and resolve Tesseract 5.4.0, `pdftoppm`
+  # and `tessdata_best` from `test-support.ts`; a clean runner has none of them. The steps
+  # below install the exact measured tools before the tests: poppler-utils + Tesseract
+  # 5.4.0 built from the pinned source tarball (sha256 verified), then the 7 tessdata_best
+  # packs downloaded + sha256-verified by `tooling/ocr-tools/setup.mjs`. Pins are recorded in
+  # tooling/DOWNLOADS.md ("AUD3-FIX-A — OCR tools for the unit job"). LOCAL validation: the
+  # Tesseract build recipe was run in WSL2 Ubuntu 26.04 (built 5.4.0 in 65 s on 16 cores)
+  # and setup.mjs fetched + verified all 7 packs from the pinned commit; the job itself has
+  # not been executed on GitHub from this machine.
   unit:
     needs: setup
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -178,6 +191,29 @@ jobs:
           path: .turbo
           key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
           restore-keys: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: OCR tools — poppler-utils + Tesseract ${{ env.TESSERACT_VERSION }} (pinned source)
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            poppler-utils build-essential cmake pkg-config \
+            libleptonica-dev libicu-dev libpango1.0-dev libcairo2-dev libfontconfig1-dev \
+            libpng-dev libjpeg-dev libtiff-dev zlib1g-dev libopenjp2-7-dev
+          curl -sSfL -o "tesseract-${TESSERACT_VERSION}.tar.gz" \
+            "https://github.com/tesseract-ocr/tesseract/archive/refs/tags/${TESSERACT_VERSION}.tar.gz"
+          echo "${TESSERACT_SOURCE_SHA256}  tesseract-${TESSERACT_VERSION}.tar.gz" | sha256sum -c -
+          tar -xzf "tesseract-${TESSERACT_VERSION}.tar.gz"
+          cmake -S "tesseract-${TESSERACT_VERSION}" -B tesseract-build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TRAINING_TOOLS=OFF \
+            -DCMAKE_INSTALL_PREFIX=/usr/local
+          cmake --build tesseract-build -j"$(nproc)"
+          sudo cmake --install tesseract-build
+          sudo ldconfig
+          tesseract --version
+          pdftoppm -v
+      - name: OCR tools — tessdata_best (pinned commit + sha256)
+        run: node tooling/ocr-tools/setup.mjs
       - name: unit project (vitest)
         run: pnpm test:unit
       - name: turbo test (affected packages; whole workspace when no base)

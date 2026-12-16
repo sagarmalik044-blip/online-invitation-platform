@@ -3,19 +3,10 @@
   "file": "e_hinglish_devanagari.png",
   "kind": "hinglish_devanagari_list",
   "synthetic": true,
-  "required_fields": [
-    "name",
-    "phone"
-  ],
-  "optional_fields": [
-    "persons"
-  ],
+  "required_fields": ["name", "phone"],
+  "optional_fields": ["persons"],
   "language": "hi-en",
-  "header_row": [
-    "नाम",
-    "फ़ोन",
-    "Persons"
-  ],
+  "header_row": ["नाम", "फ़ोन", "Persons"],
   "rows": [
     {
       "id": 1,

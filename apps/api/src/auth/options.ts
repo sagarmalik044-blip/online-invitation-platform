@@ -55,6 +55,15 @@ export interface AuthOptionsInput {
    * that forgot the wiring cannot hand out links nobody receives.
    */
   readonly mailer?: AuthMailer;
+  /**
+   * P6-01: called once after a new user row commits on sign-up (`databaseHooks.user.create.after`,
+   * after Better Auth's own transaction — verified in `@better-auth/core` `runWithTransaction`).
+   * `serve.ts` wires the tenants module's host provisioner here; the caller must catch its own
+   * errors (a sign-up failure must stay the generic 202, ADR-014 §4) — the first authenticated
+   * request provisions again, idempotently, if this call did not succeed. Omitted in tests and
+   * scripts that do not provision.
+   */
+  readonly onUserCreated?: (user: { readonly id: string }) => Promise<void>;
 }
 
 /** Path the auth handler answers on (ENDPOINT_CATALOGUE_R1 §1 keeps everything under /v1). */
@@ -168,6 +177,25 @@ export function buildAuthOptions(input: AuthOptionsInput): BetterAuthOptions {
       expiresIn: SESSION_IDLE_SECONDS,
       updateAge: SESSION_REFRESH_SECONDS,
     },
+    /**
+     * P6-01: host onboarding on sign-up. Better Auth runs `user.create.after` once the
+     * sign-up transaction has committed, so the provisioner (its own transaction, its own
+     * pool) sees the committed user row. Only the id is forwarded; the tenants module reads
+     * the row itself, so the hook does not depend on the library's field mapping.
+     */
+    ...(input.onUserCreated === undefined
+      ? {}
+      : {
+          databaseHooks: {
+            user: {
+              create: {
+                after: async (user: { id: string }): Promise<void> => {
+                  await input.onUserCreated?.({ id: user.id });
+                },
+              },
+            },
+          },
+        }),
     /**
      * Magic link (L-15; ENDPOINT_CATALOGUE_R1 §1). Registered only when a mailer exists: a
      * link nobody can deliver is worse than an endpoint that does not exist, and an

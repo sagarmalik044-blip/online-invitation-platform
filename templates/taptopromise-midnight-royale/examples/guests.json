@@ -1,0 +1,24 @@
+{
+  "guest-en": {
+    "firstName": "Sara Haddad",
+    "salutation": "Ms.",
+    "locale": "en",
+    "functionTicks": ["katb", "ceremony", "reception", "brunch"]
+  },
+  "guest-hi": {
+    "firstName": "Sara Haddad",
+    "salutation": "सुश्री",
+    "locale": "hi",
+    "functionTicks": ["katb", "ceremony", "reception", "brunch"]
+  },
+  "guest-ceremony-only": {
+    "firstName": "Karim Aziz",
+    "locale": "en",
+    "functionTicks": ["ceremony"]
+  },
+  "guest-zero": {
+    "firstName": "Noor Khalil",
+    "locale": "en",
+    "functionTicks": []
+  }
+}

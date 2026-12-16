@@ -42,6 +42,17 @@ export type {
   JobRuntimeDeps,
   RegisterJobOptions,
 } from './runtime/job-registry.ts';
+export {
+  eventsEndScheduler,
+  invitationsPublishFanout,
+  registerProductHandlers,
+} from './jobs/index.ts';
+export type { ProductJobOptions } from './jobs/index.ts';
+export { createLinksGenerateBulk } from './jobs/links/generate-bulk.ts';
+export { linksRecordOpen } from './jobs/links/record-open.ts';
+export { linksLifetimeTransition } from './jobs/links/lifetime-transition.ts';
+export { linksLifetimeRecompute } from './jobs/links/lifetime-recompute.ts';
+export { createTokensReencrypt } from './jobs/tokens/reencrypt.ts';
 export { createJsonLogger, createNullLogger } from './runtime/logger.ts';
 export type { Logger, LogFields, LogLevel } from './runtime/logger.ts';
 export { MetricsRegistry, WORKER_METRICS, sanitizeMetricName } from './runtime/metrics.ts';

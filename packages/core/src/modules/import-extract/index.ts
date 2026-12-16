@@ -13,11 +13,7 @@ export {
   resolveExtractionConfig,
 } from './config.ts';
 export type { DeepPartial, ExtractionConfig } from './config.ts';
-export {
-  describeScaleRule,
-  evaluateScaleRule,
-  POOL_METRICS,
-} from './ocr-pool.ts';
+export { describeScaleRule, evaluateScaleRule, POOL_METRICS } from './ocr-pool.ts';
 export type {
   AutoscalePolicy,
   OcrExecutionResult,

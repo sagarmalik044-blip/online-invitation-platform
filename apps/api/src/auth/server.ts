@@ -58,6 +58,11 @@ export interface AuthServerOptions {
   readonly defaultTenantId: string;
   /** Outbound-email seam for the magic link (P5-08b); omitted, the plugin is not mounted. */
   readonly mailer?: AuthMailer;
+  /**
+   * P6-01: sign-up provisioning callback (Better Auth `databaseHooks.user.create.after`),
+   * wired in `serve.ts` to the tenants module's host provisioner. Must not throw.
+   */
+  readonly onUserCreated?: (user: { readonly id: string }) => Promise<void>;
 }
 
 export function createAuthServer(options: AuthServerOptions): AuthHandler {
@@ -71,6 +76,7 @@ export function createAuthServer(options: AuthServerOptions): AuthHandler {
       trustedOrigins: options.trustedOrigins,
       defaultTenantId: options.defaultTenantId,
       ...(options.mailer === undefined ? {} : { mailer: options.mailer }),
+      ...(options.onUserCreated === undefined ? {} : { onUserCreated: options.onUserCreated }),
     }),
   );
 

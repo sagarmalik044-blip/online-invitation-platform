@@ -4,10 +4,12 @@ import {
   composeGuestView,
   type ComposeGuestViewInput,
   type ComposedSection,
+  type GuestAssetRef,
   type GuestViewPayload,
   type ResolvedTheme,
 } from './guest.ts';
-import { SECTION_LIBRARY, type SectionId } from './registry.ts';
+import { sectionDefinitionFor, type SectionId } from './registry.ts';
+import { buildLookCss, lookKeysOf, LOOK_COMPONENTS } from './looks.ts';
 import { SCRIPT_CODES } from './scripts.ts';
 import { localDateTimeToUtc, type LocalDateTime } from './time.ts';
 
@@ -30,6 +32,8 @@ import { localDateTimeToUtc, type LocalDateTime } from './time.ts';
  * `rel="noopener noreferrer nofollow ugc"`; axe 0 serious/critical is gated on the fixture.
  */
 
+const MOTION_PRESET_NAMES = ['cover', 'reveal', 'scroll', 'scratch'] as const;
+
 function escapeCssValue(value: string): string {
   // Theme values are contract-validated (hex colours, plain font-family lists); this is
   // belt-and-braces so a hand-built theme can never break out of the custom-property value.
@@ -39,13 +43,18 @@ function escapeCssValue(value: string): string {
 /**
  * CSS custom properties + neutral structural layout. Theme tokens v1 (palette roles, the
  * effective per-locale fonts plus every declared script font pair, geometry/spacing tokens
- * and motion presets) are emitted as custom properties; structural rules use only those
- * tokens — no colour, font or spacing literal in this function (R-1). The
- * `prefers-reduced-motion` media block and the `static` tier collapse every motion token to
- * the template's reduced-motion value (ADR-015 §6).
+ * and motion presets) are emitted as custom properties. Tokenised in the structural rules:
+ * every colour, font family, spacing-scale value, max-width and radius (R-1 — no colour,
+ * font or spacing-scale literal in this function). Renderer constants that are identical
+ * for every template and not theme tokens: heading/body type sizes, letter-spacing, the
+ * gallery grid minimum (`minmax(8rem,1fr)`), the gallery tile min-height/aspect-ratio,
+ * border widths and the focus outline (TPL-ENGINE-2R F5).
+ * The `prefers-reduced-motion` media block and the `static` tier collapse every motion token
+ * (durations and delays) to the template's reduced-motion value and turn every CSS animation
+ * and transition off (ADR-015 §6).
  */
-export function buildThemeCss(theme: ResolvedTheme): string {
-  const { palette, fonts, effectiveFonts, geometry, motion } = theme;
+export function buildThemeCss(theme: ResolvedTheme, lookKeys: readonly string[] = []): string {
+  const { palette, paletteExtra, fonts, effectiveFonts, geometry, motion } = theme;
   const scriptVars: string[] = [];
   for (const script of SCRIPT_CODES) {
     const entry = fonts.scripts?.[script];
@@ -55,6 +64,20 @@ export function buildThemeCss(theme: ResolvedTheme): string {
       `--ih-font-${script}-body:${escapeCssValue(entry.body ?? fonts.body)}`,
     );
   }
+  const extraVars = Object.entries(paletteExtra).map(
+    ([key, value]) => `--ih-x-${key}:${escapeCssValue(value)}`,
+  );
+  // Preset tokens (TPL-ENGINE-2R F3): each preset's duration, delay and easing are all
+  // emitted so a schema-accepted `delayMs`/`easing` is never silently ignored. A preset
+  // without its own `delayMs` gets 0ms; without its own `easing` it uses the theme easing.
+  const presetVars = MOTION_PRESET_NAMES.flatMap((name) => {
+    const preset = motion.presets[name];
+    return [
+      `--ih-motion-${name}-ms:${preset.durationMs}ms`,
+      `--ih-motion-${name}-delay:${preset.delayMs ?? 0}ms`,
+      `--ih-motion-${name}-easing:${escapeCssValue(preset.easing ?? motion.easing)}`,
+    ];
+  });
   const vars = [
     `--ih-color-ground:${escapeCssValue(palette.ground)}`,
     `--ih-color-surface:${escapeCssValue(palette.surface)}`,
@@ -63,8 +86,11 @@ export function buildThemeCss(theme: ResolvedTheme): string {
     `--ih-color-accent:${escapeCssValue(palette.accent)}`,
     `--ih-color-accent-ink:${escapeCssValue(palette.accentInk)}`,
     `--ih-color-border:${escapeCssValue(palette.border)}`,
+    ...extraVars,
     `--ih-font-display:${escapeCssValue(effectiveFonts.display)}`,
     `--ih-font-body:${escapeCssValue(effectiveFonts.body)}`,
+    `--ih-font-accent:${escapeCssValue(effectiveFonts.accent)}`,
+    `--ih-font-ui:${escapeCssValue(effectiveFonts.ui)}`,
     ...scriptVars,
     `--ih-max-width:${geometry.maxWidthRem}rem`,
     `--ih-space-xs:${geometry.spaceRem.xs}rem`,
@@ -79,23 +105,20 @@ export function buildThemeCss(theme: ResolvedTheme): string {
     `--ih-motion-duration-fast:${motion.durationsMs.fast}ms`,
     `--ih-motion-duration-base:${motion.durationsMs.base}ms`,
     `--ih-motion-duration-slow:${motion.durationsMs.slow}ms`,
-    `--ih-motion-cover-ms:${motion.presets.cover.durationMs}ms`,
-    `--ih-motion-reveal-ms:${motion.presets.reveal.durationMs}ms`,
-    `--ih-motion-scroll-ms:${motion.presets.scroll.durationMs}ms`,
-    `--ih-motion-scratch-ms:${motion.presets.scratch.durationMs}ms`,
+    ...presetVars,
   ].join(';');
   const rm = motion.reducedMotion.durationMs;
   const reducedVars = [
     `--ih-motion-duration-fast:${rm}ms`,
     `--ih-motion-duration-base:${rm}ms`,
     `--ih-motion-duration-slow:${rm}ms`,
-    `--ih-motion-cover-ms:${rm}ms`,
-    `--ih-motion-reveal-ms:${rm}ms`,
-    `--ih-motion-scroll-ms:${rm}ms`,
-    `--ih-motion-scratch-ms:${rm}ms`,
+    ...MOTION_PRESET_NAMES.flatMap((name) => [
+      `--ih-motion-${name}-ms:${rm}ms`,
+      `--ih-motion-${name}-delay:0ms`,
+    ]),
   ].join(';');
 
-  return (
+  const base =
     `.ih-inv{${vars};background:var(--ih-color-ground);color:var(--ih-color-ink);` +
     `font-family:var(--ih-font-body);line-height:1.6;max-width:var(--ih-max-width);margin:0 auto;padding:var(--ih-space-lg);overflow-wrap:anywhere}` +
     `.ih-inv h1,.ih-inv h2,.ih-inv h3{font-family:var(--ih-font-display);line-height:1.2;margin:0 0 var(--ih-space-sm)}` +
@@ -115,14 +138,32 @@ export function buildThemeCss(theme: ResolvedTheme): string {
     `.ih-inv figure{margin:0}` +
     `.ih-inv .ih-asset{display:block;min-height:6rem;border:1px solid var(--ih-color-border);` +
     `border-radius:var(--ih-radius-sm);background:var(--ih-color-surface)}` +
+    // Art layer (TPL-COPY-1): a template asset with a section role paints behind that
+    // section through a caller-resolved URL (`assetUrls[contentHash]`); without a URL the
+    // wrapper renders exactly as before. The scrim is the template's own ground token, so
+    // host text keeps its contrast token pair (no colour literal here — R-1).
+    `.ih-inv .ih-gallery-img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;` +
+    `border:1px solid var(--ih-color-border);border-radius:var(--ih-radius-sm)}` +
+    `.ih-inv .ih-section{position:relative}` +
+    // Art layer (TPL-COPY-1 round 2): a section's role image paints as a framed banner
+    // above the section's own content, never as a scrim behind text — the text stays on
+    // the template ground with its contrast token pair (owner review 2026-12-15: no
+    // text-over-photo unless the reference does it). Designed screens (registered looks)
+    // paint their own art parts inside the look component instead.
+    `.ih-inv .ih-section.ih-has-art{border-top:1px solid var(--ih-color-border);padding:var(--ih-space-lg) 0}` +
+    `.ih-inv .ih-section.ih-has-art>.ih-art{display:block;width:100%;height:auto;aspect-ratio:16/10;` +
+    `object-fit:cover;border:1px solid var(--ih-color-border);border-radius:var(--ih-radius-md);` +
+    `margin-bottom:var(--ih-space-md)}` +
+    `.ih-inv .ih-section.ih-has-art>header,.ih-inv .ih-section.ih-has-art>section,` +
+    `.ih-inv .ih-section.ih-has-art>footer{border-top:0;padding:0}` +
     `.ih-inv .ih-timeline{list-style:none;padding:0;margin:0}` +
     `.ih-inv .ih-family-group{margin:var(--ih-space-sm) 0}` +
     `.ih-inv a{color:var(--ih-color-accent);text-decoration:underline}` +
     `.ih-inv a:focus-visible{outline:2px solid var(--ih-color-accent);outline-offset:2px}` +
     `@media (prefers-reduced-motion: reduce){.ih-inv{${reducedVars}}.ih-inv,.ih-inv *{animation:none!important;transition:none!important}}` +
     `.ih-inv[data-tier="static"]{${reducedVars};animation:none!important;transition:none!important}` +
-    `.ih-inv[data-tier="static"] *{animation:none!important;transition:none!important}`
-  );
+    `.ih-inv[data-tier="static"] *{animation:none!important;transition:none!important}`;
+  return base + buildLookCss(lookKeys);
 }
 
 /** `{name}` / `{kind}` placeholders in template strings; unknown placeholders render empty. */
@@ -155,6 +196,8 @@ interface SectionProps {
   readonly payload: GuestViewPayload;
   readonly section: ComposedSection;
   readonly t: (key: string, vars?: Readonly<Record<string, string>>) => string;
+  /** contentHash → URL for the guest's assets (resolved by the caller; never fetched here). */
+  readonly assetUrls?: Readonly<Record<string, string>> | undefined;
 }
 
 function SectionTitle({ id, text }: { readonly id: string; readonly text: string }): ReactElement {
@@ -415,7 +458,7 @@ function VenueSection({ payload, t }: SectionProps): ReactElement {
   );
 }
 
-function GallerySection({ payload, t }: SectionProps): ReactElement {
+function GallerySection({ payload, t, assetUrls }: SectionProps): ReactElement {
   const gallery = payload.gallery ?? [];
   return h(
     'section',
@@ -424,22 +467,31 @@ function GallerySection({ payload, t }: SectionProps): ReactElement {
     h(
       'ul',
       { className: 'ih-gallery' },
-      ...gallery.map((image, index) =>
-        h(
+      ...gallery.map((image, index) => {
+        const asset = payload.assets.find((candidate) => candidate.id === image.assetId);
+        const url = asset !== undefined ? assetUrls?.[asset.contentHash] : undefined;
+        return h(
           'li',
           { key: `gallery-${index}` },
           h(
             'figure',
             { className: 'ih-gallery-item' },
-            h('span', {
-              role: 'img',
-              'aria-label': image.alt,
-              'data-asset-id': image.assetId,
-              className: 'ih-asset',
-            }),
+            url !== undefined
+              ? h('img', {
+                  className: 'ih-gallery-img',
+                  src: url,
+                  alt: image.alt,
+                  'data-asset-id': image.assetId,
+                })
+              : h('span', {
+                  role: 'img',
+                  'aria-label': image.alt,
+                  'data-asset-id': image.assetId,
+                  className: 'ih-asset',
+                }),
           ),
-        ),
-      ),
+        );
+      }),
     ),
   );
 }
@@ -534,16 +586,37 @@ const SECTION_COMPONENTS: Readonly<Record<SectionId, (props: SectionProps) => Re
   functionsEmpty: FunctionsEmptySection,
 };
 
+/** The one art asset a composed section may paint (role + ceremonyKind); none → no art. */
+function artAssetFor(
+  payload: GuestViewPayload,
+  section: ComposedSection,
+): GuestAssetRef | undefined {
+  return payload.assets.find(
+    (asset) =>
+      asset.role === section.id &&
+      (section.ceremonyKind === undefined
+        ? asset.ceremonyKind === undefined
+        : asset.ceremonyKind === section.ceremonyKind),
+  );
+}
+
 /** The composed page body for one guest. Exported for React consumers (studio, guest app). */
-export function InvitationView({ payload }: { readonly payload: GuestViewPayload }): ReactElement {
+export function InvitationView({
+  payload,
+  assetUrls,
+}: {
+  readonly payload: GuestViewPayload;
+  readonly assetUrls?: Readonly<Record<string, string>> | undefined;
+}): ReactElement {
   const t: SectionProps['t'] = (key, vars) => {
     const template = payload.strings[key] ?? key;
     return vars === undefined ? template : interpolate(template, vars);
   };
+  const hasLooks = payload.sections.some((section) => section.look !== undefined);
   return h(
     'main',
     {
-      className: 'ih-inv',
+      className: hasLooks ? 'ih-inv ih-inv-looks' : 'ih-inv',
       lang: payload.locale,
       dir: payload.direction,
       'data-template-id': payload.template.id,
@@ -555,24 +628,53 @@ export function InvitationView({ payload }: { readonly payload: GuestViewPayload
       'data-script': payload.theme.effectiveFonts.script ?? 'latin',
     },
     ...payload.sections.map((section) => {
-      const Component = SECTION_COMPONENTS[section.id];
-      const definition = SECTION_LIBRARY[section.id];
+      const definition = sectionDefinitionFor(section);
+      const lookKey = section.look !== undefined ? `${section.id}:${section.look}` : undefined;
+      const LookComponent = lookKey !== undefined ? LOOK_COMPONENTS[lookKey] : undefined;
+      const Component = LookComponent ?? SECTION_COMPONENTS[section.id];
+      // A registered look paints its own art parts from `payload.assets`; the generic
+      // single role image only applies to plain sections.
+      const art = LookComponent === undefined ? artAssetFor(payload, section) : undefined;
+      const artUrl = art !== undefined ? assetUrls?.[art.contentHash] : undefined;
+      const wrapperClasses = ['ih-section'];
+      if (artUrl !== undefined) wrapperClasses.push('ih-has-art');
+      if (LookComponent !== undefined) wrapperClasses.push('ih-section-look');
       return h(
         'div',
         {
           key: section.key,
-          className: 'ih-section',
+          className: wrapperClasses.join(' '),
           'data-section': section.id,
+          ...(section.look !== undefined ? { 'data-section-look': section.look } : {}),
           'data-section-version': String(section.version),
           'data-reduced-motion': definition.reducedMotion.mode,
         },
-        h(Component, { payload, section, t }),
+        ...(artUrl !== undefined
+          ? [
+              h('img', {
+                key: 'art',
+                className: 'ih-art',
+                src: artUrl,
+                alt: '',
+                'aria-hidden': 'true',
+              }),
+            ]
+          : []),
+        h(Component, {
+          payload,
+          section,
+          t,
+          ...(assetUrls !== undefined ? { assetUrls } : {}),
+        }),
       );
     }),
   );
 }
 
-export type InvitationProps = ComposeGuestViewInput;
+export interface InvitationProps extends ComposeGuestViewInput {
+  /** contentHash → URL for this guest's assets (storage/signed URLs are the caller's job). */
+  readonly assetUrls?: Readonly<Record<string, string>> | undefined;
+}
 
 /**
  * `<style>` (theme tokens) + `<main>` — the invitation page body as one React element.
@@ -589,7 +691,16 @@ export function Invitation(props: InvitationProps): ReactElement {
   return h(
     Fragment,
     null,
-    h('style', { key: 'theme', dangerouslySetInnerHTML: { __html: buildThemeCss(payload.theme) } }),
-    h(InvitationView, { key: 'invitation', payload }),
+    h('style', {
+      key: 'theme',
+      dangerouslySetInnerHTML: {
+        __html: buildThemeCss(payload.theme, lookKeysOf(payload.sections)),
+      },
+    }),
+    h(InvitationView, {
+      key: 'invitation',
+      payload,
+      ...(props.assetUrls !== undefined ? { assetUrls: props.assetUrls } : {}),
+    }),
   );
 }

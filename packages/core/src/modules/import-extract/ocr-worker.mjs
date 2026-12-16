@@ -3,9 +3,17 @@
 // Tesseract's CLI has no daemon mode, so "warm" means: the worker process is booted ahead
 // of the first request and runs one warm-up OCR pass on a tiny generated image, which
 // pulls the binary and the configured tessdata language packs into the OS page cache.
+// Warm-up failure is fatal for the slot (AUD3-07 #2): the worker answers `ready ok:false`
+// with the reason instead of letting a misconfigured deployment boot silently.
 // Each job then runs the configured tesseract binary on the image path and returns word
 // boxes parsed from its TSV output. No request data is cached here: a job's bytes live
 // only in its own stdout for the duration of the call.
+//
+// Environment (AUD3-07 #1): the worker process itself is forked with only the variables
+// listed in `workerConfig.envAllowList` (config `subprocess.envAllowList`) — never the API
+// process environment — and the tesseract child it spawns receives the same allow-list
+// plus `OMP_THREAD_LIMIT` (from config `ocr.ompThreadLimit`). Configuration is never read
+// from the environment.
 import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -49,9 +57,18 @@ function parseTsv(stdout) {
   return items;
 }
 
-function runTesseract(imagePath, timeoutMs) {
-  const env = { ...process.env };
+function childEnv() {
+  const env = {};
+  for (const key of workerConfig.envAllowList ?? []) {
+    const value = process.env[key];
+    if (typeof value === 'string') env[key] = value;
+  }
   if (workerConfig.ompThreadLimit > 0) env.OMP_THREAD_LIMIT = String(workerConfig.ompThreadLimit);
+  return env;
+}
+
+function runTesseract(imagePath, timeoutMs) {
+  const env = childEnv();
   return new Promise((resolve) => {
     const startedAt = performance.now();
     execFile(
@@ -66,9 +83,11 @@ function runTesseract(imagePath, timeoutMs) {
         }
         const err = error;
         const text = String(stderr ?? '');
-        const timedOut = err.killed === true || err.code === 'ETIMEDOUT' || err.signal === 'SIGTERM';
+        const timedOut =
+          err.killed === true || err.code === 'ETIMEDOUT' || err.signal === 'SIGTERM';
         const pattern = new RegExp(workerConfig.inputErrorPattern);
         const kind = !timedOut && pattern.test(text) ? 'invalid_input' : 'engine_error';
+        const fallback = typeof err.message === 'string' ? err.message : String(err.code ?? '');
         resolve({
           ok: false,
           wallMs,
@@ -76,7 +95,7 @@ function runTesseract(imagePath, timeoutMs) {
             kind,
             timedOut,
             exitCode: typeof err.code === 'number' ? err.code : null,
-            message: text.slice(0, 400),
+            message: (text || fallback).slice(0, workerConfig.errorMessageMaxChars),
           },
         });
       },
@@ -92,17 +111,28 @@ async function runWarmup(spec, timeoutMs) {
     const pixels = Buffer.alloc(width * height, 255);
     for (let y = 0; y < height; y += 1) {
       for (let x = 0; x < width; x += 1) {
-        const inBox = y >= height / 4 && y < (height * 3) / 4 && x >= width / 8 && x < (width * 3) / 4;
+        const inBox =
+          y >= height / 4 && y < (height * 3) / 4 && x >= width / 8 && x < (width * 3) / 4;
         if (inBox && (x + y) % 2 === 0) pixels[y * width + x] = 0;
       }
     }
     const imagePath = path.join(dir, 'warmup.pgm');
     await writeFile(imagePath, Buffer.concat([header, pixels]));
     const result = await runTesseract(imagePath, timeoutMs);
-    return result.ok ? result.wallMs : null;
+    return result.ok
+      ? { ok: true, wallMs: result.wallMs }
+      : { ok: false, wallMs: null, error: result.error };
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+}
+
+function warmupErrorText(error) {
+  if (error.timedOut) return 'warm-up OCR pass timed out';
+  const parts = [`warm-up OCR pass failed (${error.kind})`];
+  if (error.exitCode !== null) parts.push(`exit ${error.exitCode}`);
+  if (error.message) parts.push(error.message);
+  return parts.join(': ');
 }
 
 process.on('message', (message) => {
@@ -110,17 +140,38 @@ process.on('message', (message) => {
   if (message.type === 'init') {
     workerConfig = message.config;
     const warmup = message.warmup;
-    const respond = (warmupMs) => {
+    const respond = (payload) => {
       if (typeof process.send === 'function') {
-        process.send({ type: 'ready', ok: true, warmupMs });
+        process.send({
+          type: 'ready',
+          ok: payload.ok,
+          warmupMs: payload.warmupMs ?? null,
+          ...(payload.error === undefined ? {} : { error: payload.error }),
+        });
       }
     };
     if (warmup && warmup.enabled) {
       runWarmup(warmup, message.timeoutMs)
-        .then((warmupMs) => respond(warmupMs))
-        .catch(() => respond(null));
+        .then((outcome) => {
+          if (outcome.ok) {
+            respond({ ok: true, warmupMs: outcome.wallMs });
+          } else {
+            respond({
+              ok: false,
+              warmupMs: outcome.wallMs,
+              error: warmupErrorText(outcome.error),
+            });
+          }
+        })
+        .catch((error) => {
+          respond({
+            ok: false,
+            warmupMs: null,
+            error: `warm-up error: ${error instanceof Error ? error.message : String(error)}`,
+          });
+        });
     } else {
-      respond(null);
+      respond({ ok: true, warmupMs: null });
     }
     return;
   }

@@ -1,6 +1,7 @@
 import type { ErrorEnvelope } from '@inv/contracts';
 import { AppError, toAppError } from '@inv/core';
 import type { Context } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { ZodError } from 'zod';
 import { asDependencyError } from '../runtime/db-errors.ts';
@@ -34,6 +35,29 @@ export function validationAppError(error: ZodError): AppError {
   });
 }
 
+/**
+ * Hono reports request-body parse failures as `HTTPException`s, not `AppError`s:
+ * `@hono/zod-validator` throws `HTTPException(400)` when `c.req.json()` cannot parse the
+ * body, and `@hono/zod-openapi`'s media-type gate throws `HTTPException(415)` when the body
+ * carries no `application/json` content type (or no content type at all). Left unmapped they
+ * fell through `toAppError` to `500 INTERNAL` — a client mistake reported as a server fault
+ * (P6-01R §D4). Map the three request-shape statuses onto the registry codes they are; any
+ * other `HTTPException` stays `INTERNAL` rather than guessing a code.
+ */
+function asRequestShapeError(error: unknown): AppError | undefined {
+  if (!(error instanceof HTTPException)) return undefined;
+  switch (error.status) {
+    case 400:
+      return new AppError('VALIDATION_FAILED', { cause: error });
+    case 413:
+      return new AppError('PAYLOAD_TOO_LARGE', { cause: error });
+    case 415:
+      return new AppError('UNSUPPORTED_MEDIA_TYPE', { cause: error });
+    default:
+      return undefined;
+  }
+}
+
 function describeCause(cause: unknown): Record<string, unknown> | undefined {
   if (cause === undefined || cause === null) return undefined;
   if (cause instanceof Error) {
@@ -51,7 +75,7 @@ export function errorResponse(
   // A dependency that is down (refused connection, admin shutdown, lost socket) is a 503 the
   // caller may retry, never an INTERNAL — API_CONVENTIONS §5. The classification is central so
   // every route and every future module gets it without repeating the rule.
-  const appError = asDependencyError(error) ?? toAppError(error);
+  const appError = asDependencyError(error) ?? asRequestShapeError(error) ?? toAppError(error);
   const status = appError.httpStatus as ContentfulStatusCode;
 
   c.header('X-Request-Id', requestId);

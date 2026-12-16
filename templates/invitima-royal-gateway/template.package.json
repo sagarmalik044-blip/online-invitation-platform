@@ -1,0 +1,849 @@
+{
+  "manifest": {
+    "schemaVersion": "0",
+    "id": "invitima-royal-gateway",
+    "kind": "web2d",
+    "version": "1.0.0",
+    "languages": ["en", "hi", "mr", "gu", "bn", "ta", "te"],
+    "defaultLocale": "en",
+    "sections": [
+      {
+        "id": "cover",
+        "optional": false,
+        "look": "gate"
+      },
+      {
+        "id": "hero",
+        "optional": false,
+        "look": "royal"
+      },
+      {
+        "id": "letter",
+        "optional": true
+      },
+      {
+        "id": "countdown",
+        "optional": true
+      },
+      {
+        "id": "scratchReveal",
+        "optional": true
+      },
+      {
+        "id": "couple",
+        "optional": true
+      },
+      {
+        "id": "story",
+        "optional": true
+      },
+      {
+        "id": "family",
+        "optional": true
+      },
+      {
+        "id": "ceremonyCard",
+        "optional": true,
+        "ceremonyKind": "haldi"
+      },
+      {
+        "id": "ceremonyCard",
+        "optional": true,
+        "ceremonyKind": "mehndi"
+      },
+      {
+        "id": "ceremonyCard",
+        "optional": true,
+        "ceremonyKind": "sangeet"
+      },
+      {
+        "id": "ceremonyScroll",
+        "optional": true,
+        "ceremonyKind": "wedding"
+      },
+      {
+        "id": "ceremonyCard",
+        "optional": true,
+        "ceremonyKind": "reception"
+      },
+      {
+        "id": "gallery",
+        "optional": true
+      },
+      {
+        "id": "venue",
+        "optional": false
+      },
+      {
+        "id": "rsvp",
+        "optional": false
+      },
+      {
+        "id": "blessings",
+        "optional": true
+      },
+      {
+        "id": "contacts",
+        "optional": true
+      },
+      {
+        "id": "finale",
+        "optional": false
+      }
+    ],
+    "theme": {
+      "tokensVersion": "1",
+      "palette": {
+        "ground": "#fbf1e4",
+        "surface": "#fff8ee",
+        "ink": "#292524",
+        "inkMuted": "#6f5f4e",
+        "accent": "#9e141e",
+        "accentInk": "#fbf1e4",
+        "border": "#dea645"
+      },
+      "fonts": {
+        "display": "'Cinzel Decorative', 'Cormorant Garamond', serif",
+        "body": "'Cormorant Garamond', Georgia, serif",
+        "scripts": {
+          "devanagari": {
+            "display": "'Noto Serif Devanagari', 'Nirmala UI', serif",
+            "body": "'Noto Sans Devanagari', 'Nirmala UI', sans-serif"
+          },
+          "gujarati": {
+            "display": "'Noto Serif Gujarati', 'Nirmala UI', serif",
+            "body": "'Noto Sans Gujarati', 'Nirmala UI', sans-serif"
+          },
+          "bengali": {
+            "display": "'Noto Serif Bengali', 'Nirmala UI', serif",
+            "body": "'Noto Sans Bengali', 'Nirmala UI', sans-serif"
+          },
+          "tamil": {
+            "display": "'Noto Serif Tamil', 'Nirmala UI', serif",
+            "body": "'Noto Sans Tamil', 'Nirmala UI', sans-serif"
+          },
+          "telugu": {
+            "display": "'Noto Serif Telugu', 'Nirmala UI', serif",
+            "body": "'Noto Sans Telugu', 'Nirmala UI', sans-serif"
+          }
+        },
+        "accent": "'Great Vibes', 'Cormorant Garamond', cursive",
+        "ui": "Inter, sans-serif"
+      },
+      "geometry": {
+        "maxWidthRem": 80,
+        "spaceRem": {
+          "xs": 0.25,
+          "sm": 0.5,
+          "md": 0.75,
+          "lg": 1.5,
+          "xl": 2.5
+        },
+        "radiusRem": {
+          "sm": 0.25,
+          "md": 0.5,
+          "lg": 1
+        }
+      },
+      "motion": {
+        "durationsMs": {
+          "fast": 150,
+          "base": 300,
+          "slow": 600
+        },
+        "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "presets": {
+          "cover": {
+            "durationMs": 1800
+          },
+          "reveal": {
+            "durationMs": 450
+          },
+          "scroll": {
+            "durationMs": 1100
+          },
+          "scratch": {
+            "durationMs": 500
+          }
+        },
+        "reducedMotion": {
+          "mode": "static",
+          "durationMs": 0
+        }
+      },
+      "paletteExtra": {
+        "night": "#080e2c",
+        "nightInk": "#fbedd1",
+        "gold": "#dea645",
+        "goldDeep": "#b16f23",
+        "goldSoft": "#f3dc8b",
+        "goldBtnInk": "#39150f",
+        "glow": "#ffe4b3",
+        "heroTop": "#f1ccbe",
+        "heroMid": "#fef2da",
+        "heroBottom": "#fad0a1",
+        "heroLattice": "#dea645",
+        "vignette": "#110200",
+        "shadow": "#000000",
+        "cue": "#180e0a",
+        "heroRay": "#f8c396"
+      }
+    },
+    "variations": [
+      {
+        "id": "maroon",
+        "palette": {
+          "accent": "#9e141e"
+        }
+      },
+      {
+        "id": "sapphire",
+        "palette": {
+          "accent": "#143c5c",
+          "accentInk": "#f5efe0"
+        }
+      },
+      {
+        "id": "emerald",
+        "palette": {
+          "accent": "#14532d",
+          "border": "#b99a4b"
+        }
+      }
+    ],
+    "defaultVariation": "maroon",
+    "assets": [
+      {
+        "id": "cover-peacock-gate",
+        "kind": "image",
+        "contentHash": "c49239fa48d057c00eb6492922c496e67e9ced632db922616adcd8c3c0656458",
+        "mime": "image/webp",
+        "bytes": 701816,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/gate/peacock.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "cover",
+        "part": "backdrop"
+      },
+      {
+        "id": "cover-peacock-left",
+        "kind": "image",
+        "contentHash": "e04c4b6b9a5b59489cba9c82d08337c1f91f1871ac905c03284a7d3a595ff4a8",
+        "mime": "image/webp",
+        "bytes": 15254,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/gate/peacock-left.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "cover",
+        "part": "doorLeft"
+      },
+      {
+        "id": "cover-peacock-right",
+        "kind": "image",
+        "contentHash": "044c31b8f4deab211bf10e34e26425f840f9abccbb15abaa5b824790f4bf573b",
+        "mime": "image/webp",
+        "bytes": 15064,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/gate/peacock-right.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "cover",
+        "part": "doorRight"
+      },
+      {
+        "id": "cover-peacock-opening",
+        "kind": "image",
+        "contentHash": "4091cad1c19e5fd6616bb9ba8d876eb1cea9a80cd56ce68dca290d7ca0c0dec9",
+        "mime": "image/png",
+        "bytes": 3569,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/gate/peacock-opening.png",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "cover",
+        "part": "doorMask"
+      },
+      {
+        "id": "hero-sky",
+        "kind": "image",
+        "contentHash": "2cb6449b86b7aeb0b6147a9cb097f31cf22a9d9e2bccc7bcb877718bfbde82aa",
+        "mime": "image/webp",
+        "bytes": 142728,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/hero-sky-1920.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "hero",
+        "part": "sky"
+      },
+      {
+        "id": "hero-grand-palace",
+        "kind": "image",
+        "contentHash": "9bbec5376572c31ff7dbd5dd56f7a5ea8f5bc8dab341e826c13e0cb5c68a565f",
+        "mime": "image/webp",
+        "bytes": 596862,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/grand-palace.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "hero",
+        "part": "palace"
+      },
+      {
+        "id": "ornament-ganesh",
+        "kind": "image",
+        "contentHash": "126c0dbb06572f250a1c015f909731b2e5066371599b1a68135a3bcd0d47974f",
+        "mime": "image/webp",
+        "bytes": 3570,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/ganesh.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "hero",
+        "part": "ganesh"
+      },
+      {
+        "id": "ornament-jewel-rosette",
+        "kind": "image",
+        "contentHash": "f8c9d329826aa2d39150681a2aa1a63cb18e622d5f733ec60ce2f8231e88ef3c",
+        "mime": "image/webp",
+        "bytes": 122136,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/jewel-rosette-520.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "scratchReveal"
+      },
+      {
+        "id": "story-timeline-car",
+        "kind": "image",
+        "contentHash": "dd82537ed23991d6784cb8d39c990cc4b32ae911db735f7ba596bc3c23245271",
+        "mime": "image/webp",
+        "bytes": 164618,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/timeline-car.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "story"
+      },
+      {
+        "id": "ceremony-scroll-body",
+        "kind": "image",
+        "contentHash": "08973e5351eef8dd382c33b3199b8ae2efb4bcff1440b5a46cb973079ad2db1f",
+        "mime": "image/webp",
+        "bytes": 150142,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/scroll/body.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "letter"
+      },
+      {
+        "id": "ceremony-scroll-bottom",
+        "kind": "image",
+        "contentHash": "070f0360d79880acbe3b260bf5ccf90e64df2a2621396a2043624ca9b616284f",
+        "mime": "image/webp",
+        "bytes": 70770,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/scroll/bottom.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "finale"
+      },
+      {
+        "id": "ceremony-scroll-top",
+        "kind": "image",
+        "contentHash": "cde8e5af6446955b1b8b45a28f7eb103206e2745682918ee4d8f43af4c9bc0da",
+        "mime": "image/webp",
+        "bytes": 101194,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/scroll/top.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "ceremonyKind": "sangeet",
+        "role": "ceremonyCard"
+      },
+      {
+        "id": "gallery-couple",
+        "kind": "image",
+        "contentHash": "25589193dac085a2c3084c0fa53f996335e61142d04db282977dd6c71cdb988a",
+        "mime": "image/jpeg",
+        "bytes": 364239,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/gallery/couple.jpg",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "couple"
+      },
+      {
+        "id": "gallery-jharokha",
+        "kind": "image",
+        "contentHash": "a64ac0d0bc8db8492c0b5cdd861247b7caaf7e6796f51156a9b641d6c61c4d82",
+        "mime": "image/jpeg",
+        "bytes": 193198,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/gallery/jharokha.jpg",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "ceremonyKind": "mehndi",
+        "role": "ceremonyCard"
+      },
+      {
+        "id": "gallery-courtyard",
+        "kind": "image",
+        "contentHash": "d899f46005caedbac4f6450cf1bd68c6aa8817b58a31c1048d151fb48caa2037",
+        "mime": "image/jpeg",
+        "bytes": 308114,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/gallery/courtyard.jpg",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "gallery"
+      },
+      {
+        "id": "gallery-gate",
+        "kind": "image",
+        "contentHash": "13d62feb6606bd1ff5d4accf3dab9ee7684a784a4dc9bb7a58e4f5df933e2eff",
+        "mime": "image/jpeg",
+        "bytes": 380897,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/gallery/gate.jpg",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "family"
+      },
+      {
+        "id": "gallery-mandap",
+        "kind": "image",
+        "contentHash": "6d3087951439417282c1aa16c4f54645244903127a0dbfcf9de676282687b8ff",
+        "mime": "image/jpeg",
+        "bytes": 277745,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/gallery/mandap.jpg",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "ceremonyKind": "wedding",
+        "role": "ceremonyScroll"
+      },
+      {
+        "id": "gallery-lake",
+        "kind": "image",
+        "contentHash": "6a96dc2aa0b46c11d260ce8379c153ce79e70d3386d5da95c315d6c5f635ae04",
+        "mime": "image/jpeg",
+        "bytes": 254947,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/gallery/lake.jpg",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "ceremonyKind": "reception",
+        "role": "ceremonyCard"
+      },
+      {
+        "id": "gallery-haldi",
+        "kind": "image",
+        "contentHash": "1574a69f2c29cef7095ae1ba1b16e195a199d7af9fd0255c558322d0de936a4d",
+        "mime": "image/jpeg",
+        "bytes": 135973,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/gallery/haldi.jpg",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "ceremonyKind": "haldi",
+        "role": "ceremonyCard"
+      },
+      {
+        "id": "ornament-blue-mandala",
+        "kind": "image",
+        "contentHash": "857eac2ebb98e00ff6c98f01e6ec0845d16bdae88ebaae6fc5883049d441858f",
+        "mime": "image/webp",
+        "bytes": 151282,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/blue-mandala-640.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "rsvp"
+      },
+      {
+        "id": "family-man",
+        "kind": "image",
+        "contentHash": "a0e4b78af225717aba8ea3e93fa66ef1bf5487723f2290ffa48f81c646f972de",
+        "mime": "image/webp",
+        "bytes": 48218,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/family-man.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        }
+      },
+      {
+        "id": "family-woman",
+        "kind": "image",
+        "contentHash": "925618e92dfa67e49bf2a9a267718912ea092e6e08a56414858bdbfe4d2be92c",
+        "mime": "image/webp",
+        "bytes": 64090,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/family-woman.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        }
+      },
+      {
+        "id": "venue-desert-folk",
+        "kind": "image",
+        "contentHash": "ded88beaef2c11a2e6cf8c2e2d0c16f66eed204b7ede6dd2843944a69a104507",
+        "mime": "image/webp",
+        "bytes": 142670,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://invitima.com/templates/royal-gateway/desert-folk-800.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "venue"
+      }
+    ],
+    "music": {
+      "defaultTrackId": null
+    },
+    "perfBudget": {
+      "guestJsGzipKb": 150,
+      "lcpMs": 2500
+    }
+  },
+  "dataSchema": {
+    "schemaVersion": "0",
+    "slots": [
+      {
+        "key": "couple.bride.name",
+        "required": true,
+        "maxLength": 60
+      },
+      {
+        "key": "couple.groom.name",
+        "required": true,
+        "maxLength": 60
+      },
+      {
+        "key": "event.title",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "key": "event.date",
+        "required": true
+      },
+      {
+        "key": "venue.name",
+        "required": true
+      },
+      {
+        "key": "venue.address",
+        "required": true
+      },
+      {
+        "key": "venue.mapsUrl",
+        "required": false
+      },
+      {
+        "key": "functions",
+        "required": true
+      },
+      {
+        "key": "families",
+        "required": false
+      },
+      {
+        "key": "gallery",
+        "required": false
+      },
+      {
+        "key": "story",
+        "required": false
+      },
+      {
+        "key": "contacts",
+        "required": false
+      },
+      {
+        "key": "variation",
+        "required": true
+      },
+      {
+        "key": "sections",
+        "required": false
+      },
+      {
+        "key": "music",
+        "required": true
+      }
+    ]
+  },
+  "strings": {
+    "en": {
+      "cover.kicker": "With the blessings of our elders",
+      "letter.label": "The Invitation",
+      "letter.line": "Dear {name}, we joyfully invite you to the wedding of {bride} and {groom}.",
+      "hero.invited": "Together with their families",
+      "countdown.label": "Counting the moments",
+      "scratch.label": "Save the date",
+      "scratch.hint": "The date is revealed below.",
+      "couple.label": "The royal couple",
+      "family.label": "Our families",
+      "family.bride": "Bride's family",
+      "family.groom": "Groom's family",
+      "story.label": "Our story",
+      "ceremony.heading": "The festivities",
+      "ceremony.when": "When",
+      "ceremony.venue": "Venue",
+      "ceremony.dressCode": "Dress code",
+      "ceremony.maps": "Open map",
+      "functions.none": "No functions are listed for you yet.",
+      "gallery.label": "Moments to treasure",
+      "venue.label": "The venue",
+      "venue.maps": "Open map",
+      "rsvp.label": "Kindly respond",
+      "rsvp.body": "Please let us know whether you will join us.",
+      "blessings.label": "Wishes wall",
+      "blessings.body": "Leave your blessings for the couple.",
+      "shagun.label": "Gifts",
+      "shagun.body": "Your presence is the greatest gift.",
+      "contacts.label": "For any assistance",
+      "finale.thanks": "We await your gracious presence",
+      "gate.eyebrow": "The wedding of",
+      "gate.tap": "Tap to open",
+      "royal.blessing": "Shree Ganeshay Namah",
+      "royal.scroll": "Scroll now"
+    },
+    "hi": {
+      "cover.kicker": "बड़ों के आशीर्वाद के साथ",
+      "letter.label": "निमंत्रण",
+      "letter.line": "प्रिय {name}, आप {bride} और {groom} के विवाह में सादर आमंत्रित हैं।",
+      "hero.invited": "दोनों परिवारों के साथ",
+      "countdown.label": "शुभ घड़ी की प्रतीक्षा",
+      "scratch.label": "तारीख़ सहेजें",
+      "scratch.hint": "शुभ तारीख़ नीचे दी गई है।",
+      "couple.label": "शाही जोड़ी",
+      "family.label": "हमारे परिवार",
+      "family.bride": "वधू पक्ष",
+      "family.groom": "वर पक्ष",
+      "story.label": "हमारी कहानी",
+      "ceremony.heading": "समारोह",
+      "ceremony.when": "कब",
+      "ceremony.venue": "स्थान",
+      "ceremony.dressCode": "परिधान",
+      "ceremony.maps": "नक्शा खोलें",
+      "functions.none": "आपके लिए अभी कोई समारोह सूचीबद्ध नहीं है।",
+      "gallery.label": "यादगार पल",
+      "venue.label": "विवाह स्थल",
+      "venue.maps": "नक्शा खोलें",
+      "rsvp.label": "कृपया सूचित करें",
+      "rsvp.body": "कृपया बताएं कि आप शामिल हो पाएंगे या नहीं।",
+      "blessings.label": "शुभकामनाएं",
+      "blessings.body": "जोड़े के लिए अपना आशीर्वाद दें।",
+      "shagun.label": "उपहार",
+      "shagun.body": "आपकी उपस्थिति ही सबसे बड़ा उपहार है।",
+      "contacts.label": "किसी भी सहायता के लिए",
+      "finale.thanks": "आपकी प्रतीक्षा में",
+      "gate.eyebrow": "विवाह का निमंत्रण",
+      "gate.tap": "खोलने के लिए टैप करें",
+      "royal.blessing": "श्री गणेशाय नमः",
+      "royal.scroll": "नीचे स्क्रॉल करें"
+    },
+    "mr": {
+      "cover.kicker": "आपण आमंत्रित आहात",
+      "letter.label": "निमंत्रण",
+      "letter.line": "प्रिय {name}, आपण {bride} आणि {groom} यांच्या सोहळ्यात सादर आमंत्रित आहात.",
+      "hero.invited": "सोहळ्यात सहभागी व्हा",
+      "countdown.label": "कधी",
+      "scratch.label": "तारीख",
+      "scratch.hint": "तारीख पाहण्यासाठी स्क्रॅच करा.",
+      "couple.label": "जोडपे",
+      "family.label": "कुटुंब",
+      "family.bride": "वधू पक्ष",
+      "family.groom": "वर पक्ष",
+      "story.label": "आमची गोष्ट",
+      "ceremony.heading": "कार्यक्रम",
+      "ceremony.when": "कधी",
+      "ceremony.venue": "ठिकाण",
+      "ceremony.dressCode": "पोशाख",
+      "ceremony.maps": "नकाशा उघडा",
+      "functions.none": "तुमच्यासाठी अजून कोणताही कार्यक्रम सूचीबद्ध नाही.",
+      "gallery.label": "गॅलरी",
+      "venue.label": "ठिकाण",
+      "venue.maps": "नकाशा उघडा",
+      "rsvp.label": "उपस्थिती",
+      "rsvp.body": "कृपया तुम्ही येऊ शकता का ते सांगा.",
+      "blessings.label": "आशीर्वाद",
+      "blessings.body": "जोडप्यासाठी आशीर्वाद द्या.",
+      "shagun.label": "शगुन",
+      "shagun.body": "शगुन थेट यजमानांना मिळतो.",
+      "contacts.label": "संपर्क",
+      "finale.thanks": "धन्यवाद",
+      "gate.eyebrow": "विवाहाचे निमंत्रण",
+      "gate.tap": "उघडण्यासाठी टॅप करा",
+      "royal.blessing": "श्री गणेशाय नमः",
+      "royal.scroll": "खाली स्क्रोल करा"
+    },
+    "gu": {
+      "cover.kicker": "તમે આમંત્રિત છો",
+      "letter.label": "આમંત્રણ",
+      "letter.line": "પ્રિય {name}, તમે {bride} અને {groom} ના ઉત્સવમાં સાદર આમંત્રિત છો.",
+      "hero.invited": "ઉત્સવમાં જોડાઓ",
+      "countdown.label": "ક્યારે",
+      "scratch.label": "તારીખ",
+      "scratch.hint": "તારીખ જોવા માટે સ્ક્રેચ કરો.",
+      "couple.label": "યુગલ",
+      "family.label": "પરિવાર",
+      "family.bride": "કન્યા પક્ષ",
+      "family.groom": "વર પક્ષ",
+      "story.label": "અમારી વાત",
+      "ceremony.heading": "પ્રસંગો",
+      "ceremony.when": "ક્યારે",
+      "ceremony.venue": "સ્થળ",
+      "ceremony.dressCode": "પોશાક",
+      "ceremony.maps": "નકશો ખોલો",
+      "functions.none": "તમારા માટે હજી કોઈ પ્રસંગ સૂચિબદ્ધ નથી.",
+      "gallery.label": "ગેલેરી",
+      "venue.label": "સ્થળ",
+      "venue.maps": "નકશો ખોલો",
+      "rsvp.label": "હાજરી",
+      "rsvp.body": "કૃપા કરીને જણાવો કે તમે આવી શકો છો કે નહીં.",
+      "blessings.label": "આશીર્વાદ",
+      "blessings.body": "યુગલ માટે આશીર્વાદ આપો.",
+      "shagun.label": "શગુન",
+      "shagun.body": "શગુન સીધું યજમાનને મળે છે.",
+      "contacts.label": "સંપર્ક",
+      "finale.thanks": "આભાર",
+      "gate.eyebrow": "લગ્નનું આમંત્રણ",
+      "gate.tap": "ખોલવા ટેપ કરો",
+      "royal.blessing": "શ્રી ગણેશાય નમઃ",
+      "royal.scroll": "નીચે સ્ક્રોલ કરો"
+    },
+    "bn": {
+      "cover.kicker": "আপনি আমন্ত্রিত",
+      "letter.label": "নিমন্ত্রণ",
+      "letter.line": "প্রিয় {name}, আপনি {bride} ও {groom}-এর অনুষ্ঠানে সাদরে আমন্ত্রিত।",
+      "hero.invited": "উৎসবে যোগ দিন",
+      "countdown.label": "কখন",
+      "scratch.label": "তারিখ",
+      "scratch.hint": "তারিখ দেখতে স্ক্র্যাচ করুন।",
+      "couple.label": "দম্পতি",
+      "family.label": "পরিবার",
+      "family.bride": "কনের পরিবার",
+      "family.groom": "বরের পরিবার",
+      "story.label": "আমাদের গল্প",
+      "ceremony.heading": "অনুষ্ঠান",
+      "ceremony.when": "কখন",
+      "ceremony.venue": "স্থান",
+      "ceremony.dressCode": "পোশাক",
+      "ceremony.maps": "মানচিত্র খুলুন",
+      "functions.none": "আপনার জন্য এখনও কোনো অনুষ্ঠান তালিকাভুক্ত নেই।",
+      "gallery.label": "গ্যালারি",
+      "venue.label": "স্থান",
+      "venue.maps": "মানচিত্র খুলুন",
+      "rsvp.label": "উপস্থিতি",
+      "rsvp.body": "আপনি আসতে পারবেন কি না জানান।",
+      "blessings.label": "আশীর্বাদ",
+      "blessings.body": "দম্পতির জন্য আশীর্বাদ দিন।",
+      "shagun.label": "শগুন",
+      "shagun.body": "শগুন সরাসরি আয়োজককে দেওয়া হয়।",
+      "contacts.label": "যোগাযোগ",
+      "finale.thanks": "ধন্যবাদ",
+      "gate.eyebrow": "বিবাহের আমন্ত্রণ",
+      "gate.tap": "খুলতে ট্যাপ করুন",
+      "royal.blessing": "শ্রী গণেশায় নমঃ",
+      "royal.scroll": "নিচে স্ক্রল করুন"
+    },
+    "ta": {
+      "cover.kicker": "நீங்கள் அழைக்கப்பட்டுள்ளீர்கள்",
+      "letter.label": "அழைப்பிதழ்",
+      "letter.line": "அன்புள்ள {name}, {bride} மற்றும் {groom} ஆகியோரின் விழாவிற்கு உங்களை அன்புடன் அழைக்கிறோம்.",
+      "hero.invited": "விழாவில் இணையுங்கள்",
+      "countdown.label": "எப்போது",
+      "scratch.label": "தேதி",
+      "scratch.hint": "தேதியைப் பார்க்க ஸ்கிராட்ச் செய்யுங்கள்.",
+      "couple.label": "தம்பதி",
+      "family.label": "குடும்பம்",
+      "family.bride": "மணமகள் வீட்டார்",
+      "family.groom": "மணமகன் வீட்டார்",
+      "story.label": "எங்கள் கதை",
+      "ceremony.heading": "நிகழ்வுகள்",
+      "ceremony.when": "எப்போது",
+      "ceremony.venue": "இடம்",
+      "ceremony.dressCode": "உடை",
+      "ceremony.maps": "வரைபடத்தைத் திற",
+      "functions.none": "உங்களுக்கு இன்னும் எந்த நிகழ்வும் பட்டியலிடப்படவில்லை.",
+      "gallery.label": "படத்தொகுப்பு",
+      "venue.label": "இடம்",
+      "venue.maps": "வரைபடத்தைத் திற",
+      "rsvp.label": "வருகை",
+      "rsvp.body": "நீங்கள் வர முடியுமா என்று தயவுசெய்து தெரிவிக்கவும்.",
+      "blessings.label": "வாழ்த்துகள்",
+      "blessings.body": "தம்பதிக்கு வாழ்த்து தெரிவியுங்கள்.",
+      "shagun.label": "பரிசு",
+      "shagun.body": "பரிசு நேரடியாக விருந்தோம்புபவருக்குச் செல்கிறது.",
+      "contacts.label": "தொடர்புகள்",
+      "finale.thanks": "நன்றி",
+      "gate.eyebrow": "திருமண அழைப்பிதழ்",
+      "gate.tap": "திறக்க தட்டுங்கள்",
+      "royal.blessing": "ஸ்ரீ கணேசாய நமஹ",
+      "royal.scroll": "கீழே உருட்டவும்"
+    },
+    "te": {
+      "cover.kicker": "మీరు ఆహ్వానించబడ్డారు",
+      "letter.label": "ఆహ్వానం",
+      "letter.line": "ప్రియమైన {name}, {bride} మరియు {groom} ల వేడుకకు మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము.",
+      "hero.invited": "వేడుకలో పాల్గొనండి",
+      "countdown.label": "ఎప్పుడు",
+      "scratch.label": "తేదీ",
+      "scratch.hint": "తేదీ చూడటానికి స్క్రాచ్ చేయండి.",
+      "couple.label": "జంట",
+      "family.label": "కుటుంబం",
+      "family.bride": "వధువు కుటుంబం",
+      "family.groom": "వరుడు కుటుంబం",
+      "story.label": "మా కథ",
+      "ceremony.heading": "వేడుకలు",
+      "ceremony.when": "ఎప్పుడు",
+      "ceremony.venue": "స్థలం",
+      "ceremony.dressCode": "దుస్తులు",
+      "ceremony.maps": "మ్యాప్ తెరవండి",
+      "functions.none": "మీ కోసం ఇంకా ఏ వేడుకలు జాబితా చేయబడలేదు.",
+      "gallery.label": "గ్యాలరీ",
+      "venue.label": "స్థలం",
+      "venue.maps": "మ్యాప్ తెరవండి",
+      "rsvp.label": "హాజరు",
+      "rsvp.body": "మీరు రాగలరా లేదా అని దయచేసి తెలియజేయండి.",
+      "blessings.label": "ఆశీర్వాదాలు",
+      "blessings.body": "జంటకు ఆశీర్వాదాలు అందించండి.",
+      "shagun.label": "శగున్",
+      "shagun.body": "శగున్ నేరుగా యజమానికి చేరుతుంది.",
+      "contacts.label": "సంప్రదింపులు",
+      "finale.thanks": "ధన్యవాదాలు",
+      "gate.eyebrow": "వివాహ ఆహ్వానం",
+      "gate.tap": "తెరవడానికి నొక్కండి",
+      "royal.blessing": "శ్రీ గణేశాయ నమః",
+      "royal.scroll": "క్రిందికి స్క్రోల్ చేయండి"
+    }
+  }
+}

@@ -1,0 +1,631 @@
+{
+  "manifest": {
+    "schemaVersion": "0",
+    "id": "loveinvite-chateau-keyhole",
+    "kind": "web2d",
+    "version": "1.0.0",
+    "languages": ["en", "hi", "mr", "gu", "bn", "ta", "te"],
+    "defaultLocale": "en",
+    "sections": [
+      {
+        "id": "cover",
+        "optional": false,
+        "look": "keyhole"
+      },
+      {
+        "id": "hero",
+        "optional": false,
+        "look": "keyhole"
+      },
+      {
+        "id": "letter",
+        "optional": true
+      },
+      {
+        "id": "countdown",
+        "optional": true
+      },
+      {
+        "id": "ceremonyScroll",
+        "optional": true,
+        "ceremonyKind": "ceremony"
+      },
+      {
+        "id": "ceremonyScroll",
+        "optional": true,
+        "ceremonyKind": "cocktail"
+      },
+      {
+        "id": "ceremonyScroll",
+        "optional": true,
+        "ceremonyKind": "gala"
+      },
+      {
+        "id": "ceremonyScroll",
+        "optional": true,
+        "ceremonyKind": "dance"
+      },
+      {
+        "id": "venue",
+        "optional": false
+      },
+      {
+        "id": "shagun",
+        "optional": true
+      },
+      {
+        "id": "rsvp",
+        "optional": false
+      },
+      {
+        "id": "contacts",
+        "optional": true
+      },
+      {
+        "id": "finale",
+        "optional": false
+      }
+    ],
+    "theme": {
+      "tokensVersion": "1",
+      "palette": {
+        "ground": "#ebece6",
+        "surface": "#f7f5ee",
+        "ink": "#242b26",
+        "inkMuted": "#5c665e",
+        "accent": "#1e352f",
+        "accentInk": "#f2efe2",
+        "border": "#c4a475"
+      },
+      "fonts": {
+        "display": "'Italiana', 'Cormorant Garamond', serif",
+        "body": "'Cormorant Garamond', Georgia, serif",
+        "scripts": {
+          "devanagari": {
+            "display": "'Noto Serif Devanagari', 'Nirmala UI', serif",
+            "body": "'Noto Sans Devanagari', 'Nirmala UI', sans-serif"
+          },
+          "gujarati": {
+            "display": "'Noto Serif Gujarati', 'Nirmala UI', serif",
+            "body": "'Noto Sans Gujarati', 'Nirmala UI', sans-serif"
+          },
+          "bengali": {
+            "display": "'Noto Serif Bengali', 'Nirmala UI', serif",
+            "body": "'Noto Sans Bengali', 'Nirmala UI', sans-serif"
+          },
+          "tamil": {
+            "display": "'Noto Serif Tamil', 'Nirmala UI', serif",
+            "body": "'Noto Sans Tamil', 'Nirmala UI', sans-serif"
+          },
+          "telugu": {
+            "display": "'Noto Serif Telugu', 'Nirmala UI', serif",
+            "body": "'Noto Sans Telugu', 'Nirmala UI', sans-serif"
+          }
+        },
+        "accent": "'Alex Brush', 'Cormorant Garamond', cursive",
+        "ui": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif"
+      },
+      "geometry": {
+        "maxWidthRem": 26.875,
+        "spaceRem": {
+          "xs": 0.25,
+          "sm": 0.5,
+          "md": 0.75,
+          "lg": 1.5,
+          "xl": 2.5
+        },
+        "radiusRem": {
+          "sm": 0.25,
+          "md": 0.5,
+          "lg": 1
+        }
+      },
+      "motion": {
+        "durationsMs": {
+          "fast": 150,
+          "base": 300,
+          "slow": 600
+        },
+        "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "presets": {
+          "cover": {
+            "durationMs": 1000
+          },
+          "reveal": {
+            "durationMs": 450
+          },
+          "scroll": {
+            "durationMs": 1100
+          },
+          "scratch": {
+            "durationMs": 500
+          }
+        },
+        "reducedMotion": {
+          "mode": "static",
+          "durationMs": 0
+        }
+      },
+      "paletteExtra": {
+        "khEm1": "#1b2f28",
+        "khEm2": "#101f1a",
+        "khEm3": "#08110e",
+        "khBox": "#152620",
+        "khGoldSoft": "#ebdbbe",
+        "khInk": "#ffffff",
+        "khLeaf1": "#2b4a41",
+        "khLeaf2": "#436158",
+        "ambient": "#f4eae1",
+        "ambientSoft": "#fdfaf7",
+        "khPetal": "#f4d6d4",
+        "khPetalWarm": "#f0e1d0"
+      }
+    },
+    "variations": [
+      {
+        "id": "emerald",
+        "palette": {
+          "accent": "#1e352f"
+        }
+      },
+      {
+        "id": "wine",
+        "palette": {
+          "accent": "#5b2333",
+          "border": "#c9a86a"
+        }
+      },
+      {
+        "id": "royal-blue",
+        "palette": {
+          "accent": "#1e3a5f",
+          "accentInk": "#eef1f4"
+        }
+      }
+    ],
+    "defaultVariation": "emerald",
+    "assets": [
+      {
+        "id": "couple-watercolor",
+        "kind": "image",
+        "contentHash": "aafd01df291355e0d1dacfb8374b4ba62bafcf341b579df6353515a24399c538",
+        "mime": "image/webp",
+        "bytes": 180058,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://41.loveinvite.in/assets/couple-watercolor.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "hero",
+        "part": "backdrop"
+      },
+      {
+        "id": "cover-intro-bg",
+        "kind": "image",
+        "contentHash": "37d5cf04fb8bc77c7e61690a3a9653b7339624f3a5703c17176245a55f5328bc",
+        "mime": "image/webp",
+        "bytes": 112718,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://41.loveinvite.in/assets/intro-bg.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "letter"
+      },
+      {
+        "id": "countdown-bg",
+        "kind": "image",
+        "contentHash": "ffe520c1182af305d3bff195610e5e4d41842fea77ed03962e40e7c42050d2ea",
+        "mime": "image/webp",
+        "bytes": 304100,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://41.loveinvite.in/assets/countdown-bg.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "countdown"
+      },
+      {
+        "id": "venue-chateau",
+        "kind": "image",
+        "contentHash": "2a5cd672f0f7c2afb1e4b839e9006d9c5401adb0edf659fb174186515264f7d6",
+        "mime": "image/webp",
+        "bytes": 139278,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://41.loveinvite.in/assets/chateau.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "venue"
+      },
+      {
+        "id": "dresscode-bg",
+        "kind": "image",
+        "contentHash": "08ab5f8e267bedaf3d589df9b05d0d64c7ebeab84075855b4576591b795e37b2",
+        "mime": "image/webp",
+        "bytes": 107864,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://41.loveinvite.in/assets/dress-code-bg.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "contacts"
+      },
+      {
+        "id": "shagun-gift-box",
+        "kind": "image",
+        "contentHash": "96146444798284a45210eca6e9df4045532eb84a7381eaa7141b6bc3e0cdce1d",
+        "mime": "image/webp",
+        "bytes": 41070,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://41.loveinvite.in/assets/gift-box.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "shagun"
+      },
+      {
+        "id": "finale-footer-bg",
+        "kind": "image",
+        "contentHash": "aae8944ef0aa4c05e4345419507e40a13a1765aa82111c84b884b08cc554b90a",
+        "mime": "image/webp",
+        "bytes": 231722,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://41.loveinvite.in/assets/footer-bg.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "finale"
+      },
+      {
+        "id": "finale-couple-footer",
+        "kind": "image",
+        "contentHash": "ccceb80686cbd328eb278df2793f26ded4ac9e5836303d382f724d6dcca35eac",
+        "mime": "image/webp",
+        "bytes": 177258,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://41.loveinvite.in/assets/couple-footer.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "rsvp"
+      }
+    ],
+    "music": {
+      "defaultTrackId": null
+    },
+    "perfBudget": {
+      "guestJsGzipKb": 150,
+      "lcpMs": 2500
+    }
+  },
+  "dataSchema": {
+    "schemaVersion": "0",
+    "slots": [
+      {
+        "key": "couple.bride.name",
+        "required": true,
+        "maxLength": 60
+      },
+      {
+        "key": "couple.groom.name",
+        "required": true,
+        "maxLength": 60
+      },
+      {
+        "key": "event.title",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "key": "event.date",
+        "required": true
+      },
+      {
+        "key": "venue.name",
+        "required": true
+      },
+      {
+        "key": "venue.address",
+        "required": true
+      },
+      {
+        "key": "venue.mapsUrl",
+        "required": false
+      },
+      {
+        "key": "functions",
+        "required": true
+      },
+      {
+        "key": "families",
+        "required": false
+      },
+      {
+        "key": "gallery",
+        "required": false
+      },
+      {
+        "key": "story",
+        "required": false
+      },
+      {
+        "key": "contacts",
+        "required": false
+      },
+      {
+        "key": "variation",
+        "required": true
+      },
+      {
+        "key": "sections",
+        "required": false
+      },
+      {
+        "key": "music",
+        "required": true
+      }
+    ]
+  },
+  "strings": {
+    "en": {
+      "cover.kicker": "The wedding invitation",
+      "letter.label": "Invitation",
+      "letter.line": "Dear {name}, we warmly invite you to celebrate our wedding day with us.",
+      "hero.invited": "Join us to celebrate our love",
+      "countdown.label": "The celebration begins in",
+      "scratch.label": "Save the date",
+      "scratch.hint": "The date is revealed below.",
+      "couple.label": "The couple",
+      "family.label": "Families",
+      "family.bride": "Bride's family",
+      "family.groom": "Groom's family",
+      "story.label": "Our story",
+      "ceremony.heading": "Schedule of events",
+      "ceremony.when": "When",
+      "ceremony.venue": "Venue",
+      "ceremony.dressCode": "Dress code",
+      "ceremony.maps": "Open map",
+      "functions.none": "No events are listed for you yet.",
+      "gallery.label": "Gallery",
+      "venue.label": "The venue",
+      "venue.maps": "Open map",
+      "rsvp.label": "Kindly respond",
+      "rsvp.body": "Please let us know whether you will join us.",
+      "blessings.label": "Blessings",
+      "blessings.body": "Leave a blessing for the couple.",
+      "shagun.label": "Gifts",
+      "shagun.body": "Your presence is the greatest gift.",
+      "contacts.label": "Need assistance?",
+      "finale.thanks": "Hope to see you there",
+      "keyhole.kicker": "The wedding invitation",
+      "keyhole.dear": "Dear Honored Guest,",
+      "keyhole.line": "You are warmly invited to celebrate our wedding day.",
+      "keyhole.tap": "Tap to open",
+      "keyhole.day": "Wedding day",
+      "keyhole.join": "Join us to celebrate our love"
+    },
+    "hi": {
+      "cover.kicker": "विवाह का निमंत्रण",
+      "letter.label": "आमंत्रण",
+      "letter.line": "प्रिय {name}, हमारे विवाह के उत्सव में आप सादर आमंत्रित हैं।",
+      "hero.invited": "हमारे प्रेम के उत्सव में शामिल हों",
+      "countdown.label": "उत्सव की शुरुआत",
+      "scratch.label": "तारीख़ सहेजें",
+      "scratch.hint": "शुभ तारीख़ नीचे दी गई है।",
+      "couple.label": "जोड़ी",
+      "family.label": "परिवार",
+      "family.bride": "वधू पक्ष",
+      "family.groom": "वर पक्ष",
+      "story.label": "हमारी कहानी",
+      "ceremony.heading": "कार्यक्रम",
+      "ceremony.when": "कब",
+      "ceremony.venue": "स्थान",
+      "ceremony.dressCode": "परिधान",
+      "ceremony.maps": "नक्शा खोलें",
+      "functions.none": "आपके लिए अभी कोई कार्यक्रम सूचीबद्ध नहीं है।",
+      "gallery.label": "गैलरी",
+      "venue.label": "विवाह स्थल",
+      "venue.maps": "नक्शा खोलें",
+      "rsvp.label": "कृपया सूचित करें",
+      "rsvp.body": "कृपया बताएं कि आप शामिल हो पाएंगे या नहीं।",
+      "blessings.label": "आशीर्वाद",
+      "blessings.body": "जोड़े के लिए अपना आशीर्वाद दें।",
+      "shagun.label": "उपहार",
+      "shagun.body": "आपकी उपस्थिति ही सबसे बड़ा उपहार है।",
+      "contacts.label": "सहायता चाहिए?",
+      "finale.thanks": "आपसे मिलने की आशा में",
+      "keyhole.kicker": "विवाह निमंत्रण",
+      "keyhole.dear": "आदरणीय अतिथि,",
+      "keyhole.line": "आपको हमारे विवाह दिवस का उत्सव मनाने के लिए सादर आमंत्रित किया जाता है।",
+      "keyhole.tap": "खोलने के लिए टैप करें",
+      "keyhole.day": "विवाह दिवस",
+      "keyhole.join": "हमारे प्रेम का उत्सव मनाने के लिए आइए"
+    },
+    "mr": {
+      "cover.kicker": "आपण आमंत्रित आहात",
+      "letter.label": "निमंत्रण",
+      "letter.line": "प्रिय {name}, आपण {bride} आणि {groom} यांच्या सोहळ्यात सादर आमंत्रित आहात.",
+      "hero.invited": "सोहळ्यात सहभागी व्हा",
+      "countdown.label": "कधी",
+      "scratch.label": "तारीख",
+      "scratch.hint": "तारीख पाहण्यासाठी स्क्रॅच करा.",
+      "couple.label": "जोडपे",
+      "family.label": "कुटुंब",
+      "family.bride": "वधू पक्ष",
+      "family.groom": "वर पक्ष",
+      "story.label": "आमची गोष्ट",
+      "ceremony.heading": "कार्यक्रम",
+      "ceremony.when": "कधी",
+      "ceremony.venue": "ठिकाण",
+      "ceremony.dressCode": "पोशाख",
+      "ceremony.maps": "नकाशा उघडा",
+      "functions.none": "तुमच्यासाठी अजून कोणताही कार्यक्रम सूचीबद्ध नाही.",
+      "gallery.label": "गॅलरी",
+      "venue.label": "ठिकाण",
+      "venue.maps": "नकाशा उघडा",
+      "rsvp.label": "उपस्थिती",
+      "rsvp.body": "कृपया तुम्ही येऊ शकता का ते सांगा.",
+      "blessings.label": "आशीर्वाद",
+      "blessings.body": "जोडप्यासाठी आशीर्वाद द्या.",
+      "shagun.label": "शगुन",
+      "shagun.body": "शगुन थेट यजमानांना मिळतो.",
+      "contacts.label": "संपर्क",
+      "finale.thanks": "धन्यवाद",
+      "keyhole.kicker": "विवाह निमंत्रण",
+      "keyhole.dear": "आदरणीय पाहुणे,",
+      "keyhole.line": "आपणास आमच्या विवाहाच्या दिवशी साजरा करण्यासाठी सादर आमंत्रित केले जाते.",
+      "keyhole.tap": "उघडण्यासाठी टॅप करा",
+      "keyhole.day": "विवाह दिन",
+      "keyhole.join": "आमच्या प्रेमाचा सोहळा साजरा करण्यास या"
+    },
+    "gu": {
+      "cover.kicker": "તમે આમંત્રિત છો",
+      "letter.label": "આમંત્રણ",
+      "letter.line": "પ્રિય {name}, તમે {bride} અને {groom} ના ઉત્સવમાં સાદર આમંત્રિત છો.",
+      "hero.invited": "ઉત્સવમાં જોડાઓ",
+      "countdown.label": "ક્યારે",
+      "scratch.label": "તારીખ",
+      "scratch.hint": "તારીખ જોવા માટે સ્ક્રેચ કરો.",
+      "couple.label": "યુગલ",
+      "family.label": "પરિવાર",
+      "family.bride": "કન્યા પક્ષ",
+      "family.groom": "વર પક્ષ",
+      "story.label": "અમારી વાત",
+      "ceremony.heading": "પ્રસંગો",
+      "ceremony.when": "ક્યારે",
+      "ceremony.venue": "સ્થળ",
+      "ceremony.dressCode": "પોશાક",
+      "ceremony.maps": "નકશો ખોલો",
+      "functions.none": "તમારા માટે હજી કોઈ પ્રસંગ સૂચિબદ્ધ નથી.",
+      "gallery.label": "ગેલેરી",
+      "venue.label": "સ્થળ",
+      "venue.maps": "નકશો ખોલો",
+      "rsvp.label": "હાજરી",
+      "rsvp.body": "કૃપા કરીને જણાવો કે તમે આવી શકો છો કે નહીં.",
+      "blessings.label": "આશીર્વાદ",
+      "blessings.body": "યુગલ માટે આશીર્વાદ આપો.",
+      "shagun.label": "શગુન",
+      "shagun.body": "શગુન સીધું યજમાનને મળે છે.",
+      "contacts.label": "સંપર્ક",
+      "finale.thanks": "આભાર",
+      "keyhole.kicker": "લગ્ન આમંત્રણ",
+      "keyhole.dear": "આદરણીય મહેમાન,",
+      "keyhole.line": "તમે અમારા લગ્ન દિવસની ઉજવણી માટે સાદર આમંત્રિત છો.",
+      "keyhole.tap": "ખોલવા ટેપ કરો",
+      "keyhole.day": "લગ્ન દિવસ",
+      "keyhole.join": "અમારા પ્રેમની ઉજવણીમાં જોડાઓ"
+    },
+    "bn": {
+      "cover.kicker": "আপনি আমন্ত্রিত",
+      "letter.label": "নিমন্ত্রণ",
+      "letter.line": "প্রিয় {name}, আপনি {bride} ও {groom}-এর অনুষ্ঠানে সাদরে আমন্ত্রিত।",
+      "hero.invited": "উৎসবে যোগ দিন",
+      "countdown.label": "কখন",
+      "scratch.label": "তারিখ",
+      "scratch.hint": "তারিখ দেখতে স্ক্র্যাচ করুন।",
+      "couple.label": "দম্পতি",
+      "family.label": "পরিবার",
+      "family.bride": "কনের পরিবার",
+      "family.groom": "বরের পরিবার",
+      "story.label": "আমাদের গল্প",
+      "ceremony.heading": "অনুষ্ঠান",
+      "ceremony.when": "কখন",
+      "ceremony.venue": "স্থান",
+      "ceremony.dressCode": "পোশাক",
+      "ceremony.maps": "মানচিত্র খুলুন",
+      "functions.none": "আপনার জন্য এখনও কোনো অনুষ্ঠান তালিকাভুক্ত নেই।",
+      "gallery.label": "গ্যালারি",
+      "venue.label": "স্থান",
+      "venue.maps": "মানচিত্র খুলুন",
+      "rsvp.label": "উপস্থিতি",
+      "rsvp.body": "আপনি আসতে পারবেন কি না জানান।",
+      "blessings.label": "আশীর্বাদ",
+      "blessings.body": "দম্পতির জন্য আশীর্বাদ দিন।",
+      "shagun.label": "শগুন",
+      "shagun.body": "শগুন সরাসরি আয়োজককে দেওয়া হয়।",
+      "contacts.label": "যোগাযোগ",
+      "finale.thanks": "ধন্যবাদ",
+      "keyhole.kicker": "বিবাহের আমন্ত্রণ",
+      "keyhole.dear": "সম্মানিত অতিথি,",
+      "keyhole.line": "আমাদের বিবাহ দিবস উদযাপনে আপনাকে সাদরে আমন্ত্রণ জানানো হলো।",
+      "keyhole.tap": "খুলতে ট্যাপ করুন",
+      "keyhole.day": "বিবাহ দিবস",
+      "keyhole.join": "আমাদের ভালোবাসার উৎসবে যোগ দিন"
+    },
+    "ta": {
+      "cover.kicker": "நீங்கள் அழைக்கப்பட்டுள்ளீர்கள்",
+      "letter.label": "அழைப்பிதழ்",
+      "letter.line": "அன்புள்ள {name}, {bride} மற்றும் {groom} ஆகியோரின் விழாவிற்கு உங்களை அன்புடன் அழைக்கிறோம்.",
+      "hero.invited": "விழாவில் இணையுங்கள்",
+      "countdown.label": "எப்போது",
+      "scratch.label": "தேதி",
+      "scratch.hint": "தேதியைப் பார்க்க ஸ்கிராட்ச் செய்யுங்கள்.",
+      "couple.label": "தம்பதி",
+      "family.label": "குடும்பம்",
+      "family.bride": "மணமகள் வீட்டார்",
+      "family.groom": "மணமகன் வீட்டார்",
+      "story.label": "எங்கள் கதை",
+      "ceremony.heading": "நிகழ்வுகள்",
+      "ceremony.when": "எப்போது",
+      "ceremony.venue": "இடம்",
+      "ceremony.dressCode": "உடை",
+      "ceremony.maps": "வரைபடத்தைத் திற",
+      "functions.none": "உங்களுக்கு இன்னும் எந்த நிகழ்வும் பட்டியலிடப்படவில்லை.",
+      "gallery.label": "படத்தொகுப்பு",
+      "venue.label": "இடம்",
+      "venue.maps": "வரைபடத்தைத் திற",
+      "rsvp.label": "வருகை",
+      "rsvp.body": "நீங்கள் வர முடியுமா என்று தயவுசெய்து தெரிவிக்கவும்.",
+      "blessings.label": "வாழ்த்துகள்",
+      "blessings.body": "தம்பதிக்கு வாழ்த்து தெரிவியுங்கள்.",
+      "shagun.label": "பரிசு",
+      "shagun.body": "பரிசு நேரடியாக விருந்தோம்புபவருக்குச் செல்கிறது.",
+      "contacts.label": "தொடர்புகள்",
+      "finale.thanks": "நன்றி",
+      "keyhole.kicker": "திருமண அழைப்பிதழ்",
+      "keyhole.dear": "மதிப்பிற்குரிய விருந்தினரே,",
+      "keyhole.line": "எங்கள் திருமண நாளைக் கொண்டாட உங்களை அன்புடன் அழைக்கிறோம்.",
+      "keyhole.tap": "திறக்க தட்டுங்கள்",
+      "keyhole.day": "திருமண நாள்",
+      "keyhole.join": "எங்கள் அன்பைக் கொண்டாட இணையுங்கள்"
+    },
+    "te": {
+      "cover.kicker": "మీరు ఆహ్వానించబడ్డారు",
+      "letter.label": "ఆహ్వానం",
+      "letter.line": "ప్రియమైన {name}, {bride} మరియు {groom} ల వేడుకకు మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము.",
+      "hero.invited": "వేడుకలో పాల్గొనండి",
+      "countdown.label": "ఎప్పుడు",
+      "scratch.label": "తేదీ",
+      "scratch.hint": "తేదీ చూడటానికి స్క్రాచ్ చేయండి.",
+      "couple.label": "జంట",
+      "family.label": "కుటుంబం",
+      "family.bride": "వధువు కుటుంబం",
+      "family.groom": "వరుడు కుటుంబం",
+      "story.label": "మా కథ",
+      "ceremony.heading": "వేడుకలు",
+      "ceremony.when": "ఎప్పుడు",
+      "ceremony.venue": "స్థలం",
+      "ceremony.dressCode": "దుస్తులు",
+      "ceremony.maps": "మ్యాప్ తెరవండి",
+      "functions.none": "మీ కోసం ఇంకా ఏ వేడుకలు జాబితా చేయబడలేదు.",
+      "gallery.label": "గ్యాలరీ",
+      "venue.label": "స్థలం",
+      "venue.maps": "మ్యాప్ తెరవండి",
+      "rsvp.label": "హాజరు",
+      "rsvp.body": "మీరు రాగలరా లేదా అని దయచేసి తెలియజేయండి.",
+      "blessings.label": "ఆశీర్వాదాలు",
+      "blessings.body": "జంటకు ఆశీర్వాదాలు అందించండి.",
+      "shagun.label": "శగున్",
+      "shagun.body": "శగున్ నేరుగా యజమానికి చేరుతుంది.",
+      "contacts.label": "సంప్రదింపులు",
+      "finale.thanks": "ధన్యవాదాలు",
+      "keyhole.kicker": "వివాహ ఆహ్వానం",
+      "keyhole.dear": "గౌరవనీయులైన అతిథి,",
+      "keyhole.line": "మా వివాహ దినోత్సవాన్ని జరుపుకోవడానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము.",
+      "keyhole.tap": "తెరవడానికి నొక్కండి",
+      "keyhole.day": "వివాహ దినం",
+      "keyhole.join": "మా ప్రేమను జరుపుకోవడానికి చేరండి"
+    }
+  }
+}

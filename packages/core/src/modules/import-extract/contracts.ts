@@ -5,18 +5,38 @@
  * (ADR-011 §4 staging happens in the importing module, never here).
  */
 import { z } from 'zod';
+import { DEFAULT_EXTRACTION_CONFIG } from './config.ts';
 
-export const ExtractionInputSchema = z.object({
-  /** Raw bytes of a PDF, PNG or JPEG file (max size is a config cap). */
-  buffer: z.custom<Uint8Array>(
-    (value) => value instanceof Uint8Array,
-    'buffer must be a Uint8Array',
-  ),
-  /** Original file name; only the extension is used (never used as a filesystem path). */
-  filename: z.string().min(1).max(255),
-  /** Optional declared MIME type; the magic bytes decide, not this hint. */
-  contentType: z.string().min(1).max(120).optional(),
-});
+export interface ExtractionInputLimits {
+  readonly filenameMaxLength: number;
+  readonly contentTypeMaxLength: number;
+}
+
+/**
+ * Input schema parameterised by caps (R-1: the length bounds live in
+ * `caps.filenameMaxLength` / `caps.contentTypeMaxLength`, not as literals here).
+ */
+export function extractionInputSchema(
+  limits: ExtractionInputLimits = DEFAULT_EXTRACTION_CONFIG.caps,
+): z.ZodObject<{
+  buffer: z.ZodCustom<Uint8Array, Uint8Array>;
+  filename: z.ZodString;
+  contentType: z.ZodOptional<z.ZodString>;
+}> {
+  return z.object({
+    /** Raw bytes of a PDF, PNG or JPEG file (max size is a config cap). */
+    buffer: z.custom<Uint8Array>(
+      (value) => value instanceof Uint8Array,
+      'buffer must be a Uint8Array',
+    ),
+    /** Original file name; only the extension is used (never used as a filesystem path). */
+    filename: z.string().min(1).max(limits.filenameMaxLength),
+    /** Optional declared MIME type; the magic bytes decide, not this hint. */
+    contentType: z.string().min(1).max(limits.contentTypeMaxLength).optional(),
+  });
+}
+
+export const ExtractionInputSchema = extractionInputSchema();
 
 export type ExtractionInput = z.infer<typeof ExtractionInputSchema>;
 

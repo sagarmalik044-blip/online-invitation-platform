@@ -8,7 +8,7 @@ import {
   type WorkspaceId,
   type WorkspaceRole,
 } from '@inv/core';
-import { errorEnvelopeSchema } from '@inv/contracts';
+import { errorEnvelopeSchema, eventDetailSchema, type EventDetail } from '@inv/contracts';
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../app.ts';
@@ -17,6 +17,7 @@ import { registerErrorHandling } from './errors.ts';
 import type { Logger, LogFields } from './logger.ts';
 import { createPolicyGuard, type PrincipalResolver } from './policy-guard.ts';
 import type { ApiEnv } from './types.ts';
+import type { EventRepository } from '../modules/events/repository.ts';
 
 /**
  * P5-09 enforcement-point tests: the single guard reads context (`tenant`, `actor`, `realm`,
@@ -133,6 +134,64 @@ function capturingLogger(): { logger: Logger; entries: CapturedLog[] } {
   };
 }
 
+/**
+ * P6-02: the events repository seam the routes now use. The policy tests only need the
+ * ownership lookup + the GET detail body; every write method is unreachable here and throws.
+ */
+function fakeEventRepository(): EventRepository {
+  const ownerUuid = '01900000-0000-7000-8000-0000000001a1';
+  const detailFor = (eventId: string): EventDetail | null => {
+    const found = EVENTS.get(eventId);
+    if (found === undefined) return null;
+    return {
+      eventId: found.eventId,
+      workspaceId: found.workspaceId,
+      ownerUserId: ownerUuid,
+      slug: 'test-event',
+      title: 'Test Event',
+      type: 'wedding',
+      childEvent: false,
+      timezone: 'Asia/Kolkata',
+      startsAt: '2026-12-12T14:00:00.000Z',
+      endsAt: null,
+      status: 'DRAFT',
+      language: 'en',
+      lockVersion: 0,
+      createdAt: NOW.toISOString(),
+      updatedAt: NOW.toISOString(),
+      venue: null,
+      readiness: {
+        items: [
+          { key: 'venue', done: false },
+          { key: 'ceremonies', done: false },
+        ],
+        ready: false,
+      },
+    };
+  };
+  const unreachable = async (): Promise<never> => {
+    throw new Error('not used by the policy-guard tests');
+  };
+  return {
+    loadCreateWorkspaceResource: async () => null,
+    loadEventResource: async (eventId) => {
+      const found = EVENTS.get(eventId);
+      if (found === undefined) return null;
+      return { type: 'event', id: found.eventId, ...found };
+    },
+    getEventDetail: async ({ eventId }) => {
+      const detail = detailFor(eventId);
+      return detail === null ? null : { event: detail, etag: '"0"' };
+    },
+    createEvent: unreachable,
+    listEvents: unreachable,
+    updateEvent: unreachable,
+    archiveEvent: unreachable,
+    getLinkLifetime: unreachable,
+    getCalendar: unreachable,
+  };
+}
+
 function buildApp() {
   const capture = capturingLogger();
   const app = createApp({
@@ -141,11 +200,7 @@ function buildApp() {
     settings: null,
     auth: stubAuth(),
     resolvePrincipal,
-    eventResource: async (eventId) => {
-      const found = EVENTS.get(eventId);
-      if (found === undefined) return null;
-      return { type: 'event', id: found.eventId, ...found };
-    },
+    events: fakeEventRepository(),
   });
   return { app, logs: capture.logger, entries: capture.entries };
 }
@@ -176,7 +231,8 @@ describe('protected example GET /v1/events/{eventId} — the policy guard in fro
     });
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ eventId: E1 });
+    // P6-02: the events module replaced the P5-09 example body with the full event detail.
+    expect(eventDetailSchema.parse(await res.json()).eventId).toBe(E1);
   });
 
   it('403 FORBIDDEN for the wrong tenant (owner from another tenant)', async () => {

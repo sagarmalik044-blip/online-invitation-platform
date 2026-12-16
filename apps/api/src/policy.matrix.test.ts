@@ -345,6 +345,73 @@ describe('authorization invariants (independent of the declared cells)', () => {
     }
   });
 
+  it('the events-core write actions (P6-02): event:create, event:update, event:archive are allowed ONLY for the workspace owner on `own`', () => {
+    const eventActions = ['event:create', 'event:update', 'event:archive'] as const;
+    for (const action of eventActions) {
+      expect(POLICY_MATRIX[action], `${action} matrix`).toBeDefined();
+      for (const role of POLICY_ROLES) {
+        for (const ownership of OWNERSHIP_VALUES) {
+          const expected = role === 'owner' && ownership === 'own' ? 'allow' : 'deny';
+          expect(
+            POLICY_MATRIX[action].roles[role][ownership],
+            `${action} · ${role} · ${ownership}`,
+          ).toBe(expected);
+        }
+      }
+    }
+  });
+
+  it('user:read and user:update (P6-01): every authenticated role on `own` only; guest and system denied everywhere', () => {
+    for (const action of ['user:read', 'user:update'] as const) {
+      expect(POLICY_MATRIX[action], `${action} matrix`).toBeDefined();
+      for (const role of POLICY_ROLES) {
+        for (const ownership of OWNERSHIP_VALUES) {
+          const expected =
+            ownership === 'own' && role !== 'guest' && role !== 'system' ? 'allow' : 'deny';
+          expect(
+            POLICY_MATRIX[action].roles[role][ownership],
+            `${action} · ${role} · ${ownership}`,
+          ).toBe(expected);
+        }
+      }
+    }
+  });
+
+  it('workspace:manage (P6-01 stub): the workspace owner on their own workspace is the only allowed cell', () => {
+    expect(POLICY_MATRIX['workspace:manage'], 'workspace:manage matrix').toBeDefined();
+    for (const role of POLICY_ROLES) {
+      for (const ownership of OWNERSHIP_VALUES) {
+        const expected = role === 'owner' && ownership === 'own' ? 'allow' : 'deny';
+        expect(
+          POLICY_MATRIX['workspace:manage'].roles[role][ownership],
+          `workspace:manage · ${role} · ${ownership}`,
+        ).toBe(expected);
+      }
+    }
+  });
+
+  it('every declared guest action (P6-05) is allowed ONLY for the workspace owner on `own`', () => {
+    const guestActions = [
+      'guest:read',
+      'guest:create',
+      'guest:update',
+      'guest:delete',
+      'guest:ceremony.set',
+    ] as const;
+    for (const action of guestActions) {
+      expect(POLICY_MATRIX[action], `${action} matrix`).toBeDefined();
+      for (const role of POLICY_ROLES) {
+        for (const ownership of OWNERSHIP_VALUES) {
+          const expected = role === 'owner' && ownership === 'own' ? 'allow' : 'deny';
+          expect(
+            POLICY_MATRIX[action].roles[role][ownership],
+            `${action} · ${role} · ${ownership}`,
+          ).toBe(expected);
+        }
+      }
+    }
+  });
+
   it('events.suspend: admin is the only allowed role, system is denied in every ownership (L-18)', () => {
     for (const role of POLICY_ROLES) {
       for (const ownership of OWNERSHIP_VALUES) {
@@ -354,6 +421,52 @@ describe('authorization invariants (independent of the declared cells)', () => {
           `${role} · ${ownership}`,
         ).toBe(expected);
       }
+    }
+  });
+
+  it('every declared link action (P6-06) is allowed ONLY for the workspace owner on `own`', () => {
+    const linkActions = [
+      'link:generate',
+      'link:read',
+      'link:revoke',
+      'link:regenerate',
+      'public_link:read',
+      'public_link:update',
+    ] as const;
+    for (const action of linkActions) {
+      expect(POLICY_MATRIX[action], `${action} matrix`).toBeDefined();
+      for (const role of POLICY_ROLES) {
+        for (const ownership of OWNERSHIP_VALUES) {
+          const expected = role === 'owner' && ownership === 'own' ? 'allow' : 'deny';
+          expect(
+            POLICY_MATRIX[action].roles[role][ownership],
+            `${action} · ${role} · ${ownership}`,
+          ).toBe(expected);
+        }
+      }
+    }
+  });
+
+  it('link.resolve (P6-06): the service actor (system) is the only allowed role; every interactive role is denied', () => {
+    expect(POLICY_MATRIX['link.resolve'], 'link.resolve matrix').toBeDefined();
+    for (const role of POLICY_ROLES) {
+      for (const ownership of OWNERSHIP_VALUES) {
+        const expected = role === 'system' ? 'allow' : 'deny';
+        expect(
+          POLICY_MATRIX['link.resolve'].roles[role][ownership],
+          `link.resolve · ${role} · ${ownership}`,
+        ).toBe(expected);
+      }
+    }
+    const system: Actor = { type: 'system', job: 'service:link.resolve' };
+    const resource: ResourceRef = {
+      type: 'link_resolve',
+      tenantId: idOf<'TenantId'>('00000000-0000-0000-0000-000000000000'),
+    };
+    expect(can(system, 'link.resolve', resource, ctxFor(system)).allow).toBe(true);
+    for (const role of ['owner', 'co_host', 'viewer', 'admin', 'guest', 'influencer'] as const) {
+      const actor = actorFor(role);
+      expect(can(actor, 'link.resolve', resource, ctxFor(actor)).allow, role).toBe(false);
     }
   });
 });
@@ -411,6 +524,30 @@ describe('deny by default', () => {
     expect(can(fresh, 'auth.session.read', ownSession, ctxFor(fresh)).allow).toBe(true);
     const otherSession: ResourceRef = { type: 'session', id: 'sess-2', tenantId: T1, ownerId: U2 };
     expect(can(fresh, 'auth.session.read', otherSession, ctxFor(fresh)).allow).toBe(false);
+  });
+
+  it('self-only profile actions (P6-01): a fresh host with no workspace role reads/edits only their own profile', () => {
+    const fresh: Actor = { type: 'user', userId: U1, tenantId: T1, workspaceRoles: {} };
+    const ownProfile: ResourceRef = { type: 'session', id: 'sess-1', tenantId: T1, ownerId: U1 };
+    const otherProfile: ResourceRef = { type: 'session', id: 'sess-2', tenantId: T1, ownerId: U2 };
+    const otherTenantProfile: ResourceRef = {
+      type: 'session',
+      id: 'sess-3',
+      tenantId: T2,
+      ownerId: U1,
+    };
+    for (const action of ['user:read', 'user:update'] as const) {
+      expect(can(fresh, action, ownProfile, ctxFor(fresh)).allow, `${action} own`).toBe(true);
+      expect(can(fresh, action, otherProfile, ctxFor(fresh)).allow, `${action} other`).toBe(false);
+      expect(
+        can(fresh, action, otherTenantProfile, ctxFor(fresh)).allow,
+        `${action} other tenant`,
+      ).toBe(false);
+    }
+    const guest = actorFor('guest');
+    expect(can(guest, 'user:read', ownProfile, ctxFor(guest)).allow).toBe(false);
+    const system = actorFor('system');
+    expect(can(system, 'user:update', ownProfile, ctxFor(system)).allow).toBe(false);
   });
 
   it('a staff actor without MFA is refused MFA_REQUIRED even on an allowed cell', () => {

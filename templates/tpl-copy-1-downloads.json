@@ -1,0 +1,358 @@
+{
+  "invitima-royal-gateway": [
+    {
+      "file": "cover-peacock-gate.webp",
+      "remotePath": "gate/peacock.webp",
+      "url": "https://invitima.com/templates/royal-gateway/gate/peacock.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 701816,
+      "sha256": "c49239fa48d057c00eb6492922c496e67e9ced632db922616adcd8c3c0656458",
+      "pixels": [1672, 941]
+    },
+    {
+      "file": "cover-peacock-left.webp",
+      "remotePath": "gate/peacock-left.webp",
+      "url": "https://invitima.com/templates/royal-gateway/gate/peacock-left.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 15254,
+      "sha256": "e04c4b6b9a5b59489cba9c82d08337c1f91f1871ac905c03284a7d3a595ff4a8",
+      "pixels": [134, 422]
+    },
+    {
+      "file": "cover-peacock-right.webp",
+      "remotePath": "gate/peacock-right.webp",
+      "url": "https://invitima.com/templates/royal-gateway/gate/peacock-right.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 15064,
+      "sha256": "044c31b8f4deab211bf10e34e26425f840f9abccbb15abaa5b824790f4bf573b",
+      "pixels": [134, 422]
+    },
+    {
+      "file": "cover-peacock-opening.png",
+      "remotePath": "gate/peacock-opening.png",
+      "url": "https://invitima.com/templates/royal-gateway/gate/peacock-opening.png",
+      "http": 200,
+      "contentType": "image/png",
+      "bytes": 3569,
+      "sha256": "4091cad1c19e5fd6616bb9ba8d876eb1cea9a80cd56ce68dca290d7ca0c0dec9",
+      "pixels": [268, 422]
+    },
+    {
+      "file": "hero-sky.webp",
+      "remotePath": "hero-sky-1920.webp",
+      "url": "https://invitima.com/templates/royal-gateway/hero-sky-1920.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 142728,
+      "sha256": "2cb6449b86b7aeb0b6147a9cb097f31cf22a9d9e2bccc7bcb877718bfbde82aa",
+      "pixels": [1920, 1280]
+    },
+    {
+      "file": "hero-grand-palace.webp",
+      "remotePath": "grand-palace.webp",
+      "url": "https://invitima.com/templates/royal-gateway/grand-palace.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 596862,
+      "sha256": "9bbec5376572c31ff7dbd5dd56f7a5ea8f5bc8dab341e826c13e0cb5c68a565f",
+      "pixels": [1734, 899]
+    },
+    {
+      "file": "ornament-ganesh.webp",
+      "remotePath": "ganesh.webp",
+      "url": "https://invitima.com/templates/royal-gateway/ganesh.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 3570,
+      "sha256": "126c0dbb06572f250a1c015f909731b2e5066371599b1a68135a3bcd0d47974f",
+      "pixels": [94, 130]
+    },
+    {
+      "file": "ornament-jewel-rosette.webp",
+      "remotePath": "jewel-rosette-520.webp",
+      "url": "https://invitima.com/templates/royal-gateway/jewel-rosette-520.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 122136,
+      "sha256": "f8c9d329826aa2d39150681a2aa1a63cb18e622d5f733ec60ce2f8231e88ef3c",
+      "pixels": [520, 513]
+    },
+    {
+      "file": "story-timeline-car.webp",
+      "remotePath": "timeline-car.webp",
+      "url": "https://invitima.com/templates/royal-gateway/timeline-car.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 164618,
+      "sha256": "dd82537ed23991d6784cb8d39c990cc4b32ae911db735f7ba596bc3c23245271",
+      "pixels": [420, 898]
+    },
+    {
+      "file": "ceremony-scroll-body.webp",
+      "remotePath": "scroll/body.webp",
+      "url": "https://invitima.com/templates/royal-gateway/scroll/body.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 150142,
+      "sha256": "08973e5351eef8dd382c33b3199b8ae2efb4bcff1440b5a46cb973079ad2db1f",
+      "pixels": [1024, 1110]
+    },
+    {
+      "file": "ceremony-scroll-bottom.webp",
+      "remotePath": "scroll/bottom.webp",
+      "url": "https://invitima.com/templates/royal-gateway/scroll/bottom.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 70770,
+      "sha256": "070f0360d79880acbe3b260bf5ccf90e64df2a2621396a2043624ca9b616284f",
+      "pixels": [1024, 266]
+    },
+    {
+      "file": "ceremony-scroll-top.webp",
+      "remotePath": "scroll/top.webp",
+      "url": "https://invitima.com/templates/royal-gateway/scroll/top.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 101194,
+      "sha256": "cde8e5af6446955b1b8b45a28f7eb103206e2745682918ee4d8f43af4c9bc0da",
+      "pixels": [1024, 800]
+    },
+    {
+      "file": "gallery-couple.jpg",
+      "remotePath": "gallery/couple.jpg",
+      "url": "https://invitima.com/templates/royal-gateway/gallery/couple.jpg",
+      "http": 200,
+      "contentType": "image/jpeg",
+      "bytes": 364239,
+      "sha256": "25589193dac085a2c3084c0fa53f996335e61142d04db282977dd6c71cdb988a",
+      "pixels": [1088, 1440]
+    },
+    {
+      "file": "gallery-jharokha.jpg",
+      "remotePath": "gallery/jharokha.jpg",
+      "url": "https://invitima.com/templates/royal-gateway/gallery/jharokha.jpg",
+      "http": 200,
+      "contentType": "image/jpeg",
+      "bytes": 193198,
+      "sha256": "a64ac0d0bc8db8492c0b5cdd861247b7caaf7e6796f51156a9b641d6c61c4d82",
+      "pixels": [768, 1024]
+    },
+    {
+      "file": "gallery-courtyard.jpg",
+      "remotePath": "gallery/courtyard.jpg",
+      "url": "https://invitima.com/templates/royal-gateway/gallery/courtyard.jpg",
+      "http": 200,
+      "contentType": "image/jpeg",
+      "bytes": 308114,
+      "sha256": "d899f46005caedbac4f6450cf1bd68c6aa8817b58a31c1048d151fb48caa2037",
+      "pixels": [1600, 1024]
+    },
+    {
+      "file": "gallery-gate.jpg",
+      "remotePath": "gallery/gate.jpg",
+      "url": "https://invitima.com/templates/royal-gateway/gallery/gate.jpg",
+      "http": 200,
+      "contentType": "image/jpeg",
+      "bytes": 380897,
+      "sha256": "13d62feb6606bd1ff5d4accf3dab9ee7684a784a4dc9bb7a58e4f5df933e2eff",
+      "pixels": [1088, 1920]
+    },
+    {
+      "file": "gallery-mandap.jpg",
+      "remotePath": "gallery/mandap.jpg",
+      "url": "https://invitima.com/templates/royal-gateway/gallery/mandap.jpg",
+      "http": 200,
+      "contentType": "image/jpeg",
+      "bytes": 277745,
+      "sha256": "6d3087951439417282c1aa16c4f54645244903127a0dbfcf9de676282687b8ff",
+      "pixels": [1408, 1024]
+    },
+    {
+      "file": "gallery-lake.jpg",
+      "remotePath": "gallery/lake.jpg",
+      "url": "https://invitima.com/templates/royal-gateway/gallery/lake.jpg",
+      "http": 200,
+      "contentType": "image/jpeg",
+      "bytes": 254947,
+      "sha256": "6a96dc2aa0b46c11d260ce8379c153ce79e70d3386d5da95c315d6c5f635ae04",
+      "pixels": [1920, 1088]
+    },
+    {
+      "file": "gallery-haldi.jpg",
+      "remotePath": "gallery/haldi.jpg",
+      "url": "https://invitima.com/templates/royal-gateway/gallery/haldi.jpg",
+      "http": 200,
+      "contentType": "image/jpeg",
+      "bytes": 135973,
+      "sha256": "1574a69f2c29cef7095ae1ba1b16e195a199d7af9fd0255c558322d0de936a4d",
+      "pixels": [768, 1024]
+    },
+    {
+      "file": "ornament-blue-mandala.webp",
+      "remotePath": "blue-mandala-640.webp",
+      "url": "https://invitima.com/templates/royal-gateway/blue-mandala-640.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 151282,
+      "sha256": "857eac2ebb98e00ff6c98f01e6ec0845d16bdae88ebaae6fc5883049d441858f",
+      "pixels": [640, 632]
+    },
+    {
+      "file": "family-man.webp",
+      "remotePath": "family-man.webp",
+      "url": "https://invitima.com/templates/royal-gateway/family-man.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 48218,
+      "sha256": "a0e4b78af225717aba8ea3e93fa66ef1bf5487723f2290ffa48f81c646f972de",
+      "pixels": [600, 800]
+    },
+    {
+      "file": "family-woman.webp",
+      "remotePath": "family-woman.webp",
+      "url": "https://invitima.com/templates/royal-gateway/family-woman.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 64090,
+      "sha256": "925618e92dfa67e49bf2a9a267718912ea092e6e08a56414858bdbfe4d2be92c",
+      "pixels": [600, 800]
+    },
+    {
+      "file": "venue-desert-folk.webp",
+      "remotePath": "desert-folk-800.webp",
+      "url": "https://invitima.com/templates/royal-gateway/desert-folk-800.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 142670,
+      "sha256": "ded88beaef2c11a2e6cf8c2e2d0c16f66eed204b7ede6dd2843944a69a104507",
+      "pixels": [800, 398]
+    }
+  ],
+  "loveinvite-chateau-keyhole": [
+    {
+      "file": "couple-watercolor.webp",
+      "remotePath": "couple-watercolor.webp",
+      "url": "https://41.loveinvite.in/assets/couple-watercolor.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 180058,
+      "sha256": "aafd01df291355e0d1dacfb8374b4ba62bafcf341b579df6353515a24399c538",
+      "pixels": [1024, 1024]
+    },
+    {
+      "file": "cover-intro-bg.webp",
+      "remotePath": "intro-bg.webp",
+      "url": "https://41.loveinvite.in/assets/intro-bg.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 112718,
+      "sha256": "37d5cf04fb8bc77c7e61690a3a9653b7339624f3a5703c17176245a55f5328bc",
+      "pixels": [1024, 1024]
+    },
+    {
+      "file": "countdown-bg.webp",
+      "remotePath": "countdown-bg.webp",
+      "url": "https://41.loveinvite.in/assets/countdown-bg.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 304100,
+      "sha256": "ffe520c1182af305d3bff195610e5e4d41842fea77ed03962e40e7c42050d2ea",
+      "pixels": [1024, 1024]
+    },
+    {
+      "file": "venue-chateau.webp",
+      "remotePath": "chateau.webp",
+      "url": "https://41.loveinvite.in/assets/chateau.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 139278,
+      "sha256": "2a5cd672f0f7c2afb1e4b839e9006d9c5401adb0edf659fb174186515264f7d6",
+      "pixels": [1024, 1024]
+    },
+    {
+      "file": "dresscode-bg.webp",
+      "remotePath": "dress-code-bg.webp",
+      "url": "https://41.loveinvite.in/assets/dress-code-bg.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 107864,
+      "sha256": "08ab5f8e267bedaf3d589df9b05d0d64c7ebeab84075855b4576591b795e37b2",
+      "pixels": [1024, 1024]
+    },
+    {
+      "file": "shagun-gift-box.webp",
+      "remotePath": "gift-box.webp",
+      "url": "https://41.loveinvite.in/assets/gift-box.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 41070,
+      "sha256": "96146444798284a45210eca6e9df4045532eb84a7381eaa7141b6bc3e0cdce1d",
+      "pixels": [500, 500]
+    },
+    {
+      "file": "finale-footer-bg.webp",
+      "remotePath": "footer-bg.webp",
+      "url": "https://41.loveinvite.in/assets/footer-bg.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 231722,
+      "sha256": "aae8944ef0aa4c05e4345419507e40a13a1765aa82111c84b884b08cc554b90a",
+      "pixels": [1080, 1682]
+    },
+    {
+      "file": "finale-couple-footer.webp",
+      "remotePath": "couple-footer.webp",
+      "url": "https://41.loveinvite.in/assets/couple-footer.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 177258,
+      "sha256": "ccceb80686cbd328eb278df2793f26ded4ac9e5836303d382f724d6dcca35eac",
+      "pixels": [1215, 2160]
+    }
+  ],
+  "taptopromise-midnight-royale": [
+    {
+      "file": "ornament-deco-frame.webp",
+      "remotePath": "frame.webp",
+      "url": "https://www.taptopromise.com/templates/midnight/frame.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 88908,
+      "sha256": "d2e30e1afb20042de8f5dcf817b9b6b82773803b972eb7f5f1b870d43494475f",
+      "pixels": [719, 1200]
+    },
+    {
+      "file": "ground-marble.webp",
+      "remotePath": "marble.webp",
+      "url": "https://www.taptopromise.com/templates/midnight/marble.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 14924,
+      "sha256": "2e9d4422a3c94bbcba0285d755a36d8d49536117c8e30c940e1df8bdfc1b6079",
+      "pixels": [1024, 1024]
+    },
+    {
+      "file": "hero-couple-art.webp",
+      "remotePath": "couple.webp",
+      "url": "https://www.taptopromise.com/templates/midnight/couple.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 114176,
+      "sha256": "b7c49a6661ef769b84b1237c6997f69f1e084bab0428a545d24705ecf50f3be6",
+      "pixels": [788, 1400]
+    },
+    {
+      "file": "ornament-crest.webp",
+      "remotePath": "crest.webp",
+      "url": "https://www.taptopromise.com/templates/midnight/crest.webp",
+      "http": 200,
+      "contentType": "image/webp",
+      "bytes": 23526,
+      "sha256": "da720ebea097978f147257f737b065bead6afbd37b0bde2658e6b6dc9ab342b0",
+      "pixels": [640, 207]
+    }
+  ]
+}

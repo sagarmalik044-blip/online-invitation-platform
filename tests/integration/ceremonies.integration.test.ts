@@ -3,6 +3,7 @@ import { createApp } from '@inv/api';
 import {
   ceremonySchema,
   errorEnvelopeSchema,
+  eventDetailSchema,
   localDateTimeToUtc,
   type Ceremony,
   type CreateCeremonyRequest,
@@ -34,6 +35,7 @@ import { createUserPrincipalResolver } from '../../apps/api/src/auth/principal.t
 import { createAuthServer, type AuthHandler } from '../../apps/api/src/auth/server.ts';
 import { createNullLogger } from '../../apps/api/src/http/logger.ts';
 import { createCeremonyRepository } from '../../apps/api/src/modules/ceremonies/repository.ts';
+import { createEventRepository } from '../../apps/api/src/modules/events/repository.ts';
 
 /**
  * P5-17 "Hello module" integration proof — the event's functions (ceremonies) on the real
@@ -84,6 +86,7 @@ let db: SqlPool;
 let redis: Redis;
 let auth: AuthHandler;
 let repository: ReturnType<typeof createCeremonyRepository>;
+let eventsRepository: ReturnType<typeof createEventRepository>;
 
 let ownerCookie = '';
 let otherHostCookie = '';
@@ -111,7 +114,7 @@ function buildApp() {
     probes: {},
     auth,
     resolvePrincipal: createUserPrincipalResolver(authPool),
-    eventResource: (id, actor) => repository.loadEventResource(id, actor),
+    events: eventsRepository,
     ceremonies: repository,
     newRequestId: () => ids.uuidv7(),
   });
@@ -192,6 +195,7 @@ beforeAll(async () => {
     defaultTenantId: PLATFORM_TENANT,
   });
   repository = createCeremonyRepository(db, { clock, ids });
+  eventsRepository = createEventRepository(db, { clock, ids });
 
   const owner = await signUpAndSignIn('owner');
   ownerCookie = owner.cookie;
@@ -344,12 +348,15 @@ describe('P5-17 ceremonies module on the real stack (PostgreSQL 17.12 + Valkey)'
     expect(ceremonyBody.startsAt).toBe('2026-12-12T14:00:00.000Z');
     expect(ceremonyBody.endsAt).toBe('2026-12-12T17:30:00.000Z');
 
-    // Read own: the P5-09 protected example now has its real ownership lookup (migration 005).
+    // Read own: the GET /v1/events/{eventId} route now belongs to the P6-02 events module
+    // (full event + readiness); the ceremony row above is reflected in its ceremony count.
     const readOwn = await buildApp().request(`/v1/events/${eventId}`, {
       headers: { cookie: ownerCookie },
     });
     expect(readOwn.status).toBe(200);
-    expect(await readOwn.json()).toEqual({ eventId });
+    const ownDetail = eventDetailSchema.parse(await readOwn.json());
+    expect(ownDetail.eventId).toBe(eventId);
+    expect(ownDetail.readiness.items).toContainEqual({ key: 'ceremonies', done: true });
 
     // The ceremony row is readable in the owner's tenant context as app_api.
     const stored = await withTenantTx(
@@ -616,7 +623,11 @@ describe('P5-17 ceremonies module on the real stack (PostgreSQL 17.12 + Valkey)'
     expect(widened?.ceremonies).toBe(ownTenant?.ceremonies);
     expect(widened?.events).toBe(ownTenant?.events);
 
-    // Least privilege: the grant matrix of migration 005.
+    // Least privilege: the grant matrix of migration 005 (ceremonies slice) as extended by
+    // migration 006 (P6-02 events core: events/venues INSERT+UPDATE, ceremonies SELECT for
+    // the background end-scheduler) and migration 008 (P6-05 guests core: INSERT on
+    // guest_ceremony_access for the per-guest function ticks — L-2). Re-measured from the
+    // live catalogue.
     const privileges = await admin.query<{
       role: string;
       tbl: string;
@@ -645,19 +656,24 @@ describe('P5-17 ceremonies module on the real stack (PostgreSQL 17.12 + Valkey)'
       const row = priv.get(`${role}:${tbl}`);
       expect(row, `${role} on ${tbl}`).toMatchObject({ ...expected, trunc: false });
     };
-    expectPriv('app_api', 'events', { sel: true, ins: false, upd: false, del: false });
-    expectPriv('app_api', 'venues', { sel: true, ins: false, upd: false, del: false });
+    expectPriv('app_api', 'events', { sel: true, ins: true, upd: true, del: false });
+    expectPriv('app_api', 'venues', { sel: true, ins: true, upd: true, del: false });
     expectPriv('app_api', 'ceremonies', { sel: true, ins: true, upd: true, del: false });
     expectPriv('app_api', 'guest_ceremony_access', {
       sel: true,
-      ins: false,
+      ins: true,
       upd: false,
       del: true,
     });
-    for (const role of ['app_worker', 'app_report']) {
-      for (const tbl of ['events', 'venues', 'ceremonies', 'guest_ceremony_access']) {
-        expectPriv(role, tbl, { sel: false, ins: false, upd: false, del: false });
-      }
+    // app_worker (migration 006): SELECT + UPDATE on events and SELECT on ceremonies — the
+    // events.end-scheduler verbs only; nothing on venues or guest ticks.
+    expectPriv('app_worker', 'events', { sel: true, ins: false, upd: true, del: false });
+    expectPriv('app_worker', 'ceremonies', { sel: true, ins: false, upd: false, del: false });
+    for (const tbl of ['venues', 'guest_ceremony_access']) {
+      expectPriv('app_worker', tbl, { sel: false, ins: false, upd: false, del: false });
+    }
+    for (const tbl of ['events', 'venues', 'ceremonies', 'guest_ceremony_access']) {
+      expectPriv('app_report', tbl, { sel: false, ins: false, upd: false, del: false });
     }
   });
 

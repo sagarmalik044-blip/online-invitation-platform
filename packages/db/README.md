@@ -1,11 +1,20 @@
 # @inv/db — Prisma 7 schema, migration history, RLS and seeds
 
-Status: **P5-17** (card `t_7f881e3e`) on top of P5-11, plus **P5-08c**'s migration 003 and
-**FIX-AUD1-04**'s migration 004. Migration 001 (the whole schema), 002 (Better Auth tables), the
+Status: **P6-02** (card `t_8ab1f8fc`) on top of P5-17, P5-11, P5-08c's migration 003 and
+FIX-AUD1-04's migration 004. Migration 001 (the whole schema), 002 (Better Auth tables), the
 **ledger-core migration**, migration 003 `20261214105435_auth_grants` (ADR-021 Amendment 1),
-**migration 004** `20261214123045_ledger_truncate_guards` (ADR-021 Amendment 2 Decision 2) and
+**migration 004** `20261214123045_ledger_truncate_guards` (ADR-021 Amendment 2 Decision 2),
 **migration 005** `20261214150000_ceremony_rls_grants` (P5-17: RLS + grants for the events
-module's functions slice — `events`, `venues`, `ceremonies`, `guest_ceremony_access`) exist
+module's functions slice — `events`, `venues`, `ceremonies`, `guest_ceremony_access`) and
+**migration 006** `20261215180500_events_core_grants` (P6-02: the events core —
+`events`/`venues` INSERT+UPDATE, `event_types` SELECT, `event_slug_history` RLS + grants,
+`app_worker` SELECT+UPDATE on `events` + SELECT on `ceremonies` for `events.end-scheduler`) and
+**migration 007** `20261216120000_invitation_studio_grants` (P6-04: the studio backend —
+`invitations`/`invitation_drafts`/`invitation_versions`/`entitlements` RLS + grants,
+`templates`/`template_versions` SELECT, `app_worker` SELECT on `invitation_versions`) and
+**migration 008** `20261216180000_guests_core_grants` (P6-05: guests core —
+`guests`/`guest_groups` RLS + grants, `guest_ceremony_access` INSERT, the partial unique
+index `guests_event_phone_unique`) exist
 (numbering is by timestamp; ADR-021 Amendment 1 calls the *auth-grants* migration "003", so refer
 to the ledger-core one by its full name). The history was applied to PostgreSQL **17.12** and
 proves the ledger, auth grants, the TRUNCATE guards and the ceremony-module RLS/grants on a real
@@ -23,6 +32,9 @@ plus the four Better Auth models P5-08a added (143 models / 140 enums), and
 | `prisma/migrations/20261214105435_auth_grants/migration.sql` | **Migration 003** (P5-08c, ADR-021 Amendment 1): grants only — `app_api` SELECT/INSERT/UPDATE/DELETE on `auth_session` and `auth_account`, SELECT/INSERT/DELETE on `auth_verification`; no grant to `auth_two_factor`, `app_worker` or `app_report`; no RLS. |
 | `prisma/migrations/20261214123045_ledger_truncate_guards/migration.sql` | **Migration 004** (FIX-AUD1-04, ADR-021 Amendment 2 Decision 2): the two `BEFORE TRUNCATE` ledger guards `ledger_entries_no_truncate` and `ledger_journals_no_truncate` (SQL draft §1 lines 59–66) plus the ADR-005 Amendment 2 Decision 2 grant shape on the two guarded tables (`REVOKE ALL`, then `app_api`/`app_worker` SELECT+INSERT, `app_report` SELECT). Hand-written, additive; down path in its header. |
 | `prisma/migrations/20261214150000_ceremony_rls_grants/migration.sql` | **Migration 005** (P5-17 "Hello module"): RLS (`ENABLE` + `FORCE`, SQL draft §6 `tenant_isolation` policy) on `events`, `venues`, `ceremonies`, `guest_ceremony_access`; `app_api`-only grants — `events` SELECT, `venues` SELECT, `ceremonies` SELECT/INSERT/UPDATE, `guest_ceremony_access` SELECT/DELETE. Hand-written, additive; no table-shape change; down path in its header. |
+| `prisma/migrations/20261215180500_events_core_grants/migration.sql` | **Migration 006** (P6-02 events core): `event_slug_history` RLS (`ENABLE` + `FORCE`, `tenant_isolation`) + `app_api` SELECT/INSERT; `app_api` `events` INSERT+UPDATE, `venues` INSERT+UPDATE, `event_types` SELECT (reference, no RLS); `app_worker` `events` SELECT+UPDATE and `ceremonies` SELECT for `events.end-scheduler`. Hand-written, additive; no table-shape change; down path in its header. sha256 `c7076dc4e43099e654c27ff7b624643256912a61d105eb6fc6cc736709e4ac23`. |
+| `prisma/migrations/20261216120000_invitation_studio_grants/migration.sql` | **Migration 007** (P6-04 studio backend): RLS (`ENABLE` + `FORCE`, `tenant_isolation`) on `invitations`, `invitation_drafts`, `invitation_versions`, `entitlements`; `app_api` — `invitations` SELECT/INSERT/UPDATE, `invitation_drafts` SELECT/INSERT/UPDATE, `invitation_versions` **SELECT, INSERT only** (immutable by privilege), `entitlements` SELECT only, `templates` + `template_versions` SELECT only; `app_worker` SELECT on `invitation_versions` for `invitations.publish-fanout`; `app_report` nothing. Hand-written, additive; no table-shape change; down path in its header. sha256 `efe336653ac913fd180e0afb0b23a71986c3ee653ef314b6484fd590c4f2bb58`. |
+| `prisma/migrations/20261216180000_guests_core_grants/migration.sql` | **Migration 008** (P6-05 guests core): RLS (`ENABLE` + `FORCE`, `tenant_isolation`) on `guests`, `guest_groups`; `app_api` — `guests` SELECT/INSERT/UPDATE (no DELETE: soft delete), `guest_groups` SELECT/INSERT, `guest_ceremony_access` INSERT (SELECT/DELETE from 005); the SQL draft §5 partial unique index `guests_event_phone_unique ON guests (event_id, phone_e164) WHERE phone_e164 IS NOT NULL AND deleted_at IS NULL`; `app_worker`/`app_report` nothing. Hand-written, additive; down path in its header. sha256 `7395df592a30ed79a670c8e39fe93b69ffd77645bff85d915ce3833b304f801d`. |
 | `prisma/migrations/migration_lock.toml` | Prisma provider lock (`postgresql`). |
 | `prisma.config.ts` | Prisma 7 config. `DATABASE_URL` and (for `migrate diff --from-migrations`) `SHADOW_DATABASE_URL` come from the environment. **Only loads when the CLI resolves from this package.** |
 | `scripts/verify-schema-parity.mjs` | M1 parity guard (draft ↔ final ↔ DATA_MODEL ↔ SQL guard tables). |
@@ -268,6 +280,49 @@ card that first uses them).
   with `has_table_privilege`; cross-tenant HTTP is 404 / same-tenant other host 403 FORBIDDEN.
   Down path is in the migration header.
 
+## Migration 006 — events core RLS + grants (P6-02) — `20261215180500_events_core_grants`
+
+Card `t_8ab1f8fc` (P6-02 events core; ENDPOINT_CATALOGUE_R1 §5 lines 94–105; FR-EVT-01..04,
+06..07; L-1; OD-01c). Additive, hand-written; migrations 001–005 untouched; no table-shape
+change (`migrate diff` empty). `event_slug_history` gets its RLS policy; `events`, `venues`
+and `ceremonies` keep migration 005's policy.
+
+| Table | `app_api` | `app_worker` | `app_report` | RLS |
+|---|---|---|---|---|
+| `events` | SELECT (005), **INSERT, UPDATE** | **SELECT, UPDATE** | — | **ENABLE + FORCE** (005) |
+| `venues` | SELECT (005), **INSERT, UPDATE** | — | — | **ENABLE + FORCE** (005) |
+| `event_types` (reference) | **SELECT** | — | — | no (DATA_MODEL §5: taxonomy) |
+| `event_slug_history` | **SELECT, INSERT** | — | — | **ENABLE + FORCE** (`tenant_isolation`) |
+| `ceremonies` | SELECT, INSERT, UPDATE (005) | **SELECT** | — | **ENABLE + FORCE** (005) |
+
+- **Why each grant:** `events` INSERT/UPDATE — create (DRAFT), edit, archive (`deleted_at`
+  soft delete), the end-scheduler's PUBLISHED → ENDED; no DELETE. `venues` INSERT/UPDATE —
+  `PATCH /events/{id}` venue upsert and `venue: null` soft delete. `event_types` SELECT — the
+  `type` slug resolves on create/edit and the response joins it; the taxonomy is seeded
+  (idempotently) by `scripts/seed.mjs`, never written by the API. `event_slug_history`
+  SELECT/INSERT — a slug rename appends the old slug (BR-71 family); rows are never updated or
+  deleted, so no UPDATE/DELETE grant.
+- **`app_worker` (the one exception to app_api-only):** ADR-021 point 3 — the grants arrive
+  with the module card that first uses the table, and this card's `events.end-scheduler`
+  handler runs as the background-job role. It gets exactly what the handler reads and writes:
+  `SELECT, UPDATE ON events` and `SELECT ON ceremonies` (the end anchor is the last
+  ceremony's end — the COALESCE of the SQL draft's `resolve_guest_link()`). Nothing on
+  `venues`, `event_types`, `event_slug_history`. `tenants` SELECT and `outbox_events`
+  INSERT/UPDATE are migration 001's. `app_report` gets nothing.
+- **Seed:** `event_types` taxonomy — 8 rows (wedding, birthday, anniversary,
+  baby-announcement, engagement, party, religious-cultural, other), fixed ids
+  `…0901`–`…0908`, `default_features_minor` true for birthday and baby-announcement, second
+  run inserts 0.
+- **Verified on PostgreSQL 17.12 (P6-02):** fresh DB `ih_p602_fresh` — 7 migrations
+  (001–006) applied, 144 tables, checksum = file sha256, `migrate diff --from-migrations …` →
+  `No difference detected.`, seed 8 `event_types` inserted (2nd run 0); `rls:smoke` 15/15;
+  `ih_p505` on 001–006 + seed. `tests/integration/events.integration.test.ts` 16/16: RLS 0
+  rows without context / AGENCY tenant on events, venues and slug history (event_types
+  readable — no RLS), staff switch widens, `WITH CHECK` refuses a cross-tenant INSERT as
+  `app_api` (`42501`), the grant matrix above measured with `has_table_privilege`, the
+  scheduler runs under `SET ROLE app_worker` and its RLS is bound by the tenant. Down path is
+  in the migration header.
+
 ## Commands (run from `packages/db`, never the repo root)
 
 The Prisma 7 CLI only loads `prisma.config.ts` when `prisma` resolves from this package. From
@@ -398,3 +453,87 @@ it.
 - **PgBouncer transaction mode** is still untested with the real policies (P5-01 §8).
 - The M1 draft ↔ `DATA_MODEL.md` disagreements (`guest_link_stats` counters; `ProductKind`
   `BUNDLE`) remain open; the schema follows the draft.
+
+## Migration 007 — invitation studio RLS + grants (P6-04) — `20261216120000_invitation_studio_grants`
+
+Card `t_96df9f21` (P6-04 studio backend; ENDPOINT_CATALOGUE_R1 §6 lines 111–116; FR-CUST-01,
+03, 04, 05, 09; FR-REN-07; DATA_MODEL §5). Additive, hand-written; migrations 001–006
+untouched; no table-shape change (`migrate diff --from-migrations … --to-schema` → `No
+difference detected.` on a fresh DB 001→007). sha256 `efe336653ac913fd180e0afb0b23a71986c3ee653ef314b6484fd590c4f2bb58`.
+
+| Table | `app_api` | `app_worker` | `app_report` | RLS |
+|---|---|---|---|---|
+| `invitations` | **SELECT, INSERT, UPDATE** | — | — | **ENABLE + FORCE** (`tenant_isolation`) |
+| `invitation_drafts` | **SELECT, INSERT, UPDATE** | — | — | **ENABLE + FORCE** (`tenant_isolation`) |
+| `invitation_versions` | **SELECT, INSERT only** | **SELECT** | — | **ENABLE + FORCE** (`tenant_isolation`) |
+| `entitlements` | **SELECT only** | — | — | **ENABLE + FORCE** (`tenant_isolation`) |
+| `templates` | **SELECT only** | — | — | no (tenant-less catalogue) |
+| `template_versions` | **SELECT only** | — | — | no (tenant-less catalogue) |
+
+- **Why each grant:** `invitations` INSERT/UPDATE — the create transaction binds the invitation
+  on `POST /v1/events` with `templateId?`; publish sets `published_version_id` /
+  `entitlement_id` / `lock_version`; unpublish clears `published_version_id`; soft delete
+  (`deleted_at`) — no DELETE. `invitation_drafts` SELECT/INSERT/UPDATE — the working copy
+  (create = empty `{}` `"rev-0"`, save, restore, publish sets `base_version_id`); no DELETE.
+  `invitation_versions` SELECT/INSERT only — published snapshots are **immutable by
+  privilege**: an UPDATE or DELETE as `app_api` fails `42501` (proven in the P6-04 integration
+  test); the draft-SQL immutability trigger is not in migration 001 and arrives with the
+  retention card (P6-32). `entitlements` SELECT only — publish reads the event's
+  `TEMPLATE_LICENSE` through the entitlements module service (ADR-004 §3); the writes belong
+  to P6-13 (`order.paid`). `templates` / `template_versions` SELECT only — the pinned
+  template version's `manifest` + `data_schema` for `@inv/template-runtime` validation; the
+  templates module (P6-28) owns writes. `app_worker` SELECT on `invitation_versions` — the
+  `invitations.publish-fanout` handler checks the snapshot against the outbox payload under
+  RLS; nothing else. `app_report` nothing.
+- **Verified on PostgreSQL 17.12 (P6-04):** fresh `ih_p604_fresh` 001→007 (8 migrations, 144
+  tables, 007 checksum = file sha256), seed, `rls:smoke`; `tests/integration/invitations.integration.test.ts`
+  measures no-context 0 rows / AGENCY tenant 0 platform rows / PLATFORM its rows / staff switch
+  widens / WITH CHECK 42501 / the full privilege matrix / `invitation_versions` UPDATE and
+  DELETE → 42501. Down path is in the migration header.
+
+## Migration 008 — guests core: RLS + grants + phone unique index (P6-05) — `20261216180000_guests_core_grants`
+
+Card `t_22d7ac9a` (P6-05 guests core: manual CRUD, E.164 phone, dedupe, soft delete, per-guest
+ceremony ticks; ENDPOINT_CATALOGUE_R1 §7 lines 125–131; FR-GST-01, 06..09; L-2; DATA_MODEL §6).
+Additive, hand-written; migrations 001–007 untouched; RLS, grants and the SQL draft §5 partial
+unique index `guests_event_phone_unique` (no table-shape change: `migrate diff` empty).
+sha256 `7395df592a30ed79a670c8e39fe93b69ffd77645bff85d915ce3833b304f801d`.
+
+| Table | `app_api` | `app_worker` | `app_report` | RLS |
+|---|---|---|---|---|
+| `guests` | **SELECT, INSERT, UPDATE** | — | — | **ENABLE + FORCE** (`tenant_isolation`) |
+| `guest_groups` | **SELECT, INSERT** | — | — | **ENABLE + FORCE** (`tenant_isolation`) |
+| `guest_ceremony_access` | SELECT, DELETE (005) + **INSERT** | — | — | **ENABLE + FORCE** (005) |
+
+- **Why each grant:** `guests` SELECT/INSERT/UPDATE — list, create, edit and soft delete
+  (`deleted_at` + `status REMOVED`, DATA_MODEL §1); the API never hard-deletes, so no DELETE.
+  `guest_groups` SELECT/INSERT — find-or-create the guest's group by `(event_id, name)`
+  (`UNIQUE(event_id, name)`); the catalogue has no group rename/delete endpoint, so no
+  UPDATE/DELETE. `guest_ceremony_access` INSERT — per-guest ticks (L-2); SELECT and DELETE
+  arrived with migration 005 (ceremony removal removes the ticks) and its RLS is already on,
+  so no policy is created again. `app_worker` / `app_report` get nothing (the `guest.added` /
+  `guest.updated` routes target `localization.transliterate`, whose handler lands with P6-22
+  and brings its own grants).
+- **Partial unique index (SQL draft §5 lines 584–586; DATA_MODEL §6; FR-GST-07):**
+  `guests_event_phone_unique ON guests (event_id, phone_e164) WHERE phone_e164 IS NOT NULL AND
+  deleted_at IS NULL` — the database guarantee for phone dedupe across every writer (the API,
+  P6-23's import, future jobs); NULL phones never collide and a soft-deleted guest's phone is
+  reusable. `prisma migrate diff --from-migrations … --to-schema` stays empty: measured with
+  the pinned Prisma 7.10.1, a raw partial index prints `-- This is an empty migration.`
+  (exit 0) because Prisma does not model partial indexes, while the same method detects the
+  plain-index (`-- DropIndex …`) and extra-column (`-- AlterTable … DROP COLUMN …`) controls.
+  P5-11's non-empty diff was the **non-partial** `NULLS NOT DISTINCT` unique index on
+  `ledger_accounts` ("The ledger-core migration" above), not a partial index. The guests
+  repository still takes `pg_advisory_xact_lock` + SELECT per `(event_id, phone_e164)` for
+  the normal 409 path and maps SQLSTATE 23505 on this index to the same
+  `409 DUPLICATE {field:'phone', existingGuestId}` inside the transaction.
+- **Verified on PostgreSQL 17.12 (P6-05):** fresh `ih_p605_fresh` 001→008 (9 migrations, 144
+  tables, 008 checksum = file sha256), seed 7 flags / 20 settings / 8 event_types (second run
+  idempotent), `prisma migrate diff --from-migrations … --to-schema` → `No difference
+  detected.`; `tests/integration/guests.integration.test.ts` (17 tests on `ih_p505` 001–008)
+  measures the index definition exact, `app_api` direct duplicate INSERT → 23505 on
+  `guests_event_phone_unique`, NULL + soft-deleted rows unconstrained, two concurrent creates
+  → one 201 + one 409, a non-locking writer's 23505 → 409 with the existing id, no-context 0
+  rows / AGENCY tenant 0 rows / PLATFORM its rows / staff switch widens / WITH CHECK 42501 /
+  `app_api` DELETE on `guests` → 42501 / the full privilege matrix / RLS ENABLE + FORCE + one
+  policy per table. Down path is in the migration header.

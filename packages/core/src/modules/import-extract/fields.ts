@@ -35,7 +35,11 @@ export function compileRules(config: ExtractionConfig): CompiledRules {
     phoneFirst: compile(config.phone.regex, phoneFlags, 'phone.regex'),
     garbledFirst: compile(config.phone.garbledRegex, '', 'phone.garbledRegex'),
     inputError: compile(config.ocr.inputErrorPattern, '', 'ocr.inputErrorPattern'),
-    leadingBullets: compile(config.name.patterns.leadingBullets, '', 'name.patterns.leadingBullets'),
+    leadingBullets: compile(
+      config.name.patterns.leadingBullets,
+      '',
+      'name.patterns.leadingBullets',
+    ),
     leadingSerial: compile(config.name.patterns.leadingSerial, '', 'name.patterns.leadingSerial'),
     leadingSerialSpace: compile(
       config.name.patterns.leadingSerialSpace,
@@ -66,9 +70,15 @@ export function toE164(raw: string, config: ExtractionConfig): string | null {
   let candidate: string | null = null;
   if (digits.length === nationalLength) {
     candidate = `+${countryCode}${digits}`;
-  } else if (digits.length === nationalLength + trunkPrefix.length && digits.startsWith(trunkPrefix)) {
+  } else if (
+    digits.length === nationalLength + trunkPrefix.length &&
+    digits.startsWith(trunkPrefix)
+  ) {
     candidate = `+${countryCode}${digits.slice(trunkPrefix.length)}`;
-  } else if (digits.length === countryCode.length + nationalLength && digits.startsWith(countryCode)) {
+  } else if (
+    digits.length === countryCode.length + nationalLength &&
+    digits.startsWith(countryCode)
+  ) {
     candidate = `+${digits}`;
   }
   if (candidate === null) return null;
@@ -81,7 +91,11 @@ export function toE164(raw: string, config: ExtractionConfig): string | null {
   }
 }
 
-function cleanNamePart(prefix: string, config: ExtractionConfig, rules: CompiledRules): string | null {
+function cleanNamePart(
+  prefix: string,
+  config: ExtractionConfig,
+  rules: CompiledRules,
+): string | null {
   let s = prefix.replace(/\s+/g, ' ').trim();
   for (let i = 0; i < config.name.stripIterations; i += 1) {
     const before = s;

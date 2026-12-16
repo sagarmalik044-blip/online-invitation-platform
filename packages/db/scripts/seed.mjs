@@ -4,7 +4,8 @@
  *
  * Synthetic data only: two tenants, three dev users, two workspaces, memberships,
  * the Phase-5 feature flags and the seeded platform settings from DATA_MODEL
- * section 11. No real person, no real email address, no phone number, no money.
+ * section 11, and (P6-02) the `event_types` reference taxonomy (DATA_MODEL §5).
+ * No real person, no real email address, no phone number, no money.
  *
  * Idempotent: every row has a fixed UUID and is inserted with
  * `ON CONFLICT (id) DO NOTHING`; re-running the script inserts nothing and leaves
@@ -326,11 +327,33 @@ const settings = [
   },
 ];
 
+// P6-02: the `event_types` reference taxonomy (DATA_MODEL §5: "Seeded from the prompt's
+// categories: wedding, birthday, anniversary, baby announcement, engagement, party,
+// religious-cultural, other"). Reference data, not an enum (T-020). `default_features_minor`
+// pre-sets the children flag for birthday / baby announcement (ADR-009; DATA_GOVERNANCE).
+// Appended idempotently; fixed ids so a re-run inserts nothing.
+const eventTypes = [
+  { slug: 'wedding', name: 'Wedding', defaultFeaturesMinor: false, sort: 0 },
+  { slug: 'birthday', name: 'Birthday', defaultFeaturesMinor: true, sort: 1 },
+  { slug: 'anniversary', name: 'Anniversary', defaultFeaturesMinor: false, sort: 2 },
+  { slug: 'baby-announcement', name: 'Baby announcement', defaultFeaturesMinor: true, sort: 3 },
+  { slug: 'engagement', name: 'Engagement', defaultFeaturesMinor: false, sort: 4 },
+  { slug: 'party', name: 'Party', defaultFeaturesMinor: false, sort: 5 },
+  {
+    slug: 'religious-cultural',
+    name: 'Religious / cultural',
+    defaultFeaturesMinor: false,
+    sort: 6,
+  },
+  { slug: 'other', name: 'Other', defaultFeaturesMinor: false, sort: 7 },
+];
+
 const flagId = (i) => `01900000-0000-7000-8000-0000000004${String(i + 1).padStart(2, '0')}`;
 const flagVersionId = (i) => `01900000-0000-7000-8000-0000000005${String(i + 1).padStart(2, '0')}`;
 const settingId = (i) => `01900000-0000-7000-8000-0000000006${String(i + 1).padStart(2, '0')}`;
 const settingVersionId = (i) =>
   `01900000-0000-7000-8000-0000000007${String(i + 1).padStart(2, '0')}`;
+const eventTypeId = (i) => `01900000-0000-7000-8000-0000000009${String(i + 1).padStart(2, '0')}`;
 const json = (value) => JSON.stringify(value);
 
 function target(url) {
@@ -470,6 +493,24 @@ async function main() {
       bump('platform_setting_versions', rv.rowCount);
     }
 
+    for (const [i, et] of eventTypes.entries()) {
+      const r = await client.query(
+        `INSERT INTO "event_types"
+           (id, slug, name_i18n, default_features_minor, sort, status, created_at)
+         VALUES ($1, $2, $3::jsonb, $4, $5, 'ACTIVE', $6)
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          eventTypeId(i),
+          et.slug,
+          json({ en: et.name }),
+          et.defaultFeaturesMinor,
+          et.sort,
+          SEED_TIME,
+        ],
+      );
+      bump('event_types', r.rowCount);
+    }
+
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
@@ -486,6 +527,7 @@ async function main() {
     ['flag_versions', flags.map((_, i) => flagVersionId(i))],
     ['platform_settings', settings.map((_, i) => settingId(i))],
     ['platform_setting_versions', settings.map((_, i) => settingVersionId(i))],
+    ['event_types', eventTypes.map((_, i) => eventTypeId(i))],
   ];
   let missing = 0;
   for (const [table, ids] of expected) {

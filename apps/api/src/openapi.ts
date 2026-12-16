@@ -34,7 +34,23 @@ export const OPENAPI_METADATA = {
   tags: [
     { name: 'system', description: 'Health and readiness (ENDPOINT_CATALOGUE_R1 §14)' },
     { name: 'auth', description: 'Auth and session (ENDPOINT_CATALOGUE_R1 §1)' },
-    { name: 'events', description: 'Events (ENDPOINT_CATALOGUE_R1 §5) — P5-09 protected example' },
+    { name: 'users', description: 'Me, account, privacy rights (ENDPOINT_CATALOGUE_R1 §2)' },
+    { name: 'events', description: 'Events core and functions (ENDPOINT_CATALOGUE_R1 §5)' },
+    {
+      name: 'customization',
+      description:
+        'Studio backend: invitation draft, revisions, publish (ENDPOINT_CATALOGUE_R1 §6)',
+    },
+    {
+      name: 'guests',
+      description:
+        'Guests core: manual CRUD, E.164 phone, dedupe, soft delete, ceremony ticks (ENDPOINT_CATALOGUE_R1 §7)',
+    },
+    {
+      name: 'links',
+      description:
+        'Personal links, public link and the internal link resolver (ENDPOINT_CATALOGUE_R1 §9, §10)',
+    },
   ],
 };
 

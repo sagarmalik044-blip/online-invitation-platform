@@ -1,0 +1,24 @@
+{
+  "guest-en": {
+    "firstName": "Kavita Sharma",
+    "salutation": "Smt.",
+    "locale": "en",
+    "functionTicks": ["haldi", "mehndi", "sangeet", "wedding", "reception"]
+  },
+  "guest-hi": {
+    "firstName": "Kavita Sharma",
+    "salutation": "श्रीमती",
+    "locale": "hi",
+    "functionTicks": ["haldi", "mehndi", "sangeet", "wedding", "reception"]
+  },
+  "guest-ceremony-only": {
+    "firstName": "Rohan Mehta",
+    "locale": "en",
+    "functionTicks": ["wedding"]
+  },
+  "guest-zero": {
+    "firstName": "Neha Gupta",
+    "locale": "en",
+    "functionTicks": []
+  }
+}

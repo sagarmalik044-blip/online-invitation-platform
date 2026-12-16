@@ -1,0 +1,552 @@
+{
+  "manifest": {
+    "schemaVersion": "0",
+    "id": "taptopromise-midnight-royale",
+    "kind": "web2d",
+    "version": "1.0.0",
+    "languages": ["en", "hi", "mr", "gu", "bn", "ta", "te"],
+    "defaultLocale": "en",
+    "sections": [
+      {
+        "id": "cover",
+        "optional": false,
+        "look": "deco"
+      },
+      {
+        "id": "hero",
+        "optional": false,
+        "look": "deco"
+      },
+      {
+        "id": "countdown",
+        "optional": true
+      },
+      {
+        "id": "scratchReveal",
+        "optional": true
+      },
+      {
+        "id": "gallery",
+        "optional": true
+      },
+      {
+        "id": "ceremonyCard",
+        "optional": true,
+        "ceremonyKind": "katb"
+      },
+      {
+        "id": "ceremonyCard",
+        "optional": true,
+        "ceremonyKind": "ceremony"
+      },
+      {
+        "id": "ceremonyCard",
+        "optional": true,
+        "ceremonyKind": "reception"
+      },
+      {
+        "id": "ceremonyCard",
+        "optional": true,
+        "ceremonyKind": "brunch"
+      },
+      {
+        "id": "rsvp",
+        "optional": false
+      },
+      {
+        "id": "finale",
+        "optional": false
+      }
+    ],
+    "theme": {
+      "tokensVersion": "1",
+      "palette": {
+        "ground": "#0b0b0b",
+        "surface": "#14110e",
+        "ink": "#f4f1ec",
+        "inkMuted": "#b7ab97",
+        "accent": "#d4af37",
+        "accentInk": "#0b0b0b",
+        "border": "#6f5a28"
+      },
+      "fonts": {
+        "display": "'Cormorant Garamond', 'Amiri', serif",
+        "body": "'Cormorant Garamond', Georgia, serif",
+        "scripts": {
+          "devanagari": {
+            "display": "'Noto Serif Devanagari', 'Nirmala UI', serif",
+            "body": "'Noto Sans Devanagari', 'Nirmala UI', sans-serif"
+          },
+          "gujarati": {
+            "display": "'Noto Serif Gujarati', 'Nirmala UI', serif",
+            "body": "'Noto Sans Gujarati', 'Nirmala UI', sans-serif"
+          },
+          "bengali": {
+            "display": "'Noto Serif Bengali', 'Nirmala UI', serif",
+            "body": "'Noto Sans Bengali', 'Nirmala UI', sans-serif"
+          },
+          "tamil": {
+            "display": "'Noto Serif Tamil', 'Nirmala UI', serif",
+            "body": "'Noto Sans Tamil', 'Nirmala UI', sans-serif"
+          },
+          "telugu": {
+            "display": "'Noto Serif Telugu', 'Nirmala UI', serif",
+            "body": "'Noto Sans Telugu', 'Nirmala UI', sans-serif"
+          }
+        },
+        "accent": "'Cormorant Garamond', 'Amiri', serif",
+        "ui": "'DM Sans', system-ui, -apple-system, sans-serif"
+      },
+      "geometry": {
+        "maxWidthRem": 42.5,
+        "spaceRem": {
+          "xs": 0.25,
+          "sm": 0.5,
+          "md": 0.75,
+          "lg": 1.5,
+          "xl": 2.5
+        },
+        "radiusRem": {
+          "sm": 0,
+          "md": 0.25,
+          "lg": 0.5
+        }
+      },
+      "motion": {
+        "durationsMs": {
+          "fast": 150,
+          "base": 300,
+          "slow": 600
+        },
+        "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "presets": {
+          "cover": {
+            "durationMs": 600
+          },
+          "reveal": {
+            "durationMs": 450
+          },
+          "scroll": {
+            "durationMs": 1100
+          },
+          "scratch": {
+            "durationMs": 500
+          }
+        },
+        "reducedMotion": {
+          "mode": "static",
+          "durationMs": 0
+        }
+      },
+      "paletteExtra": {
+        "decoWarm": "#1c1a16",
+        "goldSoft": "#f3dc8b",
+        "goldDeep": "#9c7a22",
+        "goldBright": "#fff4cf",
+        "decoPhoto": "#13120f"
+      }
+    },
+    "variations": [
+      {
+        "id": "midnight",
+        "palette": {
+          "accent": "#d4af37"
+        }
+      },
+      {
+        "id": "burgundy",
+        "palette": {
+          "accent": "#e8a4ae",
+          "accentInk": "#0b0b0b"
+        }
+      },
+      {
+        "id": "emerald",
+        "palette": {
+          "accent": "#7fd1a8",
+          "accentInk": "#0b0b0b"
+        }
+      }
+    ],
+    "defaultVariation": "midnight",
+    "assets": [
+      {
+        "id": "ornament-deco-frame",
+        "kind": "image",
+        "contentHash": "d2e30e1afb20042de8f5dcf817b9b6b82773803b972eb7f5f1b870d43494475f",
+        "mime": "image/webp",
+        "bytes": 88908,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://www.taptopromise.com/templates/midnight/frame.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "hero",
+        "part": "frame"
+      },
+      {
+        "id": "ground-marble",
+        "kind": "image",
+        "contentHash": "2e9d4422a3c94bbcba0285d755a36d8d49536117c8e30c940e1df8bdfc1b6079",
+        "mime": "image/webp",
+        "bytes": 14924,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://www.taptopromise.com/templates/midnight/marble.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "cover",
+        "part": "backdrop"
+      },
+      {
+        "id": "hero-couple-art",
+        "kind": "image",
+        "contentHash": "b7c49a6661ef769b84b1237c6997f69f1e084bab0428a545d24705ecf50f3be6",
+        "mime": "image/webp",
+        "bytes": 114176,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://www.taptopromise.com/templates/midnight/couple.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "hero",
+        "part": "photo"
+      },
+      {
+        "id": "ornament-crest",
+        "kind": "image",
+        "contentHash": "da720ebea097978f147257f737b065bead6afbd37b0bde2658e6b6dc9ab342b0",
+        "mime": "image/webp",
+        "bytes": 23526,
+        "licence": {
+          "state": "third_party_authorised",
+          "source": "https://www.taptopromise.com/templates/midnight/crest.webp",
+          "allowedUse": "third-party · owner-authorised (OD-35) · not licence-clean — local/prototype only; before any public launch this asset must be replaced by our own artwork (ART-2) or a licence obtained"
+        },
+        "role": "finale"
+      }
+    ],
+    "music": {
+      "defaultTrackId": null
+    },
+    "perfBudget": {
+      "guestJsGzipKb": 150,
+      "lcpMs": 2500
+    }
+  },
+  "dataSchema": {
+    "schemaVersion": "0",
+    "slots": [
+      {
+        "key": "couple.bride.name",
+        "required": true,
+        "maxLength": 60
+      },
+      {
+        "key": "couple.groom.name",
+        "required": true,
+        "maxLength": 60
+      },
+      {
+        "key": "event.title",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "key": "event.date",
+        "required": true
+      },
+      {
+        "key": "venue.name",
+        "required": true
+      },
+      {
+        "key": "venue.address",
+        "required": true
+      },
+      {
+        "key": "venue.mapsUrl",
+        "required": false
+      },
+      {
+        "key": "functions",
+        "required": true
+      },
+      {
+        "key": "families",
+        "required": false
+      },
+      {
+        "key": "gallery",
+        "required": false
+      },
+      {
+        "key": "story",
+        "required": false
+      },
+      {
+        "key": "contacts",
+        "required": false
+      },
+      {
+        "key": "variation",
+        "required": true
+      },
+      {
+        "key": "sections",
+        "required": false
+      },
+      {
+        "key": "music",
+        "required": true
+      }
+    ]
+  },
+  "strings": {
+    "en": {
+      "cover.kicker": "The wedding of",
+      "letter.label": "Invitation",
+      "letter.line": "Dear {name}, we invite you to celebrate the wedding of {bride} and {groom}.",
+      "hero.invited": "Under the chandeliers, we become one",
+      "countdown.label": "Counting down",
+      "scratch.label": "Save the date",
+      "scratch.hint": "The date is revealed below.",
+      "couple.label": "The couple",
+      "family.label": "Families",
+      "family.bride": "Bride's family",
+      "family.groom": "Groom's family",
+      "story.label": "Our story",
+      "ceremony.heading": "Celebrate with us",
+      "ceremony.when": "When",
+      "ceremony.venue": "Venue",
+      "ceremony.dressCode": "Dress code",
+      "ceremony.maps": "Open map",
+      "functions.none": "No functions are listed for you yet.",
+      "gallery.label": "Our moments",
+      "venue.label": "The venue",
+      "venue.maps": "Open map",
+      "rsvp.label": "RSVP",
+      "rsvp.body": "Kindly let us know if you can attend.",
+      "blessings.label": "Blessings",
+      "blessings.body": "Leave a blessing for the couple.",
+      "shagun.label": "Gifts",
+      "shagun.body": "Your presence is the greatest gift.",
+      "contacts.label": "Contacts",
+      "finale.thanks": "We can't wait to celebrate with you",
+      "deco.eyebrow": "The wedding of",
+      "deco.tap": "Tap to open",
+      "deco.tagline": "Under the chandeliers, we become one",
+      "deco.guest": "Dear {name},"
+    },
+    "hi": {
+      "cover.kicker": "विवाह का निमंत्रण",
+      "letter.label": "आमंत्रण",
+      "letter.line": "प्रिय {name}, आप {bride} और {groom} के विवाह में सादर आमंत्रित हैं।",
+      "hero.invited": "झूमरों के नीचे, हम एक होंगे",
+      "countdown.label": "उलटी गिनती",
+      "scratch.label": "तारीख़ सहेजें",
+      "scratch.hint": "शुभ तारीख़ नीचे दी गई है।",
+      "couple.label": "जोड़ी",
+      "family.label": "परिवार",
+      "family.bride": "वधू पक्ष",
+      "family.groom": "वर पक्ष",
+      "story.label": "हमारी कहानी",
+      "ceremony.heading": "हमारे साथ जश्न मनाएं",
+      "ceremony.when": "कब",
+      "ceremony.venue": "स्थान",
+      "ceremony.dressCode": "परिधान",
+      "ceremony.maps": "नक्शा खोलें",
+      "functions.none": "आपके लिए अभी कोई समारोह सूचीबद्ध नहीं है।",
+      "gallery.label": "हमारे पल",
+      "venue.label": "विवाह स्थल",
+      "venue.maps": "नक्शा खोलें",
+      "rsvp.label": "उपस्थिति",
+      "rsvp.body": "कृपया बताएं कि आप आ सकेंगे या नहीं।",
+      "blessings.label": "आशीर्वाद",
+      "blessings.body": "जोड़े के लिए अपना आशीर्वाद दें।",
+      "shagun.label": "उपहार",
+      "shagun.body": "आपकी उपस्थिति ही सबसे बड़ा उपहार है।",
+      "contacts.label": "संपर्क",
+      "finale.thanks": "आपके साथ जश्न की प्रतीक्षा में",
+      "deco.eyebrow": "विवाह का निमंत्रण",
+      "deco.tap": "खोलने के लिए टैप करें",
+      "deco.tagline": "झूमरों के नीचे, हम एक होंगे",
+      "deco.guest": "प्रिय {name},"
+    },
+    "mr": {
+      "cover.kicker": "आपण आमंत्रित आहात",
+      "letter.label": "निमंत्रण",
+      "letter.line": "प्रिय {name}, आपण {bride} आणि {groom} यांच्या सोहळ्यात सादर आमंत्रित आहात.",
+      "hero.invited": "सोहळ्यात सहभागी व्हा",
+      "countdown.label": "कधी",
+      "scratch.label": "तारीख",
+      "scratch.hint": "तारीख पाहण्यासाठी स्क्रॅच करा.",
+      "couple.label": "जोडपे",
+      "family.label": "कुटुंब",
+      "family.bride": "वधू पक्ष",
+      "family.groom": "वर पक्ष",
+      "story.label": "आमची गोष्ट",
+      "ceremony.heading": "कार्यक्रम",
+      "ceremony.when": "कधी",
+      "ceremony.venue": "ठिकाण",
+      "ceremony.dressCode": "पोशाख",
+      "ceremony.maps": "नकाशा उघडा",
+      "functions.none": "तुमच्यासाठी अजून कोणताही कार्यक्रम सूचीबद्ध नाही.",
+      "gallery.label": "गॅलरी",
+      "venue.label": "ठिकाण",
+      "venue.maps": "नकाशा उघडा",
+      "rsvp.label": "उपस्थिती",
+      "rsvp.body": "कृपया तुम्ही येऊ शकता का ते सांगा.",
+      "blessings.label": "आशीर्वाद",
+      "blessings.body": "जोडप्यासाठी आशीर्वाद द्या.",
+      "shagun.label": "शगुन",
+      "shagun.body": "शगुन थेट यजमानांना मिळतो.",
+      "contacts.label": "संपर्क",
+      "finale.thanks": "धन्यवाद",
+      "deco.eyebrow": "विवाहाचे निमंत्रण",
+      "deco.tap": "उघडण्यासाठी टॅप करा",
+      "deco.tagline": "झुंबरांच्या खाली, आपण एक होऊ",
+      "deco.guest": "प्रिय {name},"
+    },
+    "gu": {
+      "cover.kicker": "તમે આમંત્રિત છો",
+      "letter.label": "આમંત્રણ",
+      "letter.line": "પ્રિય {name}, તમે {bride} અને {groom} ના ઉત્સવમાં સાદર આમંત્રિત છો.",
+      "hero.invited": "ઉત્સવમાં જોડાઓ",
+      "countdown.label": "ક્યારે",
+      "scratch.label": "તારીખ",
+      "scratch.hint": "તારીખ જોવા માટે સ્ક્રેચ કરો.",
+      "couple.label": "યુગલ",
+      "family.label": "પરિવાર",
+      "family.bride": "કન્યા પક્ષ",
+      "family.groom": "વર પક્ષ",
+      "story.label": "અમારી વાત",
+      "ceremony.heading": "પ્રસંગો",
+      "ceremony.when": "ક્યારે",
+      "ceremony.venue": "સ્થળ",
+      "ceremony.dressCode": "પોશાક",
+      "ceremony.maps": "નકશો ખોલો",
+      "functions.none": "તમારા માટે હજી કોઈ પ્રસંગ સૂચિબદ્ધ નથી.",
+      "gallery.label": "ગેલેરી",
+      "venue.label": "સ્થળ",
+      "venue.maps": "નકશો ખોલો",
+      "rsvp.label": "હાજરી",
+      "rsvp.body": "કૃપા કરીને જણાવો કે તમે આવી શકો છો કે નહીં.",
+      "blessings.label": "આશીર્વાદ",
+      "blessings.body": "યુગલ માટે આશીર્વાદ આપો.",
+      "shagun.label": "શગુન",
+      "shagun.body": "શગુન સીધું યજમાનને મળે છે.",
+      "contacts.label": "સંપર્ક",
+      "finale.thanks": "આભાર",
+      "deco.eyebrow": "લગ્નનું આમંત્રણ",
+      "deco.tap": "ખોલવા ટેપ કરો",
+      "deco.tagline": "ઝૂમર નીચે, આપણે એક થઈએ",
+      "deco.guest": "પ્રિય {name},"
+    },
+    "bn": {
+      "cover.kicker": "আপনি আমন্ত্রিত",
+      "letter.label": "নিমন্ত্রণ",
+      "letter.line": "প্রিয় {name}, আপনি {bride} ও {groom}-এর অনুষ্ঠানে সাদরে আমন্ত্রিত।",
+      "hero.invited": "উৎসবে যোগ দিন",
+      "countdown.label": "কখন",
+      "scratch.label": "তারিখ",
+      "scratch.hint": "তারিখ দেখতে স্ক্র্যাচ করুন।",
+      "couple.label": "দম্পতি",
+      "family.label": "পরিবার",
+      "family.bride": "কনের পরিবার",
+      "family.groom": "বরের পরিবার",
+      "story.label": "আমাদের গল্প",
+      "ceremony.heading": "অনুষ্ঠান",
+      "ceremony.when": "কখন",
+      "ceremony.venue": "স্থান",
+      "ceremony.dressCode": "পোশাক",
+      "ceremony.maps": "মানচিত্র খুলুন",
+      "functions.none": "আপনার জন্য এখনও কোনো অনুষ্ঠান তালিকাভুক্ত নেই।",
+      "gallery.label": "গ্যালারি",
+      "venue.label": "স্থান",
+      "venue.maps": "মানচিত্র খুলুন",
+      "rsvp.label": "উপস্থিতি",
+      "rsvp.body": "আপনি আসতে পারবেন কি না জানান।",
+      "blessings.label": "আশীর্বাদ",
+      "blessings.body": "দম্পতির জন্য আশীর্বাদ দিন।",
+      "shagun.label": "শগুন",
+      "shagun.body": "শগুন সরাসরি আয়োজককে দেওয়া হয়।",
+      "contacts.label": "যোগাযোগ",
+      "finale.thanks": "ধন্যবাদ",
+      "deco.eyebrow": "বিবাহের আমন্ত্রণ",
+      "deco.tap": "খুলতে ট্যাপ করুন",
+      "deco.tagline": "ঝাড়বাতির নিচে, আমরা এক হই",
+      "deco.guest": "প্রিয় {name},"
+    },
+    "ta": {
+      "cover.kicker": "நீங்கள் அழைக்கப்பட்டுள்ளீர்கள்",
+      "letter.label": "அழைப்பிதழ்",
+      "letter.line": "அன்புள்ள {name}, {bride} மற்றும் {groom} ஆகியோரின் விழாவிற்கு உங்களை அன்புடன் அழைக்கிறோம்.",
+      "hero.invited": "விழாவில் இணையுங்கள்",
+      "countdown.label": "எப்போது",
+      "scratch.label": "தேதி",
+      "scratch.hint": "தேதியைப் பார்க்க ஸ்கிராட்ச் செய்யுங்கள்.",
+      "couple.label": "தம்பதி",
+      "family.label": "குடும்பம்",
+      "family.bride": "மணமகள் வீட்டார்",
+      "family.groom": "மணமகன் வீட்டார்",
+      "story.label": "எங்கள் கதை",
+      "ceremony.heading": "நிகழ்வுகள்",
+      "ceremony.when": "எப்போது",
+      "ceremony.venue": "இடம்",
+      "ceremony.dressCode": "உடை",
+      "ceremony.maps": "வரைபடத்தைத் திற",
+      "functions.none": "உங்களுக்கு இன்னும் எந்த நிகழ்வும் பட்டியலிடப்படவில்லை.",
+      "gallery.label": "படத்தொகுப்பு",
+      "venue.label": "இடம்",
+      "venue.maps": "வரைபடத்தைத் திற",
+      "rsvp.label": "வருகை",
+      "rsvp.body": "நீங்கள் வர முடியுமா என்று தயவுசெய்து தெரிவிக்கவும்.",
+      "blessings.label": "வாழ்த்துகள்",
+      "blessings.body": "தம்பதிக்கு வாழ்த்து தெரிவியுங்கள்.",
+      "shagun.label": "பரிசு",
+      "shagun.body": "பரிசு நேரடியாக விருந்தோம்புபவருக்குச் செல்கிறது.",
+      "contacts.label": "தொடர்புகள்",
+      "finale.thanks": "நன்றி",
+      "deco.eyebrow": "திருமண அழைப்பிதழ்",
+      "deco.tap": "திறக்க தட்டுங்கள்",
+      "deco.tagline": "சரவிளக்குகளின் கீழ், நாம் ஒன்றாவோம்",
+      "deco.guest": "அன்புள்ள {name},"
+    },
+    "te": {
+      "cover.kicker": "మీరు ఆహ్వానించబడ్డారు",
+      "letter.label": "ఆహ్వానం",
+      "letter.line": "ప్రియమైన {name}, {bride} మరియు {groom} ల వేడుకకు మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము.",
+      "hero.invited": "వేడుకలో పాల్గొనండి",
+      "countdown.label": "ఎప్పుడు",
+      "scratch.label": "తేదీ",
+      "scratch.hint": "తేదీ చూడటానికి స్క్రాచ్ చేయండి.",
+      "couple.label": "జంట",
+      "family.label": "కుటుంబం",
+      "family.bride": "వధువు కుటుంబం",
+      "family.groom": "వరుడు కుటుంబం",
+      "story.label": "మా కథ",
+      "ceremony.heading": "వేడుకలు",
+      "ceremony.when": "ఎప్పుడు",
+      "ceremony.venue": "స్థలం",
+      "ceremony.dressCode": "దుస్తులు",
+      "ceremony.maps": "మ్యాప్ తెరవండి",
+      "functions.none": "మీ కోసం ఇంకా ఏ వేడుకలు జాబితా చేయబడలేదు.",
+      "gallery.label": "గ్యాలరీ",
+      "venue.label": "స్థలం",
+      "venue.maps": "మ్యాప్ తెరవండి",
+      "rsvp.label": "హాజరు",
+      "rsvp.body": "మీరు రాగలరా లేదా అని దయచేసి తెలియజేయండి.",
+      "blessings.label": "ఆశీర్వాదాలు",
+      "blessings.body": "జంటకు ఆశీర్వాదాలు అందించండి.",
+      "shagun.label": "శగున్",
+      "shagun.body": "శగున్ నేరుగా యజమానికి చేరుతుంది.",
+      "contacts.label": "సంప్రదింపులు",
+      "finale.thanks": "ధన్యవాదాలు",
+      "deco.eyebrow": "వివాహ ఆహ్వానం",
+      "deco.tap": "తెరవడానికి నొక్కండి",
+      "deco.tagline": "జూమర్‌ల కింద, మనం ఒకటవుతాము",
+      "deco.guest": "ప్రియమైన {name},"
+    }
+  }
+}

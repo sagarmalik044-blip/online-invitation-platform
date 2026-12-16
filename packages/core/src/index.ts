@@ -15,6 +15,7 @@ export * from './kernel/metrics.ts';
 export * from './kernel/money.ts';
 export * from './kernel/outbox.ts';
 export * from './kernel/result.ts';
+export * from './kernel/security/crypto.ts';
 export * from './kernel/security/policy.ts';
 export * from './kernel/state.ts';
 export * from './modules/import-extract/index.ts';

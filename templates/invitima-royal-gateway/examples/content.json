@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "0",
+  "templateId": "invitima-royal-gateway",
+  "couple": {
+    "bride": {
+      "name": "Meera"
+    },
+    "groom": {
+      "name": "Arjun"
+    }
+  },
+  "event": {
+    "title": "Arjun & Meera — Wedding Invitation",
+    "date": {
+      "local": "2027-02-14T19:00",
+      "timeZone": "Asia/Kolkata"
+    }
+  },
+  "venue": {
+    "name": "The Amber Fort Courtyard",
+    "address": "Devisinghpura, Amer, Jaipur, Rajasthan 302028",
+    "mapsUrl": "https://maps.google.com/?q=Amer+Fort,+Jaipur"
+  },
+  "functions": [
+    {
+      "id": "haldi",
+      "name": "Haldi",
+      "kind": "haldi",
+      "startsAt": {
+        "local": "2027-02-12T11:00",
+        "timeZone": "Asia/Kolkata"
+      },
+      "venue": {
+        "name": "Chauhan Residence",
+        "address": "12 Gulmohar Marg, Jaipur"
+      },
+      "dressCode": "Yellow"
+    },
+    {
+      "id": "mehndi",
+      "name": "Mehndi",
+      "kind": "mehndi",
+      "startsAt": {
+        "local": "2027-02-12T17:00",
+        "timeZone": "Asia/Kolkata"
+      },
+      "venue": {
+        "name": "Chauhan Residence",
+        "address": "12 Gulmohar Marg, Jaipur"
+      },
+      "dressCode": "Green and festive"
+    },
+    {
+      "id": "sangeet",
+      "name": "Sangeet",
+      "kind": "sangeet",
+      "startsAt": {
+        "local": "2027-02-13T19:30",
+        "timeZone": "Asia/Kolkata"
+      },
+      "venue": {
+        "name": "The Marigold Lawns",
+        "address": "Khatipura Road, Jaipur",
+        "mapsUrl": "https://maps.google.com/?q=Khatipura+Road,+Jaipur"
+      },
+      "dressCode": "Festive"
+    },
+    {
+      "id": "wedding",
+      "name": "The Wedding",
+      "kind": "wedding",
+      "startsAt": {
+        "local": "2027-02-14T19:00",
+        "timeZone": "Asia/Kolkata"
+      },
+      "venue": {
+        "name": "The Amber Fort Courtyard",
+        "address": "Devisinghpura, Amer, Jaipur, Rajasthan 302028",
+        "mapsUrl": "https://maps.google.com/?q=Amer+Fort,+Jaipur"
+      },
+      "dressCode": "Traditional"
+    },
+    {
+      "id": "reception",
+      "name": "Reception",
+      "kind": "reception",
+      "startsAt": {
+        "local": "2027-02-15T20:00",
+        "timeZone": "Asia/Kolkata"
+      },
+      "venue": {
+        "name": "The Crystal Ballroom",
+        "address": "MI Road, Jaipur"
+      },
+      "dressCode": "Formal"
+    }
+  ],
+  "families": [
+    {
+      "side": "groom",
+      "role": "Parents",
+      "names": "Mr. Rajendra & Mrs. Sunita Rathore"
+    },
+    {
+      "side": "groom",
+      "role": "Sister",
+      "names": "Anjali Rathore"
+    },
+    {
+      "side": "bride",
+      "role": "Parents",
+      "names": "Mr. Vikram & Mrs. Kavita Chauhan"
+    },
+    {
+      "side": "bride",
+      "role": "Brother",
+      "names": "Rohan Chauhan"
+    }
+  ],
+  "gallery": [
+    {
+      "assetId": "gallery-couple",
+      "alt": "The couple in a painted palace arch"
+    },
+    {
+      "assetId": "gallery-jharokha",
+      "alt": "Rose petals on a jharokha window"
+    },
+    {
+      "assetId": "gallery-courtyard",
+      "alt": "The palace courtyard at golden hour"
+    },
+    {
+      "assetId": "gallery-gate",
+      "alt": "The illuminated palace gate at dusk"
+    },
+    {
+      "assetId": "gallery-mandap",
+      "alt": "The wedding mandap at night"
+    },
+    {
+      "assetId": "gallery-lake",
+      "alt": "A boat on the sunset lake"
+    },
+    {
+      "assetId": "gallery-haldi",
+      "alt": "Turmeric bowls and marigolds"
+    }
+  ],
+  "story": [
+    {
+      "title": "2019 — How we met",
+      "text": "A mutual friend's birthday in Jaipur; one conversation turned into many."
+    },
+    {
+      "title": "2023 — First trip",
+      "text": "A weekend in Udaipur that neither of us wanted to end."
+    },
+    {
+      "title": "2026 — The proposal",
+      "text": "On the rooftop of a haveli, under fairy lights, with both families watching."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Rohan Chauhan",
+      "role": "Bride's brother",
+      "phone": "00000 00001"
+    },
+    {
+      "name": "Anjali Rathore",
+      "role": "Groom's sister",
+      "phone": "00000 00002"
+    }
+  ],
+  "variation": "maroon",
+  "sections": {
+    "hidden": []
+  },
+  "music": {
+    "source": "none"
+  }
+}

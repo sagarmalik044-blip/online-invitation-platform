@@ -1,4 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { AppError } from '../../kernel/result.ts';
 import type { ExtractStreamEvent, ExtractedRow, ExtractionResult } from './contracts.ts';
 import type { ImportExtractService } from './service.ts';
 import { createImportExtractService } from './service.ts';
@@ -87,7 +90,8 @@ function evaluate(extracted: readonly ExtractedRow[], gt: GoldenGroundTruth): Ev
       if (g === undefined || e === undefined) continue;
       let sc = 0;
       if (e.phoneE164 !== null && e.phoneE164 === g.phone_e164) sc += 100;
-      if (normalizeName(e.name).length > 0 && normalizeName(e.name) === normalizeName(g.name)) sc += 60;
+      if (normalizeName(e.name).length > 0 && normalizeName(e.name) === normalizeName(g.name))
+        sc += 60;
       const sim = nameSimilarity(e.name, g.name);
       if (sim >= 0.5) sc += sim * 30;
       if (g.persons !== null && e.persons === g.persons) sc += 5;
@@ -155,10 +159,13 @@ function evaluate(extracted: readonly ExtractedRow[], gt: GoldenGroundTruth): Ev
     }
   }
   const pct = (correct: number, total: number): number =>
-    total === 0 ? 0 : Math.round((100 * correct / total) * 100) / 100;
+    total === 0 ? 0 : Math.round(((100 * correct) / total) * 100) / 100;
   return {
     stats,
-    coreAccuracyPct: pct(stats.name.correct + stats.phone.correct, stats.name.total + stats.phone.total),
+    coreAccuracyPct: pct(
+      stats.name.correct + stats.phone.correct,
+      stats.name.total + stats.phone.total,
+    ),
     nameAccuracyPct: pct(stats.name.correct, stats.name.total),
     phoneAccuracyPct: pct(stats.phone.correct, stats.phone.total),
     personsAccuracyPct: pct(stats.persons.correct, stats.persons.total),
@@ -247,7 +254,7 @@ describe('golden set — OD-34 98 % gate on the required fields (classes a–e)'
     }
 
     const pct = (correct: number, total: number): number =>
-      total === 0 ? 0 : Math.round((100 * correct / total) * 100) / 100;
+      total === 0 ? 0 : Math.round(((100 * correct) / total) * 100) / 100;
     const combinedPct = pct(nameCorrect + phoneCorrect, nameTotal + phoneTotal);
     const namePct = pct(nameCorrect, nameTotal);
     const phonePct = pct(phoneCorrect, phoneTotal);
@@ -332,5 +339,35 @@ describe('golden set — OD-34 98 % gate on the required fields (classes a–e)'
     const streamedRows = rowEvents.map((event) => (event.kind === 'row' ? event.row : null));
     const instant = results.get('a_typed_pdf');
     expect(streamedRows).toEqual(instant?.rows ?? null);
+  }, 60_000);
+});
+
+describe('warmup fail-closed on a missing tessdata directory (AUD3-07 #2)', () => {
+  it('fails warmup loudly instead of booting a misconfigured deployment', async () => {
+    const service = createImportExtractService(
+      localToolOverrides({
+        ocr: {
+          tessdataDir: path.join(tmpdir(), 'ih-missing-tessdata-dir'),
+          languages: ['eng'],
+        },
+        pool: { size: 1 },
+      }),
+    );
+    try {
+      let caught: unknown = null;
+      try {
+        await service.warmup();
+      } catch (error) {
+        caught = error;
+      }
+      expect(caught).toBeInstanceOf(AppError);
+      const appError = caught as AppError;
+      expect(appError.code).toBe('DEPENDENCY_UNAVAILABLE');
+      expect(appError.retryable).toBe(true);
+      expect(appError.details?.reason).toBe('worker_init_failed');
+      expect(String(appError.details?.warmupError)).toContain('warm-up');
+    } finally {
+      await service.shutdown();
+    }
   }, 60_000);
 });

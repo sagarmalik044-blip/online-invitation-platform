@@ -210,7 +210,9 @@ async function main(): Promise<void> {
           `    auto-scale hook fired during this level: add_slot=${addSlot} add_node=${addNode}` +
             (levelSignals[0] === undefined ? '' : ` (first: ${levelSignals[0].signal.reason})`),
         );
-        console.log(`    idle-snapshot evaluation: ${recommendation.action} — ${recommendation.reason}`);
+        console.log(
+          `    idle-snapshot evaluation: ${recommendation.action} — ${recommendation.reason}`,
+        );
       }
     }
 
@@ -220,7 +222,12 @@ async function main(): Promise<void> {
     const finalSnapshot = service.poolSnapshot();
     console.log(
       `\nJSON_SUMMARY ${JSON.stringify({
-        machine: { platform: process.platform, arch: process.arch, cpus: cpus().length, node: process.version },
+        machine: {
+          platform: process.platform,
+          arch: process.arch,
+          cpus: cpus().length,
+          node: process.version,
+        },
         poolSize: args.poolSize,
         warmupMs: round(warmupMs),
         single,

@@ -1,4 +1,5 @@
 import { SystemClock } from '@inv/core';
+import { registerProductHandlers } from './jobs/index.ts';
 import { createJsonLogger } from './runtime/logger.ts';
 import { JobHandlerRegistry } from './runtime/job-registry.ts';
 import { loadRuntimeEnvironment, startWorkerRuntime } from './runtime/runtime.ts';
@@ -27,8 +28,11 @@ async function main(): Promise<void> {
   }
 
   const handlers = new JobHandlerRegistry();
-  // Product adapters land here with their module cards:
-  // registerProductHandlers(handlers);   // apps/worker/src/jobs/index.ts
+  // Product adapters live under `src/jobs/<queue>/<job>.ts` and register here as their
+  // module cards land (P6-02 events.end-scheduler; P6-04 publish-fanout; P6-06 the five
+  // links/token handlers). The token key ring (when configured) is what links.generate-bulk
+  // and tokens.reencrypt encrypt/decrypt with.
+  registerProductHandlers(handlers, { secretBox: environment.tokenSecretBox });
 
   const runtime = await startWorkerRuntime({
     config: environment.config,

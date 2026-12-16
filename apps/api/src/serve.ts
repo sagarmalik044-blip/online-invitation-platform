@@ -1,6 +1,9 @@
 import { serve } from '@hono/node-server';
 import { parseEnv } from '@inv/config';
-import { SystemClock, fromPgPool } from '@inv/core';
+import { jobEnvelopeSchema } from '@inv/contracts';
+import { SystemClock, createSecretBox, fromPgPool, parseTokenKeyRing } from '@inv/core';
+import { Queue } from 'bullmq';
+import { Redis } from 'ioredis';
 import { Pool } from 'pg';
 import { createApp, TURNSTILE_TEST_SITE_KEY } from './app.ts';
 import { createLoggingAuthMailer } from './auth/mailer.ts';
@@ -11,6 +14,12 @@ import { createJsonLogger } from './http/logger.ts';
 import { createAuthRateLimit, createValkeyRateLimitStore } from './http/rate-limit.ts';
 import { nextRequestId } from './http/request-id.ts';
 import { createCeremonyRepository } from './modules/ceremonies/repository.ts';
+import { createCustomizationRepository } from './modules/customization/repository.ts';
+import { createEventRepository } from './modules/events/repository.ts';
+import { createGuestsRepository } from './modules/guests/repository.ts';
+import { createLinksRepository, type LinkBulkQueue } from './modules/links/repository.ts';
+import { createHostProvisioner } from './modules/tenants/provisioning.ts';
+import { createUserProfileRepository } from './modules/users/repository.ts';
 import { createRuntimeStack } from './runtime/stack.ts';
 
 /**
@@ -43,6 +52,26 @@ if (
 // the boot — Better Auth's fallback dev secret must never serve a real deployment.
 if (env.AUTH_SECRET === undefined) failClosed('AUTH_SECRET');
 if (env.AUTH_DEFAULT_TENANT_ID === undefined) failClosed('AUTH_DEFAULT_TENANT_ID');
+// P6-06: the token key ring is required for the links module (ADR-002 §1; RB-06). A missing
+// or malformed ring stops the boot — a link must never be written with a key the process
+// cannot decrypt again.
+if (env.TOKEN_ENCRYPTION_KEYS === undefined) failClosed('TOKEN_ENCRYPTION_KEYS');
+if (env.TOKEN_ENCRYPTION_ACTIVE_KID === undefined) failClosed('TOKEN_ENCRYPTION_ACTIVE_KID');
+let tokenSecretBox: ReturnType<typeof createSecretBox>;
+try {
+  tokenSecretBox = createSecretBox(
+    parseTokenKeyRing({
+      keysJson: env.TOKEN_ENCRYPTION_KEYS,
+      activeKid: env.TOKEN_ENCRYPTION_ACTIVE_KID,
+    }),
+  );
+} catch (error) {
+  // parseTokenKeyRing names only the offending kid/field — never key material.
+  logger.error('token_key_ring_invalid', {
+    cause: error instanceof Error ? error.message : String(error),
+  });
+  process.exit(1);
+}
 
 const stack = createRuntimeStack({
   databaseUrl: env.DATABASE_URL,
@@ -60,6 +89,20 @@ const stack = createRuntimeStack({
       error_code: failure.errorCode,
     });
   },
+});
+
+// P6-01: the module pool (`app_api`, same `DATABASE_URL` as the API role) and the tenants
+// module's host provisioner. The provisioner runs its own transaction with the RLS tenant
+// context set transaction-locally (`modules/tenants/provisioning.ts`), so a fresh sign-up
+// gets the PLATFORM tenant → personal workspace → OWNER membership, idempotently.
+const appPool = new Pool({ connectionString: env.DATABASE_URL, max: 10 });
+appPool.on('error', (error: Error) => {
+  logger.error('dependency.error', { dependency: 'app_database', cause: error.message });
+});
+const appDb = fromPgPool(appPool);
+const hostProvisioner = createHostProvisioner(appDb, {
+  clock,
+  platformTenantId: env.AUTH_DEFAULT_TENANT_ID,
 });
 
 // Better Auth talks to PostgreSQL through its own pool: `BetterAuthOptions.database` accepts
@@ -81,6 +124,20 @@ const auth = createAuthServer({
   // Until the notifications module provides a real sender, the link is suppressed and never
   // logged (a magic-link URL is a live credential). See `auth/mailer.ts`.
   mailer: createLoggingAuthMailer(logger),
+  // P6-01: host onboarding on sign-up. Better Auth runs the hook after its sign-up
+  // transaction commits. A failure is logged and never fails the generic 202 sign-up: the
+  // first authenticated request provisions again, idempotently (see `auth/principal.ts`).
+  onUserCreated: async (user) => {
+    try {
+      await hostProvisioner.ensureHostProvisioned({ userId: user.id });
+    } catch (error) {
+      logger.error('tenants.provision_failed', {
+        stage: 'sign_up',
+        user_id: user.id,
+        cause: error instanceof Error ? error.message : String(error),
+      });
+    }
+  },
 });
 
 // API_CONVENTIONS §7: the auth/signup class limits live in Valkey and fail closed.
@@ -94,11 +151,69 @@ const authRateLimit = createAuthRateLimit({
 // `withTenantTx`), so the migration-005 RLS policy binds every statement. Its own pool, so an
 // auth burst cannot starve module queries; the error handler keeps the process alive when an
 // idle connection dies (the P5-06 lesson).
-const appPool = new Pool({ connectionString: env.DATABASE_URL, max: 10 });
-appPool.on('error', (error: Error) => {
-  logger.error('dependency.error', { dependency: 'app_database', cause: error.message });
+const ceremonies = createCeremonyRepository(appDb, { clock });
+// P6-04: the customization repository (invitations, drafts, versions, entitlements read via
+// its service, template version manifest read-only) — migration 007 grants its verbs under
+// RLS. Its `bindInvitationForEvent` is the service the events module calls inside the
+// `POST /v1/events` transaction when the additive `templateId?` is supplied.
+const customization = createCustomizationRepository(appDb, { clock });
+// P6-02: the events core repository (events, venues, event_types, event_slug_history) on the
+// same `app_api` pool; migration 006 grants its verbs under RLS.
+const events = createEventRepository(appDb, {
+  clock,
+  bindInvitation: (tx, input) => customization.bindInvitationForEvent(tx, input),
 });
-const ceremonies = createCeremonyRepository(fromPgPool(appPool), { clock });
+// P6-01: the users module's own-profile repository (`GET`/`PATCH /v1/me`) on the same pool.
+const users = createUserProfileRepository(appDb, { clock });
+// P6-05: the guests module (manual CRUD, E.164 phone, dedupe, soft delete, ceremony ticks) on
+// the same `app_api` pool; migration 008 grants its verbs under RLS.
+const guests = createGuestsRepository(appDb, { clock });
+
+// P6-06: the invitations module's personal links, public link and resolver on the same
+// `app_api` pool (migration 009: RLS on guest_links/link_events/guest_link_stats, grants,
+// the partial unique one-ACTIVE-GUEST-link index and the resolve_guest_link() definer). The
+// bulk path (>500 guests) enqueues `links.generate-bulk` on the `links` queue — its own
+// ioredis client because BullMQ needs `maxRetriesPerRequest: null`. The internal service
+// routes answer 503 until INTERNAL_SERVICE_TOKEN is configured (G1 seam; fail closed).
+const linksQueueRedis = new Redis(env.VALKEY_URL, {
+  maxRetriesPerRequest: null,
+  connectTimeout: 2_000,
+});
+linksQueueRedis.on('error', (error: Error) => {
+  logger.error('dependency.error', { dependency: 'links_queue', cause: error.message });
+});
+const linksQueue = new Queue('links', { connection: linksQueueRedis, prefix: 'bull' });
+const linkBulkQueue: LinkBulkQueue = {
+  async enqueueGenerateBulk(input) {
+    // Envelope contract from @inv/contracts (`jobEnvelopeSchema`): IDs only, no secrets.
+    const envelope = jobEnvelopeSchema.parse({
+      jobVersion: 1,
+      tenantId: input.tenantId,
+      causationId: input.requestId,
+      idempotencyKey: `links:${input.eventId}:${input.idempotencyKey}`,
+      data: {
+        eventId: input.eventId,
+        guestIds: input.guestIds === 'all' ? 'all' : [...input.guestIds],
+        requestId: input.requestId,
+      },
+    });
+    // BullMQ 6 forbids `:` in custom job ids; the Idempotency-Key charset is [A-Za-z0-9_-],
+    // so the deterministic id is `${job}.${Idempotency-Key}` (a duplicate add is a no-op).
+    const job = await linksQueue.add('links.generate-bulk', envelope, {
+      attempts: 5,
+      backoff: { type: 'exponential', delay: 2_000 },
+      jobId: `links.generate-bulk.${input.idempotencyKey}`,
+    });
+    return { jobId: String(job.id) };
+  },
+};
+const links = createLinksRepository(appDb, {
+  clock,
+  secretBox: tokenSecretBox,
+  inviteBaseUrl: env.INVITE_BASE_URL ?? 'https://invite.invitationhub.store',
+  bulkQueue: linkBulkQueue,
+  logger,
+});
 
 const app = createApp({
   clock,
@@ -112,12 +227,19 @@ const app = createApp({
   auth,
   authRateLimit,
   // P5-09: the policy guard's actor resolution reads memberships through the same app_api
-  // pool as auth (RLS tenant context set per transaction in `auth/principal.ts`).
-  resolvePrincipal: createUserPrincipalResolver(authPool),
-  // P5-17: the protected example's event lookup is now real (migration 005 grants `events`
-  // SELECT to app_api with RLS); the ceremonies module owns the repository.
-  eventResource: (eventId, actor) => ceremonies.loadEventResource(eventId, actor),
+  // pool as auth (RLS tenant context set per transaction in `auth/principal.ts`). P6-01
+  // adds the tenants module's provisioner: the first authenticated request of a host who
+  // has no personal workspace yet provisions it, idempotently.
+  resolvePrincipal: createUserPrincipalResolver(authPool, { provisionHost: hostProvisioner }),
+  // P6-02: the events core repository owns `GET /v1/events/{eventId}` and the rest of
+  // catalogue §5; `events` was granted SELECT/INSERT/UPDATE to `app_api` by migration 006.
+  events,
   ceremonies,
+  users,
+  customization,
+  guests,
+  links,
+  internalServiceToken: env.INTERNAL_SERVICE_TOKEN ?? null,
   // P5-10: the OpenFeature-compatible flag client, backed by `flag_versions` with the 15 s
   // in-process cache; a failed read resolves to the caller's declared safe value.
   flags: stack.flags,
@@ -139,6 +261,15 @@ async function shutdown(signal: string): Promise<void> {
   shuttingDown = true;
   logger.info('api.shutdown', { signal });
   server.close();
+  try {
+    await linksQueue.close();
+    linksQueueRedis.disconnect();
+  } catch (error) {
+    logger.error('api.shutdown_failed', {
+      dependency: 'links_queue',
+      cause: error instanceof Error ? error.message : String(error),
+    });
+  }
   try {
     await stack.close();
   } catch (error) {

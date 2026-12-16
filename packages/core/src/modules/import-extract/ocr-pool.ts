@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import type { MetricsSink } from '../../kernel/metrics.ts';
 import { AppError } from '../../kernel/result.ts';
 import type { ExtractionConfig } from './config.ts';
+import { subprocessEnv } from './env.ts';
 import { engineUnavailable, poolBusy, validationFailed } from './errors.ts';
 
 export interface OcrWordBox {
@@ -61,12 +62,14 @@ export interface PoolSnapshot {
   readonly size: number;
   readonly inFlight: number;
   readonly available: number;
+  readonly deadSlots: number;
   readonly queueDepth: number;
   readonly saturation: number;
   readonly completed: number;
   readonly failed: number;
   readonly rejected: number;
   readonly pressureEvents: number;
+  readonly replacementFailures: number;
   readonly waitMsP50: number;
   readonly waitMsP95: number;
   readonly jobMsP50: number;
@@ -89,6 +92,8 @@ export interface ScaleSignal {
 export const POOL_METRICS = Object.freeze({
   size: 'import_extract_pool_size',
   inFlight: 'import_extract_pool_in_flight',
+  available: 'import_extract_pool_available',
+  deadSlots: 'import_extract_pool_dead_slots',
   queueDepth: 'import_extract_pool_queue_depth',
   saturation: 'import_extract_pool_saturation',
   waitMs: 'import_extract_pool_wait_ms',
@@ -96,18 +101,14 @@ export const POOL_METRICS = Object.freeze({
   completed: 'import_extract_pool_completed',
   failed: 'import_extract_pool_failed',
   rejected: 'import_extract_pool_rejected',
+  replacementFailures: 'import_extract_pool_slot_replacement_failures',
   scaleSignal: 'import_extract_pool_scale_signal',
 });
-
-const RECENT_SAMPLE_CAP = 200;
 
 function percentile(values: readonly number[], p: number): number {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
-  const index = Math.min(
-    sorted.length - 1,
-    Math.max(0, Math.ceil((p / 100) * sorted.length) - 1),
-  );
+  const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1));
   return sorted[index] ?? 0;
 }
 
@@ -183,8 +184,20 @@ interface WorkerErrorPayload {
 }
 
 type WorkerMessage =
-  | { readonly type: 'ready'; readonly ok: boolean; readonly warmupMs?: number | null; readonly error?: string }
-  | { readonly type: 'result'; readonly id: number; readonly ok: boolean; readonly items?: readonly OcrWordBox[]; readonly wallMs?: number; readonly error?: WorkerErrorPayload };
+  | {
+      readonly type: 'ready';
+      readonly ok: boolean;
+      readonly warmupMs?: number | null;
+      readonly error?: string;
+    }
+  | {
+      readonly type: 'result';
+      readonly id: number;
+      readonly ok: boolean;
+      readonly items?: readonly OcrWordBox[];
+      readonly wallMs?: number;
+      readonly error?: WorkerErrorPayload;
+    };
 
 interface PendingJob {
   readonly id: number;
@@ -212,6 +225,31 @@ export interface TesseractWorkerOptions {
   readonly warmup: ExtractionConfig['pool']['warmup'];
   readonly ocrJobMs: number;
   readonly workerStartMs: number;
+  /**
+   * Allow-listed environment variables for the OCR worker process and the tesseract child
+   * it spawns (AUD3-07 #1). Nothing else from the API process environment is inherited.
+   */
+  readonly envAllowList: readonly string[];
+  /** Bound for the stderr text returned in a worker error payload. */
+  readonly errorMessageMaxChars: number;
+}
+
+/**
+ * Fork options for the OCR worker process: its own environment is the narrow allow-list
+ * (AUD3-07 #1). Node's default for `fork()` is the full parent `process.env`; passing
+ * this instead keeps DATABASE_URL/AUTH_SECRET/VALKEY_URL out of the worker process, and
+ * the worker in turn forwards only the same allow-list (+ OMP_THREAD_LIMIT) to Tesseract.
+ */
+export function workerForkOptions(envAllowList: readonly string[]): {
+  readonly stdio: ['ignore', 'ignore', 'ignore', 'ipc'];
+  readonly windowsHide: boolean;
+  readonly env: NodeJS.ProcessEnv;
+} {
+  return {
+    stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+    windowsHide: true,
+    env: subprocessEnv(envAllowList),
+  };
 }
 
 export function createTesseractWorkerFactory(options: TesseractWorkerOptions): OcrWorkerFactory {
@@ -221,10 +259,7 @@ export function createTesseractWorkerFactory(options: TesseractWorkerOptions): O
     new Promise<OcrWorkerHandle>((resolve, reject) => {
       let proc: ChildProcess;
       try {
-        proc = fork(workerPath, [], {
-          stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
-          windowsHide: true,
-        });
+        proc = fork(workerPath, [], workerForkOptions(options.envAllowList));
       } catch (error) {
         reject(
           engineUnavailable('The OCR worker could not be started.', {
@@ -302,7 +337,10 @@ export function createTesseractWorkerFactory(options: TesseractWorkerOptions): O
             if (proc.exitCode === null) proc.kill();
             reject(
               engineUnavailable('The OCR engine is unavailable.', {
-                details: { reason: 'worker_init_failed' },
+                details: {
+                  reason: 'worker_init_failed',
+                  ...(msg.error === undefined ? {} : { warmupError: msg.error }),
+                },
               }),
             );
             return;
@@ -372,7 +410,9 @@ export function createTesseractWorkerFactory(options: TesseractWorkerOptions): O
         ompThreadLimit: options.ocr.ompThreadLimit,
         extraArgs: options.ocr.extraArgs,
         maxStdoutBytes: options.ocr.maxStdoutBytes,
+        errorMessageMaxChars: options.errorMessageMaxChars,
         inputErrorPattern: options.ocr.inputErrorPattern,
+        envAllowList: options.envAllowList,
       };
       proc.send({
         type: 'init',
@@ -392,6 +432,11 @@ export interface OcrPoolOptions {
   readonly maxQueue: number;
   readonly acquireTimeoutMs: number;
   readonly jobTimeoutMs: number;
+  readonly recentSampleCap: number;
+  readonly replacementRetry: {
+    readonly initialRetryMs: number;
+    readonly maxRetryMs: number;
+  };
   readonly autoscale: AutoscalePolicy;
   readonly factory: OcrWorkerFactory;
   readonly metrics?: MetricsSink;
@@ -412,6 +457,11 @@ interface PoolSlot {
   handle: OcrWorkerHandle | null;
   busy: boolean;
   job: PoolJob | null;
+  replacing: boolean;
+  /** A request arrived while a replacement attempt was in flight -> retry at once on failure. */
+  replacementRequested: boolean;
+  replacementFailures: number;
+  retryTimer: ReturnType<typeof setTimeout> | null;
 }
 
 export class OcrPool implements OcrRunner {
@@ -420,6 +470,11 @@ export class OcrPool implements OcrRunner {
   private readonly maxQueue: number;
   private readonly acquireTimeoutMs: number;
   private readonly jobTimeoutMs: number;
+  private readonly recentSampleCap: number;
+  private readonly replacementRetry: {
+    readonly initialRetryMs: number;
+    readonly maxRetryMs: number;
+  };
   private readonly autoscale: AutoscalePolicy;
   private readonly factory: OcrWorkerFactory;
   private readonly metrics: MetricsSink | undefined;
@@ -434,12 +489,15 @@ export class OcrPool implements OcrRunner {
   private failedCount = 0;
   private rejectedCount = 0;
   private pressureEvents = 0;
+  private replacementFailureCount = 0;
   private lastSignalAt = Number.NEGATIVE_INFINITY;
 
   constructor(options: OcrPoolOptions) {
     this.maxQueue = options.maxQueue;
     this.acquireTimeoutMs = options.acquireTimeoutMs;
     this.jobTimeoutMs = options.jobTimeoutMs;
+    this.recentSampleCap = options.recentSampleCap;
+    this.replacementRetry = options.replacementRetry;
     this.autoscale = options.autoscale;
     this.factory = options.factory;
     this.metrics = options.metrics;
@@ -453,9 +511,7 @@ export class OcrPool implements OcrRunner {
       throw engineUnavailable('The OCR pool has been shut down.');
     }
     const size = this.configuredSize;
-    const results = await Promise.allSettled(
-      Array.from({ length: size }, () => this.factory()),
-    );
+    const results = await Promise.allSettled(Array.from({ length: size }, () => this.factory()));
     const handles: OcrWorkerHandle[] = [];
     let failure: unknown = null;
     for (const result of results) {
@@ -471,7 +527,15 @@ export class OcrPool implements OcrRunner {
       });
     }
     for (const handle of handles) {
-      this.slots.push({ handle, busy: false, job: null });
+      this.slots.push({
+        handle,
+        busy: false,
+        job: null,
+        replacing: false,
+        replacementRequested: false,
+        replacementFailures: 0,
+        retryTimer: null,
+      });
     }
     this.started = true;
     this.emitGauges();
@@ -490,8 +554,11 @@ export class OcrPool implements OcrRunner {
     }
 
     this.recordPressureIfAny();
+    this.retryDeadSlots();
 
-    const hasFreeSlot = this.slots.some((slot) => !slot.busy && slot.handle !== null);
+    const hasFreeSlot = this.slots.some(
+      (slot) => !slot.busy && slot.handle !== null && slot.handle.isAlive(),
+    );
     if (!hasFreeSlot && this.queue.length >= this.maxQueue) {
       this.rejectedCount += 1;
       this.metrics?.counter(POOL_METRICS.rejected, 1, { reason: 'queue_full' });
@@ -531,6 +598,10 @@ export class OcrPool implements OcrRunner {
   private dispatch(): void {
     for (const slot of this.slots) {
       if (slot.busy || slot.handle === null) continue;
+      if (!slot.handle.isAlive()) {
+        void this.replaceSlot(slot);
+        continue;
+      }
       const job = this.queue.shift();
       if (job === undefined) break;
       if (job.acquireTimer !== null) {
@@ -613,7 +684,18 @@ export class OcrPool implements OcrRunner {
     this.dispatch();
   }
 
+  /**
+   * Replace a dead slot's worker. AUD3-07 #3: a failed factory call is retried with
+   * exponential backoff (config `pool.replacement`), and `recognize()` re-attempts any
+   * dead slot immediately — capacity never shrinks permanently.
+   */
   private async replaceSlot(slot: PoolSlot): Promise<void> {
+    if (this.disposed || slot.replacing) return;
+    slot.replacing = true;
+    if (slot.retryTimer !== null) {
+      clearTimeout(slot.retryTimer);
+      slot.retryTimer = null;
+    }
     const old = slot.handle;
     slot.handle = null;
     if (old !== null) {
@@ -623,13 +705,81 @@ export class OcrPool implements OcrRunner {
         // A dead worker is already the state we want after a timeout.
       }
     }
-    if (this.disposed) return;
-    try {
-      slot.handle = await this.factory();
-    } catch {
-      slot.handle = null;
+    if (this.disposed) {
+      slot.replacing = false;
+      return;
     }
-    this.dispatch();
+    try {
+      const handle = await this.factory();
+      if (this.disposed) {
+        slot.replacing = false;
+        try {
+          await handle.dispose();
+        } catch {
+          // ignore dispose errors during shutdown
+        }
+        return;
+      }
+      slot.handle = handle;
+      slot.replacing = false;
+      slot.replacementFailures = 0;
+      slot.replacementRequested = false;
+      this.emitGauges();
+      this.dispatch();
+    } catch {
+      slot.replacing = false;
+      slot.handle = null;
+      slot.replacementFailures += 1;
+      this.replacementFailureCount += 1;
+      this.metrics?.counter(POOL_METRICS.replacementFailures, 1, {
+        failures: String(slot.replacementFailures),
+      });
+      if (slot.replacementRequested) {
+        // A request arrived while this replacement attempt was in flight (the microtask
+        // window before this catch ran): re-attempt right away instead of waiting for the
+        // backoff timer, the same way the next request would.
+        slot.replacementRequested = false;
+        this.emitGauges();
+        void this.replaceSlot(slot);
+        this.dispatch();
+        return;
+      }
+      this.scheduleReplacementRetry(slot);
+      this.emitGauges();
+      this.dispatch();
+    }
+  }
+
+  private scheduleReplacementRetry(slot: PoolSlot): void {
+    if (this.disposed || slot.retryTimer !== null) return;
+    const exponent = Math.min(Math.max(slot.replacementFailures - 1, 0), 16);
+    const delayMs = Math.min(
+      this.replacementRetry.maxRetryMs,
+      this.replacementRetry.initialRetryMs * 2 ** exponent,
+    );
+    const timer = setTimeout(() => {
+      slot.retryTimer = null;
+      if (this.disposed) return;
+      void this.replaceSlot(slot);
+    }, delayMs);
+    timer.unref();
+    slot.retryTimer = timer;
+  }
+
+  /** Re-attempt every dead (or dead-handled) slot on the next request. */
+  private retryDeadSlots(): void {
+    for (const slot of this.slots) {
+      if (slot.busy) continue;
+      if (slot.replacing) {
+        // A replacement attempt is already in flight; if it fails, re-attempt immediately
+        // rather than leaving this request to the backoff timer.
+        if (slot.handle === null) slot.replacementRequested = true;
+        continue;
+      }
+      if (slot.handle === null || !slot.handle.isAlive()) {
+        void this.replaceSlot(slot);
+      }
+    }
   }
 
   private recordPressureIfAny(): void {
@@ -639,12 +789,7 @@ export class OcrPool implements OcrRunner {
     if (!pressured) return;
     this.pressureEvents += 1;
     const now = performance.now();
-    const evaluation = evaluateScaleRule(
-      this.snapshot(),
-      this.autoscale,
-      now,
-      this.lastSignalAt,
-    );
+    const evaluation = evaluateScaleRule(this.snapshot(), this.autoscale, now, this.lastSignalAt);
     if (evaluation.action === 'add_slot' || evaluation.action === 'add_node') {
       this.pressureEvents = 0;
       this.lastSignalAt = now;
@@ -660,7 +805,7 @@ export class OcrPool implements OcrRunner {
 
   private pushSample(list: number[], value: number): void {
     list.push(value);
-    if (list.length > RECENT_SAMPLE_CAP) list.shift();
+    if (list.length > this.recentSampleCap) list.shift();
   }
 
   private emitGauges(): void {
@@ -668,6 +813,8 @@ export class OcrPool implements OcrRunner {
     const snap = this.snapshot();
     this.metrics.gauge(POOL_METRICS.size, snap.size);
     this.metrics.gauge(POOL_METRICS.inFlight, snap.inFlight);
+    this.metrics.gauge(POOL_METRICS.available, snap.available);
+    this.metrics.gauge(POOL_METRICS.deadSlots, snap.deadSlots);
     this.metrics.gauge(POOL_METRICS.queueDepth, snap.queueDepth);
     this.metrics.gauge(POOL_METRICS.saturation, snap.saturation);
   }
@@ -675,17 +822,24 @@ export class OcrPool implements OcrRunner {
   snapshot(): PoolSnapshot {
     const size = this.slots.length;
     const inFlight = this.slots.filter((slot) => slot.busy).length;
-    const available = this.slots.filter((slot) => !slot.busy && slot.handle !== null).length;
+    const available = this.slots.filter(
+      (slot) => !slot.busy && slot.handle !== null && slot.handle.isAlive(),
+    ).length;
+    const deadSlots = this.slots.filter(
+      (slot) => slot.handle === null || !slot.handle.isAlive(),
+    ).length;
     return {
       size,
       inFlight,
       available,
+      deadSlots,
       queueDepth: this.queue.length,
       saturation: size === 0 ? 0 : inFlight / size,
       completed: this.completedCount,
       failed: this.failedCount,
       rejected: this.rejectedCount,
       pressureEvents: this.pressureEvents,
+      replacementFailures: this.replacementFailureCount,
       waitMsP50: percentile(this.waitSamples, 50),
       waitMsP95: percentile(this.waitSamples, 95),
       jobMsP50: percentile(this.jobSamples, 50),
@@ -705,6 +859,12 @@ export class OcrPool implements OcrRunner {
       );
     }
     for (const slot of this.slots) {
+      if (slot.retryTimer !== null) {
+        clearTimeout(slot.retryTimer);
+        slot.retryTimer = null;
+      }
+      slot.replacing = false;
+      slot.replacementRequested = false;
       const busyJob = slot.job;
       if (busyJob !== null) {
         if (busyJob.jobTimer !== null) clearTimeout(busyJob.jobTimer);

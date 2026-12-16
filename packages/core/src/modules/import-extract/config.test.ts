@@ -7,10 +7,20 @@ describe('import-extract configuration (R-1)', () => {
     expect(DEFAULT_EXTRACTION_CONFIG.version).toBe(1);
     expect(DEFAULT_EXTRACTION_CONFIG.caps.maxBytes).toBeGreaterThan(0);
     expect(DEFAULT_EXTRACTION_CONFIG.caps.maxPages).toBeGreaterThan(0);
+    expect(DEFAULT_EXTRACTION_CONFIG.caps.filenameMaxLength).toBeGreaterThan(0);
+    expect(DEFAULT_EXTRACTION_CONFIG.caps.contentTypeMaxLength).toBeGreaterThan(0);
     expect(DEFAULT_EXTRACTION_CONFIG.timeouts.requestMs).toBeGreaterThan(0);
     expect(DEFAULT_EXTRACTION_CONFIG.pool.size).toBeGreaterThan(0);
+    expect(DEFAULT_EXTRACTION_CONFIG.pool.recentSampleCap).toBeGreaterThan(0);
+    expect(DEFAULT_EXTRACTION_CONFIG.pool.replacement.initialRetryMs).toBeGreaterThan(0);
+    expect(DEFAULT_EXTRACTION_CONFIG.pool.replacement.maxRetryMs).toBeGreaterThan(0);
+    expect(DEFAULT_EXTRACTION_CONFIG.pdf.raster.maxBufferBytes).toBeGreaterThan(0);
+    expect(DEFAULT_EXTRACTION_CONFIG.ocr.errorMessageMaxChars).toBeGreaterThan(0);
+    expect(DEFAULT_EXTRACTION_CONFIG.subprocess.envAllowList).toContain('PATH');
     expect(DEFAULT_EXTRACTION_CONFIG.phone.regex).toContain('(?<!');
-    expect(DEFAULT_EXTRACTION_CONFIG.classification.handwritten.minValidPhoneRatio).toBeGreaterThan(0);
+    expect(DEFAULT_EXTRACTION_CONFIG.classification.handwritten.minValidPhoneRatio).toBeGreaterThan(
+      0,
+    );
     expect(() => compileRules(DEFAULT_EXTRACTION_CONFIG)).not.toThrow();
   });
 
@@ -32,7 +42,9 @@ describe('import-extract configuration (R-1)', () => {
   it('fails closed on an invalid override', () => {
     expect(() => resolveExtractionConfig({ caps: { maxPages: 0 } })).toThrow(TypeError);
     expect(() => resolveExtractionConfig({ phone: { regex: '(' } })).not.toThrow();
-    expect(() => compileRules(resolveExtractionConfig({ phone: { regex: '(' } }))).toThrow(TypeError);
+    expect(() => compileRules(resolveExtractionConfig({ phone: { regex: '(' } }))).toThrow(
+      TypeError,
+    );
     expect(() => resolveExtractionConfig({ version: 2 as unknown as 1 })).toThrow(TypeError);
   });
 

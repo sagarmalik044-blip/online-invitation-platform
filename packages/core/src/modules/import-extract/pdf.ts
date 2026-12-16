@@ -10,6 +10,7 @@ import { stat } from 'node:fs/promises';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { AppError } from '../../kernel/result.ts';
 import type { ExtractionConfig } from './config.ts';
+import { subprocessEnv } from './env.ts';
 import { engineUnavailable, validationFailed } from './errors.ts';
 import type { GeometryItem } from './geometry.ts';
 
@@ -44,11 +45,7 @@ export async function openPdf(buffer: Uint8Array): Promise<OpenedPdf> {
     const doc = await task.promise;
     return { doc, version: pdfjs.version, destroy: () => task.destroy() };
   } catch (error) {
-    throw validationFailed(
-      'The PDF file could not be read.',
-      { reason: 'invalid_pdf' },
-      error,
-    );
+    throw validationFailed('The PDF file could not be read.', { reason: 'invalid_pdf' }, error);
   }
 }
 
@@ -89,16 +86,19 @@ export async function extractTextLayerPage(
   return { items, chars };
 }
 
-function runPdftoppm(
-  config: ExtractionConfig,
-  args: readonly string[],
-): Promise<void> {
+function runPdftoppm(config: ExtractionConfig, args: readonly string[]): Promise<void> {
   const timeoutMs = config.timeouts.pdfRasterMs;
+  const env = subprocessEnv(config.subprocess.envAllowList);
   return new Promise((resolve, reject) => {
     execFile(
       config.pdf.raster.bin,
       [...args],
-      { timeout: timeoutMs, windowsHide: true, maxBuffer: 4 * 1024 * 1024 },
+      {
+        timeout: timeoutMs,
+        windowsHide: true,
+        maxBuffer: config.pdf.raster.maxBufferBytes,
+        env,
+      },
       (error) => {
         if (error === null) {
           resolve();

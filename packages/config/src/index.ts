@@ -43,6 +43,37 @@ export const envSchema = z.object({
   // apps/worker/config/worker.json (QUEUES_AND_JOBS; owner rule R-1).
   /** Loopback port of the worker's `/metrics` endpoint (Prometheus scrape target). */
   WORKER_METRICS_PORT: z.coerce.number().int().min(1).max(65_535).default(9_464),
+
+  // --- P6-06 (personal links). Infrastructure only, like the keys above; each is optional
+  // here because unit tests and the OpenAPI emitter import the app without a database or a
+  // key ring, and `apps/api/src/serve.ts` refuses to boot when one the process needs is
+  // missing (fail closed at boot, not at import).
+  /**
+   * Token-encryption key ring for guest-link ciphertexts (ADR-002 §1; RUNBOOKS RB-06 names
+   * `TOKEN_KEY_<kid>` entries in the secret manager — the deployment composes them into this
+   * one JSON value): `{"<kid>": "<base64 of 32 random bytes>"}`. Decrypt-only keys stay in the
+   * ring until the `tokens.reencrypt` job reports zero rows on their `kid` (RB-06 step 4).
+   * G10: the final secret-manager key naming is an ih-architect ruling; this env pair is the
+   * process-side contract until then.
+   */
+  TOKEN_ENCRYPTION_KEYS: z.string().min(1).optional(),
+  /** The key id used to encrypt new link ciphertexts; must exist in TOKEN_ENCRYPTION_KEYS. */
+  TOKEN_ENCRYPTION_ACTIVE_KID: z.string().min(1).optional(),
+  /**
+   * Interim service credential for the internal service routes (`/v1/internal/*`, P6-06): the
+   * signed service JWT of API_CONVENTIONS §2 is not built yet (PHASE6-PLAN §6 G1), so until
+   * that ruling lands a caller presents `Authorization: Bearer <value>` and the API compares
+   * it in constant time. Unset → the internal routes answer 503 DEPENDENCY_UNAVAILABLE.
+   */
+  INTERNAL_SERVICE_TOKEN: z.string().min(16).optional(),
+  /**
+   * Public origin of the guest invitation site — the base of every guest link URL
+   * `https://invite.invitationhub.store/{event-slug}/{token}` (ADR-002 Amendment 4) and of
+   * the public link `/e/{token}` (FRONTEND_ARCHITECTURE §2.3). Per-environment infrastructure
+   * (ENVIRONMENTS §1), so it is env config and not business data (R-1). `serve.ts` falls back
+   * to the ADR-002 Amendment 4 host when unset.
+   */
+  INVITE_BASE_URL: z.url().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

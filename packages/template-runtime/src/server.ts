@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { TemplateKind } from './contract.ts';
 import { composeGuestView, type GuestViewPayload } from './guest.ts';
 import { KIND_ADAPTERS, selectRenderTier, type DeviceSignals } from './kinds.ts';
+import { lookKeysOf } from './looks.ts';
 import { buildThemeCss, Invitation, InvitationView, type InvitationProps } from './render.ts';
 
 /**
@@ -31,12 +32,22 @@ function payloadFor(props: InvitationProps): GuestViewPayload {
   });
 }
 
+/** Theme style block for a payload, including the CSS of the looks the payload uses. */
+export function themeStyleForPayload(payload: GuestViewPayload): string {
+  return buildThemeCss(payload.theme, lookKeysOf(payload.sections));
+}
+
 /** Static markup of `<style>` + `<main>` (for `page.setContent`, previews, snapshots). */
 export function renderInvitationToHtml(props: InvitationProps): string {
   const payload = payloadFor(props);
   return (
-    `<style>${buildThemeCss(payload.theme)}</style>` +
-    renderToStaticMarkup(h(InvitationView, { payload }))
+    `<style>${themeStyleForPayload(payload)}</style>` +
+    renderToStaticMarkup(
+      h(InvitationView, {
+        payload,
+        ...(props.assetUrls !== undefined ? { assetUrls: props.assetUrls } : {}),
+      }),
+    )
   );
 }
 
@@ -46,12 +57,17 @@ const DOCUMENT_BASE_CSS =
 /** Full HTML document (doctype, head with theme style, body with the invitation). */
 export function renderInvitationDocument(props: InvitationProps): string {
   const payload = payloadFor(props);
-  const css = DOCUMENT_BASE_CSS + buildThemeCss(payload.theme);
+  const css = DOCUMENT_BASE_CSS + themeStyleForPayload(payload);
   return (
     `<!doctype html><html lang="${escapeHtml(payload.locale)}" dir="${payload.direction}">` +
     `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
     `<title>${escapeHtml(payload.event.title)}</title><style>${css}</style></head>` +
-    `<body>${renderToStaticMarkup(h(InvitationView, { payload }))}</body></html>`
+    `<body>${renderToStaticMarkup(
+      h(InvitationView, {
+        payload,
+        ...(props.assetUrls !== undefined ? { assetUrls: props.assetUrls } : {}),
+      }),
+    )}</body></html>`
   );
 }
 

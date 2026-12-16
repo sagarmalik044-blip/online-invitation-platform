@@ -232,13 +232,7 @@ export interface LicenceContractRow {
 }
 
 export type AssetIntakeStage =
-  | 'quarantine'
-  | 'bytes_limit'
-  | 'sha256'
-  | 'scan'
-  | 'licence'
-  | 'manifest_row'
-  | 'db_contract';
+  'quarantine' | 'bytes_limit' | 'sha256' | 'scan' | 'licence' | 'manifest_row' | 'db_contract';
 
 export const ASSET_INTAKE_STAGES: readonly AssetIntakeStage[] = [
   'quarantine',
@@ -373,7 +367,6 @@ export async function intakeTemplateAssets(input: AssetIntakeInput): Promise<Ass
     const stages: AssetIntakeStage[] = [];
     let sha256: string | null = null;
     let scanner: string | null = null;
-    let staged: QuarantineStagedAsset | null = null;
 
     const file = filesById.get(asset.id);
     if (file === undefined) {
@@ -387,7 +380,7 @@ export async function intakeTemplateAssets(input: AssetIntakeInput): Promise<Ass
     }
 
     // Stage 1 — quarantine: bytes enter the staging area, never the package directly.
-    staged = quarantine.stage(asset.id, file.bytes);
+    const staged = quarantine.stage(asset.id, file.bytes);
     stages.push('quarantine');
 
     let failed = false;
@@ -484,8 +477,8 @@ export async function intakeTemplateAssets(input: AssetIntakeInput): Promise<Ass
       }
     }
 
-    if (failed || staged === null || sha256 === null || asset.licence === undefined) {
-      quarantine.release(staged?.quarantineId ?? '');
+    if (failed || sha256 === null || asset.licence === undefined) {
+      quarantine.release(staged.quarantineId);
       traces.push({ assetId: asset.id, stages, sha256, scanner });
       continue;
     }
