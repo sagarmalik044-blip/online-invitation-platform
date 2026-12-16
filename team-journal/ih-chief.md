@@ -50,3 +50,47 @@ card id, what changed, the command that proved it, what is next, anything the ne
   tool use. It said "6 done, 1 running" while the truth was 7 done / 2 running / 5 queued. Fix needs the owner.
 - Next: owner answers (S3's two questions, the commit word, the domains), then P5-01's go/no-go report and S2's
   before/after contrast numbers.
+
+## 2026-12-08 — F-016 verified twice, and a second defect in the same script
+- ih-qa reproduced the crash and found a **lost-update** defect in `ih_news_lib.py` (shared state file). I re-ran
+  every number myself in `ih-worktrees\qa-f016-evidence`: `run_lost_update.py` → **4/9** entries survive on the live
+  lib, **9/9** on the proposal; `faketick.py` (last round of 3) → **19/20** original (WinError 5 on the shared .tmp),
+  **20/20** proposal. Live file integrity confirmed after ih-qa's self-declared edit+revert: 77 lines,
+  md5 `59352bfb0b37c62721d15965a4448d9f`, `news_state.json` has 10 real task ids and no trial keys.
+- Told ih-qa: `faketick.py` prints only the **last** round (counters reset per round), so "12 rounds 9/9" overstates;
+  they must fix the aggregation or re-quote it honestly.
+- Still **the owner's word** (F-014/F-016): one-line fix (crash only) or the full proposal (crash + lost updates).
+  My recommendation: the full proposal, then one live tick checked.
+
+## 2026-12-08 — S2 verified, S4 opened, no commit still
+- S2 `t_bcc42b40` (A2-03) done 15:57 UTC and **verified by me** beyond its own summary: worktree `s2-wipes` HEAD still
+  `70c89ea` (no commit), diff = `components/Backdrop.tsx` +14/−2 plus the register row, the new diag script and the
+  two `qa/results` side-effect files; `ff22ba4` is an ancestor of HEAD (the old mask fix was already in, so the
+  register's 1.11–1.19 numbers were masked text — the worker measured properly instead of trusting them);
+  `qa/results/checks.json` regenerated 15:56:28 → **10/10 PASS**, **198.1 KB**; evidence dir holds ~130 captures and
+  the before/after run logs. Register row A2-03 rewritten honestly, including the QA-34 caveat.
+- Opened S4 `t_f5e592fe` (ih-site): A2-12 phone frame stalls — **measure on S1's build first** (workspace is
+  `s1-qa42`, S1's uncommitted fixes, deliberately not a clean tree) — plus QA-42's stale register row. `home-frames.mjs`
+  may take `--url` under my ruling; port 5174 stays the owner's.
+- Chose A2-12 by reading the register, not by guess: 20 rows are open and most are owner-gated (P2-02, A2-13, A2-15,
+  A2-17, A2-24, P4-09, A2-10) or art/design (QA-15/20/21/22/26, P1-02, P1-03, P1-06). A2-01/A2-02 are already
+  "improved, still open (P2-02)" and "fixed, verified 2026-12-03" respectively — A2-02 was NOT open, I nearly created
+  a card for it.
+- Owner queue now: B02 repeatability (S3), QA-34 fade question, the commit word, the domains, and the one-line-vs-full
+  cron fix (F-016a).
+
+## 2026-12-08 — the owner committed; S4 measured A2-12 and left the choice to him
+- While S4 ran, the owner committed **himself** (author `Sagar malik`): main `8d99f01` (.opencode deletions) and
+  **`dda6e18` Start Phase 5** (63 files, +10094: M0 skeleton, M1 schema, P5-01's RLS spike + evidence, P5-A's
+  PHASE5-READINESS, QA-1's TEST-PLAN, `.hermes.md`); on `hermes/site/qa-42` `68d0de5` (S1 code) and `8083049`
+  (S1 diag scripts). Main is clean but for `CLAUDE.md` + `token-saving-mods/`. So: the commit-word question is
+  retired, no bot commits, and the open question is the **merge** of `hermes/site/qa-42` / `hermes/site/a2-03`.
+- S4 `t_f5e592fe` done 16:37 UTC, no `src/**` file touched: A2-12's first pass **does not reproduce** (3 runs, 769
+  frames, p99 ≤ 17.2 ms, max 17.4/16.9/17.1, 0 dropped), but one frame **does** after rapid page changes
+  (216.6/283.4/233.3 ms). Cause: hero 2's DOM phone screen GPU re-raster (`DoEndRasterCHROMIUM` 115.3 ms, main thread
+  idle; ablation → 33.4 ms). Three fix options all change something visible or the load time → **owner**; card S5
+  `t_37e59b1d` created and blocked. Register rows QA-42 and A2-12 rewritten; checks 10/10, 198.1 KB.
+- Also recorded: GOV-1 `t_e3e0b22a` (ih-studio's unauthorised change to the owner's news script — ratify or revert),
+  and F-017 (11 new profiles, none with a card or a briefing).
+- Next: P5-03 running in the now-clean main checkout; S3/S5/GOV-1 wait on the owner; new cards should get their own
+  worktree from `main` now that it is clean.

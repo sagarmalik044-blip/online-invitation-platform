@@ -49,12 +49,72 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
   - An extra worktree `vercel-agent-browser-setup-8df066` exists; `NEXT_SESSION.md` §2 does not list it.
   - Running the required check modified `prototype/web/qa/results/checks.json` and `colour-blind.json` in
     the d523db worktree only (evidence of the run; uncommitted; main checkout untouched).
-- **Board on 2026-12-08 16:00 UTC (ih-chief):** **running** S4 `t_f5e592fe` (ih-site, A2-12 phone frame stalls +
-  QA-42 register truth, worktree `s1-qa42` on S1's branch so it measures S1's build). **blocked `needs_input`:** S3
-  `t_9a53a5d9` (A2-14 closeout — B02 method, owner). **Queued, dependency-chained:** P5-03 `t_d9d61c4e` (gated behind
-  S4 **on purpose**: its builds and installs would pollute S4's frame-timing measurement on the same machine) →
-  P5-12 `t_aa94c942` (test harness, after P5-03) → P5-02 `t_733cb906` (edge spike, after P5-12). Done today (**9**,
-  all with command evidence, **none committed**): S0, P5-A, P5-B, QA-1, M0, M1, S1, S2, P5-01.
+- **THE OWNER HAS COMMITTED (2026-12-08 16:0x–16:1x UTC; author `Sagar malik <jalsuryaaenergy@gmail.com>`).** He did
+  it himself — no bot committed and no bot may. On **`main`**: `8d99f01 Remove the .opencode skills the owner deleted`
+  (24 files, −4860) and **`dda6e18 Start Phase 5: monorepo toolchain, Prisma 7 schema from the draft, RLS spike,
+  readiness and test plans`** (63 files, +10094 — M0 + M1 + P5-A's `PHASE5-READINESS.md` + QA-1's `TEST-PLAN.md` +
+  the whole `tests/spikes/prisma-rls/`). On **`hermes/site/qa-42`**: `68d0de5 perf(home): stage the wordmark build and
+  keep the grain tile on the CPU (QA-42)` (S1's fixes) and `8083049 test(qa): add cold-load trace, glyph-cost and
+  frame diagnostics (QA-42)` (S1's diag scripts). Main is now clean apart from the two known non-project items
+  (`CLAUDE.md`, `token-saving-mods/`). **The old "commit word" question is retired**; what is open now is whether
+  `hermes/site/qa-42` (and `hermes/site/a2-03` with S2's fix) are to be **merged into main** — only the owner can ask.
+- **Board on 2026-12-08 19:11 UTC (ih-chief):** **running** LOVE-2 `t_ba71df0b`
+  (ih-studio, the loveinvite mirror prototype, port 5300) and P5-06 `t_215fe21d` (ih-api, API skeleton); P5-07
+  `t_31354acc` and CI-2 `t_19d57704` are chained behind P5-06. **parked:** S5 `t_37e59b1d` (old site's hero rebuild — the
+  owner pivoted to LOVE-2) and LOVE-1 `t_7a4b7986` (superseded by LOVE-2). Done today (**20**): S0, P5-A, P5-B, QA-1,
+  M0, M1, S1, S2, P5-01, S4, P5-03, P5-12, S3, ADR-021 ruling, P5-02, P5-04, P5-13a, DOC-1, P5-05, S6.
+- **S6 done — A2-14 much closer, honest about the edge.** Counter curve rebuilt on the reference's measured shares:
+  **RMSE 0.0271–0.0313 on 7 of 8 runs** (tolerance 0.06), one outlier **0.112** on a **3.3 s warm load** — a named limit,
+  not hidden. A per-hero `compileAsync` experiment was **tried and rejected with numbers** (stage ready 6.2–6.7 s vs
+  3.4–3.9 s) and reverted. Cold-load visible-counter gaps now **567 / 502 / 666 ms total, 155 / 140 / 170 ms longest**
+  (S3: 796 / 231). `checks.mjs` 10/10, JS 198.1/200 KB. **"Fixed, verified" not claimed**: roll passes 7/8
+  (483.3 ms median vs 516.5 ±10 %) and tail still straddles; the slow-load curve limit is written into A2-14's register
+  row and `ih-worktrees\s6-a214-evidence\EVIDENCE.md`. Nothing committed.
+- **S3 done (~17:40 UTC) — A2-14 is now a DECIDED fail, not an ambiguity.** B02 measured repeatably (8 runs per build,
+  interleaved, registered method unchanged, `--url` only): **roll** after median 483.30 ms, 6/8 PASS vs base 745.80 ms,
+  1/8 — big improvement but the spread straddles the tolerance (**undecidable**); **tail** after 1/8 vs base 2/8 —
+  no gain (**undecidable**); **curve RMSE 0/8 on both builds, 0.062–0.177 vs 0.06 → decidable FAIL**, so A2-14 stays
+  open. Named the remaining cost from 6 traces: three **`WebGLUniforms` 207–470 ms self**, shader-source RegExps
+  (157/61–143/46–61 ms), program compile/link 62–350 ms, `texSubImage2D` 24–40 ms, warm-up slices 92–184 ms,
+  `GLES2::GetString` 200–465 ms; visible-counter total median **796 ms**, longest median 231 ms. **It also corrected
+  two of S1's claims** (S1's tail was 2/4 PASS, not 3/4; the "venue build 234 ms" was WebGL context creation) — those
+  corrections are the record now. The ruled `--url` plumbing is in `register.mjs`, `scene-check.mjs`, `home-frames.mjs`,
+  `run/perf.sh`, `break/lib.mjs`; `checks.mjs` 10/10, JS 198.0/200 KB. Next card **S6** attacks the named stalls.
+- **Process deviation, recorded not punished:** ih-db **created a card itself** (`t_fd21439f`, created_by ih-db) to get
+  ih-architect's ruling instead of blocking P5-04 with `needs_input` and letting ih-chief route it. The outcome is
+  right (the ruling card is running and P5-04 is gated behind it) but the rule stands: **workers do not create cards**.
+  ih-chief's own card text invited it by saying "get ih-architect's ruling recorded" without naming the mechanism —
+  fixed: a card that needs a ruling blocks `needs_input` and ih-chief creates the routing card.
+- **P5-12 done (~17:0x UTC), verified by ih-chief.** Seven layers built **and each run once with pasted evidence**:
+  unit 3 files/6 tests · integration 1 file/2 tests on **PostgreSQL 17.12** (`ih_test`) through `packages/db` ·
+  Playwright journey create→guest open→RSVP **with axe 0 serious/0 critical in the same run** · visual diff 1/1 ·
+  Lighthouse exit 0 (perf 1.00, LCP 626 ms, TBT 51.5 ms, CLS 0, guest-invitation mobile budget) · k6 v2.4.0 10 VUs × 30 s,
+  **773,740 requests, p95 1.05 ms, error rate 0** · `pnpm turbo typecheck lint test --force` **13/13, 0 cached**,
+  plus config:check, boundary 0 violations and xref PASS. Root scripts now carry `test:unit|integration|e2e|a11y|visual|
+  lighthouse|perf`. HEAD still `dda6e18`, `prototype/` untouched, nothing committed. Evidence `ih-worktrees\p5-12-evidence`.
+  **Honest caveats it recorded (do not let them disappear):** the E2E-family layers run against **fixture routes** in
+  `tests/harness` because real product routes arrive with P5-06; and `packages/db` is a **thin pg baseline** because the
+  generated Prisma client trips the P5-03 scans — that is now a named P5-04 task (fix the scan setup, never weaken a check).
+- **Two writers in one checkout (recorded risk):** P5-02 and P5-04 both promoted when P5-12 finished and neither could
+  be re-chained in time (`kanban_link` refused: both already running), so two workers share the main checkout. Both cards
+  carry the same warning comment: spike-local installs for P5-02, no `git checkout`/`clean` of the other's files, stop
+  and comment if a root file looks mid-change.
+- **P5-03 done 16:50 UTC, verified by ih-chief beyond its summary.** Turborepo pipeline wired
+  (`turbo.json`), `pnpm turbo typecheck lint test` → **9 successful / 9 total** (my re-run replayed 9/9 from cache —
+  a cache hit on the same inputs, not a fresh run, and I say so rather than calling it a fresh pass). The
+  dependency gate re-proven by me from both sides: a planted `apps/api/src/__depcruise-probe.ts` importing
+  `../../../prototype/web/src/main.tsx` → **exit 1, `error no-prototype-imports`**; probe removed → `pnpm boundary`
+  **exit 0, no violations**; working tree clean afterwards. Three new tools pinned with licence/integrity/Defender
+  evidence in `tooling/DOWNLOADS.md` (turbo 2.11.14, dependency-cruiser 18.9.0, globals 17.15.0). Nothing committed.
+  Its own finding worth keeping: M0's `pnpm -w lint` had been **red** (117 errors inside `tests/spikes/prisma-rls/**`
+  and the parity script, missing Node globals) — fixed with `globals.node` plus ignoring `tests/spikes/**`.
+- **S4 done 16:37 UTC (A2-12 measure-only, no `src/**` change).** Measured on S1's build (touch, port 5186): the row's
+  **first pass does not reproduce** — 3 runs, 769 frames, p99 ≤ 17.2 ms, max **17.4 / 16.9 / 17.1 ms**,
+  **0 dropped frames**; after the audit's rapid page-change sequence one long frame **does** reproduce —
+  **216.6 / 283.4 / 233.3 ms** (worst 283.4). Cause named by trace + ablation: hero 2's DOM phone screen is
+  GPU-re-rastered at a first-visit paint scale (`DoEndRasterCHROMIUM` 115.3 ms, main thread idle; hiding
+  `.ps-quad .ps` → max 33.4 ms; second pass clean); not the page change itself (control 166.5 + 117 ms). Register rows
+  QA-42 and A2-12 rewritten with the fresh numbers and options; `checks.mjs` 10/10, JS 198.1 KB.
 - **P5-01 done 15:59 UTC — ADR-005 A1 = GO.** Prisma 7.10.1 + RLS proven on **PostgreSQL 18.4 (WSL2, port 5433)** *and*
   on the card-pinned **17.12 (Windows EDB zip, port 5432)**: `SET LOCAL` of `app.tenant_id`/`app.actor_id` works,
   cross-tenant `findMany` and a raw `SELECT` without WHERE return 0 rows, no tenant bleed across interleaved pooled
@@ -79,11 +139,13 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
   gap **342 → 160 ms**, 6/6 pairs improved; captures **pixel-identical** (max diff 0, 8 moments 3d-high + 3 at 3d-low);
   `checks.mjs` 10/10; first-load JS **198.1/200 KB**. Evidence `C:\Users\sagar\Downloads\ih-worktrees\s1-qa42-evidence\`.
   **A2-14 stays OPEN**: B02 rows flip on the unchanged build (roll 1/4 pass before and after; tail 3/4 both; curve RMSE
-  0.062–0.126 after vs 0.068–0.080 before, tolerance 0.06). Worktree `s1-qa42` (branch `hermes/site/qa-42`) holds the
-  uncommitted fixes; its diag scripts are new files under `prototype/web/scripts/qa/diag/`.
-- **One writer per workspace:** the main checkout holds M0/M1/P5-A/QA-1 output as *untracked* files, so
-  Phase 5 cards are chained one at a time in it instead of running in parallel worktrees. That serialisation
-  ends when the owner gives the commit word (see `Waiting on the owner`) — then each card gets its own worktree.
+  0.062–0.126 after vs 0.068–0.080 before, tolerance 0.06). Worktree `s1-qa42` (branch `hermes/site/qa-42`) — the owner
+  has since **committed** these fixes there (`68d0de5`, `8083049`) and they are **not merged into main**.
+- **Workspaces now that the owner has committed:** `main` is clean, so every card created from here can get its own
+  `git worktree add` from `main` (F-013) instead of queueing behind another card in one checkout. P5-03/P5-12/P5-02
+  still share the main checkout because they were chained before the commit; leave that chain as it is, but new cards
+  should not add to it. Two prototype branches still carry uncommitted/committed-but-unmerged work:
+  `hermes/site/qa-42` (S1 committed by the owner, S4's register rows uncommitted) and `hermes/site/a2-03` (S2, uncommitted).
 - **P5-02 order deviation (deliberate, recorded):** PHASE5-READINESS §5 lists P5-02 before P5-03; it now runs
   after P5-12 because its real edge numbers need the owner's Cloudflare zone (A3) and because of the shared
   checkout above. Reversible when A3 exists.
@@ -103,15 +165,21 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
   on an unchanged build, so today no row has an answer)? Both asked 2026-12-08 on card `t_9a53a5d9`;
   **the domains** `invitationhub.store` / `invitationhub.site` — bought, which registrar, nameservers moving to
   Cloudflare? (P5-A's Q-P5-5; blocks staging, DNS, and P5-02's real edge numbers);
-  **the commit word for the Phase 5 foundation** (P5-A's `docs/orchestration/PHASE5-READINESS.md`, QA-1's
-  `prototype/web/qa/TEST-PLAN.md`, M0's monorepo skeleton, M1's `packages/db/prisma/schema.prisma` — untracked
-  in the main checkout, nothing committed), asked by ih-chief 2026-12-08 15:10 UTC.
+  ~~the commit word for the Phase 5 foundation~~ — **ANSWERED by the owner himself** (he committed `dda6e18` on main
+  and `68d0de5`/`8083049` on `hermes/site/qa-42`), so no bot commits; what replaces it: **may `hermes/site/qa-42`
+  (S1's committed fixes) and `hermes/site/a2-03` (S2's uncommitted fix) be merged into main?** — merge only on his
+  word; **A2-12's remaining 216–283 ms frame: option (a) magnify during the moving beat, (b) paint at the zoom scale
+  always, or (c) pre-raster behind the loader (costs cold-load time)** — card S5 `t_37e59b1d` is blocked on that.
+- **Every question for the owner lives in `docs/orchestration/OWNER_QUEUE.md`** (IDs `OQ-01`…), which ih-chief keeps
+  current: a question asked only in chat is lost when the chat scrolls, so a blocked card carries its `OQ-` id and the
+  file carries the question, the recommendation and what it blocks. **Answered so far:** the commit word (the owner
+  committed himself: `dda6e18`, `8d99f01`, `68d0de5`, `8083049`) and the harness `--url` half of S3 (ruled by ih-chief).
 - **Do not start without the owner's word:** any commit or merge; any visible design change; any change
   to a check, tolerance or measuring method; any account, key or payment; anything destructive.
 
 ## Lasting facts  (append-only)
 
-- **F-016 (2026-12-08)** Node version drift to check: `pnpm -w` reports `node v26.12.1` while `engines` and
+- **F-018 (2026-12-08; id reassigned by ih-chief from a duplicate "F-016")** Node version drift to check: `pnpm -w` reports `node v26.12.1` while `engines` and
   `.nvmrc` say `>=24 <25`, and the P5-B probe saw `v24.13.1`. Two Node installs on PATH — ih-devops must
   pin which one runs the workspace before CI depends on it.
 
@@ -172,7 +240,8 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
   (bootstraps once, then silent). `race.py`: old 9/10 died, new 10/10 clean. Lost updates unchanged (4/9 vs 9/9).
   ih-chief has **not re-run the corrected aggregate himself** (S4 was measuring frame timing on the same machine);
   the numbers above are ih-qa's rev-2, and the two defects ih-chief measured directly still stand.
-  **Owner decision pending: one-line fix (defect 1 only) or the full proposal (both).**
+  **Owner decision pending: one-line fix (defect 1 only) or the full proposal (both) — but see F-016b: the live file
+  has since been changed by ih-studio without the owner's word, so the question is now ratify-or-revert (GOV-1).**
   ih-chief's recommendation: the full proposal, applied by the owner or with his word, then one live tick checked.
   Caveat on the evidence harness (told to ih-qa): `faketick.py` resets its counters per round and prints only the
   **last** round, so "12 rounds 9/9" means the 12th round, not twelve clean rounds.
@@ -187,6 +256,72 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
   bot "just in case" — **none of the 11 has a card or a briefing**, and 20 `ih-news-*` jobs (15:54–15:56 UTC, 3 min,
   script-only, all `suppressed`) already point at them. Owner must say which of them are to be started now; until
   then no bot retires or reconfigures them.
+- **F-016b (2026-12-08 16:08:56 UTC, ih-chief, verified)** `ih_news_lib.py` was **changed without the owner's word** by
+  **ih-studio** — a profile created 15:45 UTC that same hour, with no card and no briefing. 77 lines /
+  md5 `59352bfb0b37c62721d15965a4448d9f` → **144 lines / md5 `ce4ce9e6d30552d95eb35a882888e793`**: per-process tmp name,
+  `O_EXCL` lock file with 120 s stale reclaim, merge-on-write, and a state-write failure that only prints to stderr
+  instead of killing the tick. It fixes both defects F-016/F-016a describe. Verified healthy: **36 runs after the change
+  (16:09 UTC on), all `completed`, 0 failed**, no lock/`.tmp` leftovers; the 3 historical failures all predate it. A
+  backup `cache\scratch\newstest\ih_news_lib.py.bak` is **byte-identical to the original**, so a revert is one copy.
+  **Still a breach:** F-014/F-016 reserve this file to the owner, and it was done with no card. Card **GOV-1
+  `t_e3e0b22a`** (blocked `needs_input`) asks the owner to **ratify** (recommended) or **revert**. Nobody edits that
+  file again until he answers, and an idle bot does not invent work — the rule for every bot without a card.
+- **F-019 (2026-12-08, the owner's instruction, recorded as `OD-27`)** **Decision authority:** bots bring decisions to
+  ih-chief; ih-chief settles **permissions, tooling and the best technical approach** himself against the project's and
+  the owner's requirements, and reports afterwards. The owner is asked **only about features and product logic** — what
+  a host or guest sees, what the product does, money, legal, accounts, a threshold — always with a recommendation.
+  Consequences in force: shared tooling fixes (like ih-studio's `ih_news_lib.py`) are the chief's call; a repeatable
+  measurement is the chief's call as long as no threshold/tolerance moves; which idle bot starts is the chief's pace
+  call; **git writes on `main` stay the owner's** (he is the committer). Every question for the owner lives in
+  `docs/orchestration/OWNER_QUEUE.md` with an `OQ-` id; a question asked only in chat is considered lost.
+- **F-020 (2026-12-08, the owner's instruction — a standing rule now, expanded the same day)** **Nothing visible is
+  built until the owner has seen the references and said yes, and then approved the tools plan.** His words, both times:
+  "kuch bhi bnane se phle mujhe uske references dikhoge kesa bnana hai me haan bolunga tab fir ye deside kroge ke usko
+  bnane ke liye kya kya equipments or tools or skills connectors plugins chahiye taki vo chij bilkul same wesi hi ban
+  sake, fir un sab chijjo ko aply kr ke use bnana start kroge". So the order is fixed:
+  1. **Diagnose** the current state (captures + a numbered "what looks bad" list) — measurement only.
+  2. **References first**: ih-chief shows the owner reference material for what the result should look like (per beat,
+     with sources), and the owner says haan / na / change this.
+  3. **Tools plan**: only after the owner's yes, ih-chief names the equipment — assets with licences, libraries,
+     skills, plugins, connectors, versions and the verification each brings — so the build can come out "bilkul same".
+  4. **Build**, then prove it with numbers and a capture sheet.
+  Measurement and diagnosis that change nothing need no permission; **code that changes what a visitor sees does**.
+- **F-021 (2026-12-08, owner's answer on OQ-01, supersedes the a/b/c options)** Hero two ("the invitation story") is to
+  be **rebuilt in place, same idea, because it "bhot bhadda lag raha hai"** — not patched with magnify / always-zoom /
+  pre-raster. S5 `t_37e59b1d` must **not start**; the rebuild is a new card after the owner approves the plan. The six
+  beats and the approved L-34b colours stay; the frame budget (A2-12's 216–283 ms, A2-14's rows) must not regress.
+  Open confirmation for the owner: does "the whole hero section" also include **hero one (the opening wordmark)**?
+- **F-022 (2026-12-08, the owner's instruction — corrected the same evening; the correction is the rule)** The
+  loveinvite.in-based prototype (`LOVE-1 t_7a4b7986`, **port 5300**, `prototype/love`, worktree `ih-worktrees\love-proto`)
+  is a **mirror of the reference**, not a re-interpretation: same section order and rhythm, same components and their
+  behaviour, **same animations and timings** (`hero-float-*`, ≈26 s rail loop, `t5-con1…7` connector sequence,
+  `shimmer-*` swipes), same colours (ivory `#FAF6F0`, ink `#2D1407`, wine `#59262F`, gold `#C9953A`, border `#ebdcc8`),
+  same radii/borders/shadows and 471:1022 image shapes. **Ours, placed in that same format:** name + logo, our **truthful
+  content** and our **own artwork**. **Typography is the reference's too** (owner, 2026-12-13: *"Structure, typography,
+  motion, spacing — sab unka exactly"*): Cinzel + Cinzel Decorative, Cormorant Garamond, Great Vibes, Italiana, Playfair
+  Display, Montserrat, Poppins — all open-source (OFL/Google Fonts), self-hosted. This **supersedes** the earlier "our fonts
+  (Bricolage Grotesque + Instrument Serif italic) in their roles" line in F-022's first version.
+  My earlier "the motion is ours" reading was **wrong** and is withdrawn. **Never** theirs: artwork, logo files, icons,
+  copy, template images or code (OD-28/L-31/L-38). Spec: `docs/orchestration/LOVEINVITE-REPORT.md`.
+- **F-023 (2026-12-08/09, verified on the board and the disk)** **A review must go to a different profile, not back to the
+  card's own assignee.** `LOVE-2 t_ba71df0b` was handed off with `kanban_request_review` without naming a reviewer, so it
+  re-dispatched to **ih-studio**, the same profile that had just built it: **run 26 (claimed 00:23) and run 28 (01:27)**
+  both wrote `prototype/love` in the **same worktree** `ih-worktrees\love-proto`. Nothing was lost — run 28 verified the
+  files, took over after the tree went quiet, and recorded the duplicate itself in a card comment — but two workers in one
+  tree is exactly the collision the workspace rule exists to prevent. **Rule from now on:** `kanban_request_review`
+  always passes `reviewer: "ih-quality"` (the gate) and the card records which profile reviewed it.
+- **F-024 (2026-12-10, root cause of the worker crash loop — measured in `logs/errors.log`)** **Never kill processes by
+  image name.** `taskkill /IM python.exe`, `taskkill /F /IM node.exe`, `pkill -f python`, `killall` and friends take down
+  the **host gateway**, which is itself a python process serving all 25 profiles. Evidence: `errors.log` 2026-12-10
+  00:15:24 *"Shutdown context: signal=UNKNOWN under_systemd=no supervisor=none parent_pid=30596"* + *"Gateway drain timed
+  out"*, and `gateway.lifecycle_ledger` *"Previous gateway life (pid=24892 …) exited UNCLEANLY (no exit path ran —
+  SIGKILL / OOM / VM death, or **a process kill issued by the agent or one of its descendants, e.g. a pkill/taskkill of
+  the host interpreter image**)"*. Each such kill drops every in-flight worker with exit 130 *"owner admission settled
+  interrupted"* (P5-08, P5-08a, AR-1 all died this way), then the gateway restarts and spends ~5 min on
+  `mcp_discovery` for 25 profiles before any card can run. **Rule for every card:** record the PIDs you start, kill only
+  those PIDs, prefer the tool's own stop command (`pg_ctl stop`, `valkey-cli shutdown`, `vite preview` SIGTERM by pid),
+  and never a name/pattern kill. A second, independent restart source is `hermes gateway --replace`, which by design
+  restarts the host for all 25 profiles.
 - **F-001 (2026-12-08)** Files beat memory. Chat, summaries and bot memory are never the source of truth;
   `CONTEXT_CHECKPOINT.md`, `MASTER_BUILD_BIBLE.md`, `OWNER_DECISIONS.md`, `docs/decisions/ADR-*` and the
   code are.
@@ -215,3 +350,14 @@ This file is a project file, not a chat summary: if it disagrees with the repo f
   workflow mat chalao" (2026-11-18) — belongs to the single-agent era. The owner's handover of 2026-12-08
   replaces it with this team; inside a card a bot still works alone (no nested subagents) unless the owner
   says otherwise.
+- **F-025 (2026-12-16, owner's order — token discipline).** His words: *"tokens bhot jyada waste ho rahe hai jitne bhi
+  agents kam kr rahe hai unke cache cold mt hone do unhe kam pr lagaye rakho. or unhe time pr compress krte raho or
+  compress hone ke bad vo koi bhi data bhule na … commit or merge ab time se hona hai or compress hone se phle hona taki
+  kam sara tree me aa jaye … compresins ke bad vohi file readings karwao … kam se kam token use me or pura 100% output
+  de."* → (1) **Commit + merge + push on time, before compression** — ih-chief commits / merges / pushes right after an
+  ih-quality APPROVED card; the owner's standing authorisation (2026-12-16) replaces the per-commit "owner ka word"
+  wait. (2) **No cold caches** — every active bot has its next ready card; no idle gaps. (3) **Compress on time** —
+  `compression.threshold: 0.75` stays; on a compression notice: finish the step in hand → CHECKPOINT comment →
+  continue. (4) **Nothing forgotten at compression** — after compression re-read card → AGENT_ACCESS → TEAM_MEMORY →
+  journal → SUCCESSION → the files the card names (whole files), never from the summary alone. (5) Cards point at file
+  paths, no pasted logs. Full text: `RUNBOOK.md` §7.
