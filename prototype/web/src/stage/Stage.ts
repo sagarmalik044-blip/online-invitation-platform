@@ -60,6 +60,8 @@ const HF = config.journey.heroFrame;
 const HERO_WORD = 9.4;
 /** the letters' full height (ascenders, bevel and the domed face) over the cap height the wordmark reports */
 const WORD_RISE = 1.3;
+/** the wordmark's letters built per frame while the loader covers the page (QA-42: spread the set-up over frames) */
+const WORD_LETTERS_PER_FRAME = 2;
 
 interface Pose {
   cam: THREE.Vector3;
@@ -155,6 +157,10 @@ export class Stage {
       depth: true,
     });
     this.renderer.setPixelRatio(this.dpr);
+    // shader diagnostics cost a synchronous round trip per program at its first use (getProgramInfoLog and
+    // LINK_STATUS): 409 ms for the scene's programs in a cold load (QA-42 trace). A shipped build does not report
+    // shader errors this way; the scene's own checks (scene-check.mjs, the captures) catch a broken program.
+    this.renderer.debug.checkShaderErrors = false;
     // count the whole frame (scene + post passes) for the triangle and draw-call budget
     this.renderer.info.autoReset = false;
     this.renderer.toneMapping = THREE.NeutralToneMapping;
@@ -337,6 +343,9 @@ export class Stage {
       this.word = new Wordmark(lib, { word, splitAt: this.opts.splitAt, width: 9.4, colors });
       this.scene.add(this.word.group);
     }
+    // the letters are built a few per frame (QA-42: all thirteen at once held the main thread for 50 to 70 ms,
+    // and the opening's counter froze while the loader covered the page)
+    if (this.word) while (this.word.buildNext(WORD_LETTERS_PER_FRAME)) await nextFrame();
     this.layout();
     this.setSize(window.innerWidth, window.innerHeight);
     // the story's lazily built parts (figure, venue, transport) and its screen's WebGL copy are made now, behind the
@@ -348,31 +357,8 @@ export class Stage {
       await Promise.race([this.story.snapshotNow(), new Promise<void>((r) => window.setTimeout(r, SNAP_WAIT_MS))]);
       this.story.showBuilt(true);
     }
-    // compile every program now, while the counter is still running
-    for (const h of this.heroes) if (h) h.visible = true;
-    if (this.word) this.word.group.visible = true;
-    if (this.cluster) this.cluster.group.visible = true;
-    // compile for the target the scene really renders into (the post target on 3d-high: linear, no tone mapping),
-    // otherwise three builds a second program variant on first view and the first flight hitches
-    this.renderer.setRenderTarget(this.post ? this.post.sceneRT : null);
-    await this.renderer.compileAsync(this.scene, this.camera);
-    // warm-up: upload every texture and geometry now, behind the opening's black screen, so no hero hitches
-    // the first time it comes into view (measured: up to 150 ms on 3d-low without this)
-    const culled: [THREE.Object3D, boolean][] = [];
-    this.scene.traverse((o) => {
-      culled.push([o, o.frustumCulled]);
-      o.frustumCulled = false;
-      const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
-      const list = Array.isArray(mat) ? mat : mat ? [mat] : [];
-      for (const m of list) {
-        for (const v of Object.values(m)) if ((v as THREE.Texture)?.isTexture) this.renderer.initTexture(v as THREE.Texture);
-      }
-    });
-    this.renderer.setRenderTarget(this.post ? this.post.sceneRT : null);
-    this.renderer.render(this.scene, this.camera);
-    this.renderer.setRenderTarget(null);
-    for (const [o, f] of culled) o.frustumCulled = f;
-    if (prebuilt) this.story?.showBuilt(false);
+    // compile every program now, while the counter is still running — one slice at a time (QA-42)
+    await this.warmUp(prebuilt);
     // the story's warm-up meshes have done their job (its lazily built parts reuse these compiled programs)
     this.story?.afterWarmup();
     // the DOM screen's paint scale at the start of its hold, so its GPU warm-up paints at that size (P2-01)
@@ -386,6 +372,62 @@ export class Stage {
       this.ribbon.warm(this.renderer, this.post ? this.post.sceneRT : null);
     }
     this.update(0, performance.now());
+  }
+
+  /**
+   * Compile the programs and upload the scene's textures one hero at a time, a frame apart (QA-42). Done in one go
+   * this held the main thread for 200 to 700 ms while the GPU linked its shaders, and the opening's counter froze
+   * (the cold-load stall under the counter). Each slice compiles the scene with the other heroes detached, so a
+   * slice's wait covers its own programs only; the others link while the next slice is built.
+   */
+  private async warmUp(prebuilt: boolean): Promise<void> {
+    for (const h of this.heroes) if (h) h.visible = true;
+    if (this.word) this.word.group.visible = true;
+    if (this.cluster) this.cluster.group.visible = true;
+    // compile for the target the scene really renders into (the post target on 3d-high: linear, no tone mapping),
+    // otherwise three builds a second program variant on first view and the first flight hitches
+    const target = this.post ? this.post.sceneRT : null;
+    const parts: THREE.Object3D[] = [];
+    for (const o of [this.word?.group, ...this.heroes, this.cluster?.group]) if (o && !parts.includes(o)) parts.push(o);
+    // warm-up: upload every texture and geometry now, behind the opening's black screen, so no hero hitches the first
+    // time it comes into view (measured: up to 150 ms on 3d-low without this)
+    const culled: [THREE.Object3D, boolean][] = [];
+    this.scene.traverse((o) => {
+      culled.push([o, o.frustumCulled]);
+      o.frustumCulled = false;
+    });
+    const upload = (root: THREE.Object3D) => {
+      root.traverse((o) => {
+        const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+        const list = Array.isArray(mat) ? mat : mat ? [mat] : [];
+        for (const m of list) for (const v of Object.values(m)) if ((v as THREE.Texture)?.isTexture) this.renderer.initTexture(v as THREE.Texture);
+      });
+    };
+    try {
+      // start every program's link at once and wait for readiness without blocking the thread (three's compileAsync
+      // polls KHR_parallel_shader_compile), for the target the scene really renders into, so the links run in
+      // parallel while the frames below are drawn
+      this.renderer.setRenderTarget(target);
+      await this.renderer.compileAsync(this.scene, this.camera);
+      this.renderer.setRenderTarget(null);
+      // then render the scene one hero at a time, a frame apart: a frame's first-use wait covers its own programs
+      // only, and the post pass's programs compile on the first slice instead of at the end of the set-up
+      for (const part of parts) {
+        // only this slice stays in the scene while it uploads and draws; the other heroes go back afterwards
+        for (const other of parts) if (other !== part && other.parent === this.scene) this.scene.remove(other);
+        if (part.parent !== this.scene) this.scene.add(part);
+        const storySlice = !!this.story && part === this.story.group && prebuilt;
+        if (storySlice) this.story!.showBuilt(true);
+        upload(part);
+        if (this.post) this.post.render(this.renderer, this.scene, this.camera, this.time);
+        else this.renderer.render(this.scene, this.camera);
+        if (storySlice) this.story!.showBuilt(false);
+        await nextFrame();
+      }
+    } finally {
+      for (const p of parts) if (p.parent !== this.scene) this.scene.add(p);
+      for (const [o, f] of culled) o.frustumCulled = f;
+    }
   }
 
   /** measure the thread against the page's sections; false when this page has none of them */

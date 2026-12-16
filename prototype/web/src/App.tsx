@@ -64,7 +64,9 @@ function Grain() {
     if (!config.features.grain) return;
     const c = document.createElement('canvas');
     c.width = c.height = 160;
-    const ctx = c.getContext('2d')!;
+    // a CPU canvas: toDataURL on a GPU-backed canvas reads the surface back and stalled the cold load for 424 to
+    // 636 ms under the opening's counter (QA-42); the tile is the same either way
+    const ctx = c.getContext('2d', { willReadFrequently: true })!;
     const img = ctx.createImageData(160, 160);
     let s = 99;
     for (let i = 0; i < img.data.length; i += 4) {
