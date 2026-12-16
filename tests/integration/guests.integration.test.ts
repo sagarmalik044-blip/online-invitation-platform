@@ -1673,8 +1673,14 @@ describe('P6-05 guests module on the real stack (PostgreSQL 17.12 + Valkey)', ()
       upd: false,
       del: true,
     });
-    for (const tbl of ['guests', 'guest_groups', 'guest_ceremony_access']) {
+    // P6-06 (migration 009): `app_worker` now reads `guests` (SELECT only) for
+    // `links.generate-bulk`; the P6-05 matrix predates that grant. The other two tables are
+    // unchanged.
+    expectPriv('app_worker', 'guests', { sel: true, ins: false, upd: false, del: false });
+    for (const tbl of ['guest_groups', 'guest_ceremony_access']) {
       expectPriv('app_worker', tbl, { sel: false, ins: false, upd: false, del: false });
+    }
+    for (const tbl of ['guests', 'guest_groups', 'guest_ceremony_access']) {
       expectPriv('app_report', tbl, { sel: false, ins: false, upd: false, del: false });
     }
   });

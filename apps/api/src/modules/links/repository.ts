@@ -256,7 +256,10 @@ function classify(error: unknown): unknown {
       });
     }
     if (code === '23503' && constraint === 'guest_links_pinned_invitation_version_id_fkey') {
-      return transitionInvalid('INVITATION_NOT_PUBLISHED', 'Publish the invitation before generating links.');
+      return transitionInvalid(
+        'INVITATION_NOT_PUBLISHED',
+        'Publish the invitation before generating links.',
+      );
     }
   }
   return error;
@@ -426,10 +429,7 @@ export function createLinksRepository(
     const linkId = ids.uuidv7();
     const token = generateToken();
     const tokenHash = hashCapabilityToken(token);
-    const { keyId, ciphertext } = secretBox.encrypt(
-      Buffer.from(token, 'utf8'),
-      aadOf(linkId),
-    );
+    const { keyId, ciphertext } = secretBox.encrypt(Buffer.from(token, 'utf8'), aadOf(linkId));
 
     await tx.query(
       `INSERT INTO guest_links
@@ -627,7 +627,8 @@ export function createLinksRepository(
                 .filter((id) => !hasActive.has(id))
                 .map((id) => {
                   const row = byId.get(id);
-                  if (row === undefined) throw new AppError('INTERNAL', { message: 'guest vanished' });
+                  if (row === undefined)
+                    throw new AppError('INTERNAL', { message: 'guest vanished' });
                   return row;
                 });
               requestedIds = unique;
@@ -650,7 +651,8 @@ export function createLinksRepository(
             if (targets.length > CREATE_LINK_QUOTA_SYNC) {
               if (bulkQueue === null) {
                 throw new AppError('DEPENDENCY_UNAVAILABLE', {
-                  message: 'Bulk link generation is unavailable: the links queue is not configured.',
+                  message:
+                    'Bulk link generation is unavailable: the links queue is not configured.',
                 });
               }
               const { jobId } = await bulkQueue.enqueueGenerateBulk({
@@ -717,7 +719,9 @@ export function createLinksRepository(
           const decrypted = secretBox.decrypt(link.token_ciphertext, aadOf(link.id));
           const token = decrypted.plaintext.toString('utf8');
           if (!isCapabilityToken(token) || !hashCapabilityToken(token).equals(link.token_hash)) {
-            throw new AppError('INTERNAL', { message: 'guest link ciphertext does not match its hash' });
+            throw new AppError('INTERNAL', {
+              message: 'guest link ciphertext does not match its hash',
+            });
           }
 
           const resolved = await loadResolveRowByLinkId(tx, tenantId, link.id);
@@ -864,43 +868,18 @@ export function createLinksRepository(
             const now = clock.now();
             const createdBy = actorIdOf(input.actor);
 
-            // Supersede first: the partial unique index admits only one ACTIVE GUEST link.
-            let newLinkId = '';
+            // Free the partial unique index (one ACTIVE GUEST link per guest) first; the
+            // superseded_by_id pointer is set after the new row exists (FK guest_links →
+            // guest_links) in the same transaction.
             if (old !== undefined) {
-              newLinkId = ids.uuidv7();
               await tx.query(
                 `UPDATE guest_links
-                    SET status = 'SUPERSEDED', superseded_by_id = $3,
-                        revoked_at = $4, revoked_reason = 'REGENERATED'
+                    SET status = 'SUPERSEDED', revoked_at = $3, revoked_reason = 'REGENERATED'
                   WHERE tenant_id = $1 AND id = $2 AND status = 'ACTIVE'`,
-                [tenantId, old.id, newLinkId, now],
+                [tenantId, old.id, now],
               );
             }
-            const linkId = newLinkId;
-            if (old === undefined) {
-              const created = await insertLink(tx, {
-                tenantId,
-                eventId: input.eventId,
-                guestId: guest.id,
-                groupId: guest.group_id,
-                kind: 'GUEST',
-                pinnedInvitationVersionId: publishedVersionId,
-                createdBy,
-                now,
-              });
-              return {
-                status: 201,
-                body: {
-                  linkId: created.linkId,
-                  url: personalUrl(event.slug, created.token),
-                  state: 'ACTIVE',
-                  createdAt: now.toISOString(),
-                  invitationVersionId: publishedVersionId,
-                },
-              };
-            }
-
-            // Insert the new row with the id the superseded row already points at.
+            const linkId = ids.uuidv7();
             const token = generateToken();
             const tokenHash = hashCapabilityToken(token);
             const { keyId, ciphertext } = secretBox.encrypt(
@@ -933,7 +912,8 @@ export function createLinksRepository(
               guestId: guest.id,
               type: 'CREATED',
               occurredAt: now,
-              meta: { kind: 'GUEST', regeneratedFrom: old.id },
+              meta:
+                old === undefined ? { kind: 'GUEST' } : { kind: 'GUEST', regeneratedFrom: old.id },
             });
             await appendOutbox(tx, kernelDeps, {
               tenantId,
@@ -947,31 +927,38 @@ export function createLinksRepository(
                 guestId: guest.id,
                 kind: 'GUEST',
                 invitationVersionId: publishedVersionId,
-                regeneratedFrom: old.id,
+                ...(old === undefined ? {} : { regeneratedFrom: old.id }),
               },
             });
-            await appendLinkEvent(tx, {
-              tenantId,
-              linkId: old.id,
-              eventId: input.eventId,
-              guestId: guest.id,
-              type: 'REVOKED',
-              occurredAt: now,
-              meta: { reason: 'SUPERSEDED', supersededById: linkId },
-            });
-            await appendOutbox(tx, kernelDeps, {
-              tenantId,
-              aggregateType: 'link',
-              aggregateId: old.id,
-              eventType: 'link.superseded',
-              eventVersion: 1,
-              payload: {
+            if (old !== undefined) {
+              await tx.query(
+                `UPDATE guest_links SET superseded_by_id = $3
+                  WHERE tenant_id = $1 AND id = $2`,
+                [tenantId, old.id, linkId],
+              );
+              await appendLinkEvent(tx, {
+                tenantId,
                 linkId: old.id,
-                supersededById: linkId,
                 eventId: input.eventId,
                 guestId: guest.id,
-              },
-            });
+                type: 'REVOKED',
+                occurredAt: now,
+                meta: { reason: 'SUPERSEDED', supersededById: linkId },
+              });
+              await appendOutbox(tx, kernelDeps, {
+                tenantId,
+                aggregateType: 'link',
+                aggregateId: old.id,
+                eventType: 'link.superseded',
+                eventVersion: 1,
+                payload: {
+                  linkId: old.id,
+                  supersededById: linkId,
+                  eventId: input.eventId,
+                  guestId: guest.id,
+                },
+              });
+            }
             return {
               status: 201,
               body: {
@@ -1009,7 +996,9 @@ export function createLinksRepository(
           if (row === undefined || row.token_ciphertext === null) {
             return { url: null, enabled: false } satisfies PublicLink;
           }
-          const token = secretBox.decrypt(row.token_ciphertext, aadOf(row.id)).plaintext.toString('utf8');
+          const token = secretBox
+            .decrypt(row.token_ciphertext, aadOf(row.id))
+            .plaintext.toString('utf8');
           return { url: publicUrl(token), enabled: true } satisfies PublicLink;
         });
       } catch (error) {

@@ -111,12 +111,57 @@ the boot closed instead of writing product data into the analytics instance.
    trigger, so the listener is silent today and the 250 ms poll is the wake mechanism. The
    channel is wired so a future trigger speeds it up; correctness does not depend on it.
 3. **Product job handlers arrive one by one.** Registered so far: **`events.end-scheduler`**
-   (P6-02, `src/jobs/events/end-scheduler.ts`) and **`invitations.publish-fanout`** (P6-04,
-   `src/jobs/invitations/publish-fanout.ts`); every other catalogue job stays unregistered
-   until its module card adds the adapter under `src/jobs/**`. Until then the boot log's
+   (P6-02, `src/jobs/events/end-scheduler.ts`), **`invitations.publish-fanout`** (P6-04,
+   `src/jobs/invitations/publish-fanout.ts`) and the five P6-06 handlers
+   (`links.generate-bulk`, `links.record-open`, `links.lifetime-transition`,
+   `links.lifetime-recompute`, `tokens.reencrypt` under `src/jobs/links/**` and
+   `src/jobs/tokens/**`); every other catalogue job stays unregistered until its module card
+   adds the adapter under `src/jobs/**`. Until then the boot log's
    `worker_schedules_declared` / `worker_schedules_registered` counts show what is live.
 4. **Retry window wording.** Rows that say "up to ~6 h" cannot be produced by the declared
    base 2 s / cap 10 min / attempts: the maximum is ~1.5 h. The declared policy is implemented
    as written; the wording is flagged for ih-architect.
 5. **AL-06 threshold wording.** QUEUES_AND_JOBS says 60 s warning / 300 s page;
    OBSERVABILITY says > 2 min. The kernel emits at 60 s (P5-05); the alert rule set is P5-15's.
+
+## Personal-link and token jobs (P6-06)
+
+`registerProductHandlers(registry, { secretBox })` registers five more catalogue jobs
+(`worker.json` untouched — every name already existed there):
+
+- **`links.generate-bulk`** (`src/jobs/links/generate-bulk.ts`; queued by the API's
+  `POST /events/{eventId}/links:generate` only when more than 500 guests get a link):
+  `{eventId, guestIds | "all", requestId}` → inserts `guest_links` rows as `app_worker`
+  (22-char base62 token, SHA-256 hash, AES-256-GCM ciphertext with kid + AAD = link id,
+  pinned to `invitations.published_version_id`, `created_by` = event owner), `CREATED`
+  `link_events` + `link.created` outbox rows, `ON CONFLICT (guest_id) WHERE status='ACTIVE'
+  AND kind='GUEST' DO NOTHING` (a racing API call wins safely), skips guests that already
+  have an active link, deduplicated by `runJobIdempotent` on `links:<eventId>:<idemKey>`.
+  Needs the token key ring; without it the job fails `DEPENDENCY_UNAVAILABLE`.
+- **`links.record-open`** (`src/jobs/links/record-open.ts`; route `link.opened`):
+  `{linkId, at, uaClass}` → upserts `guest_link_stats` (`first_opened_at`,
+  `last_opened_at`, `open_count + 1`, day counter) and appends `link_events`
+  `OPENED_FIRST` / `OPENED` / `EXPIRED_OPEN` (`at > live_until`; also appends the unrouted
+  `link.expired_open`). Honest limit: the payload has no session id, so the day counter
+  counts opens on that UTC date (an upper bound on distinct sessions until P6-08 adds a
+  session key).
+- **`links.lifetime-transition`** (cron every 5 min; `{windowStart?, windowEnd?}`):
+  events whose live boundary fell in the window → one `event.links_ended` outbox row per
+  event (no duplicate on a re-run over the same window). The CDN/shell-cache purge of
+  QUEUES_AND_JOBS line 132 has no cache to talk to yet (P6-08; OQ-11): logged as
+  `cache_purge: not_configured`, nothing faked.
+- **`links.lifetime-recompute`** (route `link_lifetime.changed`, `{settingVersionId}`):
+  reads the setting version and its previous version, counts per tenant the events whose
+  live boundary flips between old and new hours at the tick instant, logs
+  `links.lifetime_recompute` + `worker_link_lifetime_recompute_total`. No row changes — the
+  resolver computes `live_until` live (L-1). Cache purge: `not_configured` (as above).
+- **`tokens.reencrypt`** (`src/jobs/tokens/reencrypt.ts`; `{kidFrom, kidTo, cursor?,
+  batchSize?}`): re-encrypts `guest_links.token_ciphertext` from one kid to the next without
+  changing the tokens (checks `SHA-256(token) = token_hash` before writing), logs
+  `remaining` rows on the old kid (RB-06 step 4). Honest limit: `JobContext` exposes no
+  queue handle, so the job processes one batch per invocation and reports `next_cursor`
+  instead of self-re-enqueuing; no admin rotation endpoint exists in the P6-06 catalogue
+  slice (P6-25 owns it).
+
+Tests: `tests/integration/links.integration.test.ts` runs every handler as `app_worker`
+under RLS through the real outbox relay.

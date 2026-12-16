@@ -141,13 +141,18 @@ export function createTokensReencrypt(deps: TokensReencryptDeps): JobHandler {
 
         let updated = 0;
         for (const candidate of candidates) {
+          // The tenant GUC is transaction-local and the candidate scan may have crossed
+          // tenants: set this candidate's tenant before its UPDATE so RLS binds the row.
+          await useTenant(tx, candidate.tenantId, actor);
           const decrypted = secretBox.decrypt(candidate.tokenCiphertext, candidate.id);
           if (decrypted.keyId !== p.kidFrom) {
             throw new AppError('INTERNAL', {
               message: `guest_links row ${candidate.id} ciphertext kid does not match token_key_id`,
             });
           }
-          if (!hashCapabilityToken(decrypted.plaintext.toString('utf8')).equals(candidate.tokenHash)) {
+          if (
+            !hashCapabilityToken(decrypted.plaintext.toString('utf8')).equals(candidate.tokenHash)
+          ) {
             throw new AppError('INTERNAL', {
               message: `guest_links row ${candidate.id} ciphertext does not match its token hash`,
             });

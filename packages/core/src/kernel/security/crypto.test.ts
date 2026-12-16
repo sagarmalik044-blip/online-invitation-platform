@@ -82,9 +82,9 @@ describe('capability tokens (ADR-002 §1: 128 bits, 22-char base62)', () => {
     const hash = hashCapabilityToken(token);
     expect(hash).toHaveLength(32);
     expect(hashCapabilityToken(token).equals(hash)).toBe(true);
-    expect(hashCapabilityToken(`${token.slice(0, 21)}${token[21] === 'A' ? 'B' : 'A'}`).equals(hash)).toBe(
-      false,
-    );
+    expect(
+      hashCapabilityToken(`${token.slice(0, 21)}${token[21] === 'A' ? 'B' : 'A'}`).equals(hash),
+    ).toBe(false);
   });
 
   it('secureEquals compares in constant time semantics (equal → true, different length → false)', () => {
@@ -123,7 +123,10 @@ describe('secret box (AES-256-GCM, key id prefix, AAD = link id — SC-42)', () 
       expect(() => parseTokenKeyRing(input), JSON.stringify(input)).toThrow(TypeError);
     }
     try {
-      parseTokenKeyRing({ keysJson: JSON.stringify({ k1: Buffer.alloc(31, 7).toString('base64') }), activeKid: 'k1' });
+      parseTokenKeyRing({
+        keysJson: JSON.stringify({ k1: Buffer.alloc(31, 7).toString('base64') }),
+        activeKid: 'k1',
+      });
     } catch (error) {
       expect((error as Error).message).not.toContain(Buffer.alloc(31, 7).toString('base64'));
     }
@@ -167,7 +170,10 @@ describe('secret box (AES-256-GCM, key id prefix, AAD = link id — SC-42)', () 
     // A ring without k1 cannot decrypt the old ciphertext: that is why RB-06 keeps the old
     // key readable until the re-encrypt job reports zero rows on it.
     const onlyK2 = createSecretBox(
-      parseTokenKeyRing({ keysJson: JSON.stringify({ k2: kid2.toString('base64') }), activeKid: 'k2' }),
+      parseTokenKeyRing({
+        keysJson: JSON.stringify({ k2: kid2.toString('base64') }),
+        activeKid: 'k2',
+      }),
     );
     expect(() => onlyK2.decrypt(old.ciphertext, linkId)).toThrow(/not in the key ring/);
   });

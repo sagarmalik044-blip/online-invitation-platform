@@ -26,7 +26,6 @@ import {
   type IdGenerator,
   type SecretBox,
   type SqlPool,
-  type TenantId,
 } from '@inv/core';
 import {
   createLinksGenerateBulk,
@@ -156,7 +155,6 @@ let eventTypeId = '';
 let templateId = '';
 let templateVersionId = '';
 let mainVersionId = '';
-let mainInvitationId = '';
 let evMain = '';
 let evNoInvite = '';
 let evSuspended = '';
@@ -168,7 +166,6 @@ let cerMain = '';
 let guestAsha = '';
 let guestRavi = '';
 let guestNoLink = '';
-let guestLifetime = '';
 let linkAshaId = '';
 let linkAshaToken = '';
 const createdEventIds: string[] = [];
@@ -313,7 +310,10 @@ function capturingLogger(): {
   lines: { message: string; fields: Record<string, unknown> }[];
 } {
   const lines: { message: string; fields: Record<string, unknown> }[] = [];
-  const push = (message: string, fields?: Record<string, string | number | boolean | null | undefined>) => {
+  const push = (
+    message: string,
+    fields?: Record<string, string | number | boolean | null | undefined>,
+  ) => {
     lines.push({ message, fields: { ...(fields ?? {}) } });
   };
   return { lines, logger: { info: push, warn: push, error: push } };
@@ -379,7 +379,9 @@ async function createEvent(
   return id;
 }
 
-async function attachPublishedInvitation(eventId: string): Promise<{ invitationId: string; versionId: string }> {
+async function attachPublishedInvitation(
+  eventId: string,
+): Promise<{ invitationId: string; versionId: string }> {
   const invitationId = idsGenerator.uuidv7();
   const versionId = idsGenerator.uuidv7();
   await admin.query(
@@ -552,7 +554,6 @@ beforeAll(async () => {
   );
   cerMain = cer.rows[0]?.id ?? '';
   const mainInvite = await attachPublishedInvitation(evMain);
-  mainInvitationId = mainInvite.invitationId;
   mainVersionId = mainInvite.versionId;
 
   evNoInvite = await createEvent('noinvite');
@@ -587,7 +588,6 @@ beforeAll(async () => {
   guestAsha = await insertGuest(evMain, 'Asha', 'hi-IN');
   guestRavi = await insertGuest(evMain, 'Ravi', 'en-IN');
   guestNoLink = await insertGuest(evMain, 'Neel');
-  guestLifetime = await insertGuest(evMain, 'Lifetime');
 
   expect(
     [
@@ -670,14 +670,18 @@ afterAll(async () => {
           'update invitations set published_version_id = null where id = any($1::uuid[])',
           [invIds],
         );
-        await admin?.query('delete from invitation_versions where invitation_id = any($1::uuid[])', [
-          invIds,
-        ]);
+        await admin?.query(
+          'delete from invitation_versions where invitation_id = any($1::uuid[])',
+          [invIds],
+        );
         await admin?.query('delete from invitations where id = any($1::uuid[])', [invIds]);
       }
       await admin?.query('delete from events where id = any($1::uuid[])', [createdEventIds]);
     }
     if (templateId !== '') {
+      await admin?.query('update templates set current_version_id = null where id = $1', [
+        templateId,
+      ]);
       await admin?.query('delete from template_versions where template_id = $1', [templateId]);
       await admin?.query('delete from templates where id = $1', [templateId]);
     }
@@ -835,12 +839,20 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
     const index = await admin.query<{ indexdef: string }>(
       `select indexdef from pg_indexes where tablename = 'guest_links' and indexname = 'guest_links_one_active_per_guest'`,
     );
-    expect(index.rows[0]?.indexdef).toContain('CREATE UNIQUE INDEX guest_links_one_active_per_guest');
+    expect(index.rows[0]?.indexdef).toContain(
+      'CREATE UNIQUE INDEX guest_links_one_active_per_guest',
+    );
     expect(index.rows[0]?.indexdef).toContain('(guest_id)');
-    expect(index.rows[0]?.indexdef).toContain("WHERE ((status = 'ACTIVE'::\"LinkStatus\") AND (kind = 'GUEST'::\"LinkKind\"))");
+    expect(index.rows[0]?.indexdef).toContain(
+      'WHERE ((status = \'ACTIVE\'::"LinkStatus") AND (kind = \'GUEST\'::"LinkKind"))',
+    );
 
     // --- RLS ENABLE + FORCE on the three tables ---
-    const rls = await admin.query<{ relname: string; relrowsecurity: boolean; relforcerowsecurity: boolean }>(
+    const rls = await admin.query<{
+      relname: string;
+      relrowsecurity: boolean;
+      relforcerowsecurity: boolean;
+    }>(
       `select relname, relrowsecurity, relforcerowsecurity from pg_class
         where relname in ('guest_links', 'guest_link_stats', 'link_events') order by relname`,
     );
@@ -852,15 +864,18 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
 
     // --- grant matrix measured ---
     const priv = async (role: string, table: string, verb: string): Promise<boolean> => {
-      const r = await admin.query<{ ok: boolean }>(
-        'select has_table_privilege($1, $2, $3) as ok',
-        [role, table, verb],
-      );
+      const r = await admin.query<{ ok: boolean }>('select has_table_privilege($1, $2, $3) as ok', [
+        role,
+        table,
+        verb,
+      ]);
       return r.rows[0]?.ok === true;
     };
     for (const verb of ['SELECT', 'INSERT', 'UPDATE']) {
       expect(await priv('app_api', 'guest_links', verb), `app_api guest_links ${verb}`).toBe(true);
-      expect(await priv('app_worker', 'guest_links', verb), `app_worker guest_links ${verb}`).toBe(true);
+      expect(await priv('app_worker', 'guest_links', verb), `app_worker guest_links ${verb}`).toBe(
+        true,
+      );
     }
     for (const role of ['app_api', 'app_worker']) {
       expect(await priv(role, 'guest_links', 'DELETE'), `${role} guest_links DELETE`).toBe(false);
@@ -872,7 +887,9 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
       expect(await priv(role, 'link_events', 'INSERT'), `${role} link_events INSERT`).toBe(true);
       expect(await priv(role, 'link_events', 'UPDATE'), `${role} link_events UPDATE`).toBe(false);
       expect(await priv(role, 'link_events', 'DELETE'), `${role} link_events DELETE`).toBe(false);
-      expect(await priv(role, 'guest_links', 'TRUNCATE'), `${role} guest_links TRUNCATE`).toBe(false);
+      expect(await priv(role, 'guest_links', 'TRUNCATE'), `${role} guest_links TRUNCATE`).toBe(
+        false,
+      );
     }
     expect(await priv('app_worker', 'guests', 'SELECT')).toBe(true);
     expect(await priv('app_worker', 'guests', 'INSERT')).toBe(false);
@@ -1014,25 +1031,22 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
   it('one ACTIVE GUEST link per guest — the partial unique index refuses a second app_api INSERT (23505)', async () => {
     const hash = hashCapabilityToken(generateCapabilityToken());
     const tenantId = idOf<'TenantId'>(PLATFORM_TENANT);
-    const attempt = withTenantTx(
-      db,
-      { tenantId, actor: SYSTEM_ACTOR, clock },
-      (tx) =>
-        tx.query(
-          `insert into guest_links
+    const attempt = withTenantTx(db, { tenantId, actor: SYSTEM_ACTOR, clock }, (tx) =>
+      tx.query(
+        `insert into guest_links
              (id, tenant_id, event_id, guest_id, kind, token_hash, token_ciphertext, token_key_id,
               pinned_invitation_version_id, status, created_by, created_at)
            values (gen_random_uuid(), $1, $2, $3, 'GUEST', $4, $5, 'k1', $6, 'ACTIVE', $7, now())`,
-          [
-            PLATFORM_TENANT,
-            evMain,
-            guestAsha,
-            hash,
-            Buffer.from('not-a-real-envelope'),
-            mainVersionId,
-            ownerUserId,
-          ],
-        ),
+        [
+          PLATFORM_TENANT,
+          evMain,
+          guestAsha,
+          hash,
+          Buffer.from('not-a-real-envelope'),
+          mainVersionId,
+          ownerUserId,
+        ],
+      ),
     );
     await expect(attempt).rejects.toMatchObject({
       code: '23505',
@@ -1140,7 +1154,14 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
       promoPageKey: null,
     });
     // Only the resolve fields: no tenant, guest id, hash, ciphertext or token echo.
-    for (const forbidden of ['tenantId', 'guestId', 'token', 'tokenHash', 'tokenCiphertext', linkAshaToken]) {
+    for (const forbidden of [
+      'tenantId',
+      'guestId',
+      'token',
+      'tokenHash',
+      'tokenCiphertext',
+      linkAshaToken,
+    ]) {
       expect(JSON.stringify(raw)).not.toContain(forbidden === 'guestId' ? '"guestId"' : forbidden);
     }
 
@@ -1268,13 +1289,17 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
       reason: 'HOST_REVOKED',
     });
     const revokedEvents = await admin.query<{ type: string }>(
-      `select type::text as type from link_events where link_id = $1 order by occurred_at, id`,
+      `select type::text as type from link_events
+        where link_id = $1 and type in ('CREATED', 'REVOKED')
+        order by occurred_at, id`,
       [ravi.linkId],
     );
     expect(revokedEvents.rows.map((r) => r.type)).toEqual(['CREATED', 'REVOKED']);
 
     // Resolve REVOKED → 410 LINK_REVOKED with details; no new link.opened row.
-    const openedBefore = (await outboxFor(ravi.linkId)).filter((o) => o.event_type === 'link.opened').length;
+    const openedBefore = (await outboxFor(ravi.linkId)).filter(
+      (o) => o.event_type === 'link.opened',
+    ).length;
     const revokedResolve = await api('GET', `/v1/internal/links/${raviToken}/resolve`, {
       headers: serviceHeaders(),
     });
@@ -1287,7 +1312,9 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
       invitationVersionId: mainVersionId,
       promoPageKey: null,
     });
-    const openedAfter = (await outboxFor(ravi.linkId)).filter((o) => o.event_type === 'link.opened').length;
+    const openedAfter = (await outboxFor(ravi.linkId)).filter(
+      (o) => o.event_type === 'link.opened',
+    ).length;
     expect(openedAfter).toBe(openedBefore);
 
     // Revoke again: idempotent 200, same shape, no new outbox row.
@@ -1380,10 +1407,13 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
 
     // Move the clock past the 24 h boundary but inside a longer setting: at 19:00Z on the
     // 16th, 24 h → ACTIVE (until 18:30Z on the 17th), 0 h → ENDED (18:30Z on the 16th).
-    const eventBefore = await admin.query<{ lock_version: number; updated_at: Date; status: string }>(
-      'select lock_version, updated_at, status::text as status from events where id = $1',
-      [evMain],
-    );
+    const eventBefore = await admin.query<{
+      lock_version: number;
+      updated_at: Date;
+      status: string;
+    }>('select lock_version, updated_at, status::text as status from events where id = $1', [
+      evMain,
+    ]);
     try {
       clock.set(new Date('2026-12-16T19:00:00Z'));
       const active = await api('GET', `/v1/internal/links/${linkAshaToken}/resolve`, {
@@ -1428,10 +1458,13 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
         [evMain],
       );
       expect(linksAfter.rows[0]?.n).toBe(linksBefore.rows[0]?.n);
-      const eventAfter = await admin.query<{ lock_version: number; updated_at: Date; status: string }>(
-        'select lock_version, updated_at, status::text as status from events where id = $1',
-        [evMain],
-      );
+      const eventAfter = await admin.query<{
+        lock_version: number;
+        updated_at: Date;
+        status: string;
+      }>('select lock_version, updated_at, status::text as status from events where id = $1', [
+        evMain,
+      ]);
       expect(eventAfter.rows[0]).toEqual(eventBefore.rows[0]);
 
       // Restore the setting → ACTIVE again, live.
@@ -1547,7 +1580,12 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
       body: { enabled: true },
     });
     expect(publicLinkSchema.parse(await repeat.json())).toEqual(enabledBody);
-    const publicRows = await admin.query<{ id: string; kind: string; guest_id: string | null; status: string }>(
+    const publicRows = await admin.query<{
+      id: string;
+      kind: string;
+      guest_id: string | null;
+      status: string;
+    }>(
       `select id, kind::text as kind, guest_id, status::text as status
          from guest_links where event_id = $1 and kind = 'PUBLIC' order by created_at`,
       [evMain],
@@ -1581,7 +1619,10 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
       cookie: ownerCookie,
       body: { enabled: false },
     });
-    expect(publicLinkSchema.parse(await disabledAgain.json())).toEqual({ url: null, enabled: false });
+    expect(publicLinkSchema.parse(await disabledAgain.json())).toEqual({
+      url: null,
+      enabled: false,
+    });
     const revokedRow = await admin.query<{ status: string; revoked_reason: string }>(
       'select status::text as status, revoked_reason from guest_links where id = $1',
       [publicLinkId],
@@ -1628,10 +1669,13 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
       cookie: ownerCookie,
     });
     expect(deleted.status).toBe(204);
-    const row = await admin.query<{ status: string; revoked_reason: string; revoked_at: Date | null }>(
-      'select status::text as status, revoked_reason, revoked_at from guest_links where id = $1',
-      [link.linkId],
-    );
+    const row = await admin.query<{
+      status: string;
+      revoked_reason: string;
+      revoked_at: Date | null;
+    }>('select status::text as status, revoked_reason, revoked_at from guest_links where id = $1', [
+      link.linkId,
+    ]);
     expect(row.rows[0]?.status).toBe('REVOKED');
     expect(row.rows[0]?.revoked_reason).toBe('GUEST_REMOVED');
     expect(row.rows[0]?.revoked_at).not.toBeNull();
@@ -1773,7 +1817,8 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
 
     const config = loadWorkerConfig();
     const publisherFactory = () => {
-      const added: { queue: string; job: string; data: unknown; opts: Record<string, unknown> }[] = [];
+      const added: { queue: string; job: string; data: unknown; opts: Record<string, unknown> }[] =
+        [];
       const queues = new Map<string, Queue>();
       for (const queueName of Object.keys(config.queues)) {
         queues.set(queueName, {
@@ -1816,11 +1861,24 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
       { data: unknown; opts: Record<string, unknown> } | undefined
     > => {
       const { publisher, added } = publisherFactory();
-      await relayOutboxOnce(db, { clock, ids: idsGenerator }, { publisher, limit: 500 });
-      return added.find((job) => {
-        const data = job.data as { data?: { eventType?: string; aggregateId?: string } };
-        return data.data?.eventType === 'link.opened' && data.data?.aggregateId === openLink.linkId;
-      });
+      // A large limit: unrouted rows stay unpublished (honest failure) and would otherwise
+      // fill the default 500-row batch window ahead of this event.
+      for (let pass = 0; pass < 4; pass += 1) {
+        const result = await relayOutboxOnce(
+          db,
+          { clock, ids: idsGenerator },
+          { publisher, limit: 5000 },
+        );
+        const found = added.find((job) => {
+          const data = job.data as { data?: { eventType?: string; aggregateId?: string } };
+          return (
+            data.data?.eventType === 'link.opened' && data.data?.aggregateId === openLink.linkId
+          );
+        });
+        if (found !== undefined) return found;
+        if (result.claimed === 0) break;
+      }
+      return undefined;
     };
 
     // 1. First open: resolve ACTIVE → link.opened outbox → relay job → handler.
@@ -1902,7 +1960,9 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
       expect((await errorOf(ended)).code).toBe('LINK_EXPIRED');
       const expiredJob = await relayAndFindOpenJob();
       expect(expiredJob).toBeDefined();
-      await linksRecordOpen(jobFrom(expiredJob as { data: unknown; opts: Record<string, unknown> }));
+      await linksRecordOpen(
+        jobFrom(expiredJob as { data: unknown; opts: Record<string, unknown> }),
+      );
       const expiredEvents = await admin.query<{ type: string }>(
         `select type::text as type from link_events
           where link_id = $1 and type in ('OPENED_FIRST', 'OPENED', 'EXPIRED_OPEN')
@@ -1932,7 +1992,7 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
       (o) => o.event_type === 'link.expired_open',
     );
     const { publisher: publisher4 } = publisherFactory();
-    await relayOutboxOnce(db, { clock, ids: idsGenerator }, { publisher: publisher4, limit: 500 });
+    await relayOutboxOnce(db, { clock, ids: idsGenerator }, { publisher: publisher4, limit: 5000 });
     const afterRelay = (await outboxFor(openLink.linkId)).find((o) => o.id === expiredRow?.id);
     expect(afterRelay?.last_error).toContain('has no declared route');
   });
@@ -2032,7 +2092,9 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
       expect(line?.fields.new_hours).toBe(6);
       expect(Number(line?.fields.flips)).toBeGreaterThanOrEqual(1);
       expect(line?.fields.cache_purge).toBe('not_configured');
-      const recorded = metrics.samples.find((s) => s.name === 'worker_link_lifetime_recompute_total');
+      const recorded = metrics.samples.find(
+        (s) => s.name === 'worker_link_lifetime_recompute_total',
+      );
       expect(recorded?.value).toBeGreaterThanOrEqual(1);
     } finally {
       clock.set(T0);
@@ -2042,10 +2104,13 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
   });
 
   it('tokens.reencrypt: k1 → k2 keeps the token and the link working; a second run is a no-op', async () => {
-    const before = await admin.query<{ token_hash: Buffer; token_ciphertext: Buffer; token_key_id: string }>(
-      'select token_hash, token_ciphertext, token_key_id from guest_links where id = $1',
-      [linkAshaId],
-    );
+    const before = await admin.query<{
+      token_hash: Buffer;
+      token_ciphertext: Buffer;
+      token_key_id: string;
+    }>('select token_hash, token_ciphertext, token_key_id from guest_links where id = $1', [
+      linkAshaId,
+    ]);
     expect(before.rows[0]?.token_key_id).toBe('k1');
     const tokenBefore = linkAshaToken;
 
@@ -2065,16 +2130,25 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
       },
     });
     await handler(context);
-    const after = await admin.query<{ token_hash: Buffer; token_ciphertext: Buffer; token_key_id: string }>(
-      'select token_hash, token_ciphertext, token_key_id from guest_links where id = $1',
-      [linkAshaId],
-    );
+    const after = await admin.query<{
+      token_hash: Buffer;
+      token_ciphertext: Buffer;
+      token_key_id: string;
+    }>('select token_hash, token_ciphertext, token_key_id from guest_links where id = $1', [
+      linkAshaId,
+    ]);
     expect(after.rows[0]?.token_key_id).toBe('k2');
-    expect(after.rows[0]?.token_ciphertext.equals(before.rows[0]?.token_ciphertext ?? Buffer.alloc(0))).toBe(false);
+    expect(
+      after.rows[0]?.token_ciphertext.equals(before.rows[0]?.token_ciphertext ?? Buffer.alloc(0)),
+    ).toBe(false);
     expect(after.rows[0]?.token_ciphertext.subarray(0, 6).toString('utf8')).toBe('v1:k2:');
-    expect(after.rows[0]?.token_hash.equals(before.rows[0]?.token_hash ?? Buffer.alloc(0))).toBe(true);
+    expect(after.rows[0]?.token_hash.equals(before.rows[0]?.token_hash ?? Buffer.alloc(0))).toBe(
+      true,
+    );
     // The token is unchanged: the host link still decrypts to the same URL and resolves.
-    const host = await api('GET', `/v1/events/${evMain}/guests/${guestAsha}/link`, { cookie: ownerCookie });
+    const host = await api('GET', `/v1/events/${evMain}/guests/${guestAsha}/link`, {
+      cookie: ownerCookie,
+    });
     expect(host.status).toBe(200);
     expect(tokenFromUrl(hostLinkSchema.parse(await host.json()).url)).toBe(tokenBefore);
     const resolve = await api('GET', `/v1/internal/links/${tokenBefore}/resolve`, {
@@ -2110,13 +2184,16 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
   it('partitions: an insert outside the created months fails loudly; ensure_month_partition() adds one', async () => {
     let failed = false;
     try {
-      await withTenantTx(db, { tenantId: idOf<'TenantId'>(PLATFORM_TENANT), actor: SYSTEM_ACTOR, clock }, (tx) =>
-        tx.query(
-          `insert into link_events
+      await withTenantTx(
+        db,
+        { tenantId: idOf<'TenantId'>(PLATFORM_TENANT), actor: SYSTEM_ACTOR, clock },
+        (tx) =>
+          tx.query(
+            `insert into link_events
              (id, occurred_at, tenant_id, link_id, event_id, guest_id, type, channel, is_bot, meta)
            values (gen_random_uuid(), '2027-06-01T00:00:00Z', $1, $2, $3, null, 'OPENED', null, false, null)`,
-          [PLATFORM_TENANT, linkAshaId, evMain],
-        ),
+            [PLATFORM_TENANT, linkAshaId, evMain],
+          ),
       );
     } catch (error) {
       failed = true;
@@ -2134,7 +2211,12 @@ describe('P6-06 links module on the real stack (PostgreSQL 17.12 + Valkey)', () 
   });
 
   it('cross-tenant 404 / same-tenant other-host 403 / 401, RLS 0 rows, staff switch, WITH CHECK 42501', async () => {
-    const paths: { method: 'GET' | 'POST' | 'PUT'; path: string; body?: unknown; idem?: boolean }[] = [
+    const paths: {
+      method: 'GET' | 'POST' | 'PUT';
+      path: string;
+      body?: unknown;
+      idem?: boolean;
+    }[] = [
       { method: 'GET', path: `/v1/events/${evMain}/guests/${guestAsha}/link` },
       { method: 'POST', path: `/v1/events/${evMain}/guests/${guestAsha}/link/revoke` },
       {

@@ -1,11 +1,5 @@
 import { outboxJobDataSchema } from '@inv/contracts';
-import {
-  AppError,
-  IDEMPOTENCY_TTL_MS,
-  actorIdOf,
-  type Actor,
-  type SqlQueryable,
-} from '@inv/core';
+import { AppError, IDEMPOTENCY_TTL_MS, actorIdOf, type Actor, type SqlQueryable } from '@inv/core';
 import { z } from 'zod';
 import { runJobIdempotent } from '../../runtime/idempotent-job.ts';
 import type { JobContext, JobHandler } from '../../runtime/job-registry.ts';

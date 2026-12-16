@@ -216,7 +216,12 @@ function fakeRepository(options: FakeOptions = {}): {
           state: 'ACTIVE',
           eventId: E1,
           invitationVersionId: VERSION,
-          og: { firstName: 'Asha', eventTitle: 'Aarav weds Meher', imageUrl: null, brandLine: null },
+          og: {
+            firstName: 'Asha',
+            eventTitle: 'Aarav weds Meher',
+            imageUrl: null,
+            brandLine: null,
+          },
           locale: 'en-IN',
           promoPageKey: null,
         },
@@ -384,7 +389,11 @@ describe('P6-06 personal link routes — host realm', () => {
           : route.path.endsWith('/regenerate')
             ? { 'idempotency-key': IDEMPOTENCY_KEY }
             : {};
-      const anon = await request(app, route.path, { method: route.method, ...(route.body === undefined ? {} : { body: route.body }), headers });
+      const anon = await request(app, route.path, {
+        method: route.method,
+        ...(route.body === undefined ? {} : { body: route.body }),
+        headers,
+      });
       expect(anon.status, `anon ${route.method} ${route.path}`).toBe(401);
       const viewer = await request(app, route.path, {
         method: route.method,

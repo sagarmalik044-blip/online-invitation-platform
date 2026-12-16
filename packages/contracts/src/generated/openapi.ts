@@ -398,6 +398,130 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/events/{eventId}/links:generate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Generate personal guest links (sync ≤ 500, async above; Idempotency-Key)
+     * @description ENDPOINT_CATALOGUE_R1 §9 line 153 (FR-INV-01; BR-70; ADR-002 §1). `{guestIds? (default all without active link)}` → `{generated, jobId?}`. Each link is a 22-char base62 capability token (128 CSPRNG bits); the database stores only its SHA-256 hash and its AES-256-GCM ciphertext (key id, AAD = link id). Guests that already have an ACTIVE link are skipped — a token that may have been sent is never rotated here (regenerate does that). Every link pins the event’s current published invitation version; with no published version the answer is 409 STATE_TRANSITION_INVALID. 500 or fewer links are created in the request transaction (201); more than 500 return `202 {generated: 0, jobId}` and run on the `links` queue as `links.generate-bulk`. Link generation is never delayed by risk scoring (L-18). Idempotency-Key required (`K`).
+     */
+    post: operations['links.generateLinks'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/events/{eventId}/guests/{guestId}/link': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read a guest’s link (decrypted for the host; access-logged)
+     * @description ENDPOINT_CATALOGUE_R1 §9 line 154 (FR-INV-01, 07). → `{linkId, url, state, createdAt, invitationVersionId}` — the guest’s most recent GUEST link. `url` is the canonical `https://invite.invitationhub.store/{event-slug}/{token}` (ADR-002 Amendment 4; the slug is decorative, the token is the identity); the token is decrypted from the stored ciphertext and the read is access-logged (a `link_events` PREVIEW_FETCHED row with `meta.by = host` and a `link.url_read` log line carrying the link id, never the token). `state` is evaluated live: ENDED when the lifetime has passed (L-1), SUSPENDED when the event is stopped, REVOKED / SUPERSEDED from the stored link status. No link for the guest → 404.
+     */
+    get: operations['links.getGuestLink'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/events/{eventId}/guests/{guestId}/link/revoke': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revoke a guest’s active link (old token shows the friendly page)
+     * @description ENDPOINT_CATALOGUE_R1 §9 line 155 (FR-INV-03, 04; BR-71). Naturally idempotent: the ACTIVE GUEST link becomes REVOKED (`revoked_reason = HOST_REVOKED`), a `link.revoked` outbox row and a `link_events` REVOKED row are appended in the same transaction, and the answer is `{linkId, state: REVOKED, revokedAt}`. Calling it again on an already revoked link returns the same shape without a new event; a guest with no link (or only a superseded one) is 404.
+     */
+    post: operations['links.revokeGuestLink'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/events/{eventId}/guests/{guestId}/link/regenerate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Regenerate a guest’s link (new token; the old one becomes SUPERSEDED)
+     * @description ENDPOINT_CATALOGUE_R1 §9 line 156 (FR-INV-03; BR-77). Issues a new capability token pinned to the current published invitation version and marks the previous ACTIVE link SUPERSEDED (`superseded_by_id` = the new link) in one transaction — the old token resolves to the 410 LINK_SUPERSEDED friendly variant, never a 404. `link.superseded` + `link.created` outbox rows and `link_events` rows are appended in the same transaction. A guest with no active link simply gets a new one. Idempotency-Key required (`K`). 409 STATE_TRANSITION_INVALID when the invitation has no published version or the event is suspended/archived.
+     */
+    post: operations['links.regenerateGuestLink'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/events/{eventId}/public-link': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read the event’s public (generic greeting) link
+     * @description ENDPOINT_CATALOGUE_R1 §9 line 157 (FR-INV-10). → `{url, enabled}`. `url` is `https://invite.invitationhub.store/e/{token}` (the `/e/[publicCode]` route of FRONTEND_ARCHITECTURE §2.3; the token is the event’s PUBLIC `guest_links` row) while the public link is enabled, null otherwise.
+     */
+    get: operations['links.getPublicLink'];
+    /**
+     * Enable or disable the public (generic greeting) link
+     * @description ENDPOINT_CATALOGUE_R1 §9 line 158 (FR-INV-10). `{enabled}` → `{url, enabled}`. Naturally idempotent: enabling creates one ACTIVE PUBLIC `guest_links` row pinned to the current published invitation version (409 STATE_TRANSITION_INVALID when there is none, or the event is suspended/archived) and returns its URL; repeating it returns the same link. Disabling revokes the ACTIVE PUBLIC link and returns `{url: null, enabled: false}`; repeating it is a no-op.
+     */
+    put: operations['links.updatePublicLink'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/internal/links/{token}/resolve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Resolve a guest link token (service realm only)
+     * @description ENDPOINT_CATALOGUE_R1 §10 line 171 (realm Svc; INV-04, INV-05, L-1; ADR-002 §5). `{token}` is the 22-char base62 capability token; it is resolved by SHA-256 against `guest_links.token_hash` through the migration-009 SECURITY DEFINER function `resolve_guest_link()`, which computes the live lifetime at request time. ACTIVE → 200 `{state, eventId, invitationVersionId, og{firstName, eventTitle, imageUrl, brandLine}, locale, promoPageKey}` and nothing else. Known but inactive → 410 variants: REVOKED `LINK_REVOKED`, SUPERSEDED `LINK_SUPERSEDED`, ENDED `LINK_EXPIRED` (lifetime over → the promo page), SUSPENDED `EVENT_ENDED`. Unknown or malformed tokens → the uniform 404 with uniform timing (same query count). Service realm only: interim `Authorization: Bearer <INTERNAL_SERVICE_TOKEN>` until the service JWT lands (G1); a user session is not accepted.
+     */
+    get: operations['links.resolveLink'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/events/{eventId}/ceremonies': {
     parameters: {
       query?: never;
@@ -808,6 +932,57 @@ export interface components {
       guestIds: string[];
       add: string[];
       remove: string[];
+    };
+    GenerateLinksResponse: {
+      generated: number;
+      jobId?: string;
+    };
+    GenerateLinksRequest: {
+      guestIds?: string[];
+    };
+    HostLink: {
+      /** Format: uuid */
+      linkId: string;
+      /** Format: uri */
+      url: string;
+      state: components['schemas']['LinkState'];
+      createdAt: components['schemas']['IsoDateTime'];
+      /** Format: uuid */
+      invitationVersionId: string;
+    };
+    /** @enum {string} */
+    LinkState: 'ACTIVE' | 'REVOKED' | 'SUPERSEDED' | 'ENDED' | 'SUSPENDED';
+    RevokeLinkResponse: {
+      /** Format: uuid */
+      linkId: string;
+      /** @enum {string} */
+      state: 'REVOKED';
+      revokedAt: components['schemas']['IsoDateTime'];
+    };
+    PublicLink: {
+      /** Format: uri */
+      url: string | null;
+      enabled: boolean;
+    };
+    UpdatePublicLinkRequest: {
+      enabled: boolean;
+    };
+    ResolveLinkResponse: {
+      state: components['schemas']['LinkState'];
+      /** Format: uuid */
+      eventId: string;
+      /** Format: uuid */
+      invitationVersionId: string;
+      og: components['schemas']['ResolveLinkOg'];
+      locale: string;
+      promoPageKey: string | null;
+    };
+    ResolveLinkOg: {
+      firstName: string | null;
+      eventTitle: string;
+      /** Format: uri */
+      imageUrl: string | null;
+      brandLine: string | null;
     };
     Ceremony: {
       /** Format: uuid */
@@ -2707,6 +2882,589 @@ export interface operations {
       };
       /** @description IDEMPOTENCY_KEY_REUSED or IDEMPOTENCY_IN_PROGRESS */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description INTERNAL — an unexpected failure; no internal detail is returned */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description DEPENDENCY_UNAVAILABLE — a dependency is unreachable (Retry-After) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+    };
+  };
+  'links.generateLinks': {
+    parameters: {
+      query?: never;
+      header: {
+        'idempotency-key': string;
+      };
+      path: {
+        eventId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GenerateLinksRequest'];
+      };
+    };
+    responses: {
+      /** @description The personal links were created synchronously; `generated` is the count */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GenerateLinksResponse'];
+        };
+      };
+      /** @description More than 500 links: the job `links.generate-bulk` was enqueued; poll the guest links */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GenerateLinksResponse'];
+        };
+      };
+      /** @description VALIDATION_FAILED — body, path, query or required header failed validation (details.fields[]) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description UNAUTHENTICATED — no session behind the cookie, or the service credential is missing/invalid */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description FORBIDDEN — wrong realm, wrong tenant, another event, or the role is not the workspace owner */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description NOT_FOUND — the event, guest or link does not exist (uniform: no existence oracle); unknown or malformed tokens answer exactly this */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description STATE_TRANSITION_INVALID (INVITATION_NOT_PUBLISHED | EVENT_SUSPENDED | EVENT_ARCHIVED), IDEMPOTENCY_KEY_REUSED or IDEMPOTENCY_IN_PROGRESS */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description INTERNAL — an unexpected failure; no internal detail is returned */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description DEPENDENCY_UNAVAILABLE — a dependency is unreachable (Retry-After) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+    };
+  };
+  'links.getGuestLink': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        eventId: string;
+        guestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The guest’s link with its decrypted URL and live state */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HostLink'];
+        };
+      };
+      /** @description VALIDATION_FAILED — body, path, query or required header failed validation (details.fields[]) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description UNAUTHENTICATED — no session behind the cookie, or the service credential is missing/invalid */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description FORBIDDEN — wrong realm, wrong tenant, another event, or the role is not the workspace owner */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description NOT_FOUND — the event, guest or link does not exist (uniform: no existence oracle); unknown or malformed tokens answer exactly this */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description INTERNAL — an unexpected failure; no internal detail is returned */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description DEPENDENCY_UNAVAILABLE — a dependency is unreachable (Retry-After) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+    };
+  };
+  'links.revokeGuestLink': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        eventId: string;
+        guestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The link is REVOKED */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RevokeLinkResponse'];
+        };
+      };
+      /** @description VALIDATION_FAILED — body, path, query or required header failed validation (details.fields[]) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description UNAUTHENTICATED — no session behind the cookie, or the service credential is missing/invalid */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description FORBIDDEN — wrong realm, wrong tenant, another event, or the role is not the workspace owner */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description NOT_FOUND — the event, guest or link does not exist (uniform: no existence oracle); unknown or malformed tokens answer exactly this */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description INTERNAL — an unexpected failure; no internal detail is returned */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description DEPENDENCY_UNAVAILABLE — a dependency is unreachable (Retry-After) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+    };
+  };
+  'links.regenerateGuestLink': {
+    parameters: {
+      query?: never;
+      header: {
+        'idempotency-key': string;
+      };
+      path: {
+        eventId: string;
+        guestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The new ACTIVE link */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HostLink'];
+        };
+      };
+      /** @description VALIDATION_FAILED — body, path, query or required header failed validation (details.fields[]) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description UNAUTHENTICATED — no session behind the cookie, or the service credential is missing/invalid */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description FORBIDDEN — wrong realm, wrong tenant, another event, or the role is not the workspace owner */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description NOT_FOUND — the event, guest or link does not exist (uniform: no existence oracle); unknown or malformed tokens answer exactly this */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description STATE_TRANSITION_INVALID (INVITATION_NOT_PUBLISHED | EVENT_SUSPENDED | EVENT_ARCHIVED), IDEMPOTENCY_KEY_REUSED or IDEMPOTENCY_IN_PROGRESS */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description INTERNAL — an unexpected failure; no internal detail is returned */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description DEPENDENCY_UNAVAILABLE — a dependency is unreachable (Retry-After) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+    };
+  };
+  'links.getPublicLink': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        eventId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The event’s public link state */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicLink'];
+        };
+      };
+      /** @description VALIDATION_FAILED — body, path, query or required header failed validation (details.fields[]) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description UNAUTHENTICATED — no session behind the cookie, or the service credential is missing/invalid */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description FORBIDDEN — wrong realm, wrong tenant, another event, or the role is not the workspace owner */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description NOT_FOUND — the event, guest or link does not exist (uniform: no existence oracle); unknown or malformed tokens answer exactly this */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description INTERNAL — an unexpected failure; no internal detail is returned */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description DEPENDENCY_UNAVAILABLE — a dependency is unreachable (Retry-After) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+    };
+  };
+  'links.updatePublicLink': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        eventId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdatePublicLinkRequest'];
+      };
+    };
+    responses: {
+      /** @description The public link after the change */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicLink'];
+        };
+      };
+      /** @description VALIDATION_FAILED — body, path, query or required header failed validation (details.fields[]) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description UNAUTHENTICATED — no session behind the cookie, or the service credential is missing/invalid */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description FORBIDDEN — wrong realm, wrong tenant, another event, or the role is not the workspace owner */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description NOT_FOUND — the event, guest or link does not exist (uniform: no existence oracle); unknown or malformed tokens answer exactly this */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description STATE_TRANSITION_INVALID (INVITATION_NOT_PUBLISHED | EVENT_SUSPENDED | EVENT_ARCHIVED) */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description INTERNAL — an unexpected failure; no internal detail is returned */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description DEPENDENCY_UNAVAILABLE — a dependency is unreachable (Retry-After) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+    };
+  };
+  'links.resolveLink': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The link is ACTIVE — the resolve fields only */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ResolveLinkResponse'];
+        };
+      };
+      /** @description VALIDATION_FAILED — body, path, query or required header failed validation (details.fields[]) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description UNAUTHENTICATED — no session behind the cookie, or the service credential is missing/invalid */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description NOT_FOUND — the event, guest or link does not exist (uniform: no existence oracle); unknown or malformed tokens answer exactly this */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorEnvelope'];
+        };
+      };
+      /** @description A known but inactive link: 410 LINK_REVOKED | LINK_SUPERSEDED | LINK_EXPIRED (lifetime over — promo page variant, details.promoPageKey) | EVENT_ENDED (event suspended); details carries {state, eventId, invitationVersionId, promoPageKey} */
+      410: {
         headers: {
           [name: string]: unknown;
         };

@@ -158,7 +158,7 @@ export function createSecretBox(ring: TokenKeyRing): SecretBox {
   const keyFor = (kid: string): Buffer => {
     const key = ring.keys.get(kid);
     if (key === undefined) {
-      throw new Error(`token key id "${kid}" is not in the key ring`);
+      throw new TypeError(`token key id "${kid}" is not in the key ring`);
     }
     return key;
   };
@@ -185,13 +185,13 @@ export function createSecretBox(ring: TokenKeyRing): SecretBox {
       const text = ciphertext.toString('latin1');
       const match = ENVELOPE_PREFIX_RE.exec(text);
       if (match === null) {
-        throw new Error('token ciphertext is not a v1 envelope');
+        throw new TypeError('token ciphertext is not a v1 envelope');
       }
       const kid = match[1] ?? '';
       const prefixLength = Buffer.byteLength(match[0], 'latin1');
       const minimum = prefixLength + IV_BYTES + TAG_BYTES;
       if (ciphertext.length < minimum) {
-        throw new Error('token ciphertext is truncated');
+        throw new TypeError('token ciphertext is truncated');
       }
       const key = keyFor(kid);
       const iv = ciphertext.subarray(prefixLength, prefixLength + IV_BYTES);

@@ -39,6 +39,12 @@ const DESIGNS = [
     pixelMaxMad: 5,
     pixelMaxBigPct: 5,
     soundIdRules: true,
+    revealThreshold: 0,
+    assetBase: true,
+    carousel: {
+      transforms: ['none', 'translateX(-50%)'],
+      dots: [[1, 0], [0, 1]],
+    },
   },
   {
     n: 49,
@@ -60,6 +66,12 @@ const DESIGNS = [
     pixelMaxMad: 5,
     pixelMaxBigPct: 5,
     soundIdRules: true,
+    revealThreshold: 0,
+    assetBase: true,
+    carousel: {
+      transforms: ['none', 'translateX(-33.3333%)', 'translateX(-66.6667%)'],
+      dots: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    },
     proofMarkers: {
       editedName: 'Meera',
       editedColor: '#b0455a',
@@ -169,6 +181,21 @@ for (const d of DESIGNS) {
     !css.includes('#loveinvite-sound-btn'),
     `design ${d.n}: reference #loveinvite-sound-btn selector left in clone.css`,
   );
+  // TPLC2-05 static guard: the reveal observer must use the live-measured threshold 0 (reveal at first visible pixels)
+  if (d.revealThreshold === 0) {
+    ok(/threshold:\s*0\b/.test(js), `design ${d.n}: reveal observer threshold is not 0 (TPLC2-05)`);
+    ok(!/threshold:\s*0\.\d/.test(js), `design ${d.n}: reveal observer threshold is non-zero (TPLC2-05)`);
+  }
+  // TPLC2-06 static guard: the clone JS resolves its asset base via window.__IH_ASSET_BASE (proof pages set 'assets/')
+  if (d.assetBase) {
+    ok(js.includes('window.__IH_ASSET_BASE'), `design ${d.n}: ih-clone.js does not read window.__IH_ASSET_BASE (TPLC2-06)`);
+    const jsCode = js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    ok(
+      jsCode.includes("window.__IH_ASSET_BASE || '../assets/'") &&
+        (jsCode.match(/'\.\.\/assets\//g) || []).length === 1,
+      `design ${d.n}: ih-clone.js still hard-codes ../assets/ paths outside the default base (TPLC2-06)`,
+    );
+  }
   if (d.soundIdRules !== false) {
     ok(
       css.includes(':not(#ih-sound-btn)'),
@@ -210,6 +237,22 @@ for (const d of DESIGNS) {
   const p3 = pg('03-hi.html');
   const p4 = pg('04-guest-ceremony-only.html');
   const p5 = pg('05-guest-zero.html');
+  // TPLC2-06: every proof page sets the proof asset base and carries no raw ../assets/ path left from the site HTML
+  if (d.assetBase) {
+    for (const [pn, body] of [
+      ['01-default-en', p1],
+      ['02-edited', p2],
+      ['03-hi', p3],
+      ['04-guest-ceremony-only', p4],
+      ['05-guest-zero', p5],
+    ]) {
+      ok(
+        body.includes("window.__IH_ASSET_BASE='assets/'"),
+        `design ${d.n}: proof page ${pn} missing window.__IH_ASSET_BASE='assets/' injection (TPLC2-06)`,
+      );
+      ok(!body.includes('../assets/'), `design ${d.n}: proof page ${pn} still contains a raw ../assets/ path (TPLC2-06)`);
+    }
+  }
   const marker = d.proofMarkers || {};
   ok(
     p2.includes(marker.editedName || 'Ananya') && p2.includes(marker.editedColor || '#b0455a'),
@@ -364,6 +407,58 @@ for (const d of DESIGNS) {
       );
     }
   }
+  // TPLC2-07 runtime probe: carousel load state, off-screen auto-advance (~5.0 s, measured live), Next/Prev wrap, timer restart
+  if (d.carousel) {
+    const cpPath = path.join(OURS, 'carousel-probe.json');
+    ok(existsSync(cpPath), `design ${d.n}: ours/carousel-probe.json missing`);
+    if (existsSync(cpPath)) {
+      const cp = JSON.parse(readFileSync(cpPath, 'utf8'));
+      ok(
+        sameHashes(cp.capturedFrom, curSite),
+        `design ${d.n}: carousel-probe.json is STALE (capturedFrom hashes differ)`,
+      );
+      const allowed = d.carousel.transforms;
+      const valid = (s) =>
+        !!s &&
+        allowed.includes(s.transform) &&
+        Array.isArray(s.dots) &&
+        d.carousel.dots[allowed.indexOf(s.transform)].every((v, i) => v === s.dots[i]);
+      ok(
+        cp.loadState && cp.loadState.transform === 'none' && valid(cp.loadState),
+        `design ${d.n}: carousel load state ${JSON.stringify(cp.loadState)} is not slide 1 / transform none`,
+      );
+      const ch = cp.offscreenChanges || [];
+      ok(ch.length >= 3, `design ${d.n}: carousel did not auto-advance off-screen (changes: ${ch.length})`);
+      for (let i = 0; i < ch.length; i++) {
+        ok(valid(ch[i]), `design ${d.n}: carousel off-screen state ${i} invalid: ${JSON.stringify(ch[i])}`);
+        if (i > 0) {
+          const gap = ch[i].at - ch[i - 1].at;
+          ok(
+            gap >= 4500 && gap <= 5600,
+            `design ${d.n}: carousel auto-advance gap ${gap} ms outside 5000 ± 600 (measured live 5.04 s)`,
+          );
+          ok(ch[i].transform !== ch[i - 1].transform, `design ${d.n}: carousel change ${i} did not move`);
+        }
+      }
+      const c = cp.clicks || {};
+      ok(
+        valid(c.before) && valid(c.afterNext1) && valid(c.afterNext2) && valid(c.afterPrev),
+        `design ${d.n}: carousel click states invalid: ${JSON.stringify(c)}`,
+      );
+      if (valid(c.before) && valid(c.afterNext1) && valid(c.afterNext2) && valid(c.afterPrev)) {
+        ok(c.afterNext1.transform !== c.before.transform, `design ${d.n}: carousel Next did not move`);
+        ok(c.afterNext2.transform !== c.afterNext1.transform, `design ${d.n}: carousel second Next did not move`);
+        ok(
+          c.afterPrev.transform === c.afterNext1.transform,
+          `design ${d.n}: carousel Prev did not return to the previous slide`,
+        );
+        ok(
+          cp.afterPrevWait6s && valid(cp.afterPrevWait6s) && cp.afterPrevWait6s.transform !== c.afterPrev.transform,
+          `design ${d.n}: carousel did not auto-advance within 6 s after a click (timer restart)`,
+        );
+      }
+    }
+  }
   // proof report: captured-from + rows of the 5 pages × 2 viewports, 0 errors, shots newer than their pages
   const prPath = path.join(PROOF, 'proof-report.json');
   ok(existsSync(prPath), `design ${d.n}: proof/proof-report.json missing`);
@@ -374,11 +469,40 @@ for (const d of DESIGNS) {
       rows.length === 10,
       `design ${d.n}: proof-report expected 10 rows (5 pages × 2 viewports), got ${rows.length}`,
     );
-    for (const r of rows)
+    for (const r of rows) {
       ok(
         r.errors && r.errors.length === 0,
         `design ${d.n}: proof page ${r.page} ${r.tag} has page errors: ${JSON.stringify(r.errors)}`,
       );
+      // TPLC2-06: failed requests / console errors / broken images are recorded and must be zero
+      ok(
+        Array.isArray(r.requestfailed),
+        `design ${d.n}: proof-report row ${r.page} ${r.tag} has no requestfailed field (TPLC2-06)`,
+      );
+      if (Array.isArray(r.requestfailed))
+        ok(
+          r.requestfailed.length === 0,
+          `design ${d.n}: proof page ${r.page} ${r.tag} failed requests: ${JSON.stringify(r.requestfailed)}`,
+        );
+      ok(
+        Array.isArray(r.consoleErrors),
+        `design ${d.n}: proof-report row ${r.page} ${r.tag} has no consoleErrors field (TPLC2-06)`,
+      );
+      if (Array.isArray(r.consoleErrors))
+        ok(
+          r.consoleErrors.length === 0,
+          `design ${d.n}: proof page ${r.page} ${r.tag} console errors: ${JSON.stringify(r.consoleErrors)}`,
+        );
+      ok(
+        Array.isArray(r.brokenImages),
+        `design ${d.n}: proof-report row ${r.page} ${r.tag} has no brokenImages field (TPLC2-06)`,
+      );
+      if (Array.isArray(r.brokenImages))
+        ok(
+          r.brokenImages.length === 0,
+          `design ${d.n}: proof page ${r.page} ${r.tag} broken images: ${JSON.stringify(r.brokenImages)}`,
+        );
+    }
     if (!Array.isArray(pr)) {
       ok(
         sameHashes(pr.capturedFrom && pr.capturedFrom.site, curSite),

@@ -593,3 +593,88 @@ and there is no single-guest GET in the catalogue (G8 — list + PATCH only).
   race, tick replace, bulk ticks, soft delete + phone reuse, bulk delete, cross-tenant 404 /
   other-host 403 / 401 across all seven routes, RLS 0 rows + staff switch + WITH CHECK 42501
   + grant matrix).
+
+## Personal links, public link and resolver (P6-06)
+
+`ENDPOINT_CATALOGUE_R1` §9 lines 153–158 and §10 line 171; PHASE6-PLAN §P6-06; FR-INV-01..04,
+07, 10; BR-70…78; ADR-002 §1, §5; DATA_MODEL §6. Seven routes in `src/routes/links.ts`:
+
+- `POST /v1/events/{eventId}/links:generate` (K) — `{guestIds?}` → `201 {generated}`; more than
+  500 targets → `202 {generated: 0, jobId}` enqueuing `links.generate-bulk` on the `links`
+  queue (`jobId = links.generate-bulk.<Idempotency-Key>`, envelope
+  `{jobVersion:1, tenantId, causationId: requestId, idempotencyKey: links:<eventId>:<key>,
+  data: {eventId, guestIds | "all", requestId}}`). Guests with an ACTIVE link are skipped;
+  every link pins the event's current `invitations.published_version_id` (no published version
+  → `409 STATE_TRANSITION_INVALID {reason:'INVITATION_NOT_PUBLISHED'}`); a suspended/archived
+  event → `409` (`EVENT_SUSPENDED` / `EVENT_ARCHIVED`). Idempotent replay returns the stored
+  body (`Idempotent-Replayed: true`).
+- `GET /v1/events/{eventId}/guests/{guestId}/link` — `{linkId, url, state, createdAt,
+  invitationVersionId}`: the guest's latest GUEST link, token decrypted from
+  `token_ciphertext` (AES-256-GCM, AAD = link id, `kid` prefix) and the read **access-logged**
+  (`link_events` `PREVIEW_FETCHED` with `meta.by = 'host'` + a `link.url_read` log line with
+  the link id and request id — never the token). `url` =
+  `https://invite.invitationhub.store/{event-slug}/{token}` (ADR-002 Amendment 4).
+- `POST /v1/events/{eventId}/guests/{guestId}/link/revoke` (N) — `{linkId, state: REVOKED,
+  revokedAt}`; idempotent on an already revoked link; `link.revoked` outbox + `link_events`
+  `REVOKED`.
+- `POST /v1/events/{eventId}/guests/{guestId}/link/regenerate` (K) — new ACTIVE link pinned
+  to the current published version; the old row becomes `SUPERSEDED` (`superseded_by_id`,
+  `revoked_reason = REGENERATED`) in the same transaction; `link.superseded` + `link.created`
+  outbox rows.
+- `GET` / `PUT /v1/events/{eventId}/public-link` — `{url, enabled}` / `{enabled}`: one ACTIVE
+  PUBLIC `guest_links` row per event (`guest_id` NULL); URL
+  `https://invite.invitationhub.store/e/{token}` (the `/e/[publicCode]` route of
+  FRONTEND_ARCHITECTURE §2.3); disabling revokes it (`HOST_DISABLED`); naturally idempotent.
+- `GET /v1/internal/links/{token}/resolve` — service realm only. 200 ACTIVE with exactly
+  `{state, eventId, invitationVersionId, og{firstName, eventTitle, imageUrl, brandLine},
+  locale, promoPageKey}`; 410 variants for the other states (`REVOKED → LINK_REVOKED`,
+  `SUPERSEDED → LINK_SUPERSEDED`, `ENDED → LINK_EXPIRED` with `details.promoPageKey`,
+  `SUSPENDED → EVENT_ENDED`, archived event → `ENDED`); unknown **and malformed** tokens →
+  the uniform `404 NOT_FOUND` (hash → one `resolve_guest_link()` call → one fixed follow-up
+  query: same query count and identical body). An ACTIVE or ENDED known link appends
+  `link.opened` to the outbox for `links.record-open`.
+
+**Tokens & storage** — `packages/core/src/kernel/security/crypto.ts`:
+`generateCapabilityToken()` (128 CSPRNG bits → 22-char base62), `hashCapabilityToken()`
+(SHA-256, the only lookup form), `createSecretBox()` (AES-256-GCM, random 96-bit IV, `kid`
+prefix `v1:<kid>:<iv|tag|ct>`, AAD = guest_link id, SC-42; key ring from
+`TOKEN_ENCRYPTION_KEYS` + `TOKEN_ENCRYPTION_ACTIVE_KID` — the process-side form of RUNBOOKS
+RB-06's `TOKEN_KEY_<kid>`; `serve.ts` fails closed when the ring is missing or malformed).
+
+**Lifetime (L-1)** is computed live by the migration-009 SQL function
+`resolve_guest_link(token_hash)` (SECURITY DEFINER owned by NOLOGIN `db_resolver`, fixed
+`search_path = public`, no dynamic SQL, EXECUTE only `app_api`): end of the local event day
+(last ceremony end, event timezone) + N hours (event override else the live setting
+`events.link_lifetime_hours_after_event_day` else 24). Nothing is stored; changing the
+settings row flips the resolver answer with no event write (integration-proven).
+
+**Policy** — seven actions declared in `policy.ts`: `link:generate`, `link:read`,
+`link:revoke`, `link:regenerate`, `public_link:read`, `public_link:update` (workspace owner ×
+`own` only; co-host `links.share` waits P6-17 G7) and `link.resolve` (`system` actor only —
+the kernel has no service actor; `src/http/service-guard.ts` checks the interim bearer
+credential `INTERNAL_SERVICE_TOKEN` and then calls `can()`, G1 seam). Matrix: 29 actions →
+**1044 generated cells**.
+
+**Migration 009** `20261216210000_links_tokens_resolver` (details in `packages/db/README.md`):
+`link_events` converted to monthly range partitions without any `DROP TABLE` (rename +
+create partitioned parent + ATTACH the empty legacy table as the pre-2026-12 partition +
+2026_12…2027_03 + `ensure_month_partition()`), partial unique index
+`guest_links_one_active_per_guest`, RLS ENABLE+FORCE on `guest_links` / `guest_link_stats` /
+`link_events`, the `app_api` / `app_worker` grants, and the resolver role + function.
+`python -I tools/xref_check.py` stays at 0 errors.
+
+**Guest delete** (`modules/guests/repository.ts`): a soft-deleted guest's ACTIVE link is
+revoked in the same transaction (`revoked_reason = GUEST_REMOVED`, `link_events` `REVOKED`,
+`link.revoked` outbox).
+
+**Tests:** `apps/api/src/routes/links.test.ts` (route + service-guard tests with a fake
+repository), `packages/contracts/src/links.test.ts`, `packages/core/src/kernel/security/
+crypto.test.ts`, `apps/api/src/policy.matrix.test.ts` (+7 actions, link invariants),
+`tests/integration/links.integration.test.ts` (19 tests on real PostgreSQL 17.12 + Valkey —
+token format/hash-only storage, partition insert + out-of-range failure, definer rules,
+grant matrix, RLS/42501, generate sync/replay/409, >500 async + `links.generate-bulk` as
+`app_worker`, partial unique 23505, host link URL + access log + absent from lists,
+resolver 200/410/404 + uniform body/query count/timing, live lifetime flip with no event
+write, public link, guest delete revoke, revoke/regenerate, `links.record-open` via the relay
+(OPENED_FIRST/OPENED/EXPIRED_OPEN + stats), `links.lifetime-transition`,
+`links.lifetime-recompute`, `tokens.reencrypt`).

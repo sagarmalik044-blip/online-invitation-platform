@@ -1636,19 +1636,17 @@ describe('P6-04 studio backend on the real stack (PostgreSQL 17.12 + Valkey)', (
     expectPriv('app_api', 'entitlements', { sel: true, ins: false, upd: false, del: false });
     expectPriv('app_api', 'templates', { sel: true, ins: false, upd: false, del: false });
     expectPriv('app_api', 'template_versions', { sel: true, ins: false, upd: false, del: false });
+    // P6-06 (migration 009): `app_worker` now reads `invitations` (SELECT only) for
+    // `links.generate-bulk` (it pins the current published version); the P6-04 matrix below
+    // predates that grant. The other five tables keep the migration-007 shape.
+    expectPriv('app_worker', 'invitations', { sel: true, ins: false, upd: false, del: false });
     expectPriv('app_worker', 'invitation_versions', {
       sel: true,
       ins: false,
       upd: false,
       del: false,
     });
-    for (const tbl of [
-      'invitations',
-      'invitation_drafts',
-      'entitlements',
-      'templates',
-      'template_versions',
-    ]) {
+    for (const tbl of ['invitation_drafts', 'entitlements', 'templates', 'template_versions']) {
       expectPriv('app_worker', tbl, { sel: false, ins: false, upd: false, del: false });
     }
     for (const tbl of [

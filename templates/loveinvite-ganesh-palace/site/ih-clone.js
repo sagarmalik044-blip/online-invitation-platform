@@ -8,6 +8,8 @@
   if (!root) return;
   var main = root.querySelector('main');
   var coverWrap = main ? main.children[0] : null; // fixed inset-0 z-[120] cover (first child of main)
+  // asset base: '../assets/' in templates/<slug>/site/, 'assets/' in the customisation proof pages (window.__IH_ASSET_BASE)
+  var ASSET_BASE = window.__IH_ASSET_BASE || '../assets/';
   var sections = function () { return [].slice.call(root.querySelectorAll('main section, main footer')); };
 
   /* ------------------------------------------------------------ scroll reveal */
@@ -44,7 +46,7 @@
       entries.forEach(function (en) {
         if (en.isIntersecting) { revealOn(en.target); io.unobserve(en.target); }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0 }); // measured live 2026-12-16: reference reveals at first visible pixels (visibleFrac 0.0151, top 836/844)
     revealEls.forEach(function (el) { io.observe(el); });
     revealEls.forEach(function (el) {
       var r = el.getBoundingClientRect();
@@ -87,7 +89,6 @@
         startCountdown();
         initLotus();
         initGallery();
-        initWishes();
         var sb = document.getElementById('ih-sound-btn');
         if (sb) { sb.classList.remove('is-muted', 'is-hidden'); sb.classList.add('is-visible', 'is-playing'); }
         var fv = root.querySelector('main footer video');
@@ -144,7 +145,7 @@
     var sec = sections()[5];
     var galImg = sec ? sec.querySelector('img[src*="gallery/"]') : null;
     if (!galImg) return;
-    var slides = ['../assets/gallery/couple-1.png', '../assets/gallery/couple-2.webp', '../assets/gallery/couple-3.webp', '../assets/gallery/couple-4.png', '../assets/gallery/couple-5.png'];
+    var slides = ['gallery/couple-1.png', 'gallery/couple-2.webp', 'gallery/couple-3.webp', 'gallery/couple-4.png', 'gallery/couple-5.png'].map(function (p) { return ASSET_BASE + p; });
     var gi = slides.indexOf(galImg.getAttribute('src'));
     if (gi < 0) gi = 3;
     var dots = [].slice.call(root.querySelectorAll('button[aria-label^="Go to slide"]'));
@@ -171,6 +172,9 @@
   }
 
   /* ------------------------------------------------------------ wishes carousel (3 items, 300% track) */
+  /* measured live 2026-12-16: load state item 1 (transform none, dot 1); auto-advance every 5.0 s (changes at
+     1.29/6.42/11.31/16.36/21.46 s); Next/Prev wrap mod 3 and restart the timer; slide motion ~0.8 s ease-in-out;
+     transform none at item 1, translateX(-33.3333%) at item 2, translateX(-66.6667%) at item 3. */
   function initWishes() {
     var track = [].slice.call(root.querySelectorAll('div')).filter(function (d) { return (d.getAttribute('style') || '').indexOf('width: 300%') >= 0; })[0];
     if (!track) return;
@@ -181,7 +185,7 @@
     var row = prevW.parentElement;
     var dotsWrap = row ? row.children[1] : null;
     var dots = dotsWrap ? [].slice.call(dotsWrap.children) : [];
-    var wi = 2; // captured state: translateX(-66.6667%)
+    var wi = 0; // reference load state: first wish (captured DOM snapshot held a mid-transition frame)
     function paint() {
       dots.forEach(function (d, k) {
         d.className = k === wi
@@ -189,16 +193,27 @@
           : 'h-1.5 rounded-full cursor-pointer transition-all duration-300 bg-[#d2dfd8] w-1.5';
       });
     }
+    function apply(animate) {
+      track.style.transition = animate ? 'transform 0.8s ease-in-out' : 'none';
+      track.style.transform = wi === 0 ? 'none' : 'translateX(' + (-(wi * 100 / items)).toFixed(4) + '%)';
+      paint();
+    }
+    var auto = null;
+    function restartAuto() {
+      if (auto) clearInterval(auto);
+      auto = setInterval(function () { wi = (wi + 1) % items; apply(true); }, 5000);
+    }
     function setWish(i) {
       wi = ((i % items) + items) % items;
-      track.style.transition = 'transform 0.6s cubic-bezier(0.22,1,0.36,1)';
-      track.style.transform = 'translateX(' + (-(wi * 100 / items)).toFixed(4) + '%)';
-      paint();
+      apply(true);
+      restartAuto();
     }
     prevW.addEventListener('click', function () { setWish(wi - 1); });
     nextW.addEventListener('click', function () { setWish(wi + 1); });
     dots.forEach(function (d, k) { d.addEventListener('click', function () { setWish(k); }); });
-    paint();
+    apply(false); // clear the captured mid-transition transform; live load state is item 1 / transform none
+    restartAuto();
+    window.__ihWishesSet = function (i) { if (auto) { clearInterval(auto); auto = null; } wi = ((i % items) + items) % items; apply(false); };
   }
 
   /* ------------------------------------------------------------ RSVP form (WhatsApp submit, no reference phone number) */
@@ -264,6 +279,7 @@
   }
 
   initReveal();
+  initWishes(); // reference runs its carousel timer from page load (measured 2026-12-16: it cycles off-screen before unlock)
   initRsvp();
   initGift();
   var sb0 = document.getElementById('ih-sound-btn');

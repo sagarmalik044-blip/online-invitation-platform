@@ -54,7 +54,9 @@ describe('personal link contracts (P6-06)', () => {
         revokedAt: '2026-12-16T10:01:00.000Z',
       }).state,
     ).toBe('REVOKED');
-    expect(revokeLinkResponseSchema.safeParse({ linkId: LINK, state: 'ACTIVE', revokedAt: 'x' }).success).toBe(false);
+    expect(
+      revokeLinkResponseSchema.safeParse({ linkId: LINK, state: 'ACTIVE', revokedAt: 'x' }).success,
+    ).toBe(false);
   });
 
   it('public link shape: nullable url, enabled boolean, PUT body {enabled}', () => {
@@ -99,9 +101,7 @@ describe('personal link contracts (P6-06)', () => {
     expect(resolveLinkResponseSchema.safeParse({ ...body, tenantId: EVENT }).success).toBe(false);
     expect(resolveLinkResponseSchema.safeParse({ ...body, guestId: LINK }).success).toBe(false);
     expect(resolveLinkResponseSchema.safeParse({ ...body, token: 'x' }).success).toBe(false);
-    expect(
-      resolveLinkResponseSchema.safeParse({ ...body, state: 'EXPIRED' }).success,
-    ).toBe(false);
+    expect(resolveLinkResponseSchema.safeParse({ ...body, state: 'EXPIRED' }).success).toBe(false);
     // OG carries first name + event title only (ADR-002 §8) — no phone or email field.
     expect(
       resolveLinkResponseSchema.safeParse({

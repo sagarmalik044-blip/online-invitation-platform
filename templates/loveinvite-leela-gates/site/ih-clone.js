@@ -7,6 +7,8 @@
   if (!root) return;
   var main = root.querySelector('main');
   var coverWrap = main ? main.children[0] : null; // fixed inset-0 z-[120] cover (first child of main in the captured DOM)
+  // asset base: '../assets/' in templates/<slug>/site/, 'assets/' in the customisation proof pages (window.__IH_ASSET_BASE)
+  var ASSET_BASE = window.__IH_ASSET_BASE || '../assets/';
 
   /* ------------------------------------------------------------ scroll reveal */
   var revealEls = [];
@@ -46,7 +48,7 @@
       entries.forEach(function (en) {
         if (en.isIntersecting) { revealOn(en.target); io.unobserve(en.target); }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0 }); // measured live 2026-12-16: reference reveals at first visible pixels (visibleFrac 0.0067, top 840/844)
     revealEls.forEach(function (el) { io.observe(el); });
     // reveal anything already in the viewport right after unlock
     revealEls.forEach(function (el) {
@@ -136,7 +138,7 @@
     // exact reference scratch-card bitmap (captured from the reference page's canvas)
     var bg = new Image();
     bg.onload = function () { ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h); ctx.drawImage(bg, 0, 0, w, h); };
-    bg.src = '../assets/scratch-surface.png';
+    bg.src = ASSET_BASE + 'scratch-surface.png';
 
     var drawing = false;
     function pos(e) {
@@ -197,7 +199,7 @@
   function initGallery() {
     var galImg = root.querySelector('img[src*="gallery/"]');
     if (!galImg) return;
-    var slides = ['../assets/gallery/couple-1.png', '../assets/gallery/couple-2.webp', '../assets/gallery/couple-3.webp', '../assets/gallery/couple-4.png', '../assets/gallery/couple-5.png'];
+    var slides = ['gallery/couple-1.png', 'gallery/couple-2.webp', 'gallery/couple-3.webp', 'gallery/couple-4.png', 'gallery/couple-5.png'].map(function (p) { return ASSET_BASE + p; });
     var gi = slides.indexOf(galImg.getAttribute('src'));
     if (gi < 0) gi = 2;
     var dots = [].slice.call(root.querySelectorAll('button[aria-label^="Go to slide"]'));
@@ -227,10 +229,12 @@
   }
 
   /* ------------------------------------------------------------ blessings carousel */
+  /* measured live 2026-12-16: load state slide 1 (transform none, dot 1); auto-advance every 5.0 s (changes at
+     0.66/5.78/10.68/15.82/20.74 s); Next/Prev wrap mod 2 and restart the timer; slide motion ~0.8 s ease-in-out. */
   function initBlessings() {
     var track = [].slice.call(root.querySelectorAll('div')).filter(function (d) { return (d.getAttribute('style') || '').indexOf('width: 200%') >= 0; })[0];
     if (!track) return;
-    var bi = 1;
+    var bi = 0; // reference load state: first wish (captured DOM snapshot held a mid-transition frame)
     var wrap = track.parentElement.parentElement; // .relative.overflow-hidden.min-h-[160px]
     var nav = wrap.nextElementSibling && wrap.nextElementSibling.querySelector('.flex.gap-1\\.5');
     var dots = nav ? [].slice.call(nav.children) : [];
@@ -239,17 +243,28 @@
         d.className = k === bi ? 'w-1.5 h-1.5 rounded-full cursor-pointer transition-all bg-[#c9953a] w-3' : 'w-1.5 h-1.5 rounded-full cursor-pointer transition-all bg-[#e6d6c3]';
       });
     }
+    function apply(animate) {
+      track.style.transition = animate ? 'transform 0.8s ease-in-out' : 'none';
+      track.style.transform = bi === 0 ? 'none' : 'translateX(-50%)';
+      paint();
+    }
+    var auto = null;
+    function restartAuto() {
+      if (auto) clearInterval(auto);
+      auto = setInterval(function () { bi = (bi + 1) % 2; apply(true); }, 5000);
+    }
     function setB(i) {
       bi = (i + 2) % 2;
-      track.style.transition = 'transform 0.6s cubic-bezier(0.22,1,0.36,1)';
-      track.style.transform = bi === 0 ? 'translateX(0%)' : 'translateX(-50%)';
-      paint();
+      apply(true);
+      restartAuto();
     }
     var prevB = root.querySelector('button[aria-label="Previous blessing"]');
     var nextB = root.querySelector('button[aria-label="Next blessing"]');
     if (prevB) prevB.addEventListener('click', function () { setB(bi - 1); });
     if (nextB) nextB.addEventListener('click', function () { setB(bi + 1); });
-    paint();
+    apply(false); // clear the captured mid-transition transform; live load state is slide 1 / transform none
+    restartAuto();
+    window.__ihBlessingsSet = function (i) { if (auto) { clearInterval(auto); auto = null; } bi = ((i % 2) + 2) % 2; apply(false); };
   }
 
   /* ------------------------------------------------------------ RSVP + .ics + WhatsApp */

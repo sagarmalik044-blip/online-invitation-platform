@@ -35,6 +35,7 @@ plus the four Better Auth models P5-08a added (143 models / 140 enums), and
 | `prisma/migrations/20261215180500_events_core_grants/migration.sql` | **Migration 006** (P6-02 events core): `event_slug_history` RLS (`ENABLE` + `FORCE`, `tenant_isolation`) + `app_api` SELECT/INSERT; `app_api` `events` INSERT+UPDATE, `venues` INSERT+UPDATE, `event_types` SELECT (reference, no RLS); `app_worker` `events` SELECT+UPDATE and `ceremonies` SELECT for `events.end-scheduler`. Hand-written, additive; no table-shape change; down path in its header. sha256 `c7076dc4e43099e654c27ff7b624643256912a61d105eb6fc6cc736709e4ac23`. |
 | `prisma/migrations/20261216120000_invitation_studio_grants/migration.sql` | **Migration 007** (P6-04 studio backend): RLS (`ENABLE` + `FORCE`, `tenant_isolation`) on `invitations`, `invitation_drafts`, `invitation_versions`, `entitlements`; `app_api` — `invitations` SELECT/INSERT/UPDATE, `invitation_drafts` SELECT/INSERT/UPDATE, `invitation_versions` **SELECT, INSERT only** (immutable by privilege), `entitlements` SELECT only, `templates` + `template_versions` SELECT only; `app_worker` SELECT on `invitation_versions` for `invitations.publish-fanout`; `app_report` nothing. Hand-written, additive; no table-shape change; down path in its header. sha256 `efe336653ac913fd180e0afb0b23a71986c3ee653ef314b6484fd590c4f2bb58`. |
 | `prisma/migrations/20261216180000_guests_core_grants/migration.sql` | **Migration 008** (P6-05 guests core): RLS (`ENABLE` + `FORCE`, `tenant_isolation`) on `guests`, `guest_groups`; `app_api` — `guests` SELECT/INSERT/UPDATE (no DELETE: soft delete), `guest_groups` SELECT/INSERT, `guest_ceremony_access` INSERT (SELECT/DELETE from 005); the SQL draft §5 partial unique index `guests_event_phone_unique ON guests (event_id, phone_e164) WHERE phone_e164 IS NOT NULL AND deleted_at IS NULL`; `app_worker`/`app_report` nothing. Hand-written, additive; down path in its header. sha256 `7395df592a30ed79a670c8e39fe93b69ffd77645bff85d915ce3833b304f801d`. |
+| `prisma/migrations/20261216210000_links_tokens_resolver/migration.sql` | **Migration 009** (P6-06 personal links): `link_events` converted to monthly range partitions (partitioned parent + attach of the empty legacy table + 2026_12…2027_03 + `ensure_month_partition()`; no `DROP TABLE`), partial unique index `guest_links_one_active_per_guest`, RLS (`ENABLE` + `FORCE`, `tenant_isolation`) on `guest_links`, `guest_link_stats`, `link_events`; `app_api` — `guest_links` SELECT/INSERT/UPDATE, `guest_link_stats` SELECT/INSERT/UPDATE, `link_events` SELECT/INSERT; `app_worker` — the same three plus SELECT on `guests` and `invitations` (links.generate-bulk); `db_resolver` NOLOGIN role + `resolve_guest_link()` SECURITY DEFINER (fixed `search_path = public`, no dynamic SQL, EXECUTE only `app_api`) and its helpers; `app_report` nothing. Hand-written, additive; down path in its header. |
 | `prisma/migrations/migration_lock.toml` | Prisma provider lock (`postgresql`). |
 | `prisma.config.ts` | Prisma 7 config. `DATABASE_URL` and (for `migrate diff --from-migrations`) `SHADOW_DATABASE_URL` come from the environment. **Only loads when the CLI resolves from this package.** |
 | `scripts/verify-schema-parity.mjs` | M1 parity guard (draft ↔ final ↔ DATA_MODEL ↔ SQL guard tables). |
@@ -537,3 +538,58 @@ sha256 `7395df592a30ed79a670c8e39fe93b69ffd77645bff85d915ce3833b304f801d`.
   rows / AGENCY tenant 0 rows / PLATFORM its rows / staff switch widens / WITH CHECK 42501 /
   `app_api` DELETE on `guests` → 42501 / the full privilege matrix / RLS ENABLE + FORCE + one
   policy per table. Down path is in the migration header.
+
+## Migration 009 — invitations links: partitions, resolver, RLS + grants (P6-06) — `20261216210000_links_tokens_resolver`
+
+Card `t_c9450d23` (P6-06 personal links; ENDPOINT_CATALOGUE_R1 §9–§10; ADR-002 §1, §5;
+ADR-021 point 4; SQL draft §5–§7). Additive, hand-written; migrations 001–008 untouched.
+`prisma migrate diff --from-migrations … --to-schema` stays empty (`No difference detected.`):
+measured with the pinned Prisma 7.10.1, a partitioned `link_events` (parent + monthly
+partitions + the legacy partition) prints `-- This is an empty migration.` because Prisma
+does not model partition children. `check:destructive` PASS (no `DROP TABLE`).
+
+- **`link_events` monthly partition DDL (ADR-021 point 4 — owed while the table is empty).**
+  PostgreSQL has no `ALTER TABLE … PARTITION BY`, and create-new + copy + `DROP TABLE` is
+  refused by the destructive-change detector. The migration converts without any DROP:
+  rename `link_events` → `link_events_legacy` (and its two indexes), create the partitioned
+  parent with the exact migration-001 column list and `PRIMARY KEY (occurred_at, id)`,
+  `ATTACH PARTITION link_events_legacy FOR VALUES FROM (MINVALUE) TO ('2026-12-01')` (empty,
+  no grants of its own, unreachable by any application role), create partitions `2026_12`,
+  `2027_01`, `2027_02`, `2027_03`, recreate `link_events_link_id_occurred_at_idx` on the
+  parent, and define `ensure_month_partition(table, month)` (SQL draft §7 verbatim, EXECUTE
+  revoked from PUBLIC; the future `partitions.maintain` job is not in P6-06 — inserts outside
+  the created months fail loudly).
+- **Resolver — SECURITY DEFINER rules (SQL draft §6).** `resolve_guest_link(token_hash)` is
+  owned by the NOLOGIN `db_resolver` role (`NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE`;
+  SELECT only on `guest_links`, `events`, `ceremonies`, `platform_settings` + `resolver_read`
+  policies), has `SET search_path = public`, contains no dynamic SQL, returns only the 8
+  resolve columns (`link_id, tenant_id, event_id, guest_id, status, event_status, live_until,
+  pinned_invitation_version_id`), and EXECUTE is granted to `app_api` only (PUBLIC and
+  `app_worker`/`app_report` refused). `live_until` is computed live (L-1): end of the local
+  event day (last live ceremony end → `retention_anchor_at` → `ends_at` → `starts_at`, event
+  timezone) + N hours (event override else `events.link_lifetime_hours_after_event_day` else
+  24). The ceremony subquery is the one deliberate extension of the draft SQL: P6-02 measured
+  that the ceremonies module does not write `events.retention_anchor_at`, and DATA_MODEL §5
+  says "the day the last ceremony ends" — it keeps the resolver and `GET
+  /events/{eventId}/link-lifetime` on the same anchor.
+- **Partial unique index (SQL draft §5):** `guest_links_one_active_per_guest ON guest_links
+  (guest_id) WHERE status = 'ACTIVE' AND kind = 'GUEST'`.
+- **RLS:** `ENABLE` + `FORCE`, `tenant_isolation` (`tenant_id = app_tenant() OR
+  app_staff_cross_tenant()`) on `guest_links`, `guest_link_stats`, `link_events` (on the
+  partitioned parent; the legacy partition has no grants).
+- **Grants:** `app_api` — `guest_links` SELECT/INSERT/UPDATE, `guest_link_stats`
+  SELECT/INSERT/UPDATE, `link_events` SELECT/INSERT (no DELETE on `guest_links` — rows are
+  kept, BR-71 — no UPDATE/DELETE on `link_events`). `app_worker` — the same three verbs plus
+  `guests` SELECT and `invitations` SELECT (the `links.generate-bulk` job pins the published
+  version and reads guest ids; `links.record-open` writes `link_events` + `guest_link_stats`;
+  `tokens.reencrypt` updates `guest_links` ciphertexts). `app_report` nothing. No TRUNCATE,
+  REFERENCES or TRIGGER for any application role.
+- **Verified on PostgreSQL 17.12 (P6-06):** fresh DB 001→009, `migrate diff` `No difference
+  detected.` (exit 0), seed idempotent, `rls:smoke` 15 PASS / 0 FAIL;
+  `tests/integration/links.integration.test.ts` (19 tests) measures the partitions
+  (`2026_12 … 2027_03` + legacy) and the month-partition insert (`tableoid =
+  link_events_2026_12`) + out-of-range failure + `ensure_month_partition()`, the definer
+  owner/flags/search_path/columns/EXECUTE matrix (worker → 42501), the index definition, the
+  RLS flags and the full grant matrix, the resolver 200/410/404 paths, the live lifetime
+  flip with no event write, the outbox events and the four link/token worker jobs.
+  Down path is in the migration header.
