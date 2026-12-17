@@ -43,7 +43,32 @@ const DESIGNS = [
     assetBase: true,
     carousel: {
       transforms: ['none', 'translateX(-50%)'],
-      dots: [[1, 0], [0, 1]],
+      dots: [
+        [1, 0],
+        [0, 1],
+      ],
+    },
+    ics: {
+      default: {
+        filename: 'riya-naren-wedding-2031.ics',
+        UID: 'riya-naren-wedding-2031@invitationhub.local',
+        DTSTART: '20310912T133000Z',
+        DTEND: '20310912T183000Z',
+        SUMMARY: 'Riya & Naren - Wedding Celebration',
+        DESCRIPTION:
+          'Join us in celebrating the wedding ceremony of Riya Kapoor & Naren Mehta at The Royal Gardens, The Leela, New Delhi.',
+        LOCATION: 'The Royal Gardens, The Leela, Chanakyapuri, New Delhi, India',
+      },
+      edited: {
+        filename: 'ananya-vihaan-wedding-2031.ics',
+        UID: 'ananya-vihaan-wedding-2031@invitationhub.local',
+        DTSTART: '20311120T133000Z',
+        DTEND: '20311120T183000Z',
+        SUMMARY: 'Ananya & Vihaan - Wedding Celebration',
+        DESCRIPTION:
+          'Join us in celebrating the wedding ceremony of Ananya Iyer & Vihaan Rao at The Royal Gardens, The Leela, New Delhi.',
+        mustNotContain: ['Riya', 'Naren'],
+      },
     },
   },
   {
@@ -70,7 +95,11 @@ const DESIGNS = [
     assetBase: true,
     carousel: {
       transforms: ['none', 'translateX(-33.3333%)', 'translateX(-66.6667%)'],
-      dots: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+      dots: [
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1],
+      ],
     },
     proofMarkers: {
       editedName: 'Meera',
@@ -184,11 +213,17 @@ for (const d of DESIGNS) {
   // TPLC2-05 static guard: the reveal observer must use the live-measured threshold 0 (reveal at first visible pixels)
   if (d.revealThreshold === 0) {
     ok(/threshold:\s*0\b/.test(js), `design ${d.n}: reveal observer threshold is not 0 (TPLC2-05)`);
-    ok(!/threshold:\s*0\.\d/.test(js), `design ${d.n}: reveal observer threshold is non-zero (TPLC2-05)`);
+    ok(
+      !/threshold:\s*0\.\d/.test(js),
+      `design ${d.n}: reveal observer threshold is non-zero (TPLC2-05)`,
+    );
   }
   // TPLC2-06 static guard: the clone JS resolves its asset base via window.__IH_ASSET_BASE (proof pages set 'assets/')
   if (d.assetBase) {
-    ok(js.includes('window.__IH_ASSET_BASE'), `design ${d.n}: ih-clone.js does not read window.__IH_ASSET_BASE (TPLC2-06)`);
+    ok(
+      js.includes('window.__IH_ASSET_BASE'),
+      `design ${d.n}: ih-clone.js does not read window.__IH_ASSET_BASE (TPLC2-06)`,
+    );
     const jsCode = js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     ok(
       jsCode.includes("window.__IH_ASSET_BASE || '../assets/'") &&
@@ -250,7 +285,10 @@ for (const d of DESIGNS) {
         body.includes("window.__IH_ASSET_BASE='assets/'"),
         `design ${d.n}: proof page ${pn} missing window.__IH_ASSET_BASE='assets/' injection (TPLC2-06)`,
       );
-      ok(!body.includes('../assets/'), `design ${d.n}: proof page ${pn} still contains a raw ../assets/ path (TPLC2-06)`);
+      ok(
+        !body.includes('../assets/'),
+        `design ${d.n}: proof page ${pn} still contains a raw ../assets/ path (TPLC2-06)`,
+      );
     }
   }
   const marker = d.proofMarkers || {};
@@ -428,16 +466,25 @@ for (const d of DESIGNS) {
         `design ${d.n}: carousel load state ${JSON.stringify(cp.loadState)} is not slide 1 / transform none`,
       );
       const ch = cp.offscreenChanges || [];
-      ok(ch.length >= 3, `design ${d.n}: carousel did not auto-advance off-screen (changes: ${ch.length})`);
+      ok(
+        ch.length >= 3,
+        `design ${d.n}: carousel did not auto-advance off-screen (changes: ${ch.length})`,
+      );
       for (let i = 0; i < ch.length; i++) {
-        ok(valid(ch[i]), `design ${d.n}: carousel off-screen state ${i} invalid: ${JSON.stringify(ch[i])}`);
+        ok(
+          valid(ch[i]),
+          `design ${d.n}: carousel off-screen state ${i} invalid: ${JSON.stringify(ch[i])}`,
+        );
         if (i > 0) {
           const gap = ch[i].at - ch[i - 1].at;
           ok(
             gap >= 4500 && gap <= 5600,
             `design ${d.n}: carousel auto-advance gap ${gap} ms outside 5000 ± 600 (measured live 5.04 s)`,
           );
-          ok(ch[i].transform !== ch[i - 1].transform, `design ${d.n}: carousel change ${i} did not move`);
+          ok(
+            ch[i].transform !== ch[i - 1].transform,
+            `design ${d.n}: carousel change ${i} did not move`,
+          );
         }
       }
       const c = cp.clicks || {};
@@ -446,15 +493,87 @@ for (const d of DESIGNS) {
         `design ${d.n}: carousel click states invalid: ${JSON.stringify(c)}`,
       );
       if (valid(c.before) && valid(c.afterNext1) && valid(c.afterNext2) && valid(c.afterPrev)) {
-        ok(c.afterNext1.transform !== c.before.transform, `design ${d.n}: carousel Next did not move`);
-        ok(c.afterNext2.transform !== c.afterNext1.transform, `design ${d.n}: carousel second Next did not move`);
+        ok(
+          c.afterNext1.transform !== c.before.transform,
+          `design ${d.n}: carousel Next did not move`,
+        );
+        ok(
+          c.afterNext2.transform !== c.afterNext1.transform,
+          `design ${d.n}: carousel second Next did not move`,
+        );
         ok(
           c.afterPrev.transform === c.afterNext1.transform,
           `design ${d.n}: carousel Prev did not return to the previous slide`,
         );
         ok(
-          cp.afterPrevWait6s && valid(cp.afterPrevWait6s) && cp.afterPrevWait6s.transform !== c.afterPrev.transform,
+          cp.afterPrevWait6s &&
+            valid(cp.afterPrevWait6s) &&
+            cp.afterPrevWait6s.transform !== c.afterPrev.transform,
           `design ${d.n}: carousel did not auto-advance within 6 s after a click (timer restart)`,
+        );
+      }
+    }
+  }
+  // BUG-4 (TPL-FUNC-1): 48 .ics must follow host edits (names/date/UID/SUMMARY/filename) while the default stays unchanged
+  if (d.ics) {
+    const ipPath = path.join(OURS, 'ics-probe.json');
+    ok(existsSync(ipPath), `design ${d.n}: ours/ics-probe.json missing`);
+    if (existsSync(ipPath)) {
+      const ip = JSON.parse(readFileSync(ipPath, 'utf8'));
+      ok(
+        sameHashes(ip.capturedFrom, curSite),
+        `design ${d.n}: ics-probe.json is STALE (capturedFrom hashes differ)`,
+      );
+      const byLabel = Object.fromEntries((ip.runs || []).map((r) => [r.label, r]));
+      for (const label of ['site', 'proof-01-default-en']) {
+        const r = byLabel[label];
+        ok(!!r, `design ${d.n}: ics-probe run missing: ${label}`);
+        if (!r) continue;
+        const ex = d.ics.default;
+        ok(
+          r.filename === ex.filename,
+          `design ${d.n} ${label}: ics filename ${r.filename} != ${ex.filename}`,
+        );
+        for (const k of ['UID', 'DTSTART', 'DTEND', 'SUMMARY', 'DESCRIPTION', 'LOCATION'])
+          ok(
+            r.lines && r.lines[k] === ex[k],
+            `design ${d.n} ${label}: ics ${k} = ${JSON.stringify(r.lines && r.lines[k])} != ${JSON.stringify(ex[k])}`,
+          );
+        ok(
+          r.lines && r.lines.PRODID === '-//InvitationHub//Wedding Invitation//EN',
+          `design ${d.n} ${label}: ics PRODID wrong`,
+        );
+        ok(
+          r.crlf === true && r.errors && r.errors.length === 0,
+          `design ${d.n} ${label}: ics crlf/errors`,
+        );
+      }
+      const ed = byLabel['proof-02-edited'];
+      ok(!!ed, `design ${d.n}: ics-probe run missing: proof-02-edited`);
+      if (ed) {
+        const ex = d.ics.edited;
+        ok(
+          ed.filename === ex.filename,
+          `design ${d.n} 02-edited: ics filename ${ed.filename} != ${ex.filename}`,
+        );
+        for (const k of ['UID', 'DTSTART', 'DTEND', 'SUMMARY', 'DESCRIPTION'])
+          ok(
+            ed.lines && ed.lines[k] === ex[k],
+            `design ${d.n} 02-edited: ics ${k} = ${JSON.stringify(ed.lines && ed.lines[k])} != ${JSON.stringify(ex[k])}`,
+          );
+        const blob = [ed.filename, ...Object.values(ed.lines || {})].join('\n');
+        for (const bad of ex.mustNotContain || [])
+          ok(
+            !blob.includes(bad),
+            `design ${d.n} 02-edited: ics still carries host-edit-stale token ${bad}`,
+          );
+        ok(
+          ed.lines && ed.lines.LOCATION === d.ics.default.LOCATION,
+          `design ${d.n} 02-edited: ics LOCATION ${JSON.stringify(ed.lines && ed.lines.LOCATION)}`,
+        );
+        ok(
+          ed.crlf === true && ed.errors && ed.errors.length === 0,
+          `design ${d.n} 02-edited: ics crlf/errors`,
         );
       }
     }

@@ -302,13 +302,42 @@
     });
     var icsBtn = [].slice.call(root.querySelectorAll('button')).filter(function (b) { return /ICS/i.test(b.textContent || ''); })[0];
     if (icsBtn) icsBtn.addEventListener('click', function () {
+      // BUG-4: host-edited names/date come from the page itself (the same DOM overlay the rest of the page uses), not baked strings
+      var h1 = root.querySelector('main h1');
+      var shortNames = (h1 && h1.innerText ? h1.innerText.replace(/\s+/g, ' ').trim() : '') || 'Riya & Naren';
+      var fullNames = [];
+      var cpl = root.querySelectorAll('#couple-section h3');
+      for (var ci = 0; ci < cpl.length && fullNames.length < 2; ci++) {
+        var ft = (cpl[ci].textContent || '').replace(/\s+/g, ' ').trim();
+        if (ft) fullNames.push(ft);
+      }
+      if (fullNames.length < 2) fullNames = shortNames.split(' & ');
+      var venueName = '';
+      var spans = root.querySelectorAll('main span');
+      for (var si = 0; si < spans.length; si++) {
+        var stx = (spans[si].textContent || '').trim();
+        if (stx.indexOf('\u2022') >= 0) { venueName = stx.split('\u2022').join(',').replace(/\s*,\s*/g, ', ').trim(); break; }
+      }
+      if (!venueName) venueName = 'The Royal Gardens, The Leela, New Delhi';
+      var location = '';
+      var gcal = root.querySelector('a[href*="calendar.google.com"]');
+      try { if (gcal) location = new URL(gcal.href).searchParams.get('location') || ''; } catch (e) {}
+      if (!location) location = 'The Royal Gardens, The Leela, Chanakyapuri, New Delhi, India';
+      function p2(n) { return (n < 10 ? '0' : '') + n; }
+      function utc(d) {
+        return d.getUTCFullYear() + p2(d.getUTCMonth() + 1) + p2(d.getUTCDate()) + 'T' + p2(d.getUTCHours()) + p2(d.getUTCMinutes()) + p2(d.getUTCSeconds()) + 'Z';
+      }
+      var d0 = new Date(TARGET), d1 = new Date(TARGET + 5 * 3600 * 1000);
+      var slug = shortNames.toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
       var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//InvitationHub//Wedding Invitation//EN', 'BEGIN:VEVENT',
-        'UID:riya-naren-wedding-2031@invitationhub.local', 'DTSTAMP:20261216T000000Z', 'DTSTART:20310912T133000Z', 'DTEND:20310912T183000Z',
-        'SUMMARY:Riya & Naren - Wedding Celebration', 'DESCRIPTION:Join us in celebrating the wedding ceremony of Riya Kapoor & Naren Mehta at The Royal Gardens, The Leela, New Delhi.',
-        'LOCATION:The Royal Gardens, The Leela, Chanakyapuri, New Delhi, India', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+        'UID:' + slug + '-wedding-' + d0.getUTCFullYear() + '@invitationhub.local', 'DTSTAMP:20261216T000000Z',
+        'DTSTART:' + utc(d0), 'DTEND:' + utc(d1),
+        'SUMMARY:' + shortNames + ' - Wedding Celebration',
+        'DESCRIPTION:Join us in celebrating the wedding ceremony of ' + fullNames.join(' & ') + ' at ' + venueName + '.',
+        'LOCATION:' + location, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
       var blob = new Blob([ics], { type: 'text/calendar' });
       var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'riya-naren-wedding-2031.ics';
+      a.href = URL.createObjectURL(blob); a.download = slug + '-wedding-' + d0.getUTCFullYear() + '.ics';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     });
